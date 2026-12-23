@@ -167,7 +167,7 @@ export const en = {
     /** The "Ask my AI" input in the hero: it opens the assistant with the typed question. */
     ask: {
       label: "Ask my AI assistant about your project or my work",
-      placeholder: "Ask about a project or my work",
+      placeholder: "Ask about your project",
       submit: "Ask",
       /** Prefix for the example question shown in the other language, written in that language. */
       otherLanguage: "اسأل بالعربية",

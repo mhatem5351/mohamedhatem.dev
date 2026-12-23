@@ -294,7 +294,7 @@ export const services: readonly Service[] = [
         q: l("Does WhatsApp charge for the chatbot's replies?", "هل يحاسبني واتساب على ردود الشات بوت؟"),
         a: l(
           "Yes, since 1 October 2026. Each business number gets 1,000 free replies a month, then Meta charges for every delivered reply, at a rate set by the customer's country: $0.0036 for Egypt and $0.0107 for Saudi Arabia when I checked on 23 December 2026. A chatbot on your own website has no such fee. The [cost guide](/guides/whatsapp-ai-chatbot-cost/) has the full table and a calculator.",
-          "نعم، منذ 1 أكتوبر 2026. لكل رقم أعمال 1,000 رد مجاني في الشهر، ثم تحتسب Meta رسمًا على كل رد يصل، بحسب دولة العميل: $0.0036 لمصر و$0.0107 للسعودية حين راجعت الأسعار في 23 ديسمبر 2026. ولا رسوم كهذه على شات بوت في موقعك. والجدول الكامل مع حاسبة في [دليل التكلفة](/guides/whatsapp-ai-chatbot-cost/).",
+          "نعم، منذ 1 أكتوبر 2026. لكل رقم أعمال 1,000 رد مجاني في الشهر، ثم تحتسب Meta رسمًا على كل رد يصل، بحسب دولة العميل: 0.0036 دولار لمصر و0.0107 دولار للسعودية حين راجعت الأسعار في 23 ديسمبر 2026. ولا رسوم كهذه على شات بوت في موقعك. والجدول الكامل مع حاسبة في [دليل التكلفة](/guides/whatsapp-ai-chatbot-cost/).",
         ),
       },
       {

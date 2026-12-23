@@ -2951,6 +2951,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "05-home-en.webp",
+        phone: "05-home-en-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("The shop", "المتجر"),

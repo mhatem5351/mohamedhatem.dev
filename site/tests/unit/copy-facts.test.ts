@@ -55,8 +55,13 @@ describe("facts the copy states about this repository", () => {
       const table = guide.body[loc].find((b) => b.type === "table")!;
       if (table.type !== "table") throw new Error("no table");
       const cells = new Set(table.rows.flat());
-      for (const price of guide.answer[loc].match(/\$0\.\d{4}/g) ?? []) expect(cells, price).toContain(price);
-      for (const g of guides) for (const price of JSON.stringify([g.answer[loc], g.body[loc], g.faqs.map((f) => f.a[loc])]).match(/\$0\.0\d{3}\b/g) ?? []) expect(cells, `${g.slug} ${price}`).toContain(price);
+      expect(guide.answer[loc].match(/0\.0\d{3}/g), loc).toHaveLength(3);
+      for (const g of [...guides, ...services])
+        for (const price of JSON.stringify([g.answer[loc], g.body[loc], g.faqs.map((f) => f.a[loc])]).match(/\b0\.0\d{3}\b/g) ?? []) expect(cells, `${g.slug} ${price}`).toContain(`$${price}`);
+      // In a right-to-left sentence "$0.0036" shows its sign on the wrong side: Arabic text says «دولار».
+      if (loc === "ar")
+        for (const g of [...guides, ...services])
+          for (const s of JSON.stringify([g.answer.ar, g.card.ar, g.body.ar, g.faqs.map((f) => f.a.ar)]).match(/"(?:[^"\\]|\\.)*"/g) ?? []) if (/[\u0600-\u06ff]/.test(s)) expect(s).not.toMatch(/\$\d/);
     }
   });
 
