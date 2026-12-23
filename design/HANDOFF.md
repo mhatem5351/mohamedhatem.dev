@@ -188,7 +188,7 @@ Order and bands (P = plain `bg`, B = `bg-subtle` band): Hero (P) · 01 What I bu
 | `home/Capabilities.astro` + `CapabilityCard.astro` | `.bento`, `.bento__feature`, `.cap`, `.feature-art` | `profile.skills` groups or i18n capability copy; feature art = `assets/diagrams/wakeb-multi-agent-chatbot-thumb.svg` | none |
 | `home/SelectedWork.astro` + `CaseCard.astro` | `.work-list`, `.work`, `.work--feature`, `.work__media/body/meta/title/summary/facts/foot/cta` | `profile.caseStudies` (feature = first), thumbs `assets/diagrams/*-thumb.svg` | none |
 | `home/ExperienceTrace.astro` + `TraceRow.astro` | `.trace`, `.trace__head`, `.axis`, `.trace__grid`, `details.span`, `.span__lane`, `.span__bar(--pt/--study/--live)`, `.span__dates(--before)`, `.span__detail`, `.trace__foot` | `profile.experience` + `profile.education` (study lanes), tiles `assets/logos/tiles/*-96.webp` | arrow keys + single-open (section 6.2) |
-| `home/OpenSource.astro` + `RepoCard.astro` | `.repos`, `.repo`, `.repo--small`, `.repos__more` | `profile.projects` (featured OSS, then client site), `i18n.projects` | none |
+| `home/OpenSource.astro` + `RepoCard.astro` | `.repos`, `.repo`, `.repo--small`, `.repos__more` | `profile.projects` (featured OSS), `i18n.projects` | none |
 | `home/AssistantSection.astro` + `ChatPreview.astro` | `.assist`, `.assist-flow`, `.chat-preview*` | `i18n.assistant`, `i18n.chat` (title, subtitle, greeting, placeholder, jdHint), `chat/suggestions.json` first 4 | preview + CTA carry `data-open-chat` |
 | `home/Showcase.astro` + `BrowserFrame.astro` + `PhoneFrame.astro` | `.show`, `.show__stats`, `.devices`, `.browser`, `.phone` | `profile.projects` (logic-controls) | none |
 | `home/SkillsMatrix.astro` | `.matrix-wrap` (position relative!), `table.matrix`, `.grp`, `.y`/`.n`, `.matrix-legend` | section 6.1 mapping | none |
@@ -434,7 +434,7 @@ MDP) · Open source. If `profile.skills[].usedIn` exists, derive from it; it mus
 | | Docker, CI/CD | | ● | ● | | | ● | |
 | | Workflow orchestration (Prefect) | | | | ● | | | |
 | Quality | LLM evaluation and monitoring | | ● | ● | | | | ● |
-| | Accessibility and testing (front end) | | | | | | ● | ● |
+| | Accessibility and testing (front end) | | | | | | ● | |
 | Data & ML | NLP (Arabic and English) | | ● | | | ● | | ● |
 | | Computer vision and audio ML | | | ● | | ● | | |
 | | ETL and SQL | | | | ● | ● | ● | |

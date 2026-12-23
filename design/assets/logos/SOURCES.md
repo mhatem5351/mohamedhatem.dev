@@ -35,7 +35,7 @@ Built by `brand-logos.mjs` on a white tile in the design's tile shape (22 % radi
 | `wakeb` | The W symbol of Wakeb's full-colour logo (the Arabic and Latin wordmark groups removed; path data untouched). Wakeb's own favicon is this mark alone. | The Wakeb SVG above |
 | `empoweromics` | The house symbol | [homelogo.png](https://empoweromics.com/go/assets/homelogo.png) |
 | `tabaqat` | Tabaqat's app icon (its map mark) | [apple-touch-icon.png](https://tabaqat.net/static/apple-touch-icon.png) |
-| `logic-controls` | The Logic Controls mark (the client's own artwork, light-background version) | `src/assets/brand/mark.svg` in [logic-controls-website](https://github.com/mhatem5351/logic-controls-website), the site of [logic-controls.com](https://logic-controls.com) |
+| `logic-controls` | The Logic Controls mark (the client's own artwork, light-background version) | `src/assets/brand/mark.svg` in the private repository of [logic-controls.com](https://logic-controls.com) |
 | `almajed` | The crown-and-M symbol of Al Majed Oud's official bilingual logo (the Arabic and Latin wordmarks cropped away; pixels untouched); the brand's own favicon is this symbol alone. Used beside the Al Majed Oud case study (contract work, no role). Retrieved 2026-10-28 | `brand/src/almajed.png` (1682 x 491, transparent), the header logo of [sa.almajed4oud.com](https://sa.almajed4oud.com/en) ([source PNG](https://cdn.salla.sa/OqeQlR/nXCR6C2cOFuSv1iTLqtEoGAdovWmzeLmjn14NvN5.png)); `brand/src/almajed-symbol.png` is its right-hand symbol (272 x 439). Favicon for comparison: [l75ymBzg….png](https://cdn.salla.sa/OqeQlR/l75ymBzg4BXyKBVhzDYuTpOs16I9xDSWKvZIjG4A.png) |
 
 The other tiles (Globant, ArabsStock, MDP, AestheticsPro, the universities, AWS) are the official LinkedIn logos

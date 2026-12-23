@@ -22,6 +22,8 @@ const m = messages(locale);
 const groups = nodesByKind(cs);
 const edges = edgesOf(cs, locale);
 const capId = `${anchor ?? "cv"}-cap`;
+/** Work whose details were approved for publication has no other public description to point to (as in FigurePanel). */
+const note = cs.source.includes("mohamed") ? m.work.architectureNoteApproved : m.work.architectureNote;
 const viewLabel = cs.depth === "brief" ? m.work.page.capabilityView : m.work.page.componentView;
 const accentClass = (a: string) => (a === "neutral" ? undefined : `accent-${a}`);
 ---
@@ -82,7 +84,7 @@ const accentClass = (a: string) => (a === "neutral" ? undefined : `accent-${a}`)
     <p class="fig__caption-text" id={capId}>
       <b>{format(m.work.page.figure, { n })}</b>
       {" "}<BidiText text={tr(cs.architecture.caption, locale)} locale={locale} />
-      <span class="fig__note">{m.work.architectureNote}</span>
+      <span class="fig__note">{note}</span>
     </p>
   </figcaption>
 </figure>

@@ -132,7 +132,7 @@ Every fact-bearing item has `source: [primary, ...others]`:
 | `cv` | `_inputs/cv.pdf` (October 2026) |
 | `linkedin` | `_inputs/linkedin-experience.snapshot.yml` and the LinkedIn About / extras quoted in `_inputs/SOURCES.md` |
 | `github` | `_inputs/github-readme-text.md`, `_inputs/github-public-repos.md` and the public repos' READMEs |
-| `logic-controls` | The Logic Controls facts in `_inputs/SOURCES.md` and the logic-controls-website README |
+| `logic-controls` | The Logic Controls facts in `_inputs/SOURCES.md`, the live site and its repository's README (private since 2026-12-23: never link to it or call it public) |
 | `mohamed` | Confirmed by Mohamed directly (answers relayed on 2026-10-09; see "Decisions from Mohamed") |
 
 Contact details and the binding decisions (title, "7 years", no Logic Controls founder) come from

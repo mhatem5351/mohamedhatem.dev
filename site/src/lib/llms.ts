@@ -77,7 +77,7 @@ function work(full: boolean): string[] {
 function openSource(full: boolean): string[] {
   const out = ["## Open source", ""];
   for (const p of profile.projects.filter((x) => full || x.featured)) {
-    out.push(`- [${p.name}](${p.repo}): ${p.description.en}${p.live ? ` Live: ${byLocale(p.live as string | Record<"en" | "ar", string>, "en")}` : ""}`);
+    out.push(`- [${p.name}](${p.repo}): ${p.description.en}`);
     if (full) for (const h of p.highlights) out.push(`  - ${h.text.en}`);
   }
   out.push("");

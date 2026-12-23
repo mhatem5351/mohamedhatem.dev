@@ -112,7 +112,7 @@ describe("link allow-list", () => {
       "https://www.globant.com/",
       "https://logic-controls.com/",
       "https://www.linkedin.com/in/mohamed-hatem-6a5790173",
-      // His own repositories, written or not, and their files: anything under github.com/mhatem5351/.
+      // His own public repositories, written or not, and their files: anything else under github.com/mhatem5351/.
       "https://github.com/mhatem5351",
       "https://github.com/mhatem5351/staged-llm-evaluator",
       "https://github.com/mhatem5351/rag-answering-service/tree/main/src",
@@ -145,6 +145,10 @@ describe("link allow-list", () => {
       "https://github.com/mhatem5351/x/%2e%2e/%2e%2e/evil",
       "https://github.com/mhatem5351/x/..%2f..%2fevil",
       "https://github.com/someone-else/mhatem5351/repo",
+      // the private repository of a client's site (its name is the case study's, so the model could guess it)
+      "https://github.com/mhatem5351/logic-controls-website",
+      "https://github.com/mhatem5351/Logic-Controls-Website/",
+      "https://github.com/mhatem5351/logic-controls-website/tree/main/src",
       // same host, other scheme or credentials
       "http://www.globant.com/",
       "https://evil@github.com/mhatem5351",

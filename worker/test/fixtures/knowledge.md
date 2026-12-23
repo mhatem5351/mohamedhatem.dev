@@ -104,8 +104,8 @@ shipped is bilingual (Arabic and English). He is passionate about bilingual Arab
 - logic-controls.com: a multilingual industrial-automation company website in 4 languages (English, Arabic RTL,
   Chinese, Turkish) built with Astro, TypeScript and Tailwind CSS on Cloudflare Workers; interactive HMI demo; motion
   design with reduced-motion support; WCAG 2.2 AA (axe-clean); Lighthouse 98–100 mobile and 100 desktop; about 950 unit
-  and 900 end-to-end tests; contact form with spam protection and email delivery. Code:
-  https://github.com/mhatem5351/logic-controls-website
+  and 900 end-to-end tests; contact form with spam protection and email delivery. The code is
+  private: it belongs to a client's site.
 
 ## This website
 - mohamedhatem.dev is built with Astro and runs on Cloudflare Workers. This assistant uses Google Gemini, grounded in
