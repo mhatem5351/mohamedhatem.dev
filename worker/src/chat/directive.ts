@@ -85,7 +85,7 @@ export class DirectiveExtractor {
       if (!d) continue;
       const contact = d.contact === true ? "general" : d.contact;
       if (contact) {
-        const ev = validateToolCall("show_contact_card", { reason: contact });
+        const ev = validateToolCall("show_contact_card", { reason: contact, brief: d.brief });
         if (ev) out.set(ev.name, ev);
       }
       if (d.section) {
@@ -109,6 +109,8 @@ function partialSuffix(text: string, tag: string): number {
 
 interface Directive {
   contact?: unknown;
+  /** Project requests: what the visitor has said so far ({@link ChatBrief}). */
+  brief?: unknown;
   section?: unknown;
   followups?: unknown;
 }

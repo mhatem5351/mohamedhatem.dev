@@ -21,7 +21,7 @@ import { buildFingerprints, OutputGuard } from "./guard";
 import { answerableFollowup, keepsClientsApart } from "./intent";
 import { buildLinkCheck, buildPhoneFormats, LinkFilter, PhoneFilter } from "./links";
 import { CLIENTS_HINT, COMPACT_RULES, GOV_ASSISTANT_HINT, JD_RULES, PHONE_LINE, REMINDERS, SECURITY_RULES, UI_DIRECTIVE, type GeminiContent } from "./prompt";
-import type { DoneEvent, ErrorCode, ErrorEvent, Lang, ToolEvent, ToolName } from "./protocol";
+import type { ChatBrief, DoneEvent, ErrorCode, ErrorEvent, Lang, ToolEvent, ToolName } from "./protocol";
 import { TableFilter } from "./tables";
 
 /**
@@ -420,7 +420,13 @@ export async function streamAnswer(
     await release();
     const canaryFree = (q: string) => new OutputGuard(CANARIES, new Map()).push(q).ok;
     for (const ev of directive.events()) {
-      if (ev.name === "show_contact_card" && !deps.contactAllowed) continue;
+      if (ev.name === "show_contact_card") {
+        if (!deps.contactAllowed) continue;
+        // The project summary is visible text as well: same checks as the chips, field by field.
+        const kept = Object.entries(ev.args.brief ?? {}).filter(([, text]) => canaryFree(text) && !names.mentions(text));
+        tool({ name: ev.name, args: { reason: ev.args.reason, ...(kept.length ? { brief: Object.fromEntries(kept) as ChatBrief } : {}) } });
+        continue;
+      }
       if (ev.name === "suggest_followups") {
         const questions = ev.args.questions.filter((q) => canaryFree(q) && !names.mentions(q) && answerableFollowup(q) && keepsClientsApart(visible, q));
         if (questions.length) tool({ name: "suggest_followups", args: { questions } });

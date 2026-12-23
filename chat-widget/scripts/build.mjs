@@ -25,7 +25,9 @@ const outdir = join(widget, "dist");
 // launcher; README "Size"), and the mobile round raised it once, by about 1 KB, for the phone-native sheet: CHAT-01
 // (fit above the on-screen keyboard), CHAT-03 (Back closes the sheet), CHAT-07 (focus returns to the opener), CHAT-08
 // (44 px targets), CHAT-09 (grab bar, swipe to close), plus the hover guards and New chat's Undo.
-const BUDGET = { loader: 3 * 1024, total: 19.5 * 1024 };
+// The total went from 19.5 to 21 KB for the project summary (src/brief.ts, about 1.2 KB, fetched only when an answer has
+// one) and its hooks in the panel: a client's request in the chat now ends in a message they can edit and send.
+const BUDGET = { loader: 3 * 1024, total: 21 * 1024 };
 
 execFileSync(process.execPath, [join(repo, "worker/scripts/gen-content.mjs"), "--quiet"], { stdio: "inherit" });
 rmSync(outdir, { recursive: true, force: true });

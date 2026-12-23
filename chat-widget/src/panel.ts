@@ -3,7 +3,7 @@
  * the streaming request, Turnstile, persistence and every tool UI. Protocol: worker/src/chat/protocol.ts.
  */
 import { CHAT_LIMITS, SECTION_IDS } from "../../worker/src/chat/protocol";
-import type { ChatMessage, DoneEvent, MetaEvent, SectionId, TokenEvent, ToolEvent } from "../../worker/src/chat/protocol";
+import type { ChatBrief, ChatMessage, DoneEvent, MetaEvent, SectionId, TokenEvent, ToolEvent } from "../../worker/src/chat/protocol";
 import { streamChat, type Outcome } from "./api";
 import { h, icon, type IconName } from "./dom";
 import { SUGGESTIONS } from "./generated/suggestions";
@@ -11,7 +11,7 @@ import { CONTACT_ON_ERROR, FINAL_ERRORS, SECTION_LABELS, STRINGS, errorKey, fill
 import { detectLang } from "./lang";
 import { renderMarkdown } from "./markdown";
 import { PANEL_CSS } from "./panel-css";
-import { getSessionExp, loadEntries, saveEntries, setOpenFlag, setSessionExp, type Entry } from "./store";
+import { getSessionExp, loadEntries, saveEntries, setOpenFlag, setPrefill, setSessionExp, type Entry } from "./store";
 import { contactCard, jumpLink } from "./tools";
 import { createVerifier } from "./turnstile";
 import type { ContactConfig, OpenOptions, PanelApi, PanelContext } from "./types";
@@ -163,7 +163,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
     for (const tool of e.tools ?? []) {
       if (seen.has(tool.name)) continue;
       seen.add(tool.name);
-      if (tool.name === "show_contact_card") nodes.push(contactCard(contact, t, announce));
+      if (tool.name === "show_contact_card") nodes.push(tool.args?.brief ? project(e, tool.args.brief) : contactCard(contact, t, announce));
       if (tool.name === "open_section") {
         const id = tool.args?.id as SectionId;
         if (!SECTION_IDS.includes(id)) continue;
@@ -172,6 +172,30 @@ export function createPanel(ctx: PanelContext): PanelApi {
       }
     }
     return nodes.length ? h("div", { class: "tl" }, ...nodes) : null;
+  }
+
+  /**
+   * The visitor's project as an editable message (brief.ts); if its code can't load, the plain contact card. Once
+   * loaded, a redraw fills the slot before the browser paints.
+   */
+  function project(e: Entry, brief: ChatBrief): HTMLElement {
+    const slot = h("div");
+    const edit = (text: string) => {
+      e.draft = text;
+      save();
+    };
+    const toForm = (message: string, home: boolean) =>
+      home ? dispatchEvent(new CustomEvent("mh:prefill", { detail: { topic: "project", message } })) : setPrefill(key, message);
+    void import("./brief")
+      .then((m) => m.briefCard(brief, lang, contact.whatsapp, e.draft, edit, toForm))
+      .catch(() => contactCard(contact, t, announce))
+      .then((card) => {
+        const el = slot.closest<HTMLElement>(".msg");
+        const stick = nearBottom();
+        slot.replaceWith(card);
+        if (stick && el) e === entries.at(-1) ? follow(el) : toBottom();
+      });
+    return slot;
   }
 
   function errorEl(e: Entry): HTMLElement {
@@ -419,6 +443,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
     if (!navigator.onLine) return void (offline.hidden = false);
     // Longer than the limit: send the first part and say so under the message (the composer warned before).
     if (!retry) entries.push({ role: "user", content: text.slice(0, LIMIT), ...(text.length > LIMIT ? { kept: LIMIT } : {}) });
+    if (entries.length === 1 && !retry) document.dispatchEvent(new CustomEvent("mh:chat-first"));
     const entry: Entry = { role: "assistant", content: "", status: "streaming" };
     entries.push(entry);
     save();
@@ -542,7 +567,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
     if (pinned) toBottom();
   }
 
-  function setOpen(on: boolean): void {
+  function setOpen(on: boolean, quiet = false): void {
     isOpen = on;
     panel.toggleAttribute("data-open", on);
     bubble.setAttribute("aria-expanded", String(on));
@@ -565,7 +590,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
     vv?.[m]("resize", fit);
     vv?.[m]("scroll", fit);
     fit();
-    document.dispatchEvent(new CustomEvent("mh:chat-state", { detail: { open: on } }));
+    document.dispatchEvent(new CustomEvent("mh:chat-state", { detail: { open: on, quiet } }));
   }
 
   function open(o?: OpenOptions, quiet?: boolean, by?: Element | null): void {
@@ -574,7 +599,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
       opener = by;
       panel.style.cssText = "";
       measure();
-      setOpen(true);
+      setOpen(true, quiet);
       toBottom();
       if (!quiet) {
         // Phones: no keyboard until the visitor taps the composer, so the welcome, the suggestions and the answer

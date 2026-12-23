@@ -10,7 +10,8 @@
  *
  * Other page elements can open the chat with `window.MHChat.open({ question })`, `openChat({ question })` or
  * `document.dispatchEvent(new CustomEvent("mh:open-chat", { detail: { question } }))`. The panel announces open and
- * close with a `mh:chat-state` event on document (`detail: { open: boolean }`). Focus returns to whatever had it when
+ * close with a `mh:chat-state` event on document (`detail: { open: boolean, quiet: boolean }`; quiet: reopened after a
+ * page change) and a conversation's first message with `mh:chat-first`. Focus returns to whatever had it when
  * the chat was opened (falling back to the bubble).
  */
 import type { ChatLauncher, ChatWidgetConfig, OpenOptions, PanelApi } from "./types";
@@ -22,7 +23,7 @@ export type { ChatLauncher, ChatWidgetConfig, ContactConfig, OpenOptions, Sectio
  * inherit into the shadow root, so light/dark and the Arabic font switch with the page.
  */
 const VARS =
-  ":host{all:initial;--bg:var(--color-surface,#fefdfc);--bg2:var(--color-surface-2,#f1efea);--ink:var(--color-ink,#131d36);--ink2:var(--color-ink-2,#323d55);--mut:var(--color-muted,#5b6375);--line:var(--color-line,#e2dfda);--line2:var(--color-line-strong,#cfccc5);--lin:var(--color-line-input,#7b808d);--acc:var(--color-accent,#2b51aa);--accs:var(--color-accent-solid,#2348a1);--acch:var(--color-accent-solid-hover,#1a3788);--onacc:var(--color-on-accent,#fff);--tint:var(--color-accent-tint,#e7f0fe);--tintl:var(--color-accent-tint-line,#bcd3fe);--inv:var(--color-surface-inverse,#131d36);--oninv:var(--color-on-inverse,#f7f6f3);--focus:var(--color-focus,#2b51aa);--dtint:var(--color-danger-tint,#ffeae4);--warnt:var(--color-saffron-tint,#faeddb);--glow:var(--color-glow-1,rgb(62 109 200/.1));--teal:var(--color-teal-fill,#038586);--saf:var(--color-saffron-fill,#b47d19);--cor:var(--color-coral-fill,#b84d30);--sh:var(--shadow-xl,0 32px 72px -18px rgb(19 29 54/.24),0 12px 24px -12px rgb(19 29 54/.1));--ease:var(--ease-out,cubic-bezier(.16,1,.3,1));--font:var(--font-sans,Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);--fontd:var(--font-display,var(--font));--fontar:var(--font-arabic,'IBM Plex Sans Arabic',Tahoma,sans-serif);--mono:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);--z:var(--z-widget,80)}";
+  ":host{all:initial;--bg:var(--color-surface,#fefdfc);--bg2:var(--color-surface-2,#f1efea);--ink:var(--color-ink,#131d36);--ink2:var(--color-ink-2,#323d55);--mut:var(--color-muted,#485164);--line:var(--color-line,#d6d2ca);--line2:var(--color-line-strong,#bdb8ae);--lin:var(--color-line-input,#6e7482);--acc:var(--color-accent,#2b51aa);--accs:var(--color-accent-solid,#2348a1);--acch:var(--color-accent-solid-hover,#1a3788);--onacc:var(--color-on-accent,#fff);--tint:var(--color-accent-tint,#e7f0fe);--tintl:var(--color-accent-tint-line,#bcd3fe);--inv:var(--color-surface-inverse,#131d36);--oninv:var(--color-on-inverse,#f7f6f3);--focus:var(--color-focus,#2b51aa);--dtint:var(--color-danger-tint,#ffeae4);--warnt:var(--color-saffron-tint,#faeddb);--glow:var(--color-glow-1,rgb(62 109 200/.1));--teal:var(--color-teal-fill,#038586);--saf:var(--color-saffron-fill,#b47d19);--cor:var(--color-coral-fill,#b84d30);--sh:var(--shadow-xl,0 32px 72px -18px rgb(19 29 54/.24),0 12px 24px -12px rgb(19 29 54/.1));--ease:var(--ease-out,cubic-bezier(.16,1,.3,1));--font:var(--font-sans,Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);--fontd:var(--font-display,var(--font));--fontar:var(--font-arabic,'IBM Plex Sans Arabic',Tahoma,sans-serif);--mono:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);--z:var(--z-widget,80)}";
 
 /**
  * The bubble is lapis ink in both themes (the glyph's colours are the dark theme's category fills, tuned for it), with a

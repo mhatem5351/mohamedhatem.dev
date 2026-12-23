@@ -9,7 +9,7 @@ import { sendDeflection, streamAnswer, type AnswerDeps, type Sink } from "./answ
 import { asksAboutUnnamedClient, confidentialFor } from "./confidential";
 import { CooldownStore } from "./cooldown";
 import { usesCompactPrompt } from "./gemini";
-import { asksAboutClients, asksAboutFit, asksAboutGovAssistant, asksAboutProject, mentionsGovAssistant, MENTIONS_GADD, wantsContact } from "./intent";
+import { asksAboutClients, asksAboutFit, asksAboutGovAssistant, asksAboutProject, continuesProject, mentionsGovAssistant, MENTIONS_GADD, wantsContact } from "./intent";
 import { hasUnknownName, maskNames, namesUnknownOrganisation } from "./names";
 import { detectLang, parseChatRequest, scriptLang } from "./parse";
 import { systemInstruction, toContents } from "./prompt";
@@ -111,7 +111,7 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
   const previousQuestion = messages.length >= 3 && messages.at(-3)!.role === "user" ? messages.at(-3)!.content : "";
   const deflect = !jd && asksAboutUnnamedClient(latest, previousAnswer ?? "", previousQuestion);
   // "A chatbot for our customers" is about the visitor's customers, not about his clients; naming GADD always is.
-  const project = asksAboutProject(latest);
+  const project = !jd && (asksAboutProject(latest) || continuesProject(messages));
   const aboutClients = asksAboutClients(latest);
   const turn = {
     reply,
@@ -194,7 +194,7 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
     // An X-Model-Chain run (local evaluation) counts its Gemini calls: never retry.
     noRetry: override.length > 0,
     lang: fixedLang,
-    contactAllowed: wantsContact(latest),
+    contactAllowed: project || wantsContact(latest),
     jd,
     apart,
     buffer,

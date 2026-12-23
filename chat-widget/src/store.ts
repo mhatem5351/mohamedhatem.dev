@@ -8,6 +8,8 @@ export interface Entry {
   status?: "streaming" | "done" | "stopped" | "error";
   /** The model hit its output cap (done.finish "length"): the answer may be incomplete. */
   cut?: boolean;
+  /** The project summary (brief.ts) as the visitor left it, once edited. */
+  draft?: string;
   /** Visitor message longer than the limit: how many characters of it were sent and read (shown under it). */
   kept?: number;
   /** `until`: epoch ms when a rate limit lifts (drives the Retry countdown). */
@@ -56,6 +58,9 @@ export function saveEntries(key: string, entries: Entry[]): void {
 export const getSessionExp = (key: string): number => Number(get(`${key}:sx`)) || 0;
 
 export const setSessionExp = (key: string, exp: number | null): void => set(`${key}:sx`, exp ? String(exp) : null);
+
+/** `${key}:prefill`: a project summary on its way to the contact form of the home page (site/src/scripts/chat.ts). */
+export const setPrefill = (key: string, message: string): void => set(`${key}:prefill`, message);
 
 /** `${key}:open`: the panel is open, so the next page of this tab reopens it (read by the loader, index.ts). */
 export const setOpenFlag = (key: string, open: boolean): void => set(`${key}:open`, open ? "1" : null);

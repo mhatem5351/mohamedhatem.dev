@@ -104,6 +104,23 @@ export function asksAboutProject(text: string): boolean {
   return !PERSON_AR.test(ar) && (WANTS_AR.test(ar) || BUILD_AR.test(ar));
 }
 
+const QUESTION_MARK = /[?؟]/;
+/** A short thank-you or goodbye. */
+const CLOSING = /^\W*(?:no,?\s+)?(?:thanks?|thank you|thx|ok(?:ay)?|great|perfect|bye)\b|^\s*(?:لا[،,]?\s+)?(?:شكر|مشكور|تمام|حسن|مع السلامة)/i;
+
+/**
+ * The visitor answers the assistant's own question about their project ("Patients, in Arabic. The answers are in a
+ * PDF."): still the same request, so the project rules, the contact card and the summary go on. Looks at the last
+ * three visitor messages; a new question or a thank-you is read on its own.
+ */
+export function continuesProject(messages: readonly { role: string; content: string }[]): boolean {
+  const latest = messages.at(-1)?.content ?? "";
+  const before = messages.at(-2);
+  if (before?.role !== "assistant" || !QUESTION_MARK.test(before.content)) return false;
+  if (QUESTION_MARK.test(latest) || (latest.length < 40 && CLOSING.test(latest)) || asksAboutFit(latest)) return false;
+  return messages.filter((m) => m.role === "user").slice(-4, -1).some((m) => asksAboutProject(m.content));
+}
+
 /** True when the visitor wants to reach or hire him, has a project, or is assessing him for a role (the card helps then). */
 export function wantsContact(text: string): boolean {
   return CONTACT_EN.test(text) || CONTACT_AR.test(text) || asksAboutFit(text) || asksAboutProject(text);
