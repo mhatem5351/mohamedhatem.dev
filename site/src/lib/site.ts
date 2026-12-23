@@ -18,6 +18,9 @@ export const SITE_URL = profile.site.url;
 export const TURNSTILE_SITE_KEY: string =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? "1x00000000000000000000BB" : "0x4AAAAAAFSgKXNi27pxPG5n");
 
+/** Cloudflare Web Analytics token (public by design too); why it is a constant: ./analytics.ts. */
+export { ANALYTICS_TOKEN } from "./analytics";
+
 /**
  * A value that may differ per language: a link (round 7, SEO-04: logic-controls.com's /en/ and /ar/ home pages) or a
  * stack tag (R7-30: "LLM evaluation" / «تقييم النماذج اللغوية»), given as one string for both or one per locale.

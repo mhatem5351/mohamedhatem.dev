@@ -29,6 +29,16 @@ export async function loadContent() {
   }
 }
 
+/** The site's analytics token and its checks (src/lib/analytics.ts). */
+export async function loadAnalytics() {
+  const unregister = register();
+  try {
+    return await import(new URL("../../src/lib/analytics.ts", import.meta.url).href);
+  } finally {
+    await unregister();
+  }
+}
+
 /** "2023-04" → 2023. */
 export const yearOf = (iso) => Number(String(iso).slice(0, 4));
 

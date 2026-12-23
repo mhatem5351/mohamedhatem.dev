@@ -4,6 +4,7 @@
  *
  *   node scripts/check-dist.mjs                 checks ../dist
  *   node scripts/check-dist.mjs --dist <dir>    checks another build (e.g. a scratch build)
+ *   node scripts/check-dist.mjs --deploy        before a deploy (npm run deploy:worker): no build made for local tests
  *
  * Fails (exit 1) on:
  *   secrets          key patterns (AIza…, sk-…, ghp_…, github_pat_…), the names TURNSTILE_SECRET / SESSION_SECRET /
@@ -35,18 +36,24 @@
  *                    wherever #website is referenced; Articles with full ISO datePublished / dateModified and their
  *                    card in 16:9, 4:3 and 1:1 (files present);
  *                    codeRepository only on SoftwareSourceCode; og:image:alt describes each page's own card
- * Warnings (no failure): long titles/descriptions, pages not in the expected list.
+ *   page list        every page of content/routes.ts is built, and every built page is in the list
+ *   analytics        every page carries one Web Analytics tag, with this site's token exactly (src/lib/analytics.ts), and
+ *                    no other site's token is in the shell or ../.env; MH_DISABLE_ANALYTICS=1 allows a build without it
+ *   --deploy         also: MH_DISABLE_ANALYTICS is ignored, and no Turnstile test key is in the build
+ * Warnings (no failure): long titles/descriptions.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cspHash, elements, fileForPath, pageText, parsePolicy, tags, walk, withoutCode } from "./lib/html.mjs";
+import { loadAnalytics } from "./lib/content.mjs";
 import { allPages } from "./lib/pages.mjs";
 import { pdfPagesText } from "./lib/pdf-text.mjs";
 import { rtlRunsText } from "./lib/pdf-rtl-text.mjs";
 import { loadConfidential } from "../../worker/src/chat/confidential-node.mjs";
 
 const args = process.argv.slice(2);
+const DEPLOY = args.includes("--deploy");
 const DIST = resolve(args.includes("--dist") ? args[args.indexOf("--dist") + 1] : fileURLToPath(new URL("../../dist", import.meta.url)));
 const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
 const SITE = "https://mohamedhatem.dev";
@@ -304,7 +311,7 @@ for (const f of htmlFiles) {
   const path = pagePath(f);
   const ar = path.startsWith("/ar/");
   const is404 = /(^|\/)404(\.html|\/index\.html)$/.test(f);
-  if (!is404 && !expected.has(path)) warn(f, "page is not in the expected page list (scripts/lib/pages.mjs)");
+  if (!is404 && !expected.has(path)) fail(f, "page is not in the page list (content/routes.ts)");
 
   // <html lang dir>
   const htmlTag = tags(html, "html")[0];
@@ -509,14 +516,25 @@ for (const { f, ar, manifest, title } of appLinks) {
 }
 
 /* ------------------------------------------------------------------ analytics beacon */
-// When the repo's .env configures Cloudflare Web Analytics, every page must carry the (cookieless) beacon with it.
-const analyticsConfigured =
-  !!process.env.CF_WEB_ANALYTICS_TOKEN ||
-  (existsSync(ENV_FILE) && /^\s*CF_WEB_ANALYTICS_TOKEN\s*=\s*["']?[a-f0-9]{32}/im.test(readFileSync(ENV_FILE, "utf8")));
-if (analyticsConfigured && process.env.MH_DISABLE_ANALYTICS !== "1")
-  for (const f of htmlFiles)
-    if (!/<script defer src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js" data-cf-beacon="\{&quot;token&quot;:&quot;[a-f0-9]{32}&quot;\}"><\/script>/.test(read(f)))
-      fail(f, "Cloudflare Web Analytics beacon missing (CF_WEB_ANALYTICS_TOKEN is set)");
+// Every page carries this site's own (cookieless) tag, compared with the exact token: any 32-hex value used to pass, and
+// another site's went live. MH_DISABLE_ANALYTICS=1 allows a build without it, except for a deploy (--deploy).
+const analytics = await loadAnalytics();
+const badEnv = analytics.analyticsProblem(process.env, existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") : "");
+if (badEnv) fail("analytics", badEnv);
+const analyticsOff = process.env.MH_DISABLE_ANALYTICS === "1" && !DEPLOY;
+const BEACON = {
+  foreign: "Cloudflare Web Analytics tag has another site's token",
+  several: "more than one Cloudflare Web Analytics tag",
+  missing: "Cloudflare Web Analytics tag missing",
+};
+for (const f of htmlFiles) {
+  const state = analytics.beaconOf(read(f));
+  if (state !== "ok" && !(state === "missing" && analyticsOff)) fail(f, BEACON[state]);
+}
+// A local build may carry Turnstile's test key (README "Quick start"); on the live site it would switch the check off.
+if (DEPLOY)
+  for (const f of files.filter((x) => /\.(html|js)$/.test(x)))
+    if (/\b[123]x0{20}[0-9A-F]{2}\b/i.test(read(f))) fail(f, "Turnstile test key in a build about to be deployed (rebuild without PUBLIC_TURNSTILE_SITE_KEY)");
 
 /* ------------------------------------------------------------------ report */
 for (const w of warnings) console.warn(`  warn  ${w}`);
