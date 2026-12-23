@@ -698,7 +698,7 @@ in a "now" dot that pings while the trace is on screen (pause button at the end 
 
 ### 12.13 Repo cards (`.repo`)
 Icon tile + "mhatem5351 /" (mono) + repo name (Space Grotesk 600) + external arrow; description; chips. Category bar on
-top. Three primary + three small; footnote about coursework repos; "All repositories" button.
+top. Three primary + two small; footnote about coursework repos; "All repositories" button.
 
 ### 12.14 Device frames (logic-controls.com)
 Figure 1 of the logic-controls.com case study (no longer a home section): a browser frame with URL pill (the page's
