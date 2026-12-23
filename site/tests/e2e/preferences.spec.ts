@@ -90,7 +90,7 @@ test.describe("theme", () => {
     // Persists across pages and languages too, with each page's own chrome colour (the CV's band).
     await page.goto("/ar/cv/");
     await expect(html).toHaveAttribute("data-theme", "light");
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#F2F0EC");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#EFEBE4");
   });
 
   test("a visitor who chose light gets light before first paint (boot script, metas)", async ({ page }) => {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "@content/profile.ts";
 import { readdirSync } from "node:fs";
-import { askQuestion, datedByRole, decisionOf, edgesOf, eyebrowParts, nodesByKind, periodInfo, screenGroups, sharesRolePeriod, sourcesText, stackGroups, tocOf } from "~/lib/case";
+import { architectureText, askQuestion, caseLogo, datedByRole, decisionOf, edgesOf, eyebrowParts, nodesByKind, periodInfo, screenGroups, sharesRolePeriod, sourcesText, stackGroups, tocOf } from "~/lib/case";
+import { CASE_DIAGRAMS, diagram } from "~/lib/diagrams";
 
 describe("case-study helpers", () => {
   for (const cs of profile.caseStudies) {
@@ -18,6 +19,34 @@ describe("case-study helpers", () => {
       expect(stackGroups(cs).flatMap((g) => g.items).sort()).toEqual([...cs.stack].sort());
     });
   }
+
+  it("shows each case study's own organisation in its logo tile, never another client's", () => {
+    // Only the site built for Logic Controls may carry its mark (it was the helper's fallback once, and a new case study
+    // without a tile silently showed it).
+    for (const cs of profile.caseStudies) {
+      const logo = caseLogo(cs);
+      expect(logo.monogram, cs.slug).toBeTruthy();
+      if (cs.slug === "logic-controls-website") expect(logo.file).toBe("logic-controls");
+      else expect(logo.file, cs.slug).not.toBe("logic-controls");
+      if (cs.client?.tile) expect(logo, cs.slug).toEqual(cs.client.tile);
+    }
+    expect(caseLogo(profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!).file).toMatch(/almajed/);
+  });
+
+  it("gives a length only to finished work (a count for work still going on would go stale)", () => {
+    for (const cs of profile.caseStudies)
+      if (cs.period.end === null) for (const locale of ["en", "ar"] as const) expect(periodInfo(cs, locale).small, cs.slug).toBeUndefined();
+  });
+
+  it("does not print the architecture sentence twice when figure 1 already carries it", () => {
+    for (const cs of profile.caseStudies)
+      for (const locale of ["en", "ar"] as const) {
+        const text = architectureText(cs, locale);
+        const main = CASE_DIAGRAMS[cs.slug]?.[0];
+        if (text) expect(text).not.toBe(diagram(main!).caption[locale]);
+        else if (main) expect(diagram(main).caption[locale].trim()).toBe(cs.architecture.caption[locale].trim());
+      }
+  });
 
   it("lists every full case study's sections in the TOC, with unique anchors", () => {
     for (const cs of profile.caseStudies.filter((c) => c.depth === "full")) {
@@ -47,11 +76,12 @@ describe("case-study helpers", () => {
     expect(datedByRole(profile.caseStudies.find((c) => c.slug === "logic-controls-website")!)).toBe(false);
   });
 
-  it("lists the screens section in the TOC only where a case study has screens, after the approach", () => {
+  it("lists the approach among the technical sections only where a delivery ledger tells the story instead", () => {
     for (const cs of profile.caseStudies.filter((c) => c.depth === "full")) {
       const ids = tocOf(cs, "en").map((t) => t.id);
-      expect(ids.includes("screens"), cs.slug).toBe(!!cs.screens?.length);
-      if (cs.screens?.length) expect(ids.indexOf("screens")).toBe(ids.indexOf("approach") + 1);
+      expect(ids.includes("approach"), cs.slug).toBe(!!cs.delivery);
+      expect(ids[0]).toBe("problem");
+      expect(ids.at(-1)).toBe("sources");
     }
   });
 });
@@ -59,9 +89,16 @@ describe("case-study helpers", () => {
 describe("screens gallery", () => {
   const sta = profile.caseStudies.find((c) => c.slug === "sta-tourism-assistants")!;
 
-  it("has screens only where publishing them was approved (the named STA and Al Majed Oud case studies), each file present", () => {
-    const WITH_SCREENS = ["sta-tourism-assistants", "almajed-sales-assistant"];
-    for (const cs of profile.caseStudies) expect(!!cs.screens?.length, cs.slug).toBe(WITH_SCREENS.includes(cs.slug));
+  it("has screens only where they may be shown, each file present", () => {
+    // Approved captures (the named STA and Al Majed Oud case studies), or public pages of a site anyone can open.
+    const APPROVED = ["sta-tourism-assistants", "almajed-sales-assistant"];
+    const PUBLIC_SITES = ["bloom-store", "logic-controls-website"];
+    for (const slug of APPROVED) expect(profile.caseStudies.find((c) => c.slug === slug)?.screens?.length, slug).toBeGreaterThan(0);
+    for (const cs of profile.caseStudies.filter((c) => c.screens?.length)) {
+      expect([...APPROVED, ...PUBLIC_SITES], cs.slug).toContain(cs.slug);
+      const present = readdirSync(new URL(`../../src/assets/screens/${cs.slug}/`, import.meta.url));
+      for (const s of cs.screens!) expect(present, s.file).toContain(s.file);
+    }
     // Al Majed Oud: demo-data chat screens, each captioned as such (the sign-in screen has no data), files present.
     const almajed = profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!;
     const almajedFiles = readdirSync(new URL("../../src/assets/screens/almajed-sales-assistant/", import.meta.url));

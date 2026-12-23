@@ -1,0 +1,17 @@
+---
+/** One person, the whole job: the seven stages of a project on one gold wire. */
+import Thread from "~/components/ui/Thread.astro";
+import { messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+---
+<section class="section" id="delivery" aria-labelledby="delivery-title">
+  <div class="container">
+    <div class="head"><h2 id="delivery-title">{m.home.thread.title}</h2></div>
+    <Thread locale={locale} line />
+  </div>
+</section>

@@ -1,15 +1,13 @@
 /**
  * Typographic treatment of the hero copy (HANDOFF.md 6.3), as escaped HTML:
- *   H1:   the emphasis word ("agentic" / «وكيلية»; the round-5 headline's "production" / «بيئة الإنتاج» while it is
- *         still the copy) in <em>; "in Arabic" stays together.
+ *   H1:   the tagline's own emphasis (profile.basics.taglineEmphasis, words of the tagline) in <em>; "in Arabic" stays
+ *         together.
  *   Lede: "7 years" in <strong>; counts never break from their noun ("14-agent", "6 وكلاء").
  */
 import type { Locale } from "~/lib/i18n";
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The headline's emphasis, the first of these it contains. */
-export const EMPHASIS: Record<Locale, readonly string[]> = { en: ["agentic", "production"], ar: ["وكيلية", "بيئة الإنتاج"] };
 const NBSP = " ";
 
 function glue(text: string, locale: Locale): string {
@@ -26,12 +24,11 @@ function glue(text: string, locale: Locale): string {
   return out;
 }
 
-/** H1 markup: tagline with the emphasis word wrapped in <em>. */
-export function taglineHtml(tagline: string, locale: Locale): string {
-  const word = EMPHASIS[locale].find((w) => tagline.includes(w));
-  if (!word) return glue(tagline, locale);
+/** H1 markup: the tagline with `word` (some of its own words) in <em>; plain when the tagline doesn't hold them. */
+export function taglineHtml(tagline: string, locale: Locale, word: string): string {
+  if (!word || !tagline.includes(word)) return glue(tagline, locale);
   const at = tagline.indexOf(word);
-  return `${glue(tagline.slice(0, at), locale)}<em>${esc(word)}</em>${glue(tagline.slice(at + word.length), locale)}`;
+  return `${glue(tagline.slice(0, at), locale)}<em>${glue(word, locale)}</em>${glue(tagline.slice(at + word.length), locale)}`;
 }
 
 /** Lede markup: the experience figure ("7 years" / "7 سنوات") in <strong>. */

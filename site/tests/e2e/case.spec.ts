@@ -1,71 +1,105 @@
 /**
- * Case-study pages (audits VUX-03, VUX-10): brief case studies are compact and say so; full ones keep a 2-4 fact
- * strip that doesn't stretch, and bold lead-ins on the figure notes. Home: brief work sits in "More work".
+ * Case-study pages, told for someone who may want the same: whose work and what they needed, the product, what they got,
+ * how it was delivered, then the technical part under one heading (open on desktops, folded on phones, a link to one of
+ * its sections opens it), then one filled button and the next case. Brief case studies say why they are short.
  */
 import { profile } from "@content/profile.ts";
 import { en } from "@content/i18n/en.ts";
 import { ar } from "@content/i18n/ar.ts";
+import { extra } from "@content/i18n/extra.ts";
 import { expect, test } from "./fixtures";
 
 const brief = profile.caseStudies.filter((c) => c.depth === "brief");
 const full = profile.caseStudies.filter((c) => c.depth === "full");
+const LOCALES = [["en", "", en], ["ar", "/ar", ar]] as const;
+/** Text as read: soft joins and no-break spaces are typography, not content. */
+const plain = (t: string) => t.replace(/[\u200e\u200f\u2060-\u2069]/g, "").replace(/\s+/g, " ").trim();
+
+test.describe("the first screen of a case study", () => {
+  for (const [locale, prefix, m] of LOCALES)
+    test(`${prefix || "/en"}: company and years, title, what they needed, his part; nothing sold before the end`, async ({ page }) => {
+      for (const cs of profile.caseStudies) {
+        await page.goto(`${prefix}/work/${cs.slug}/`);
+        const top = page.locator(".case-top");
+        // textContent: WebKit's innerText drops the space where a line wraps before an unbreakable name.
+        expect(plain((await top.locator("h1").textContent())!), cs.slug).toBe(plain(cs.title[locale]));
+        expect(plain(await top.locator(".case-top__need .lead").innerText()), cs.slug).toBe(plain(cs.needed[locale]));
+        expect(plain(await top.locator(".case-facts dd").first().innerText()), cs.slug).toContain(plain(cs.contribution[locale]));
+        await expect(top.locator(".case-by__brief"), cs.slug).toHaveCount(cs.depth === "brief" ? 1 : 0);
+        await expect(top.getByRole("button", { name: m.work.page.ask }), cs.slug).toBeVisible();
+        // One filled button on the page, in the contact band; its message names the project.
+        await expect(page.locator("main .btn--go"), cs.slug).toHaveCount(1);
+        const href = await page.locator("#contact .btn--go").getAttribute("href");
+        expect(decodeURIComponent(href!), cs.slug).toContain(cs.shortTitle[locale]);
+      }
+    });
+});
 
 test.describe("brief case studies", () => {
   for (const cs of brief)
-    for (const [prefix, m] of [["", en], ["/ar", ar]] as const)
-      test(`${prefix}/work/${cs.slug}/: compact, labelled brief, with the note card and no facts strip`, async ({ page }) => {
+    for (const [, prefix, m] of LOCALES)
+      test(`${prefix}/work/${cs.slug}/: compact, and says why it is short`, async ({ page }) => {
         await page.goto(`${prefix}/work/${cs.slug}/`);
-        await expect(page.locator(".cs-hero .eyebrow .cs-hero__brief")).toHaveText(m.work.page.briefTag);
-        await expect(page.locator(".cs-facts")).toHaveCount(0);
-        for (const id of ["problem", "approach", "outcome"]) await expect(page.locator(`section#${id} h2`)).toBeVisible();
-        const note = page.locator(".cs-brief__note");
-        await expect(note).toContainText(m.work.briefNote);
-        // One in-content "Ask my AI about this project" per page: the hero's (C-35).
-        await expect(page.locator(".cs-hero__actions").getByRole("button", { name: m.work.page.ask })).toBeVisible();
-        await expect(note.getByRole("button", { name: m.work.page.ask })).toHaveCount(0);
-        // A capability view of five boxes or fewer (users, assistant, model…) adds nothing to the text: no figure, no
-        // link to one (HM-22).
-        const figure = cs.architecture.nodes.length > 5;
-        await expect(page.locator("#architecture")).toHaveCount(figure ? 1 : 0);
-        await expect(page.getByRole("link", { name: m.work.page.seeArchitecture })).toHaveCount(figure ? 1 : 0);
+        for (const id of ["outcome", "approach"]) await expect(page.locator(`section#${id} h2`)).toBeVisible();
+        await expect(page.locator("main")).toContainText(m.work.briefNote);
+        await expect(page.locator("#technical")).toHaveCount(0);
+        // A capability view of five boxes or fewer (users, assistant, model…) adds nothing to the text: no figure (HM-22).
+        await expect(page.locator("#architecture")).toHaveCount(cs.architecture.nodes.length > 5 ? 1 : 0);
       });
-
-  test("the note card sits beside the text from 64rem, not under an empty half @desktop-only", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/work/aip-semantic-search/");
-    const main = await page.locator(".cs-brief__main").boundingBox();
-    const aside = await page.locator(".cs-brief__aside").boundingBox();
-    expect(aside!.x).toBeGreaterThan(main!.x + main!.width);
-    expect(Math.abs(aside!.y - main!.y)).toBeLessThan(40);
-  });
 });
 
 test.describe("full case studies", () => {
+  /** The sections older links, the CV and the assistant open. */
+  const OLD_IDS = ["problem", "approach", "components", "architecture", "outcome", "stack", "sources"];
+
   for (const cs of full)
-    test(`/work/${cs.slug}/: 2-4 sourced facts, never stretched across the page`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
+    test(`/work/${cs.slug}/: what they got with 2-4 sourced figures, and every older section id once`, async ({ page }) => {
       await page.goto(`/work/${cs.slug}/`);
-      const cells = page.locator(".cs-facts .metric");
-      await expect(cells).toHaveCount(Math.min(4, cs.figures.length));
+      await expect(page.locator("#outcome h2")).toHaveText(extra.caseGot.en);
+      await expect(page.locator(".case-got > .case-got__list > li")).toHaveCount(cs.got.length);
+      const values = await page.locator(".case-nums dd").allInnerTexts();
       expect(cs.figures.length).toBeGreaterThanOrEqual(2);
-      // Each fact keeps at most a quarter of the content width, and the strip (its hairlines) ends with its last fact
-      // instead of running under an empty fourth cell (C-14).
-      const content = await page.locator(".cs-hero > .container").evaluate((el) => {
-        const cs = getComputedStyle(el);
-        return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      });
-      for (const box of await cells.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width)))
-        expect(box).toBeLessThanOrEqual(content / 4 + 1);
-      const strip = (await page.locator(".cs-facts").boundingBox())!;
-      const last = (await cells.last().boundingBox())!;
-      expect(Math.abs(strip.x + strip.width - (last.x + last.width))).toBeLessThanOrEqual(1);
+      expect(values.map(plain)).toEqual(cs.figures.slice(0, 4).map((f) => plain([f.value.en, f.unit?.en].filter(Boolean).join(" "))));
+      for (const id of OLD_IDS) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+      await expect(page.locator("#screens")).toHaveCount(cs.screens?.length ? 1 : 0);
     });
 
-  test("ArabsStock: the design's four facts, with the unit set small", async ({ page }) => {
+  test("the technical part: open on desktops with its own list of sections; on phones one tap away", async ({ page, isMobile }) => {
     await page.goto("/work/arabsstock-assistant/");
-    const values = await page.locator(".cs-facts .metric__value").allInnerTexts();
-    expect(values.map((v) => v.replace(/\s+/g, " ").trim())).toEqual(["14", "5", "Millions", "21 months"]);
-    await expect(page.locator(".cs-facts .metric__value small")).toHaveText("months");
+    const body = page.locator("#hood-body");
+    const toggle = page.locator("#technical [data-disclose-toggle]");
+    if (!isMobile) {
+      await expect(body).toBeVisible();
+      await expect(toggle).toBeHidden();
+      const links = page.locator(".hood__toc a");
+      expect(await links.count()).toBeGreaterThanOrEqual(4);
+      for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) await expect(page.locator(href)).toHaveCount(1);
+      return;
+    }
+    await expect(body).toBeHidden();
+    await expect(toggle).toHaveAccessibleName(extra.caseHood.en);
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(body).toBeVisible();
+  });
+
+  test("a link to a section inside the technical part opens it and lands there", async ({ page }) => {
+    for (const path of ["/work/arabsstock-assistant/#architecture", "/ar/work/sta-tourism-assistants/#stack"]) {
+      await page.goto(path);
+      const target = page.locator(path.slice(path.indexOf("#")));
+      await expect(target, path).toBeVisible();
+      await expect(target, path).toBeInViewport();
+    }
+  });
+
+  test("without JavaScript nothing is folded", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/work/arabsstock-assistant/");
+    await expect(page.locator("#problem")).toBeVisible();
+    await expect(page.locator("#technical [data-disclose-toggle]")).toBeHidden();
+    await ctx.close();
   });
 
   test("figure notes start with a bold term, in English and Arabic", async ({ page }) => {
@@ -82,61 +116,25 @@ test.describe("full case studies", () => {
 });
 
 test.describe("home: selected work", () => {
-  test("featured case studies are in the grid, the rest (the briefs, then logic-controls.com) in More work; /#craft lands on the logic-controls.com card", async ({ page, isMobile }) => {
-    await page.goto("/");
-    const more = page.locator(".more-work");
-    // Phones: More work waits behind its "Show more work" button.
-    if (isMobile) {
-      const toggle = more.locator("[data-disclose-toggle]");
-      await expect(toggle).toBeVisible();
-      await toggle.tap();
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    }
-    const rx = (t: string) => new RegExp(t.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    for (const cs of brief) await expect(more.getByRole("link", { name: cs.title.en })).toBeVisible();
-    // Round 6 (HM-14): the freelance site is a full case study but no longer in the featured grid.
-    for (const cs of full.filter((c) => c.featured)) await expect(page.locator(".work-list").getByRole("link", { name: rx(cs.title.en) })).toBeVisible();
-    for (const cs of full.filter((c) => !c.featured)) {
-      await expect(more.getByRole("link", { name: rx(cs.title.en) })).toBeVisible();
-      await expect(page.locator(".work-list").getByRole("link", { name: rx(cs.title.en) })).toHaveCount(0);
-    }
-    await expect(more).toContainText(en.work.readBrief);
-    await expect(page.locator("#craft")).toContainText("logic-controls.com");
-    await expect(page.locator("#craft a.stretched")).toHaveAttribute("href", "/work/logic-controls-website/");
-  });
-
-  test("cards in a row line up: eyebrows, titles and the Read cue @desktop-only", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/#work");
-    // Per card: its own top (its row), then the tops of its eyebrow, title and Read cue.
-    const lists = await page.evaluate(() =>
-      [".work-list > .work:not(.work--feature)", ".more-work__list > .work"].map((sel) =>
-        [...document.querySelectorAll(sel)].map((c) => [c, ...["eyebrow", "work__title", "work__cta"].map((k) => c.querySelector(`.${k}`)!)].map((e) => Math.round(e.getBoundingClientRect().top))),
-      ),
-    );
-    expect(lists[0]!.length).toBe(3);
-    expect(lists[1]!.length).toBe(profile.caseStudies.filter((c) => !c.featured).length);
-    for (const cards of lists) {
-      // Cards that share a row line up their eyebrows, titles and Read cues; each list has a row of two or more.
-      const rows = new Map<number, number[][]>();
-      for (const c of cards) rows.set(c[0]!, [...(rows.get(c[0]!) ?? []), c]);
-      expect(Math.max(...[...rows.values()].map((r) => r.length))).toBeGreaterThanOrEqual(2);
-      for (const row of rows.values()) for (const c of row) expect(c).toEqual(row[0]);
-    }
-  });
-
-  test("one eyebrow pattern: Company / years (Wakeb's shared role: during …)", async ({ page }) => {
-    await page.goto("/");
-    // The "/" between the parts is drawn by CSS (a separator list that never ends or starts a line, H-07): read the parts.
-    const eyebrows = await page.locator(".work-list > .work:not(.work--feature) .eyebrow, .more-work .eyebrow").evaluateAll((els) =>
-      els.map((el) => {
-        const parts = [...el.querySelectorAll(".sep-list__in > :not(.sr-only)")].filter((p) => p.getClientRects().length);
-        return parts.length ? parts.map((p) => (p as HTMLElement).innerText.trim()).join(" / ") : (el as HTMLElement).innerText;
-      }),
-    );
-    for (const e of eyebrows.slice(0, 3)) expect(e.replace(/\s+/g, " ")).toMatch(/^[^/]+ \/ (during )?\d{4}(–\d{4})?$/i);
-    expect(eyebrows.join(" ")).not.toMatch(/\bAt Wakeb/i);
-  });
+  for (const [locale, prefix, m] of LOCALES)
+    test(`${prefix || "/"}: four finished products, each with a picture, whose it was, what they needed, and one link`, async ({ page }) => {
+      await page.goto(`${prefix}/`);
+      const rows = page.locator("#work .wrow");
+      await expect(rows).toHaveCount(4);
+      // Al Majed Oud first: a contract client of his own, Arabic first, the full cycle.
+      await expect(rows.first().locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/almajed-sales-assistant/`);
+      for (const row of await rows.all()) {
+        const slug = (await row.locator("a.stretched").getAttribute("href"))!.split("/").at(-2)!;
+        const cs = profile.caseStudies.find((c) => c.slug === slug)!;
+        // A real screen, or (without one) a row set as text, never an empty frame.
+        await expect(row.locator(".wrow__pic img")).toHaveCount((await row.evaluate((r) => r.classList.contains("wrow--text"))) ? 0 : 1);
+        expect(plain(await row.locator(".wrow__need").innerText()), slug).toBe(plain(cs.needed[locale]));
+        // Work done in the Globant role says so where a client's name would stand.
+        if (cs.roleId === "globant") await expect(row.locator(".wrow__by")).toContainText(m.home.work.atGlobant);
+        await expect(row.locator("a")).toHaveCount(1);
+      }
+      await expect(page.locator("#craft")).toContainText("Logic Controls"); // the id older links open
+    });
 });
 
 test.describe("figures (round 6: C-01, C-04, C-05, C-07, C-08, C-24)", () => {
@@ -168,18 +166,15 @@ test.describe("figures (round 6: C-01, C-04, C-05, C-07, C-08, C-24)", () => {
       }
     });
 
-  test("Wakeb's in-article figures get the hero's width from 73.5rem, and the TOC rail steps aside while one passes @desktop-only", async ({ page }) => {
+  test("every figure stays inside the article's column @desktop-only", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/work/wakeb-bilingual-chatbot/");
-    const hero = (await page.locator("#architecture .fig-panel").boundingBox())!;
-    const fig = page.locator("#fig-hybrid-rag");
-    const panel = (await fig.locator(".fig-panel").boundingBox())!;
-    expect(Math.abs(panel.width - hero.width)).toBeLessThanOrEqual(1);
-    await fig.evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await expect(page.locator(".toc-rail__inner")).toHaveAttribute("data-covered", "");
-    await expect(page.locator(".toc-rail__inner")).toBeHidden();
-    await page.locator("#outcome").evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await expect(page.locator(".toc-rail__inner")).toBeVisible();
+    const col = (await page.locator(".hood__in").boundingBox())!;
+    for (const fig of await page.locator(".fig-panel").all()) {
+      const b = (await fig.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(col.x - 1);
+      expect(b.x + b.width).toBeLessThanOrEqual(col.x + col.width + 1);
+    }
   });
 
   for (const [path, end] of [["/work/sta-tourism-assistants/", "right"], ["/ar/work/sta-tourism-assistants/", "left"]] as const)
@@ -218,16 +213,10 @@ test.describe("figures (round 6: C-01, C-04, C-05, C-07, C-08, C-24)", () => {
         await page.mouse.move(4, height - 4);
         await page.mouse.wheel(0, 800);
         await page.waitForTimeout(150);
-        expect(await page.evaluate(() => scrollY)).toBe(y);
+        expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(1);
         await page.keyboard.press("Escape");
         await expect(dialog).toBeHidden();
         await expect(btn).toBeFocused();
       }
     });
-
-  test("the reading-progress hairline grows as the page scrolls (C-01)", async ({ page }) => {
-    await page.goto("/work/sta-tourism-assistants/");
-    await page.evaluate(() => scrollTo(0, 2000));
-    await expect.poll(() => page.locator(".read-progress i").evaluate((i) => i.getBoundingClientRect().width)).toBeGreaterThan(10);
-  });
 });

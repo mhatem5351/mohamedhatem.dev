@@ -97,8 +97,17 @@ add("surface-inverse", ["bg", "surface"], 3, "primary button against page (1.4.1
 // every surface they are drawn on (1.4.11), even though a text label always says the same (1.4.1)
 for (const c of ["accent-fill", "teal-fill", "saffron-fill", "coral-fill", "sky-fill", "sage-fill", "slate-fill"])
   add(c, ["bg", "bg-subtle", "surface"], 3, "graphic: node ring, bar, stroke, dot (1.4.11)");
+// the inlay: text, controls and focus on lapis. The engraved fan runs under the text, so every pair must also hold where
+// a stroke crosses one of its lines (lapis-line at 45 % over lapis, composited below as "component" rows).
+add("on-lapis", "lapis", 7, "headings and text on lapis");
+add("on-lapis-2", "lapis", 7, "secondary text on lapis");
+add("gold-text", "lapis", 4.5, "gold words and links on lapis");
+add("on-lapis-2", "lapis", 3, "control boundary on lapis (1.4.11)");
+add("gold", "lapis", 3, "gold button and focus ring on lapis (1.4.11)");
+add("on-gold", "gold", 7, "gold button label");
+add("on-gold", "gold-hover", 7, "gold button label (hover)");
 // decorative: reported, never fails (idle graph edges and hairlines; meaning is carried elsewhere)
-for (const c of ["graph-edge", "line", "line-strong"])
+for (const c of ["graph-edge", "line", "line-strong", "wire"])
   add(c, ["bg", "surface"], 0, "decorative (informational only)");
 
 // ---- small text: 6:1 for every colour set at 12 px or less ---------------------------------------
@@ -118,9 +127,9 @@ const SMALL_TEXT = {
   // tooltip id (11.5 px, hero-graph.css) and the diagram labels (10-11 px, diagram.css)
   "muted": "meta, captions, labels",
   // the neutral .chip label (on surface-2), .cs-hero__brief, .fig-panel__title, .cap__stack b, archive links
-  // (.repos__archive-list); architecture thumbnail node labels (11 px, ArchThumb.astro); diagram captions (12 px)
+  // (.repos__archive-list); the feature card's drawing labels (11 px, Capabilities.astro); diagram captions (12 px)
   "ink-2": "neutral chips, briefs, figure titles",
-  // architecture thumbnail hub labels (12 px, ArchThumb.astro)
+  // the feature card's hub labels (12 px, Capabilities.astro)
   "ink": "thumbnail hub labels",
   // list counters (.owned, .steps), the trace's "now" marker, the current TOC number, .fig-panel__id, the default
   // skills group heading (.matrix .grp th, .matrix-list__title), archive link hover
@@ -159,7 +168,7 @@ for (const theme of ["light", "dark"]) for (const p of PAIRS) {
 }
 
 // ---- components with their own colours (values read from the source that ships) ----------------------------
-// The CTA band stays a deep lapis panel in the dark theme (site/src/styles/case.css); the chat launcher's avatar disc,
+// The lapis fan and the fields on lapis (site/src/styles/inlay.css); the chat launcher's avatar disc,
 // rim and comic bubble (site/src/scripts/chat-avatar.ts) hold in both themes.
 const SITE = path.resolve(DIR, "../site/src");
 const sources = {};
@@ -178,21 +187,14 @@ function component(theme, fg, bg, min, use, page = THEMES[theme].bg) {
   const r = literal(fg, bgHex);
   rows.push({ theme, fg: use.split(":")[0], bg: "", min, use, fgValue: fg, bgValue: bg, ratio: +r.toFixed(2), pass: r >= min, component: true });
 }
-const band = grab("styles/case.css", /\.cta-band\s*\{\s*--color-surface-inverse:\s*(#[0-9A-Fa-f]{6})/, "dark CTA band");
-if (band) {
-  const ink = THEMES.dark.ink;
-  component("dark", ink, band, 4.5, "CTA band: title on the dark band");
-  component("dark", mixA(ink, 0.64), band, 4.5, "CTA band: eyebrow (ink 64 %)");
-  component("dark", mixA(ink, 0.78), band, 4.5, "CTA band: text (ink 78 %)");
-  component("dark", THEMES.dark["accent-solid"], band, 3, "CTA band: accent button against the band (1.4.11)");
-  component("light", mixA(THEMES.light["on-inverse"], 0.64), THEMES.light["surface-inverse"], 4.5, "CTA band: eyebrow on the light theme's band (64 %)");
-  component("dark", THEMES.dark.focus, band, 3, "CTA band: focus ring on the dark band (2.4.13)");
-  const lightSolid = grab("styles/case.css", /\[data-theme="light"\] \.cta-band\s*\{\s*--color-accent-solid:\s*(#[0-9A-Fa-f]{6})/, "light CTA band accent");
-  const lightOn = grab("styles/case.css", /\[data-theme="light"\] \.cta-band\s*\{[^}]*--color-on-accent:\s*(#[0-9A-Fa-f]{6})/, "light CTA band label");
-  const lightFocus = grab("styles/case.css", /\[data-theme="light"\] \.cta-band\s*\{[^}]*--color-focus:\s*(#[0-9A-Fa-f]{6})/, "light CTA band focus");
-  component("light", lightSolid, THEMES.light["surface-inverse"], 3, "CTA band: gold button on the light theme's band (1.4.11)");
-  component("light", lightOn, lightSolid, 4.5, "CTA band: label on its gold button");
-  component("light", lightFocus, THEMES.light["surface-inverse"], 3, "CTA band: focus ring on the light theme's band (2.4.13)");
+for (const theme of ["light", "dark"]) {
+  const T = THEMES[theme], line = mixA(T["lapis-line"], 0.45);
+  component(theme, T["on-lapis"], line, 4.5, "lapis fan: text where a line crosses it", T.lapis);
+  component(theme, T["on-lapis-2"], line, 4.5, "lapis fan: secondary text where a line crosses it", T.lapis);
+  component(theme, T["gold-text"], line, 4.5, "lapis fan: gold words where a line crosses them", T.lapis);
+  // an open field in the brief and the contact band: the page's night at 35 % over lapis
+  component(theme, T["on-lapis"], mixA(THEMES.dark.bg, 0.35), 4.5, "field on lapis: typed text", T.lapis);
+  component(theme, T["on-lapis-2"], mixA(THEMES.dark.bg, 0.35), 4.5, "field on lapis: hint text", T.lapis);
 }
 const disc = grab("scripts/chat-avatar.ts", /--mh-av-disc,(#[0-9a-fA-F]{6})/, "avatar disc");
 const rim = grab("scripts/chat-avatar.ts", /--mh-av-rim,(#[0-9a-fA-F]{6})/, "avatar rim");

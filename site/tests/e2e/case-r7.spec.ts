@@ -3,8 +3,7 @@
  * the enlarge view covers the whole window without shifting the page (C-24), pans with a mouse and fits the whole
  * drawing on demand (R7-CASE-03), the figure bar speaks Arabic in an Arabic face (A-22), captions keep every Latin run
  * isolated (R7-AR-01), the launcher waits for the hero's own actions on phones (R7-LEAD-02), print gives the article
- * rather than the screen (R7-CASE-02), the notes point at the drawing (C-50) and the next case says where it sits in
- * the series (C-49).
+ * rather than the screen (R7-CASE-02), the notes point at the drawing (C-50) and the page ends with the next case.
  */
 import { profile } from "@content/profile.ts";
 import { expect, test } from "./fixtures";
@@ -183,31 +182,32 @@ test.describe("phones and print", () => {
   test("every case hero marks its actions for the launcher to wait on (R7-LEAD-02)", async ({ page }) => {
     for (const slug of CASE_SLUGS) {
       await page.goto(`/work/${slug}/`);
-      await expect(page.locator(".cs-hero__actions[data-chat-after]")).toHaveCount(1);
       // The first [data-chat-after] on the page is the hero's (site.ts reads the first one).
-      expect(await page.evaluate(() => document.querySelector("[data-chat-after]")?.classList.contains("cs-hero__actions"))).toBe(true);
+      expect(await page.evaluate(() => !!document.querySelector("[data-chat-after]")?.closest(".case-top"))).toBe(true);
     }
   });
 
-  test("the next case says where it sits in the series (C-49)", async ({ page }) => {
+  test("a case study ends with the next one, in the order of the work list", async ({ page }) => {
     const order = [...profile.caseStudies].sort((a, b) => a.order - b.order).map((c) => c.slug);
-    await page.goto(`/work/${order[0]}/`);
-    await expect(page.locator(".next-case__pos")).toHaveText(`2 / ${order.length}`);
+    for (const [i, slug] of order.entries()) {
+      await page.goto(`/work/${slug}/`);
+      await expect(page.locator(".case-next a.stretched")).toHaveAttribute("href", `/work/${order[(i + 1) % order.length]}/`);
+    }
   });
 
   test("printed, a case study is the article: no screen chrome, the first figure whole with its notes (R7-CASE-02) @desktop-only", async ({ page }) => {
     await page.setViewportSize({ width: 794, height: 1123 });
     await page.goto("/work/arabsstock-assistant/");
     await page.emulateMedia({ media: "print" });
-    for (const sel of [".read-progress", ".toc-m", ".cs-hero__actions", ".fig-panel__zoom", ".fig-panel__more", ".back-btn"])
+    for (const sel of [".nav__actions", ".case-top .act", ".fig-panel__zoom", ".hood__toc", ".cs-next"])
       await expect(page.locator(sel).first(), sel).toBeHidden();
     const fig = page.locator("#architecture");
     expect(await fig.locator(".fig-panel__canvas").evaluate((el) => getComputedStyle(el).maxHeight)).toBe("none");
     await expect(fig.locator(".dg-variant--wide")).toBeVisible();
     await expect(fig.locator(".dg-variant--compact")).toBeHidden();
     await expect(fig.locator(".callouts")).toBeVisible();
-    // The CTA band prints as ink on paper, not as a dark slab.
-    const band = await page.locator(".cta-band").evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(band).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    // The contact band prints as ink on paper, not as a dark slab.
+    const band = await page.locator("#contact").evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(band).toMatch(/rgba\(0, 0, 0, 0\)|transparent|rgb\(255, 255, 255\)/);
   });
 });

@@ -1,7 +1,4 @@
 ---
-import StubPage from "~/views/StubPage.astro";
-import { messages } from "~/lib/i18n";
-import { PATHS, profile } from "~/lib/site";
-const m = messages("en");
+import AboutPage from "~/views/AboutPage.astro";
 ---
-<StubPage locale="en" path={PATHS.about} h1={m.aboutPage.title} answer={`${profile.basics.entity.en} ${m.aboutPage.globant}`} />
+<AboutPage locale="en" />

@@ -1,0 +1,21 @@
+---
+/** What he can build, in cells parted by one gold wire: the first service on lapis, the rest beside it. */
+import ServiceCells from "~/components/page/ServiceCells.astro";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+---
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="head head--split">
+      <h2 id="services-title">{m.home.services.title}</h2>
+      <a class="go-link" href={localePath(PATHS.services, locale)}>{m.home.services.all}</a>
+    </div>
+    <ServiceCells locale={locale} />
+  </div>
+</section>

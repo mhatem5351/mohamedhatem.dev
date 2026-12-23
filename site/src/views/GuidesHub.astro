@@ -1,0 +1,38 @@
+---
+/** All guides, one line each, then contact. */
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import Contact from "~/components/home/Contact.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { publishedGuides } from "@content/routes.ts";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+---
+<Base locale={locale} path={PATHS.guides}>
+  <section class="phead" aria-labelledby="page-title">
+    <div class="container">
+      <div class="phead__copy" data-dock-after>
+        <h1 class="phead__title" id="page-title">{m.guidesHub.title}</h1>
+        <p class="lead">{m.guidesHub.lead}</p>
+      </div>
+      <ul class="hublist" role="list">
+        {
+          publishedGuides.map((g) => (
+            <li>
+              <h2><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h2>
+              <p><BidiText text={g.card[locale]} locale={locale} /></p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <Contact locale={locale} at="guide" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

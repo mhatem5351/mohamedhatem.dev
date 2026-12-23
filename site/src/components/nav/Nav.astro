@@ -1,8 +1,10 @@
 ---
 /**
- * Sticky site nav (DESIGN.md 12.1) + the mobile menu sheet (12.2).
+ * Sticky site nav (DESIGN.md 12.1) + the mobile menu sheet (12.2): Services · Work · Guides for a client, About · CV for
+ * a recruiter, and an outlined WhatsApp button (outlined: the page's one filled button is its own lead action). The menu
+ * ends with both ways to start a project.
  * Behaviour lives in src/scripts/site.ts: hairline after 8 px of scroll, menu open/close (Escape, outside click,
- * link click; focus returns to the button), theme toggle (dark by default ↔ light), section scroll-spy on the home page.
+ * link click; focus returns to the button), theme toggle (dark by default ↔ light).
  * While the menu is open it is modal: the page behind is locked and inert, and the scrim under the sheet closes it on
  * tap. The sheet stays a disclosure of the menu button (its language and theme controls sit inside its nav landmark).
  * Below 64rem the header slides away on scroll down and back on scroll up.
@@ -10,7 +12,10 @@
 import Monogram from "~/components/brand/Monogram.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
-import { PATHS, homeAnchor, profile } from "~/lib/site";
+import { PATHS, profile, whatsappHref } from "~/lib/site";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import { pageByPath, publishedGuides } from "@content/routes.ts";
+import { aboutOf } from "~/lib/cta";
 
 interface Props {
   locale: Locale;
@@ -24,15 +29,24 @@ interface Props {
 const { locale, path, alternatePath, variant = "full" } = Astro.props;
 const m = messages(locale);
 const other = otherLocale(locale);
-const onHome = path === "/";
 const otherHref = alternatePath ?? localePath(path, other);
+const about = aboutOf(path, locale);
+/** The section a page sits in: a service page marks "Services", a case study "Work". */
+const kind = pageByPath(path)?.kind;
+const link = (href: string, label: string, kinds: readonly string[]) => ({
+  href: localePath(href, locale),
+  label,
+  current: path === href ? ("page" as const) : kinds.includes(kind ?? "") ? ("true" as const) : undefined,
+});
 const links = [
-  { href: homeAnchor("work", locale, onHome), label: m.nav.work, section: "work" },
-  { href: homeAnchor("experience", locale, onHome), label: m.nav.experience, section: "experience" },
-  { href: homeAnchor("projects", locale, onHome), label: m.nav.projects, section: "projects" },
-  { href: localePath(PATHS.cv, locale), label: m.nav.cv, current: path === PATHS.cv },
-  { href: homeAnchor("contact", locale, onHome), label: m.nav.contact, section: "contact" },
+  link(PATHS.services, m.nav.services, ["service"]),
+  link(PATHS.workIndex, m.nav.work, ["case"]),
+  ...(publishedGuides.length ? [link(PATHS.guides, m.nav.guides, ["guide"])] : []),
+  link(PATHS.about, m.nav.about, []),
+  link(PATHS.cv, m.nav.cv, []),
 ];
+/** Clients first, then the pages about him: the gap between the two groups. */
+const personal = links.length - 2;
 const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
 ---
 <header class="nav" data-nav>
@@ -45,8 +59,8 @@ const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
     {
       variant === "full" && (
         <nav class="nav__links" aria-label={m.a11y.mainNav}>
-          {links.map((l) => (
-            <a href={l.href} data-section={l.section} aria-current={l.current ? "page" : undefined}>
+          {links.map((l, i) => (
+            <a href={l.href} class:list={[i === personal && "nav__links-gap"]} aria-current={l.current}>
               {l.label}
             </a>
           ))}
@@ -79,10 +93,19 @@ const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
         <Icon name="sun" class="i-sun" />
         <Icon name="moon" class="i-moon" />
       </button>
-      <button class="btn btn--accent btn--sm nav__ask" type="button" data-open-chat aria-haspopup="dialog" data-js-only>
-        <Icon name="ask" />
-        <span class="label-long">{m.hero.ctaAsk}</span><span class="label-short">{m.nav.assistant}</span>
-      </button>
+      {
+        variant === "full" ? (
+          <a class="btn btn--sm nav__wa" href={whatsappHref(locale, about)} data-track="whatsapp" data-at="header">
+            <Icon name="whatsapp" />
+            <span lang={locale === "ar" && /^[A-Za-z]/.test(m.dock.whatsapp) ? "en" : undefined}>{m.dock.whatsapp}</span>
+          </a>
+        ) : (
+          <button class="btn btn--accent btn--sm nav__ask" type="button" data-open-chat aria-haspopup="dialog" data-js-only>
+            <Icon name="ask" />
+            <span class="label-long">{m.hero.ctaAsk}</span><span class="label-short">{m.nav.assistant}</span>
+          </button>
+        )
+      }
       {
         variant === "full" && (
           <button
@@ -111,13 +134,14 @@ const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
         <ul class="menu-sheet__links" role="list">
           {links.map((l) => (
             <li>
-              <a href={l.href} aria-current={l.current ? "page" : undefined}>
+              <a href={l.href} aria-current={l.current}>
                 {l.label}
                 <Icon name="arrow-right" size="sm" />
               </a>
             </li>
           ))}
         </ul>
+        <CtaPair locale={locale} about={about} at="menu" class="menu-sheet__cta" />
         {/* Inside the nav landmark, so screen-reader landmark navigation reaches the language and theme controls. */}
         <div class="menu-sheet__row">
         <a class="lang-switch lang-switch--flush" href={otherHref} hreflang={other} lang={other}>

@@ -1,0 +1,124 @@
+---
+/**
+ * "Describe your project" (/start/, DESIGN.md 10.0): five taps and one question it must never get wrong become a message
+ * the visitor can edit, then send on WhatsApp, by email or with the form. Real radio buttons strung on the gold wire:
+ * a question's stone fills once it is answered. The page writes the message in the browser (lib/brief.ts); nothing is
+ * stored, and nothing is sent before the visitor presses one of the buttons. `?need=` answers the first question.
+ * Without JavaScript: the questions as a checklist, then WhatsApp and email below.
+ */
+import Base from "~/layouts/Base.astro";
+import "~/styles/brief.css";
+import Contact from "~/components/home/Contact.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings, type BriefOption } from "@content/brief.ts";
+import { extra } from "@content/i18n/extra.ts";
+import { CRITICAL_MAX, briefMessage, messageLink } from "~/lib/brief";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS, caseStudyBySlug, contact, mailtoHref } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const s = m.start;
+const questions: { id: "need" | "channel" | "source" | "language" | "timing"; options: readonly BriefOption<string>[] }[] = [
+  { id: "need", options: briefNeeds },
+  { id: "channel", options: briefChannels },
+  { id: "source", options: briefSources },
+  { id: "language", options: briefLanguages },
+  { id: "timing", options: briefTimings },
+];
+const draft = briefMessage({}, locale);
+const waBase = `${contact("whatsapp").href}?text=`;
+const mailBase = `${mailtoHref(locale)}&body=`;
+---
+<Base locale={locale} path={PATHS.start()}>
+  <section class="phead brief-page" aria-labelledby="page-title">
+    <div class="container">
+      <div class="phead__copy">
+        <h1 class="phead__title" id="page-title">{s.title}</h1>
+        <p class="lead">{s.lead}</p>
+      </div>
+      {/* Not a <form>: it has nothing to submit, its two links carry the text. On phones the chat launcher waits until
+          it has scrolled past (data-chat-after): it would sit on the answers. */}
+      <div class="brief" role="group" data-chat-after data-brief data-lang={locale} data-js-only aria-labelledby="page-title">
+        <div class="brief__qs">
+          {
+            questions.map((q) => (
+              <fieldset class:list={["bq", `bq--${q.id}`]}>
+                <legend>{s.questions[q.id]}</legend>
+                <div class="bq__opts">
+                  {q.options.map((o) => (
+                    <label class="bq__opt">
+                      <input type="radio" name={q.id} value={o.id} />
+                      <span>{o.label[locale]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+          <div class="bq bq--text">
+            <label for="brief-critical">{s.questions.critical}</label>
+            <input class="input" id="brief-critical" name="critical" type="text" maxlength={String(CRITICAL_MAX)} dir="auto" autocomplete="off" enterkeyhint="done" />
+          </div>
+        </div>
+
+        <div class="brief__out" data-chat-avoid>
+          <h2 id="draft-title">{s.draft.title}</h2>
+          <p class="brief__hint" id="draft-hint">{s.draft.hint}</p>
+          <textarea class="input" rows="7" maxlength="3000" dir="auto" aria-labelledby="draft-title" aria-describedby="draft-hint" data-draft>{draft}</textarea>
+          <button class="brief__again" type="button" hidden data-rewrite>{extra.briefRewrite[locale]}</button>
+          <p class="brief__cut" role="status" data-cut hidden>{extra.briefCut[locale]}</p>
+          <div class="act">
+            <a class="btn btn--go" href={messageLink(waBase, draft).href} data-base={waBase} data-send data-track="brief_send" data-at="brief"><Icon name="whatsapp" />{s.send.whatsapp}</a>
+            <a class="btn btn--line" href={messageLink(mailBase, draft).href} data-base={mailBase} data-send data-track="brief_send" data-at="brief"><Icon name="mail" />{s.send.email}</a>
+          </div>
+          <div class="brief__more">
+            <a class="go-link" href="#write" data-to-form>{s.send.form}</a>
+            <button class="brief__copy" type="button" data-copy={draft} data-copied={extra.briefCopied[locale]} data-copy-failed={m.common.copyFailed}><Icon name="copy" class="i-copy" /><Icon name="check" class="i-check" />{extra.briefCopy[locale]}</button>
+          </div>
+          {
+            briefNeeds.map((n) => (
+              <dl class="brief__facts" data-for={n.id} hidden>
+                {n.closest && (
+                  <div>
+                    <dt>{s.draft.closest}</dt>
+                    <dd><a class="go-link" href={localePath(PATHS.work(n.closest), locale)}>{caseStudyBySlug(n.closest)!.shortTitle[locale]}</a></dd>
+                  </div>
+                )}
+                {n.needFromYou.length > 0 && (
+                  <div>
+                    <dt>{s.draft.needFromYou}</dt>
+                    {n.needFromYou.map((x) => <dd>{x[locale]}</dd>)}
+                  </div>
+                )}
+                {n.costFactors.length > 0 && (
+                  <div>
+                    <dt>{s.draft.costFactors}</dt>
+                    {n.costFactors.map((x) => <dd>{x[locale]}</dd>)}
+                  </div>
+                )}
+              </dl>
+            ))
+          }
+          <p class="brief__next"><strong>{extra.whatNext[locale]}</strong> {extra.whatNextText[locale]}</p>
+        </div>
+      </div>
+      <noscript>
+        <div class="brief-list">
+          <p>{s.noJs}</p>
+          <ol>
+            {questions.map((q) => <li><strong>{s.questions[q.id]}</strong> {q.options.map((o) => o.label[locale]).join(" / ")}</li>)}
+            <li><strong>{s.questions.critical}</strong></li>
+          </ol>
+        </div>
+      </noscript>
+    </div>
+  </section>
+  <Contact locale={locale} at="brief" form solo />
+</Base>
+<script>
+  import "~/scripts/brief.ts";
+</script>

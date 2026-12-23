@@ -15,9 +15,9 @@
 }
 /* private variables: on the host (button, toggletip) and on the svg itself, so svg-only markup works in any host */
 .hg, .hg-svg {
-  --hg-edge: var(--color-graph-edge, #CECAC2);
+  --hg-edge: var(--color-graph-edge, #BDB8AE);
   --hg-node: var(--color-graph-node, #FEFDFC);
-  --hg-mut: var(--color-muted, #525A6C);
+  --hg-mut: var(--color-muted, #485164);
   --hg-ease: var(--ease-standard, cubic-bezier(.2, 0, 0, 1));
   --hg-k: 1;
   --hg-ls: 1;
@@ -30,12 +30,12 @@
 .hg-svg:focus { outline: none }
 .hg-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 }
 
-.hg-c-teal { --hg-f: var(--color-teal-fill, #038586); --hg-t: var(--color-teal, #0C6464); --hg-tint: var(--color-teal-tint, #E0F4F4); --hg-tl: var(--color-teal-tint-line, #B3DCDC) }
-.hg-c-saffron { --hg-f: var(--color-saffron-fill, #B47D19); --hg-t: var(--color-saffron, #885716); --hg-tint: var(--color-saffron-tint, #FAEDDB); --hg-tl: var(--color-saffron-tint-line, #E8CEAA) }
-.hg-c-coral { --hg-f: var(--color-coral-fill, #B84D30); --hg-t: var(--color-coral, #9D381F); --hg-tint: var(--color-coral-tint, #FFEAE4); --hg-tl: var(--color-coral-tint-line, #FAC4B5) }
+.hg-c-teal { --hg-f: var(--color-teal-fill, #038586); --hg-t: var(--color-teal, #005F5F); --hg-tint: var(--color-teal-tint, #E0F4F4); --hg-tl: var(--color-teal-tint-line, #B3DCDC) }
+.hg-c-saffron { --hg-f: var(--color-saffron-fill, #B47D19); --hg-t: var(--color-saffron, #7C4E0F); --hg-tint: var(--color-saffron-tint, #FAEDDB); --hg-tl: var(--color-saffron-tint-line, #E8CEAA) }
+.hg-c-coral { --hg-f: var(--color-coral-fill, #B84D30); --hg-t: var(--color-coral, #91341D); --hg-tint: var(--color-coral-tint, #FFEAE4); --hg-tl: var(--color-coral-tint-line, #FAC4B5) }
 .hg-c-sky { --hg-f: var(--color-sky-fill, #2855AD); --hg-t: var(--color-sky, #2B51AA); --hg-tint: var(--color-sky-tint, #E7F0FE); --hg-tl: var(--color-sky-tint-line, #BCD4FE) }
-.hg-c-sage { --hg-f: var(--color-sage-fill, #A66BB9); --hg-t: var(--color-sage, #784488); --hg-tint: var(--color-sage-tint, #F7EAFC); --hg-tl: var(--color-sage-tint-line, #E3C7EC) }
-.hg-c-slate { --hg-f: var(--color-slate-fill, #515B6C); --hg-t: var(--color-slate, #505A6B); --hg-tint: var(--color-slate-tint, #EDEFF4); --hg-tl: var(--color-slate-tint-line, #CED3DC) }
+.hg-c-sage { --hg-f: var(--color-sage-fill, #A66BB9); --hg-t: var(--color-sage, #753C86); --hg-tint: var(--color-sage-tint, #F7EAFC); --hg-tl: var(--color-sage-tint-line, #E3C7EC) }
+.hg-c-slate { --hg-f: var(--color-slate-fill, #515B6C); --hg-t: var(--color-slate, #485366); --hg-tint: var(--color-slate-tint, #EDEFF4); --hg-tl: var(--color-slate-tint-line, #CED3DC) }
 
 /* ---------------------------------------------------------------- edges */
 .hg-e {
@@ -84,7 +84,7 @@
 .hg-chip text { font: 600 13px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: 0; fill: var(--hg-t) }
 /* Labels in the page's language (the Arabic page): the Arabic face, a step larger, as the 404 graph sets them. */
 .hg-lbl.hg-lbl--loc, .hg-chip text.hg-lbl--loc { font: 600 14px/1 var(--font-arabic, var(--font-sans, sans-serif)) }
-.hg-term { fill: var(--hg-node); stroke: var(--color-line-input, #7B808D); stroke-width: 1.5 }
+.hg-term { fill: var(--hg-node); stroke: var(--color-line-input, #6E7482); stroke-width: 1.5 }
 .hg-term.hg-on { fill: var(--hg-tint); stroke: var(--hg-f) }
 .hg-port .hg-gd { fill: var(--hg-mut) }
 .hg-port .hg-gd.hg-on { fill: var(--hg-t) }
@@ -100,7 +100,7 @@
 
 /* hover / focus: highlight a node's edges and neighbours, dim the rest */
 .hg-svg.is-dim :is(.hg-node, .hg-port, .hg-e):not(.is-near) { opacity: .35 }
-.hg-svg.is-dim .hg-e.is-near { stroke: var(--hg-hl, var(--color-line-input, #7B808D)) }
+.hg-svg.is-dim .hg-e.is-near { stroke: var(--hg-hl, var(--color-line-input, #6E7482)) }
 .hg-svg.is-dim .hg-rt:not(.is-near) { opacity: .12 }
 .hg-svg.is-dim .hg-rh:not(.is-near), .hg-svg.is-dim .hg-cmd { visibility: hidden }
 
@@ -123,8 +123,8 @@
 .hg-btn {
   position: absolute; z-index: 3; top: 0; inset-inline-end: 0;
   display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; padding: 0;
-  border: 1px solid var(--color-line, #E2DFDA); border-radius: 8px;
-  background: var(--color-surface, #FEFDFC); color: var(--color-muted, #525A6C);
+  border: 1px solid var(--color-line, #D6D2CA); border-radius: 8px;
+  background: var(--color-surface, #FEFDFC); color: var(--color-muted, #485164);
   box-shadow: var(--shadow-xs, 0 1px 1px rgb(19 29 54 / .04)); cursor: pointer;
   transition: color .16s var(--hg-ease), border-color .16s var(--hg-ease);
 }
@@ -133,7 +133,7 @@
    corner it sits in holds no node at any width */
 .hg-btn::before { content: ""; position: absolute; inset: -.5rem }
 @media (hover: hover) {
-  .hg-btn:hover { color: var(--color-ink, #131D36); border-color: var(--color-line-strong, #CFCCC5) }
+  .hg-btn:hover { color: var(--color-ink, #131D36); border-color: var(--color-line-strong, #BDB8AE) }
 }
 @media (hover: none) {
   .hg-btn:active { background-color: color-mix(in srgb, var(--color-ink, #131D36) 9%, var(--color-surface, #FEFDFC)) }
@@ -157,7 +157,7 @@
 .hg-tip {
   position: absolute; z-index: 4; top: 0; left: 0; box-sizing: border-box;
   width: max-content; max-width: min(272px, calc(100% - 8px)); margin: 0; padding: 11px 14px 12px;
-  border: 1px solid var(--color-line, #E2DFDA); border-radius: 12px;
+  border: 1px solid var(--color-line, #D6D2CA); border-radius: 12px;
   background: var(--color-surface, #FEFDFC); color: var(--color-ink-2, #323D55);
   box-shadow: var(--shadow-lg, 0 18px 40px -12px rgb(19 29 54 / .14), 0 6px 12px -6px rgb(19 29 54 / .06));
   font: 400 13.5px/1.5 var(--font-sans, system-ui, sans-serif); text-align: start;
@@ -174,7 +174,7 @@
 .hg-tip-id:empty { display: none }
 .hg-tip-caret {
   position: absolute; left: var(--hg-cx, 50%); bottom: -6px; width: 10px; height: 10px; box-sizing: border-box;
-  background: inherit; border: solid var(--color-line, #E2DFDA); border-width: 0 1px 1px 0;
+  background: inherit; border: solid var(--color-line, #D6D2CA); border-width: 0 1px 1px 0;
   transform: translateX(-50%) rotate(45deg);
 }
 .hg-tip.is-below .hg-tip-caret { top: -6px; bottom: auto; border-width: 1px 0 0 1px }

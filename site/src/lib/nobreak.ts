@@ -10,13 +10,15 @@
  * (a long domain in a large heading on a 320 px phone, or user text spacing, WCAG 1.4.12) still wraps inside.
  * Domains are isolated left-to-right as well, so they read right inside Arabic titles.
  *
- * The same rule as the home cards' titles (components/work/CaseCard.astro), shared here so every title uses one helper.
+ * Shared by every title and summary that can hold a compound or a domain (work rows, case studies).
  */
 const esc = (t: string): string => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function noBreakHtml(text: string, cls = "nb-unit"): string {
   return esc(text)
-    .replace(/\b([a-z0-9-]+\.(?:com|dev|org|net|io))([:;,.]?)/g, `<span class="${cls}" dir="ltr">$1$2</span>`)
+    // A quoted domain ("“logic-controls.com”.") keeps its opening quote: without it the mark could end the line alone.
+    .replace(/([“«"(])([a-z0-9-]+\.(?:com|dev|org|net|io))([”»"):;,.]*)/g, `<span class="${cls}">$1<bdi dir="ltr">$2</bdi>$3</span>`)
+    .replace(/(?<!<bdi dir="ltr">)\b([a-z0-9-]+\.(?:com|dev|org|net|io))(?!<\/bdi>)([:;,.]?)/g, `<span class="${cls}" dir="ltr">$1$2</span>`)
     .replace(/(^|[\s(])([A-Za-z0-9]+(?:[-–][A-Za-z0-9]+)+[,.:;)،؛]*)(?![^<]*<\/span>)(?=\s|$)/g, `$1<span class="${cls}">$2</span>`);
 }
 

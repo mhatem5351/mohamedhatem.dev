@@ -1,6 +1,6 @@
 ---
 /**
- * 04 Open source (DESIGN.md 12.13): featured repositories as cards (three LLM tools, then three smaller ones),
+ * Open source (DESIGN.md 12.13): featured repositories as cards (three LLM tools, then three smaller ones),
  * each one link to GitHub; the coursework repositories listed underneath as a record of where it started.
  * Data: profile.projects. Copy: content/i18n projects.*.
  */
@@ -38,7 +38,7 @@ const repoPath = (url: string) => url.replace(/^https:\/\/github\.com\//, "");
 ---
 <section class="section section--band" id="projects" aria-labelledby="projects-title">
   <div class="container disclose" data-disclose>
-    <SectionHeader index="05" eyebrow={m.projects.eyebrow} title={m.projects.title} titleId="projects-title" lede={m.projects.lead} />
+    <SectionHeader title={m.projects.title} titleId="projects-title" lede={m.projects.lead} />
     <ul class="repos" id="repos-list" role="list">
       {
         [...primary, ...small].map((p, i) => {

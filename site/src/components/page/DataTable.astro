@@ -1,0 +1,39 @@
+---
+/**
+ * A small table that scrolls inside itself on a phone, its first column staying in view. Cells carry inline links and
+ * bold (lib/inline.ts); numeric columns are set in figures and never mirror.
+ */
+import { inlineHtml, inlineText } from "~/lib/inline";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  caption: string;
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+  numeric?: readonly number[];
+  note?: string;
+}
+const { locale, caption, head, rows, numeric = [], note } = Astro.props;
+const num = (i: number) => numeric.includes(i);
+---
+<figure class="tbl-fig">
+  <div class="tbl-wrap" tabindex="0" role="region" aria-label={inlineText(caption)} data-scroll-region>
+    <table class:list={["tbl", head.length > 3 && "tbl--wide"]}>
+      <caption set:html={inlineHtml(caption, locale)} />
+      <thead>
+        <tr>{head.map((h, i) => (h ? <th scope="col" class={num(i) ? "num" : undefined} set:html={inlineHtml(h, locale)} /> : <td />))}</tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              {r.map((c, i) => (i === 0 ? <th scope="row" set:html={inlineHtml(c, locale)} /> : num(i) ? <td class="num"><bdi dir="ltr" set:html={inlineHtml(c, "en")} /></td> : <td set:html={inlineHtml(c, locale)} />))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {note && <figcaption set:html={inlineHtml(note, locale)} />}
+</figure>

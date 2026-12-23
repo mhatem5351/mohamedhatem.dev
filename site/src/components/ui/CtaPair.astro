@@ -1,0 +1,31 @@
+---
+/**
+ * The two ways to start, side by side: a WhatsApp message (the view's one filled button) and the project brief.
+ * Lead action, words and order come from lib/cta.ts, so every page offers the same thing the same way.
+ */
+import type { NeedId } from "@content/services.ts";
+import type { Placement } from "../../../../worker/src/event/names.ts";
+import Icon from "~/components/ui/Icon.astro";
+import { ctas } from "~/lib/cta";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  /** The page or project the message is about. */
+  about?: string;
+  need?: NeedId;
+  at: Placement;
+  /** The first actions of the page: the phone dock appears once they have scrolled away. */
+  dockAfter?: boolean;
+  /** Only the lead action: on the brief's own page the second one would link to itself. */
+  solo?: boolean;
+  class?: string;
+}
+const { locale, about, need, at, dockAfter = false, solo = false, class: className } = Astro.props;
+const [lead, second] = ctas(locale, { about, need });
+---
+<div class:list={["act", className]} data-dock-after={dockAfter ? "" : undefined} data-chat-avoid>
+  <a class="btn btn--go" href={lead.href} data-track={lead.track} data-at={lead.track && at}><Icon name={lead.icon} />{lead.label}</a>
+  {!solo && <a class="btn btn--line" href={second.href} data-track={second.track} data-at={second.track && at}>{second.label}</a>}
+  <slot />
+</div>

@@ -1,0 +1,66 @@
+---
+/**
+ * All work (/work/): ten case studies in three groups, each with a real screen where one is public, then the delivery
+ * ledger. The first line of a row says whose work it was and in what role.
+ */
+import type { CaseStudy } from "@content/profile.ts";
+import Base from "~/layouts/Base.astro";
+import "~/styles/home.css";
+import "~/styles/page.css";
+import Contact from "~/components/home/Contact.astro";
+import DeliveryLedger from "~/components/work/DeliveryLedger.astro";
+import WorkRow from "~/components/work/WorkRow.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { coverOf } from "~/lib/shots";
+import { messages, type Locale } from "~/lib/i18n";
+import { PATHS, caseStudies } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const groups = (["ai", "data", "web"] as const).map((id) => {
+  const all = caseStudies.filter((c) => c.group === id);
+  /** Work with a public screen first, then the rest as short rows without a picture. */
+  const shown = all.filter((c: CaseStudy) => coverOf(c, locale));
+  return { id, shown, text: all.filter((c) => !shown.includes(c)) };
+});
+---
+<Base locale={locale} path={PATHS.workIndex}>
+  <section class="phead" aria-labelledby="page-title">
+    <div class="container">
+      <div class="phead__copy" data-dock-after>
+        <h1 class="phead__title" id="page-title">{m.workIndex.title}</h1>
+        <p class="lead">{m.workIndex.lead}</p>
+        <nav class="jump" aria-label={m.nav.work}>
+          {groups.map((g) => <a href={`#${g.id}`}>{m.workIndex.groups[g.id]}</a>)}
+          <a href="#ledger">{m.ledger.title}</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+  {
+    groups.map((g, i) => (
+      <section class:list={["section", i % 2 === 0 && "section--band"]} id={g.id} aria-labelledby={`${g.id}-title`}>
+        <div class="container">
+          <div class="head"><h2 id={`${g.id}-title`}>{m.workIndex.groups[g.id]}</h2></div>
+          {g.shown.length > 0 && (
+            <div class="wgrid">
+              {g.shown.map((cs) => <WorkRow cs={cs} locale={locale} id={`work-${cs.slug}`} />)}
+            </div>
+          )}
+          {g.text.length > 0 && (
+            <div class="wtext">
+              {g.text.map((cs) => <WorkRow cs={cs} locale={locale} id={`work-${cs.slug}`} />)}
+            </div>
+          )}
+        </div>
+      </section>
+    ))
+  }
+  <section class="section" id="ledger">
+    <div class="container"><DeliveryLedger locale={locale} heading /></div>
+  </section>
+  <Contact locale={locale} at="other" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

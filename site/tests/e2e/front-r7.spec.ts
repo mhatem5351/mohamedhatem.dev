@@ -2,7 +2,7 @@
  * Round 7 front-end checks (visual audit R7-*; technical R7-RES-*, R7-A11Y-01, R7-PERF-01).
  *
  * 1. A layout smoke over 6 widths × 2 themes × 2 languages on key pages: the header's controls end on the container's
- *    inline end (R7-LEAD-01), "Ask AI" never wraps and the name is never cut (R7-HOME-01, A11Y-07), nothing scrolls
+ *    inline end (R7-LEAD-01), WhatsApp never wraps and the name is never cut (R7-HOME-01, A11Y-07), nothing scrolls
  *    sideways. Each run attaches the header and the first screen as images to the report for a visual look; there are
  *    no stored baselines (the checks are measurements, so a later round can't silently undo them).
  * 2. Behaviours: the reveal fails open (R7-RES-01), printing shows the work and hides the chrome (R7-RES-03), the chat
@@ -14,7 +14,7 @@ import { expect, stubThirdParties, test } from "./fixtures";
 
 const WIDTHS = [1440, 1024, 768, 390, 360, 320] as const;
 const HEIGHT: Record<number, number> = { 1440: 900, 1024: 768, 768: 1024, 390: 844, 360: 740, 320: 568 };
-const PAGES = ["/", "/work/sta-tourism-assistants/"] as const;
+const PAGES = ["/", "/work/sta-tourism-assistants/", "/services/ai-chatbots/", "/start/"] as const;
 
 async function open(browser: Browser, width: number, theme: "dark" | "light", path: string): Promise<{ page: Page; close: () => Promise<void> }> {
   const touch = width <= 768;
@@ -31,7 +31,7 @@ async function open(browser: Browser, width: number, theme: "dark" | "light", pa
   return { page, close: () => ctx.close() };
 }
 
-/** The header's geometry: where its last visible control ends against the container's content edge, the name, Ask. */
+/** The header's geometry: where its last visible control ends against the container's content edge, the name, WhatsApp. */
 const header = (page: Page) =>
   page.evaluate(() => {
     /** One line's height: the computed line-height, or the font size × 1.2 for "normal". */
@@ -48,8 +48,8 @@ const header = (page: Page) =>
     const last = controls.at(-1)!.getBoundingClientRect();
     const name = document.querySelector<HTMLElement>(".brand > span:not(.brand__mark)")!;
     const nr = name.getBoundingClientRect();
-    const ask = document.querySelector<HTMLElement>(".nav__ask")!;
-    const label = [...ask.querySelectorAll<HTMLElement>("span")].find((s) => s.getBoundingClientRect().width > 1);
+    const action = document.querySelector<HTMLElement>(".nav__wa")!;
+    const label = [...action.querySelectorAll<HTMLElement>("span")].find((s) => s.getBoundingClientRect().width > 1);
     return {
       gap: Math.abs((rtl ? last.left : last.right) - end),
       nameShown: nr.width > 1,
@@ -73,14 +73,11 @@ test.describe("layout smoke: header and first screen @desktop-only", () => {
             const at = `${url} at ${width}`;
             expect(h.overflow, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
             expect(h.gap, `${at}: the header's controls end on the container's end`).toBeLessThanOrEqual(1);
-            expect(h.labelLines, `${at}: "Ask AI" on one line`).toBeLessThanOrEqual(1);
+            expect(h.labelLines, `${at}: WhatsApp on one line`).toBeLessThanOrEqual(1);
             expect(h.nameCut, `${at}: the name is never cut`).toBe(false);
             // From 360 px the whole name shows, on one line (Arabic keeps it at 320 too).
             if (width >= 360 || locale === "ar") expect(h.nameShown, `${at}: the name shows`).toBe(true);
             if (h.nameShown) expect(h.nameLines, `${at}: the name on one line`).toBeLessThanOrEqual(1);
-            // The hero's availability line shows one form of the work arrangements, never both (H-22).
-            if (path === "/")
-              expect(await page.locator(".hero__open :is(.hero__arr-long, .hero__arr-short)").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).length), `${at}: one arrangements line`).toBeLessThanOrEqual(1);
             await info.attach(`header ${locale} ${theme} ${width}`, { body: await page.screenshot({ clip: { x: 0, y: 0, width, height: 80 } }), contentType: "image/png" });
             await info.attach(`first screen ${locale} ${theme} ${width}`, { body: await page.screenshot(), contentType: "image/png" });
             await close();
@@ -94,7 +91,7 @@ test.describe("resilience", () => {
     await page.goto("/");
     await page.evaluate(() => document.querySelector("#work")!.scrollIntoView());
     await page.waitForTimeout(3500);
-    const hidden = await page.locator("#work [data-reveal], #what [data-reveal], #projects [data-reveal]").evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).length);
+    const hidden = await page.locator("main [data-reveal]").evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1).length);
     expect(hidden).toBe(0);
   });
 
@@ -115,10 +112,10 @@ test.describe("resilience", () => {
     expect(s.navPosition).toBe("static");
   });
 
-  test("an Ask button offers email and WhatsApp when the chat's code doesn't load @desktop-only", async ({ page }) => {
+  test("a question button offers email and WhatsApp when the chat's code doesn't load @desktop-only", async ({ page }) => {
     await page.route(/\/_astro\/ChatMount[^/]*\.js$/, (r) => r.abort());
     await page.goto("/");
-    const ask = page.locator(".nav__ask");
+    const ask = page.locator(".try__q").first();
     await ask.click();
     const card = page.locator("[data-chat-fallback]");
     await expect(card).toBeVisible({ timeout: 8_000 });
@@ -133,7 +130,7 @@ test.describe("resilience", () => {
   test("the fallback stays away when the chat opens normally @desktop-only", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-mh-chat]")).toBeAttached({ timeout: 10_000 });
-    await page.locator(".nav__ask").click();
+    await page.locator(".try__q").first().click();
     await expect(page.locator("[data-mh-chat]").locator('[role="dialog"]')).toBeVisible();
     await page.waitForTimeout(4500);
     await expect(page.locator("[data-chat-fallback]")).toBeHidden();
@@ -158,22 +155,17 @@ test.describe("motion and dismissal", () => {
   test("the ask bar types one example once, then rests on its placeholder @desktop-only", async ({ page }) => {
     await page.goto("/");
     const bar = page.locator("[data-hero-ask]");
+    await bar.scrollIntoViewIfNeeded(); // it types once the visitor can see it
     await expect(bar).toHaveClass(/is-typing/, { timeout: 8_000 });
     await expect(bar).not.toHaveClass(/is-typing/, { timeout: 15_000 });
     await page.waitForTimeout(1500);
     await expect(bar).not.toHaveClass(/is-typing/);
   });
-
-  test("the live dot under the hero graph doesn't loop @desktop-only", async ({ page }) => {
-    await page.goto("/");
-    const running = await page.locator(".hero__caption .dot--live").evaluate((d) => d.getAnimations({ subtree: true }).length + getComputedStyle(d, "::after").animationName.replace("none", "").length);
-    expect(running).toBe(0);
-  });
 });
 
 test.describe("Arabic periods (A-02)", () => {
   test("the M.Sc. row reads «سبتمبر 2023 – 2027», the coursework range 2021–2022 @desktop-only", async ({ page }) => {
-    await page.goto("/ar/");
+    await page.goto("/ar/about/");
     const order = await page.evaluate(() => {
       const xOf = (root: Element, word: string) => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

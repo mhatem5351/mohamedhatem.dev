@@ -8,6 +8,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test, useTheme } from "./fixtures";
+import { openHood } from "./helpers";
 
 const LOCALES = [
   ["en", "/"],
@@ -16,8 +17,6 @@ const LOCALES = [
 const THEMES = ["dark", "light"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** Safari's visible height on a 375 × 667 iPhone SE with its toolbars showing. */
-const SE_SAFARI_VISIBLE = 548;
 
 async function load(page: Page, path: string, theme: "dark" | "light" = "dark") {
   if (theme === "light") await useTheme(page, "light");
@@ -102,7 +101,8 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (details && !details.open && !(el.matches("summary") && el.parentElement === details)) continue;
       if (!el.getClientRects().length || getComputedStyle(el).visibility !== "visible") continue;
       if (el.matches("a") && inProse(el)) continue;
-      const target = el.matches(".stretched") ? (el.closest(".card, .channel") as HTMLElement) ?? el : el;
+      // A stretched link's target is the whole box its ::after covers (the nearest positioned ancestor).
+      const target = el.matches(".stretched") ? ((el.offsetParent as HTMLElement | null) ?? el) : el;
       let r = target.getBoundingClientRect();
       if (r.width >= 43.5 && r.height >= 43.5) continue;
       el.scrollIntoView({ block: "center", inline: "nearest" });
@@ -122,32 +122,24 @@ async function smallTargets(page: Page): Promise<string[]> {
   });
 }
 
-test.describe("phones: the first screen (HERO-01..03, HERO-02)", () => {
+test.describe("phones: the first screen", () => {
   for (const [locale, path] of LOCALES)
     for (const theme of THEMES)
-      test(`${locale} ${theme}: ask bar, both buttons and "Open to new roles" are on the first screen`, async ({ page, isMobile }) => {
+      test(`${locale} ${theme}: who he is, what he builds and both ways to start are on the first screen; the product follows`, async ({ page, isMobile }) => {
         test.skip(!isMobile, "phones");
         await load(page, path, theme);
         const h = await page.evaluate(() => innerHeight);
-        const status = await box(page, ".hero__status-link");
-        expect(status?.height, "availability above the headline").toBeGreaterThan(0);
-        expect(status!.bottom).toBeLessThanOrEqual(h);
-        const ask = (await box(page, ".ask-bar"))!;
-        expect(ask.bottom).toBeLessThanOrEqual(h);
-        const viewport = page.viewportSize()!;
-        if (viewport.width === 375 && viewport.height === 667) expect(ask.bottom, "ask bar inside Safari's visible area").toBeLessThanOrEqual(SE_SAFARI_VISIBLE);
-        const buttons = await page.locator(".hero__actions .btn:visible").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
+        expect((await box(page, "#hero-title"))!.bottom).toBeLessThanOrEqual(h);
+        const buttons = await page.locator(".hero .act .btn:visible").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
         expect(buttons).toHaveLength(2);
         for (const b of buttons) expect(b).toBeLessThanOrEqual(h);
-        // The short lede (no repeated role) and a 2rem headline.
-        await expect(page.locator(".hero__lede--short")).toBeVisible();
-        await expect(page.locator(".hero__lede--long")).toBeHidden();
-        expect(parseFloat(await page.locator(".hero__title").evaluate((e) => getComputedStyle(e).fontSize))).toBeLessThanOrEqual(32.5);
-        // The proof (metrics, "Worked at") before the graph, starting within the second screen.
-        const metrics = (await box(page, ".metrics"))!;
-        const art = (await box(page, ".hero__art"))!;
-        expect(metrics.top).toBeLessThan(art.top);
-        expect(metrics.top).toBeLessThan(2 * h);
+        // A real screen starts before the second screen is half read.
+        const plate = (await box(page, ".hero__plate"))!;
+        expect(plate.top).toBeLessThan(1.4 * h);
+        // The line for recruiters stays in the hero, after both buttons.
+        const hiring = (await box(page, ".hero__hiring"))!;
+        expect(hiring.top).toBeGreaterThanOrEqual(Math.max(...buttons) - 1);
+        expect(hiring.height).toBeGreaterThanOrEqual(44);
       });
 
   test("the hero doesn't shift while it loads (CLS < 0.01)", async ({ page, isMobile }) => {
@@ -167,11 +159,11 @@ test.describe("phones: the first screen (HERO-01..03, HERO-02)", () => {
 
   test("every text field is at least 16 px, so iOS never zooms into it (HERO-02)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    for (const path of ["/", "/ar/", "/cv/", "/ar/cv/"]) {
+    for (const path of ["/", "/ar/", "/start/", "/ar/start/", "/work/almajed-sales-assistant/", "/cv/", "/ar/cv/"]) {
       await load(page, path);
       const sizes = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("input:not([type=hidden]), textarea, select")]
-          .filter((el) => !el.closest(".hp"))
+          .filter((el) => !el.closest(".hp") && !["radio", "checkbox"].includes((el as HTMLInputElement).type))
           .map((el) => [el.id || el.className, parseFloat(getComputedStyle(el).fontSize)] as const),
       );
       for (const [id, px] of sizes) expect(px, `${path} #${id}`).toBeGreaterThanOrEqual(16);
@@ -182,38 +174,30 @@ test.describe("phones: the first screen (HERO-01..03, HERO-02)", () => {
     test.skip(!isMobile, "phones");
     test.setTimeout(90_000);
     await load(page, "/");
+    await scrollToEl(page, ".ask-bar", "center");
     await expect(page.locator(".ask-bar")).toHaveClass(/is-typing/, { timeout: 8000 });
     await expect(page.locator(".ask-bar")).not.toHaveClass(/is-typing/, { timeout: 70_000 });
   });
 });
 
-test.describe("the desktop hero is unchanged @desktop-only", () => {
-  test("long lede, availability in the meta line, the CV button downloads the PDF", async ({ page }) => {
-    await load(page, "/");
-    await expect(page.locator(".hero__status")).toBeHidden();
-    await expect(page.locator(".hero__lede--long")).toBeVisible();
-    await expect(page.locator(".hero__lede--short")).toBeHidden();
-    await expect(page.locator(".hero__meta .hero__open")).toBeVisible();
-    await expect(page.locator(".hero__cv--pdf")).toBeVisible();
-    await expect(page.locator(".hero__cv--pdf")).toHaveAttribute("download", /\.pdf$/);
-    await expect(page.locator(".hero__cv--page")).toBeHidden();
-    await expect(page.locator(".dock")).toBeHidden();
-    const copy = (await box(page, ".hero__copy"))!;
-    const art = (await box(page, ".hero__art"))!;
-    expect(art.left).toBeGreaterThan(copy.right - 1);
-  });
-
-  test("hover still lifts a card with a mouse", async ({ page }) => {
-    await load(page, "/");
-    await scrollToEl(page, "#work", "start");
-    const card = page.locator(".work-list > .work").nth(1);
-    await card.hover();
-    await expect.poll(() => card.evaluate((e) => getComputedStyle(e).transform)).not.toBe("none");
+test.describe("the desktop hero @desktop-only", () => {
+  test("the words beside the product, both ways to start and the proof line on the first screen; no dock", async ({ page }) => {
+    for (const [, path] of LOCALES) {
+      await load(page, path);
+      const h = await page.evaluate(() => innerHeight);
+      const copy = (await box(page, ".hero__copy"))!;
+      const plate = (await box(page, ".hero__plate"))!;
+      if (path === "/") expect(plate.left).toBeGreaterThan(copy.right - 1);
+      else expect(plate.right).toBeLessThan(copy.left + 1);
+      expect((await box(page, ".hero .act"))!.bottom).toBeLessThanOrEqual(h);
+      expect((await box(page, ".proof"))!.bottom).toBeLessThanOrEqual(h);
+      await expect(page.locator(".dock")).toBeHidden();
+    }
   });
 });
 
 test.describe("phones: touch targets and feedback (ERGO-02, CONTACT-04, A11Y-02, PWA-01, A11Y-03)", () => {
-  for (const path of ["/", "/ar/", "/cv/", "/work/sta-tourism-assistants/", "/work/arabsstock-assistant/", "/ar/work/sta-tourism-assistants/", "/privacy/"])
+  for (const path of ["/", "/ar/", "/about/", "/ar/about/", "/services/", "/services/ai-chatbots/", "/ar/services/ai-agents/", "/guides/whatsapp-ai-chatbot-cost/", "/work/", "/start/", "/ar/start/", "/cv/", "/work/almajed-sales-assistant/", "/work/arabsstock-assistant/", "/ar/work/sta-tourism-assistants/", "/privacy/"])
     test(`no tap target under 44 px on ${path}`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
       test.setTimeout(90_000);
@@ -222,51 +206,38 @@ test.describe("phones: touch targets and feedback (ERGO-02, CONTACT-04, A11Y-02,
       expect(await smallTargets(page)).toEqual([]);
     });
 
-  test("a tapped card doesn't stay lifted (no sticky hover)", async ({ page, isMobile }) => {
+  test("a button shows a pressed state while it is held, and nothing sticks after the tap", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await load(page, "/");
-    await scrollToEl(page, "#work", "start");
-    const card = page.locator(".work-list > .work").nth(1);
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1000); // the card's reveal on scroll (a transform) has finished
-    await card.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), true));
-    await card.locator(".work__title").tap();
-    await page.waitForTimeout(400);
-    expect(await card.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
-  });
-
-  test("a card shows a pressed state while it is held", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "phones");
-    await load(page, "/");
-    await scrollToEl(page, ".channels", "center");
-    const card = page.locator(".channels a.channel").first();
-    await card.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), true));
-    const rest = await card.evaluate((e) => getComputedStyle(e).backgroundColor);
-    const r = (await card.boundingBox())!;
+    const btn = page.locator(".hero .btn--go");
+    await btn.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), true));
+    const bg = () => btn.evaluate((e) => getComputedStyle(e).backgroundColor);
+    const rest = await bg();
+    const r = (await btn.boundingBox())!;
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(100);
-    const pressed = await card.evaluate((e) => getComputedStyle(e).backgroundColor);
+    await page.waitForTimeout(250);
+    const pressed = await bg();
     await page.mouse.up();
     expect(pressed).not.toBe(rest);
+    await expect.poll(bg).toBe(rest);
   });
 
-  test("the Email card's main area is one link, with the copy button and the Gmail link beside it", async ({ page, isMobile }) => {
+  test("the contact band: the address is one wide link, with the copy button beside it", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await load(page, "/");
-    await scrollToEl(page, ".channels", "center");
-    const card = (await box(page, ".channel--split"))!;
-    const main = (await box(page, ".channel__main"))!;
-    expect(main.width).toBeGreaterThan(0.65 * card.width);
+    await scrollToEl(page, ".reach", "center");
+    const row = (await box(page, ".reach__mail"))!;
+    const main = (await box(page, ".reach__mail a"))!;
+    expect(main.width).toBeGreaterThan(0.65 * row.width);
     expect(main.height).toBeGreaterThanOrEqual(44);
-    await expect(page.locator(".channel__main")).toHaveAttribute("href", /^mailto:/);
-    await expect(page.locator(".channel__copy")).toBeVisible();
-    await expect(page.locator(".channel--split .channel__alt a")).toHaveAttribute("href", /^mailto:/);
+    await expect(page.locator(".reach__mail a")).toHaveAttribute("href", /^mailto:/);
+    await expect(page.locator(".reach__mail .channel__copy")).toBeVisible();
   });
 });
 
 test.describe("safe areas (ERGO-03) @desktop-only", () => {
-  test("gutters, the menu sheet, the TOC bar, the footer and the dock pad for the device's safe areas", async ({ page }) => {
+  test("gutters, the menu sheet, the footer and the dock pad for the device's safe areas", async ({ page }) => {
     const rules = async () =>
       page.evaluate(() => {
         const texts: string[] = [];
@@ -287,14 +258,11 @@ test.describe("safe areas (ERGO-03) @desktop-only", () => {
       });
     const has = (texts: string[], selector: RegExp, inset: string) => texts.some((t) => selector.test(t.split("{")[0]!) && t.includes(`safe-area-inset-${inset}`));
     await load(page, "/");
-    let t = await rules();
+    const t = await rules();
     expect(has(t, /(^|,\s*)\.container\b/, "left") && has(t, /(^|,\s*)\.container\b/, "right"), ".container").toBe(true);
     expect(has(t, /\.menu-sheet\b/, "bottom") && has(t, /\.menu-sheet\b/, "left"), ".menu-sheet").toBe(true);
     expect(has(t, /\.footer\b/, "bottom"), ".footer").toBe(true);
     expect(has(t, /\.dock\b/, "bottom"), ".dock").toBe(true);
-    await load(page, "/work/arabsstock-assistant/");
-    t = await rules();
-    expect(has(t, /\.toc-m\b/, "left"), ".toc-m").toBe(true);
   });
 });
 
@@ -336,17 +304,17 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
     // a link
     await tapAt(page, "[data-menu-button]");
     await sheet.getByRole("link").nth(1).tap();
-    await expect(sheet).toBeHidden();
-    await expect(page).toHaveURL(/#experience$/);
+    await expect(page).toHaveURL(/\/work\/$/);
+    await expect(page.locator("[data-menu-sheet]")).toBeHidden();
   });
 
   for (const [locale, path] of LOCALES)
-    test(`${locale}: a menu jump lands the section title near the top, below the header`, async ({ page, isMobile }) => {
+    test(`${locale}: a row for recruiters lands on its section of the About page, title below the header`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
       await load(page, path);
-      await tapAt(page, "[data-menu-button]");
-      await page.locator("[data-menu-sheet]").getByRole("link").nth(1).tap();
-      await expect(page).toHaveURL(/#experience$/);
+      await scrollToEl(page, "#experience", "center");
+      await page.locator("#experience a").tap();
+      await page.waitForURL(/\/about\/#experience$/);
       await page.waitForTimeout(1200);
       const h2 = (await box(page, "#exp-title"))!;
       const nav = (await box(page, "[data-nav]"))!;
@@ -357,8 +325,8 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
   test("switching language mid-page lands on the same section", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     for (const [from, to] of [
-      ["/", "/ar/"],
-      ["/ar/", "/"],
+      ["/about/", "/ar/about/"],
+      ["/ar/about/", "/about/"],
     ] as const) {
       await load(page, from);
       await scrollToEl(page, "#experience", "start");
@@ -375,17 +343,14 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
     }
   });
 
-  test("the header slides away on scroll down and back on scroll up; the case study's TOC bar follows it", async ({ page, isMobile }) => {
+  test("the header slides away on scroll down and back on scroll up", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await load(page, "/work/arabsstock-assistant/");
-    await scrollToEl(page, "#approach", "start");
+    await scrollToEl(page, "#approach, #delivery", "start");
     await page.evaluate(() => scrollBy(0, 300));
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-nav-hidden"))).toBe(true);
     expect((await box(page, "[data-nav]"))!.bottom).toBeLessThanOrEqual(1);
-    const toc = (await box(page, ".toc-m"))!;
-    expect(toc.top).toBeLessThanOrEqual(1);
-    expect(toc.height).toBeLessThan(60);
     await page.evaluate(() => scrollBy(0, -10));
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-nav-hidden"))).toBe(false);
@@ -481,13 +446,13 @@ test.describe("phones: the contact form (CONTACT-01..03, -05, -06, PERF-09)", ()
 });
 
 test.describe("phones: the CV (CV-01..03)", () => {
-  test("the hero's CV button opens the CV page, not a download", async ({ page, isMobile }) => {
+  test("the CV button on About opens the CV page, not a download", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     let downloads = 0;
     page.on("download", () => downloads++);
     for (const [locale, path] of LOCALES) {
-      await load(page, path);
-      const cv = page.locator(".hero__actions a:visible", { has: page.locator("svg") }).last();
+      await load(page, `${path}about/`);
+      const cv = page.locator("[data-dock-after] .btn--go");
       await expect(cv).not.toHaveAttribute("download");
       await cv.tap();
       await page.waitForURL(locale === "ar" ? /\/ar\/cv\/$/ : /\/cv\/$/);
@@ -540,7 +505,7 @@ test.describe("phones: the CV (CV-01..03)", () => {
     await load(page, "/cv/");
     await expect(page.locator('.cv-bar a[href="/mohamed-hatem.vcf"]')).toBeVisible();
     await load(page, "/");
-    await expect(page.locator('.channels a[href="/mohamed-hatem.vcf"]')).toHaveCount(1);
+    await expect(page.locator('.reach a[href="/mohamed-hatem.vcf"]')).toHaveCount(1);
   });
 
   for (const [locale, path] of [["en", "/cv/"], ["ar", "/ar/cv/"]] as const)
@@ -610,38 +575,45 @@ test.describe("phones: the action dock (ERGO-01)", () => {
 
   for (const [locale, path] of LOCALES)
     for (const theme of THEMES)
-      test(`${locale} ${theme}: CV, WhatsApp and email one tap away from Work, Experience and Skills`, async ({ page, isMobile }) => {
+      test(`${locale} ${theme}: WhatsApp and the brief one tap away for a client, the CV and WhatsApp for a recruiter`, async ({ page, isMobile }) => {
         test.skip(!isMobile, "phones");
-        await load(page, path, theme);
-        expect(await shown(page), "not over the hero's own buttons").toBe(false);
-        for (const id of ["#work", "#experience", "#skills"]) {
-          await scrollToEl(page, id, "start");
-          await expect.poll(() => shown(page), id).toBe(true);
-          const links = page.locator("[data-dock] a");
-          await expect(links).toHaveCount(3);
-          await expect(links.nth(0)).toHaveAttribute("href", locale === "ar" ? "/ar/cv/" : "/cv/");
-          await expect(links.nth(1)).toHaveAttribute("href", /^https:\/\/wa\.me\//);
-          await expect(links.nth(2)).toHaveAttribute("href", /^mailto:/);
-          for (const r of await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) {
-            expect(r.height).toBeGreaterThanOrEqual(44);
-            expect(r.width).toBeGreaterThanOrEqual(44);
+        const start = new RegExp(`${path}start/$`);
+        for (const [at, ids, hrefs] of [
+          [path, ["#services", "#work", "#delivery"], [/^https:\/\/wa\.me\//, start]],
+          [`${path}about/`, ["#experience", "#skills"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
+        ] as const) {
+          await load(page, at, theme);
+          expect(await shown(page), "not over the page's own buttons").toBe(false);
+          for (const id of ids) {
+            await scrollToEl(page, id, "start");
+            await expect.poll(() => shown(page), id).toBe(true);
+            const links = page.locator("[data-dock] a");
+            await expect(links).toHaveCount(2);
+            for (const [i, href] of hrefs.entries()) await expect(links.nth(i)).toHaveAttribute("href", href);
+            for (const r of await links.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) {
+              expect(r.height).toBeGreaterThanOrEqual(44);
+              expect(r.width).toBeGreaterThanOrEqual(44);
+            }
+            expect(await gap(page), "beside the launcher, never over it").toBeGreaterThanOrEqual(8);
           }
-          expect(await gap(page), "beside the launcher, never over it").toBeGreaterThanOrEqual(8);
+          // Away while the contact section (same actions) is on screen, and while the menu is open.
+          await scrollToEl(page, "#contact", "start");
+          await expect.poll(() => shown(page)).toBe(false);
+          await scrollToEl(page, ids[1], "start");
+          await expect.poll(() => shown(page)).toBe(true);
+          await page.evaluate(() => scrollBy(0, -40));
+          await page.waitForTimeout(300);
+          await tapAt(page, "[data-menu-button]");
+          await expect.poll(() => shown(page)).toBe(false);
+          await page.keyboard.press("Escape");
+          await expect.poll(() => shown(page)).toBe(true);
+          // axe with the dock showing
+          const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+          expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
         }
-        // Away while the contact section (same actions) is on screen, and while the menu is open.
-        await scrollToEl(page, "#contact", "start");
-        await expect.poll(() => shown(page)).toBe(false);
-        await scrollToEl(page, "#experience", "start");
-        await expect.poll(() => shown(page)).toBe(true);
-        await page.evaluate(() => scrollBy(0, -40));
-        await page.waitForTimeout(300);
-        await tapAt(page, "[data-menu-button]");
-        await expect.poll(() => shown(page)).toBe(false);
-        await page.keyboard.press("Escape");
-        await expect.poll(() => shown(page)).toBe(true);
-        // axe with the dock showing
-        const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-        expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+        // The brief ends in the same two actions: no dock over its answers.
+        await load(page, `${path}start/`, theme);
+        await expect(page.locator("[data-dock]")).toHaveCount(0);
       });
 
   /** The bottom bar as the visitor sees it: the dock and the chat launcher, each out or stepped aside. */
@@ -656,7 +628,8 @@ test.describe("phones: the action dock (ERGO-01)", () => {
       test.skip(!isMobile, "phones");
       await load(page, path, theme);
       await expect(page.locator("[data-mh-chat]")).toHaveAttribute("data-art", "on", { timeout: 10_000 });
-      await scrollToEl(page, "#experience", "start");
+      // Over the finished products: nothing there asks the launcher to step aside.
+      await scrollToEl(page, "#work", "start");
       await expect.poll(() => bar(page)).toEqual({ dock: true, launcher: true });
       expect(await gap(page), "8 px apart (mirrored in Arabic)").toBeGreaterThanOrEqual(8);
       // The greeting (its bubble and its two balls, measured whether it shows or not) sits above the bar, off the dock.
@@ -681,28 +654,23 @@ test.describe("phones: the action dock (ERGO-01)", () => {
       expect(samples.at(-1)).toEqual({ dock: false, launcher: false });
       await expect.poll(() => bar(page), { timeout: 3000 }).toEqual({ dock: true, launcher: true });
 
-      // The chat (header Ask AI, with the header back after a scroll up): the dock leaves while it is open, returns after.
-      await page.evaluate(() => scrollBy(0, -40));
-      await expect(page.locator("html")).not.toHaveAttribute("data-nav-hidden");
-      await page.waitForTimeout(300);
-      await tapAt(page, ".nav__ask");
+      // The chat: the dock leaves while it is open, and returns after.
+      await page.locator("[data-mh-chat]").locator("button").first().tap();
       await expect(page.locator("[data-mh-chat]").getByRole("dialog")).toBeVisible();
       expect((await bar(page)).dock).toBe(false);
       await page.goBack();
       await expect(page.locator("[data-mh-chat]").getByRole("dialog")).toBeHidden();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect.poll(() => bar(page)).toEqual({ dock: true, launcher: true });
 
-      // The menu covers both; asking from the header with the menu open closes the menu first, and Back then closes the
-      // chat and leaves the page where it was.
+      // The menu covers both, and both are back once it closes.
+      await page.evaluate(() => scrollBy(0, -40));
+      await expect(page.locator("html")).not.toHaveAttribute("data-nav-hidden");
+      await page.waitForTimeout(300);
       await tapAt(page, "[data-menu-button]");
       await expect.poll(() => bar(page)).toEqual({ dock: false, launcher: false });
-      await tapAt(page, ".nav__ask");
+      await page.keyboard.press("Escape");
       await expect(page.locator("[data-menu-sheet]")).toBeHidden();
-      await expect(page.locator("[data-mh-chat]").getByRole("dialog")).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.classList.contains("menu-open"))).toBe(false);
-      await page.goBack();
-      await expect(page.locator("[data-mh-chat]").getByRole("dialog")).toBeHidden();
-      await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect.poll(() => bar(page)).toEqual({ dock: true, launcher: true });
       expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main, [data-dock], [data-mh-chat]")].some((e) => e.inert))).toBe(false);
     });
@@ -712,7 +680,8 @@ test.describe("phones: case studies (CASE-01, CASE-02)", () => {
   for (const path of ["/work/sta-tourism-assistants/", "/work/arabsstock-assistant/", "/work/wakeb-bilingual-chatbot/", "/work/empoweromics-ml/", "/ar/work/sta-tourism-assistants/"])
     test(`${path}: every diagram label reads at 11 px or more`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
-      await load(page, path);
+      await load(page, `${path}#technical`);
+      await openHood(page);
       const sizes = await page.evaluate(() => {
         const out: number[] = [];
         for (const svg of document.querySelectorAll<SVGSVGElement>(".dg-variant--compact svg")) {
@@ -726,23 +695,17 @@ test.describe("phones: case studies (CASE-01, CASE-02)", () => {
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.95);
     });
 
-  test("the first figure is cut on a phone, and shows whole with its callouts on request", async ({ page, isMobile }) => {
+  test("the product comes early, and the technical part waits behind one heading", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    for (const path of ["/work/sta-tourism-assistants/", "/work/arabsstock-assistant/"]) {
+    for (const path of ["/work/almajed-sales-assistant/", "/work/sta-tourism-assistants/", "/ar/work/almajed-sales-assistant/"]) {
       await load(page, path);
       const h = await page.evaluate(() => innerHeight);
-      const canvas = page.locator(".fig--hero .fig-panel__canvas");
-      const cut = (await canvas.boundingBox())!.height;
-      expect(cut).toBeLessThanOrEqual(0.72 * h);
-      await expect(page.locator(".fig--hero .callouts")).toBeHidden();
-      // The story starts much sooner (it was 5–6 screens down on an iPhone SE).
-      const story = await page.evaluate(() => document.querySelector("#problem")!.getBoundingClientRect().top + scrollY);
-      expect(story / h).toBeLessThan(4);
-      const more = page.locator("[data-fig-more]");
-      await more.scrollIntoViewIfNeeded();
-      await more.tap();
-      expect((await canvas.boundingBox())!.height).toBeGreaterThan(cut + 100);
-      await expect(page.locator(".fig--hero .callouts")).toBeVisible();
+      expect((await box(page, ".case-top__plate"))!.top, `${path}: the picture starts on the first screens`).toBeLessThan(1.35 * h);
+      await expect(page.locator("#hood-body")).toBeHidden();
+      const before = await page.evaluate(() => document.body.scrollHeight);
+      await openHood(page);
+      expect(await page.evaluate(() => document.body.scrollHeight)).toBeGreaterThan(before + 2 * h);
+      await expect(page.locator("#architecture .fig-panel").first()).toBeVisible();
     }
   });
 
@@ -750,6 +713,7 @@ test.describe("phones: case studies (CASE-01, CASE-02)", () => {
     test(`${path}: Enlarge opens the full drawing; Back, Escape and Close close it; focus returns`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
       await load(page, path);
+      await openHood(page);
       const btn = page.locator("#architecture [data-zoom-figure]");
       const dialog = page.locator("dialog[data-zoom-dialog]");
       const box44 = (await btn.boundingBox())!;
@@ -784,8 +748,8 @@ test.describe("phones: case studies (CASE-01, CASE-02)", () => {
 });
 
 test.describe("phones: reading (READ-01, READ-03..05)", () => {
-  for (const [locale, path] of LOCALES)
-    test(`${locale}: under 10 % of the text is below 13 px, none below 12 px`, async ({ page, isMobile }) => {
+  for (const path of ["/", "/ar/", "/about/", "/ar/about/", "/services/ai-chatbots/", "/ar/start/", "/work/almajed-sales-assistant/"])
+    test(`${path}: under 10 % of the text is below 13 px, none below 12 px`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
       await load(page, path);
       const r = await page.evaluate(() => {
@@ -809,16 +773,15 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
       expect(r.share).toBeLessThan(0.1);
     });
 
-  test("the home page is shorter: What I build is one swipeable row, More work and the smaller repositories wait behind a button", async ({ page, isMobile }) => {
+  test("About is shorter on phones: What I build is one swipeable row, the smaller repositories wait behind a button", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    await load(page, "/");
+    await load(page, "/about/");
     const h = await page.evaluate(() => innerHeight);
     const bento = page.locator(".bento");
     expect(await bento.evaluate((b) => b.scrollWidth > b.clientWidth + 100)).toBe(true);
     expect((await page.locator("#what").boundingBox())!.height).toBeLessThan(1.3 * h);
     await expect(page.locator(".feature-art")).toBeHidden();
     for (const [toggle, hidden] of [
-      ["#work [data-disclose-toggle]", ".more-work__list"],
       ["#projects .repos__toggle", ".repo--small"],
     ] as const) {
       const btn = page.locator(toggle);
@@ -829,13 +792,11 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
       await expect(btn).toHaveAttribute("aria-expanded", "true");
       await expect(page.locator(hidden).first()).toBeVisible();
     }
-    // Work thumbnails: no labels too small to read.
-    expect(await page.locator(".work__media svg text").evaluateAll((ts) => ts.filter((t) => t.getClientRects().length).length)).toBe(0);
   });
 
   test("the experience trace shows each role's dates and duration (no unlabelled lane)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    await load(page, "/");
+    await load(page, "/about/");
     await expect(page.locator(".span__lane").first()).toBeHidden();
     await expect(page.locator(".trace__head")).toBeHidden();
     await expect(page.locator(".span__dur").first()).toBeVisible();
@@ -846,7 +807,8 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
 test.describe("phones: zoom and text size (ERGO-04)", () => {
   test("200 % text: the header wraps, nothing scrolls sideways, the menu button stays on screen", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    for (const path of ["/", "/ar/"]) {
+    test.setTimeout(180_000);
+    for (const path of ["/", "/ar/", "/start/", "/ar/start/", "/services/ai-chatbots/", "/services/company-data-assistants/", "/work/", "/ar/work/almajed-sales-assistant/"]) {
       await load(page, path);
       await page.evaluate(() => {
         const s = new CSSStyleSheet();
@@ -866,7 +828,7 @@ test.describe("phones: zoom and text size (ERGO-04)", () => {
   test("175 % page zoom on an iPhone SE (214 px wide): no sideways scroll", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await page.setViewportSize({ width: 214, height: 381 });
-    for (const path of ["/", "/ar/", "/work/sta-tourism-assistants/", "/work/arabsstock-assistant/"]) {
+    for (const path of ["/", "/ar/", "/about/", "/start/", "/ar/start/", "/work/", "/ar/work/", "/services/ai-chatbots/", "/services/company-data-assistants/", "/guides/whatsapp-ai-chatbot-cost/", "/work/sta-tourism-assistants/", "/work/arabsstock-assistant/"]) {
       await load(page, path);
       await page.waitForTimeout(300);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
@@ -876,7 +838,7 @@ test.describe("phones: zoom and text size (ERGO-04)", () => {
 });
 
 test.describe("phones: images sized for the screen (PERF-08)", () => {
-  for (const path of ["/", "/work/logic-controls-website/", "/work/sta-tourism-assistants/"])
+  for (const path of ["/", "/work/", "/services/ai-chatbots/", "/work/logic-controls-website/", "/work/sta-tourism-assistants/"])
     test(`${path}: no image is more than twice what the screen shows`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
       test.setTimeout(90_000);

@@ -8,9 +8,7 @@
 @layer theme, base, components, utilities;
 @layer components {
   .screens { display: grid; gap: clamp(2rem, 4vw, 3rem); }
-  /* An eyebrow, also inside .cs-prose (whose h3 rule would make it a sub-heading size). */
-  .screens .screens__title { margin: 0; font-size: var(--text-xs); line-height: 1.4; letter-spacing: var(--tracking-label); }
-  :lang(ar) .screens .screens__title { font-size: var(--text-sm); letter-spacing: 0; }
+  .screens__title { margin: 0; font-size: var(--text-md); line-height: 1.4; }
   .screens__grid { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1.75rem 1.5rem; }
   @media (min-width: 48rem) {
     /* Wide column for desktop screens, narrow column for phone and dialog captures beside them. */
@@ -64,19 +62,23 @@
     @media (hover: hover) { .shot__zoom:hover .shot__frame { box-shadow: var(--shadow-lg); } }
   }
 
-  /* By night (audit C-37): the light-UI captures are dimmed a little on the dark page (the brightest thing on it
-     otherwise) and come back to full brightness on hover, on focus and enlarged; the frames get a faint rim and the
-     phone's bezel is lifted off the page so the device reads. The captures themselves are unchanged. */
+  /* By night the frames get a faint rim and the phone's bezel is lifted off the page, so the device reads. */
   @media screen {
-    :root:not([data-theme="light"]) .shot__img { filter: brightness(.88); }
-    :root:not([data-theme="light"]) .shot__zoom:is(:hover, :focus-visible) .shot__img { filter: none; }
     :root:not([data-theme="light"]) .shot--desktop .shot__frame { box-shadow: var(--shadow-md), 0 0 0 1px rgb(255 255 255 / .06); }
     :root:not([data-theme="light"]) .shot--phone .shot__frame.phone { background: #1A2338; box-shadow: 0 0 0 1px #2A3550, var(--shadow-lg); }
   }
-  @media screen and (prefers-reduced-motion: no-preference) { .shot__img { transition: filter var(--duration-base) var(--ease-standard); } }
 
   .shot__cap { font-size: var(--text-sm); line-height: 1.55; color: var(--color-muted); max-width: 62ch; text-wrap: pretty; }
   :lang(ar) .shot__cap { line-height: 1.8; }
 
   /* The enlarge view itself (shared with the figures) is in case.css, section 12. */
+}
+@layer components {
+  /* Phones: the cue is a word, under the picture's corner, since nothing there reacts to a pointer. */
+  .shot__hint span { display: none; }
+  @media (max-width: 39.99rem) {
+    .shot--phone .shot__frame.phone { max-width: 12.5rem; }
+    .shot--desktop .shot__hint { opacity: 1; inset: auto .5rem .5rem auto; display: flex; align-items: center; gap: .375rem; width: auto; height: 2rem; padding-inline: .75rem; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+    .shot--desktop .shot__hint span { display: inline; }
+  }
 }

@@ -1,0 +1,37 @@
+---
+/**
+ * One picture with a separate crop for phones: a desktop screen shrunk to 335 px can't be read, so below 40rem the crop
+ * made for that width takes its place (and its shape). AVIF first, WebP for the rest; width and height are always set,
+ * so nothing moves when it loads.
+ */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+interface Props {
+  img: ImageMetadata;
+  phone?: ImageMetadata | undefined;
+  widths: readonly number[];
+  sizes: string;
+  alt: string;
+  loading?: "lazy" | "eager";
+  quality?: number;
+  /** Class of the <img>, so a page's own rules reach it. */
+  class?: string | undefined;
+}
+const { img, phone, widths, sizes, alt, loading = "lazy", quality = 72, class: cls } = Astro.props;
+const fit = (max: number, list: readonly number[]) => [...new Set([...list.filter((w) => w <= max), ...(list.some((w) => w >= max) ? [max] : [])])];
+const wide = fit(img.width, widths);
+const small = phone && fit(phone.width, [375, 560, 750]);
+const [avif, webp] = await Promise.all((["avif", "webp"] as const).map((format) => getImage({ src: img, format, widths: wide, sizes, quality })));
+const crops = phone && small ? await Promise.all((["avif", "webp"] as const).map((format) => getImage({ src: phone, format, widths: small, sizes: "calc(100vw - 2.5rem)", quality: 76 }))) : [];
+---
+<picture>
+  {
+    phone &&
+      crops.map((c, i) => (
+        <source media="(max-width: 39.99rem)" type={i === 0 ? "image/avif" : "image/webp"} srcset={c.srcSet.attribute} sizes="calc(100vw - 2.5rem)" width={phone.width} height={phone.height} />
+      ))
+  }
+  <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
+  <img src={webp!.src} srcset={webp!.srcSet.attribute} sizes={sizes} width={img.width} height={img.height} alt={alt} loading={loading} decoding="async" class={cls} />
+</picture>

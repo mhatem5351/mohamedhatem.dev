@@ -1,27 +1,19 @@
 ---
 /**
- * Home page (EN at /, AR at /ar/). Sections alternate, plain (P) or on a bg-subtle band (B), so every boundary of the
- * long page changes band (audit R7-HOME-02, after the HM-05 reorder):
- * Hero (P) · 01 Selected work (B) · 02 What I build (P) · 03 Experience (B) · 04 About, with "open to" and work
- * arrangements (P) · 05 Open source (B) · 06 AI assistant (P) · 07 Skills (B) · 08 Education (P) · 09 Contact (B),
- * then the footer (P, its own hairline).
- * The proof comes first: Selected work (with the Saudi Tourism Authority card) right under the hero, before the
- * capabilities that sum it up (audit HM-05). About sits right after the career so a recruiter reaches availability and
- * relocation early; the front-end
- * showcase lives in the logic-controls.com case study (its card in Selected work keeps the old #craft anchor).
- * Section ids match the chat widget's open_section targets (about, work, experience, projects, skills, education,
- * contact) and profile.site.sections.
+ * Home page (EN at /, AR at /ar/), written for someone looking to hire him for a project (DESIGN.md 10.0):
+ * hero with a real screen and the proof line · what he can build · four finished products · how a project runs · try the
+ * assistant · questions and guides · about, with one strip for recruiters · contact.
+ * The CV material (experience, skills, open source, education, availability) lives on /about/; its rows here keep the
+ * section ids the assistant and older links open (about, work, experience, projects, skills, education, contact).
  */
 import Base from "~/layouts/Base.astro";
 import Hero from "~/components/home/Hero.astro";
-import Capabilities from "~/components/home/Capabilities.astro";
+import Services from "~/components/home/Services.astro";
 import SelectedWork from "~/components/home/SelectedWork.astro";
-import ExperienceTrace from "~/components/home/ExperienceTrace.astro";
-import OpenSource from "~/components/home/OpenSource.astro";
-import AssistantSection from "~/components/home/AssistantSection.astro";
-import Skills from "~/components/home/Skills.astro";
-import Education from "~/components/home/Education.astro";
-import About from "~/components/home/About.astro";
+import Delivery from "~/components/home/Delivery.astro";
+import TryOne from "~/components/home/TryOne.astro";
+import Questions from "~/components/home/Questions.astro";
+import AboutStrip from "~/components/home/AboutStrip.astro";
 import Contact from "~/components/home/Contact.astro";
 import { messages, type Locale } from "~/lib/i18n";
 import { homeJsonLd } from "~/lib/jsonld";
@@ -34,13 +26,13 @@ const m = messages(locale);
 ---
 <Base locale={locale} title={m.meta.home.title} description={m.meta.home.description} path="/" ogKey="home" ogType="profile" jsonLd={homeJsonLd(locale)}>
   <Hero locale={locale} />
+  <Services locale={locale} />
   <SelectedWork locale={locale} />
-  <Capabilities locale={locale} />
-  <ExperienceTrace locale={locale} />
-  <About locale={locale} />
-  <OpenSource locale={locale} />
-  <AssistantSection locale={locale} />
-  <Skills locale={locale} />
-  <Education locale={locale} />
-  <Contact locale={locale} />
+  <Delivery locale={locale} />
+  <section class="section section--band" id="assistant" aria-labelledby="assistant-title">
+    <div class="container"><TryOne locale={locale} /></div>
+  </section>
+  <Questions locale={locale} />
+  <AboutStrip locale={locale} />
+  <Contact locale={locale} form />
 </Base>

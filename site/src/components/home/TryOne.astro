@@ -1,0 +1,48 @@
+---
+/**
+ * Try the site's own assistant: one field and three questions a client asks. Each opens the assistant with the question
+ * already asked. Without JavaScript the assistant can't run, so the section says where its code is instead.
+ */
+import "~/styles/home.css";
+import suggestions from "@content/chat/suggestions.json";
+import BidiText from "~/components/ui/BidiText.astro";
+import Icon from "~/components/ui/Icon.astro";
+import AskBar from "~/components/home/hero/AskBar.astro";
+import { messages, type Locale } from "~/lib/i18n";
+import { link } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  /** On a service page the section's own heading is already there. */
+  bare?: boolean;
+}
+const { locale, bare = false } = Astro.props;
+const m = messages(locale);
+const questions = suggestions[locale].slice(0, 3);
+---
+<div class:list={["try", bare && "try--bare"]}>
+  {
+    !bare && (
+      <div class="try__copy">
+        <h2 id="assistant-title">{m.home.ask.title}</h2>
+        <p class="lead">{m.home.ask.lead}</p>
+      </div>
+    )
+  }
+  <div class="try__ask" data-js-only>
+    <AskBar locale={locale} />
+    <ul class="try__qs" role="list">
+      {
+        questions.map((q) => (
+          <li>
+            <button type="button" class="try__q" data-open-chat data-question={q.prompt} aria-haspopup="dialog" data-chat-avoid>
+              <span><BidiText text={q.label} locale={locale} /></span>
+              <Icon name="arrow-right" size="sm" />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <a class="go-link try__src" href={link("site-source").href}>{m.assistant.howBuilt}</a>
+</div>

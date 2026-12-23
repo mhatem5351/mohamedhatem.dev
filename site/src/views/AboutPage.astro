@@ -1,0 +1,38 @@
+---
+/**
+ * About (/about/): who he is and everything a recruiter reads, moved here whole from the older home page: career trace,
+ * skills with receipts, open source, education, availability, and what he builds in engineering terms. The section ids
+ * are the ones older links and the assistant open: #experience, #skills, #projects, #education, #open-to.
+ */
+import Base from "~/layouts/Base.astro";
+import "~/styles/home.css";
+import "~/styles/home-b.css";
+import "~/styles/about.css";
+import AboutHero from "~/components/home/AboutHero.astro";
+import About from "~/components/home/About.astro";
+import AssistantSection from "~/components/home/AssistantSection.astro";
+import Capabilities from "~/components/home/Capabilities.astro";
+import Contact from "~/components/home/Contact.astro";
+import Education from "~/components/home/Education.astro";
+import ExperienceTrace from "~/components/home/ExperienceTrace.astro";
+import OpenSource from "~/components/home/OpenSource.astro";
+import Skills from "~/components/home/Skills.astro";
+import { type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+<Base locale={locale} path={PATHS.about}>
+  <AboutHero locale={locale} />
+  <ExperienceTrace locale={locale} />
+  <About locale={locale} />
+  <Skills locale={locale} />
+  <Capabilities locale={locale} />
+  <OpenSource locale={locale} />
+  <Education locale={locale} />
+  <AssistantSection locale={locale} />
+  <Contact locale={locale} at="about" />
+</Base>

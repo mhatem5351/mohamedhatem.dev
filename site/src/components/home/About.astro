@@ -1,6 +1,6 @@
 ---
 /**
- * 09 About: the orchestrator portrait (photo in a teal ring with a dashed orbit of category nodes, DESIGN.md 9),
+ * About: the orchestrator portrait (photo in a teal ring with a dashed orbit of category nodes, DESIGN.md 9),
  * the facts a recruiter scans for (based in, time zone with the live Cairo time, open to, work arrangements,
  * languages) and the three bio paragraphs from profile.basics.bio.
  * Added to the design's section list so the bio is on the page and the assistant's "about" jump has a target.
@@ -21,7 +21,7 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const b = profile.basics;
-// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from home-b.css tokens).
+// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from about.css tokens).
 const orbit = orbitRaw.replace(/<!--[\s\S]*?-->/g, "").replace(/<style>[\s\S]*?<\/style>/g, "").trim();
 const [timeBefore, timeAfter] = m.hero.localTime.split("{time}") as [string, string];
 /** The notice period beside "Open to" (round-7 decision; the copy and the fact arrive with the content round, so the
@@ -37,7 +37,7 @@ const roles = joinList(
 ---
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHeader index="04" eyebrow={m.about.eyebrow} title={m.about.title} titleId="about-title" />
+    <SectionHeader title={m.about.title} titleId="about-title" />
     <div class="about">
       <div class="about__aside">
         <div class="about__portrait">

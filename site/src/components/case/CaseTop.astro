@@ -1,0 +1,115 @@
+---
+/**
+ * The first screen of a case study (DESIGN.md 10.0): whose work, what they needed in their own terms, then the product
+ * itself on lapis. His part, the dates and the place follow as plain facts. The page's one filled button is at its end
+ * ("Need something like this?"); here the visitor can open the live product or ask about it.
+ */
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Icon from "~/components/ui/Icon.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import Ltr from "~/components/ui/Ltr.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import Plate from "~/components/ui/Plate.astro";
+import type { CaseStudy } from "@content/profile.ts";
+import { messages, tr, type Locale } from "~/lib/i18n";
+import { byLocale, profile } from "~/lib/site";
+import { noBreakHtml } from "~/lib/nobreak";
+import { bidiUnits } from "~/lib/bidi";
+import { coverOf } from "~/lib/shots";
+import { askQuestion, caseLogo, contextDetail, eyebrowParts, periodInfo, roleOf } from "~/lib/case";
+
+interface Props {
+  locale: Locale;
+  cs: CaseStudy;
+}
+const { locale, cs } = Astro.props;
+const m = messages(locale);
+const role = roleOf(cs);
+const eb = eyebrowParts(cs, locale);
+const period = periodInfo(cs, locale);
+/** The employer's tile for work in a role, the client's own for contract or freelance work. */
+const logo = caseLogo(cs);
+const detail = contextDetail(cs, locale);
+const isLatin = (s: string) => !/[؀-ۿ]/.test(s);
+/** A date range with each end unbreakable ("Sep 2024" never splits from its year; C-18, A-20). */
+const dateUnits = (text: string) => text.split(/(\s+[–—-]\s+)/);
+/** The ends are atomic, so the range's own direction orders them: named months read right to left, bare years don't. */
+const dirOfDates = (text: string) => (isLatin(text) ? "ltr" : "rtl");
+/** A short Latin name in an Arabic title or summary ("Cloudflare Workers") never splits at its space (A-20). */
+const glue = (t: string) => bidiUnits(t, locale).map((u) => u.text).join("");
+const honors = role ? profile.honors.filter((h) => h.roleId === role.id) : [];
+/** Work outside a role says what it was in its own words (contribution, context): no "Freelance" by default, which would
+ *  call his own shop a client's. */
+const employment = role ? m.experience.employmentType[role.employmentType] : undefined;
+const mode = role?.workMode ? m.experience.workMode[role.workMode] : undefined;
+const hasPicture = !!coverOf(cs, locale);
+---
+<section class:list={["phead case-top", hasPicture && "case-top--pic"]} aria-labelledby="cs-title">
+  <div class="container">
+    <Breadcrumbs locale={locale} current={tr(cs.shortTitle, locale)} />
+    <div class="case-top__copy">
+      <div class="case-top__head">
+        <p class="case-by">
+          <LogoTile file={logo.file} monogram={logo.monogram} size={32} loading="eager" />
+          <span>{isLatin(eb.company) ? <span lang="en">{eb.company}</span> : <span>{eb.company}</span>} · <Ltr>{eb.years}</Ltr></span>
+          {cs.depth === "brief" && <span class="case-by__brief">{m.work.page.briefTag}</span>}
+        </p>
+        <h1 class="phead__title" id="cs-title" set:html={noBreakHtml(glue(tr(cs.title, locale)))} />
+      </div>
+      <div class="case-top__need">
+        <p class="lead" set:html={noBreakHtml(glue(tr(cs.needed, locale)))} />
+        {/* On phones the chat launcher and the dock wait until these have scrolled past (site.ts, dock.ts). */}
+        <div class="act" id="links" data-dock-after data-chat-after data-chat-avoid>
+          {
+            cs.links.map((l) => {
+              const href = byLocale(l.href as string | Record<Locale, string>, locale);
+              return (
+                <a class="btn btn--line" href={href} rel="noopener">
+                  <Icon name={href.includes("github.com") ? "github" : "arrow-up-right"} />
+                  {tr(l.label, locale)}
+                </a>
+              );
+            })
+          }
+          <button class="btn btn--line" type="button" data-open-chat data-question={askQuestion(cs, locale)} aria-haspopup="dialog">
+            <Icon name="ask" />
+            {m.work.page.ask}
+          </button>
+        </div>
+      </div>
+    </div>
+    {hasPicture && <Plate cs={cs} locale={locale} first width="62rem" share="74vw" caption={cs.screensNote ? tr(cs.screensNote, locale) : undefined} class="case-top__plate" />}
+    <dl class="case-facts">
+      <div>
+        <dt>{m.work.labels.contribution}</dt>
+        <dd>
+          <BidiText text={tr(cs.contribution, locale)} locale={locale} />
+          {employment && <small>{[employment, mode].filter(Boolean).join(locale === "ar" ? "، " : ", ")}</small>}
+          {honors.map((h) => <small class="case-facts__award"><Icon name="award" /><BidiText text={h.title[locale]} locale={locale} /></small>)}
+        </dd>
+      </div>
+      <div>
+        <dt>{m.work.page.company}</dt>
+        <dd>
+          <BidiText text={eb.company} locale={locale} />
+          {detail && <small><BidiText text={detail} locale={locale} /></small>}
+        </dd>
+      </div>
+      <div>
+        <dt>{m.work.labels.period}</dt>
+        <dd>
+          {period.isRolePeriod ? <BidiText text={period.main} locale={locale} /> : <bdi dir={dirOfDates(period.main)}>{dateUnits(period.main).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</bdi>}
+          {period.small && <small>{period.isRolePeriod ? <bdi dir={dirOfDates(period.small)}>{dateUnits(period.small).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</bdi> : period.small}</small>}
+        </dd>
+      </div>
+      {
+        role && (
+          <div>
+            <dt>{m.work.page.location}</dt>
+            <dd><BidiText text={tr(role.location, locale)} locale={locale} /></dd>
+          </div>
+        )
+      }
+    </dl>
+  </div>
+</section>

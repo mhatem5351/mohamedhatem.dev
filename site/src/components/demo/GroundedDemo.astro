@@ -1,0 +1,83 @@
+---
+/**
+ * "Change the data, watch the answer" (lib/grounded-demo.ts): a made-up shop table a visitor can edit, and an answer that
+ * follows it. It shows four behaviours of an assistant over a company's own numbers: it answers from the rows, finds a
+ * misspelt name, asks when a question is unclear, and says so when the table can't answer. The label under it says it is
+ * plain rules in the browser, not a live model. The first answer is in the HTML, so nothing moves when the script runs.
+ */
+import "~/styles/page.css";
+import "~/styles/demo.css";
+import { extra } from "@content/i18n/extra.ts";
+import { DEMO_ROWS } from "~/lib/grounded-demo";
+import Icon from "~/components/ui/Icon.astro";
+import { format, messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  /** Its own heading (the Al Majed Oud case); in a service page's body the block before it is the heading. */
+  heading?: boolean;
+}
+const { locale, heading = false } = Astro.props;
+const m = messages(locale);
+const t = (k: keyof typeof extra) => extra[k][locale];
+const keys = Object.keys(extra).filter((k) => /^demo[A-Z]/.test(k)) as (keyof typeof extra)[];
+const strings = JSON.stringify(Object.fromEntries(keys.map((k) => [k, t(k)]))).replace(/</g, "\\u003c");
+const questions = [t("demoQ1"), t("demoQ2"), t("demoQ3"), t("demoQ4"), t("demoQ5")];
+const lamp = DEMO_ROWS.find((r) => r.id === "lamp")!;
+---
+<section class="gd" aria-label={m.demo.title} data-grounded-demo data-lang={locale} data-chat-avoid>
+  {heading && <h3 class="gd__h">{m.demo.title}</h3>}
+  <div class="gd__in">
+    <div class="gd__data">
+      <table class="gd__t">
+        <caption>{t("demoTable")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("demoProduct")}</th>
+            <th scope="col">{t("demoPrice")}</th>
+            <th scope="col">{t("demoStock")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            DEMO_ROWS.map((r) => (
+              <tr data-row={r.id} class={r.id === "lamp" ? "is-used" : undefined}>
+                <th scope="row">{r.name[locale]}</th>
+                {(["price", "stock"] as const).map((k) => (
+                  <td>
+                    <input class="gd__cell" type="text" inputmode="numeric" maxlength="6" dir="ltr" value={String(r[k])} data-cell={k} aria-label={`${r.name[locale]}: ${t(k === "price" ? "demoPrice" : "demoStock")}`} autocomplete="off" />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <button class="gd__reset" type="button" data-reset data-js-only>{t("demoReset")}</button>
+    </div>
+    <div class="gd__chat">
+      <p class="gd__ask">{t("demoAsk")}</p>
+      <div class="gd__qs" data-js-only>
+        {questions.map((q, i) => <button type="button" class="gd__q" data-q={q} aria-pressed={i === 0 ? "true" : "false"}>{q}</button>)}
+      </div>
+      <form class="gd__form" data-own data-js-only>
+        <label class="sr-only" for="gd-own">{t("demoOwn")}</label>
+        <input class="input" id="gd-own" type="text" maxlength="120" dir="auto" autocomplete="off" enterkeyhint="send" placeholder={t("demoOwn")} />
+        <button class="btn btn--secondary" type="submit">{t("demoSend")}</button>
+      </form>
+      <div class="gd__a" role="status" aria-live="polite">
+        <p class="gd__question" data-question dir="auto">{t("demoQ1")}</p>
+        <p class="gd__status" data-status="answered"><i aria-hidden="true"></i><span data-status-text>{t("demoAnswered")}</span></p>
+        <p class="gd__text" data-answer>{format(t("demoPriceA"), { name: lamp.name[locale], price: lamp.price })}</p>
+        <p class="gd__src" data-source>{format(t("demoSource"), { names: lamp.name[locale] })}</p>
+        <p class="gd__check" data-check><Icon name="check" size="sm" />{t("demoChecked")}</p>
+      </div>
+      <noscript><p class="gd__label">{t("demoNoJs")}</p></noscript>
+    </div>
+  </div>
+  <p class="gd__label"><Icon name="info" size="sm" />{m.demo.label}</p>
+</section>
+<script type="application/json" data-gd-strings set:html={strings} />
+<script>
+  import "~/scripts/grounded-demo.ts";
+</script>

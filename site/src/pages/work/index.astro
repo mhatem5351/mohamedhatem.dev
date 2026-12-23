@@ -1,7 +1,4 @@
 ---
-import StubPage from "~/views/StubPage.astro";
-import { messages } from "~/lib/i18n";
-import { PATHS } from "~/lib/site";
-const m = messages("en");
+import WorkIndexPage from "~/views/WorkIndexPage.astro";
 ---
-<StubPage locale="en" path={PATHS.workIndex} h1={m.workIndex.title} answer={m.workIndex.lead} />
+<WorkIndexPage locale="en" />

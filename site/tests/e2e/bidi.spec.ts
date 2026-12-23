@@ -7,6 +7,7 @@
  */
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { openHood } from "./helpers";
 
 const CASES = ["/ar/work/wakeb-bilingual-chatbot/", "/ar/work/empoweromics-ml/", "/ar/work/logic-controls-website/", "/ar/work/tabaqat-gis/", "/ar/work/sta-tourism-assistants/"];
 /** Localized labels of the architecture lists, the component views and the skills section. */
@@ -51,6 +52,7 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
   for (const path of CASES)
     test(`${path}: no label is auto-directed, and no Latin run reads backwards`, async ({ page }) => {
       await page.goto(path);
+      await openHood(page);
       expect(await page.locator("main [dir=auto]").count(), "dir=auto in main").toBe(0);
       expect(await page.locator("main bdi:not([dir])").count(), "bare <bdi> in main").toBe(0);
       const labels = await audit(page);
@@ -64,6 +66,7 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 
   test("Wakeb: in the model row, the first Latin name (in reading order) is the rightmost", async ({ page }) => {
     await page.goto("/ar/work/wakeb-bilingual-chatbot/");
+    await openHood(page);
     const row = page.locator(".arch-list__items > li", { hasText: "Qwen" }).filter({ hasText: "vLLM" }).first();
     const order = await row.evaluate((li) => {
       const runs = [...li.querySelectorAll<HTMLElement>('bdi[dir="ltr"]')].filter((b) => /Qwen|vLLM/.test(b.textContent ?? ""));
@@ -73,8 +76,17 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
     expect(order[0]!).toBeGreaterThan(order[1]!);
   });
 
-  test("/ar/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
-    await page.goto("/ar/");
+  test("dates of a project read in order: the first month on the right, a range of bare years left to right", async ({ page }) => {
+    for (const [path, rtl] of [["/ar/work/almajed-sales-assistant/", true], ["/work/almajed-sales-assistant/", false]] as const) {
+      await page.goto(path);
+      const ends = await page.locator(".case-facts bdi:has(> .nowrap + .nowrap)").first().locator(".nowrap").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+      expect(ends.length, path).toBe(2);
+      expect(ends[0]! > ends[1]!, path).toBe(rtl);
+    }
+  });
+
+  test("/ar/about/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
+    await page.goto("/ar/about/");
     expect(await page.locator("#skills [dir=auto]").count()).toBe(0);
     expect(await page.locator("#skills bdi:not([dir])").count()).toBe(0);
     const labels = await audit(page);
@@ -88,8 +100,8 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 });
 
 test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
-  test("/ar/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
-    await page.goto("/ar/");
+  test("/ar/about/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
+    await page.goto("/ar/about/");
     const pairs = await page.evaluate(() => {
       const out: { text: string; ok: boolean }[] = [];
       for (const root of document.querySelectorAll("#experience, #education")) {
@@ -118,24 +130,21 @@ test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
     expect(pairs.length).toBeGreaterThan(2);
     for (const p of pairs) expect(p.ok, p.text).toBe(true);
   });
+});
 
-  test("/ar/ case study: the TOC numbers keep a gap from their labels @desktop-only", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/ar/work/sta-tourism-assistants/");
-    const gaps = await page.locator(".toc-rail .toc__list a").evaluateAll((links) =>
-      links.map((a) => {
-        const num = a.querySelector(".toc__num")!;
-        const label = a.querySelector(".toc__num + span")!;
-        const range = (el: Element) => {
-          const r = document.createRange();
-          r.selectNodeContents(el);
-          return r.getBoundingClientRect();
-        };
-        // right to left: the number at the right, its label to the left of it
-        return range(num).left - range(label).right;
-      }),
-    );
-    expect(gaps.length).toBeGreaterThan(3);
-    for (const g of gaps) expect(g).toBeGreaterThanOrEqual(8);
+test.describe("work rows on Arabic pages (U 1)", () => {
+  test("the line over each title: the name first from the right, then its years, nothing cut", async ({ page }) => {
+    for (const path of ["/ar/", "/ar/work/"]) {
+      await page.goto(path);
+      const lines = await page.locator(".wrow__by").evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect();
+          const years = el.querySelector("bdi, [dir=ltr]")!.getBoundingClientRect();
+          return { text: el.textContent!.trim(), dir: getComputedStyle(el).direction, cut: el.scrollWidth - el.clientWidth, yearsLeft: years.left < box.right - years.width };
+        }),
+      );
+      expect(lines.length).toBeGreaterThanOrEqual(4);
+      for (const l of lines) expect(l, l.text).toMatchObject({ dir: "rtl", cut: 0, yearsLeft: true });
+    }
   });
 });

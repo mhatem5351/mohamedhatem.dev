@@ -1,13 +1,13 @@
 ---
 /**
- * 03 Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study
+ * Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study
  * lanes as spans on one timeline from 2020 to the build year, with a dashed "now" line. Rows are <details>, so they
  * work without JS (the current role open); the script opens the two roles before it too on desktop (Wakeb Data,
  * ArabsStock: the agent work a reader looks for, audit HM-30), makes the rows a single-open accordion for the
  * visitor's own clicks, and adds ArrowUp/ArrowDown/Home/End between rows.
  * Bar positions come from src/lib/trace.ts as month "digit classes" that src/styles/home-a.css turns into
  * percentages (no style="": the CSP is hash-only).
- * Motion (src/scripts/motion.ts, components.css 20a): the bars grow in row by row the first time the trace is on
+ * Motion (src/scripts/motion.ts, about.css): the bars grow in row by row the first time the trace is on
  * screen, and while it is on screen the current role's bar ends in a "now" dot that pings (pause button in the foot).
  */
 import type { Role } from "@content/profile.ts";
@@ -44,8 +44,12 @@ const techItems = (r: Role) =>
     const text = typeof x === "string" ? x : x[locale];
     return { text, latin: isLatin(text) };
   });
-/** "1 yr 8 mos": shown on phones beside the dates, where the timeline lane has no axis (audit READ-04). */
-const durationOf = (period: Role["period"]): string | undefined => (/-/.test(period.start) ? formatDuration(monthsInclusive(period, now), locale) : undefined);
+/**
+ * "1 yr 8 mos": shown on phones beside the dates, where the timeline lane has no axis (audit READ-04). Finished roles
+ * only: the current one reads "Apr 2026 – Present", since a count made at build time goes stale within a month.
+ */
+const durationOf = (period: Role["period"]): string | undefined =>
+  /-/.test(period.start) && period.end !== null ? formatDuration(monthsInclusive(period, now), locale) : undefined;
 function view(row: TraceRow): { title: string; org: string; dates: string; duration?: string | undefined; logo: { file: string | null; monogram: string }; srType: string | null; honors: typeof profile.honors[number][]; attrs: Attr[]; cases: NonNullable<ReturnType<typeof caseStudyBySlug>>[]; bullets: { text: string; strong?: string }[] } {
   if (row.role) {
     const r = row.role;
@@ -88,7 +92,7 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
 ---
 <section class="section section--band" id="experience" aria-labelledby="exp-title">
   <div class="container">
-    <SectionHeader index="03" eyebrow={m.experience.eyebrow} title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
+    <SectionHeader title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
     <div class={`card trace ${axisClasses(now)}`} data-trace data-motion="is-live" data-motion-once>
       <div class="trace__head">
         <span class="eyebrow">{t.roleColumn}</span>

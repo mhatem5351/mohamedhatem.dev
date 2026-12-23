@@ -4,7 +4,7 @@
  */
 import type { ArchNode, ArchNodeKind, CaseStudy, Fact, L10n, Locale, Role, Screen, Source } from "@content/profile.ts";
 import { format, formatDuration, formatPeriod, formatYears, joinList, messages, monthsInclusive, tr } from "./i18n";
-import { CASE_DIAGRAMS, type DiagramId } from "./diagrams";
+import { CASE_DIAGRAMS, diagram, type DiagramId } from "./diagrams";
 import { profile } from "./site";
 
 /** Category colours of the design system (DESIGN.md 3.2). */
@@ -25,31 +25,19 @@ export function contextDetail(cs: CaseStudy, locale: Locale): string | undefined
   return parts.length > 1 ? parts.slice(1).join(locale === "ar" ? "، " : ", ") : undefined;
 }
 
-/** Card / bar accent per case study (design: ArabsStock coral, Wakeb saffron, Empoweromics sky, freelance teal …). */
-const ACCENT: Record<string, Accent> = {
-  "sta-tourism-assistants": "teal",
-  "almajed-sales-assistant": "sage",
-  "arabsstock-assistant": "coral",
-  "wakeb-bilingual-chatbot": "saffron",
-  "gov-bilingual-assistant": "sage",
-  "empoweromics-ml": "sky",
-  "logic-controls-website": "teal",
-  "aip-semantic-search": "saffron",
-  "tabaqat-gis": "slate",
-};
-export const accentOf = (cs: CaseStudy): Accent => ACCENT[cs.slug] ?? "teal";
-
 /**
  * The organisation tile beside a case study's eyebrow (hero and work card): the employer's for work done in a role
  * (the government assistant shows Wakeb Data, never its client); for contract or freelance work outside the experience
- * list, the named client's own tile (Al Majed Oud), else Logic Controls' (the freelance site, whose client is not a
- * `client` entry).
+ * list, the named client's own tile (Al Majed Oud). Logic Controls' tile belongs to its own site only: any other work
+ * without a tile gets its organisation's initials.
  */
-export function caseLogo(cs: CaseStudy): { file: string; monogram: string } {
+export function caseLogo(cs: CaseStudy): { file: string | null; monogram: string } {
   const role = roleOf(cs);
   if (role) return { file: role.logo.file ?? role.id, monogram: role.logo.monogram };
   if (cs.client?.tile) return cs.client.tile;
-  return { file: "logic-controls", monogram: "LC" };
+  if (cs.slug === "logic-controls-website") return { file: "logic-controls", monogram: "LC" };
+  const initials = companyOf(cs, "en").split(/\s+/).map((w) => w[0]!.toUpperCase());
+  return { file: null, monogram: initials.slice(0, 2).join("") };
 }
 
 /** Eyebrow parts: organisation / role title (or "Freelance") / years. */
@@ -76,15 +64,16 @@ export function datedByRole(cs: CaseStudy): boolean {
  */
 export const sharesRolePeriod = (cs: CaseStudy): boolean => datedByRole(cs) && (roleOf(cs)?.caseStudies.length ?? 0) > 1;
 
-/** Period line and its small print (duration, or the role period for work dated by a shared role). */
+/** Period line and its small print (the length of finished work, or the role period for work dated by a shared role). */
 export function periodInfo(cs: CaseStudy, locale: Locale): { main: string; small?: string; isRolePeriod: boolean } {
   const m = messages(locale);
   const role = roleOf(cs);
   const isRolePeriod = sharesRolePeriod(cs);
   if (isRolePeriod && role) return { main: format(m.work.page.duringRole, { company: tr(role.company, locale) }), small: formatPeriod(cs.period, locale), isRolePeriod };
   const main = formatPeriod(cs.period, locale);
-  const hasMonths = /-/.test(cs.period.start);
-  const small = hasMonths ? formatDuration(monthsInclusive(cs.period), locale) : undefined;
+  // Work still going on has no length: a month count written at build time is wrong a month later.
+  const measured = /-/.test(cs.period.start) && cs.period.end !== null;
+  const small = measured ? formatDuration(monthsInclusive(cs.period), locale) : undefined;
   return small ? { main, small, isRolePeriod } : { main, isRolePeriod };
 }
 
@@ -125,19 +114,18 @@ export interface TocEntry {
   label: string;
 }
 
+/** The technical part ("Under the hood") of a full case study; the story above it needs no list. */
 export function tocOf(cs: CaseStudy, locale: Locale): TocEntry[] {
   const m = messages(locale);
   const l = m.work.labels;
-  const out: TocEntry[] = [
+  return [
     { id: "problem", label: l.problem },
-    { id: "approach", label: l.approach },
-    ...(cs.screens?.length ? [{ id: "screens", label: l.screens }] : []),
+    // Without a delivery ledger the approach is told in the story itself.
+    ...(cs.delivery ? [{ id: "approach", label: l.approach }] : []),
     { id: "components", label: l.architecture },
-    { id: "outcome", label: l.outcome },
     { id: "stack", label: l.stack },
+    { id: "sources", label: m.work.page.sourcesTitle },
   ];
-  if (cs.links.length) out.push({ id: "links", label: m.work.page.links });
-  return out;
 }
 
 /* ------------------------------------------------------------------------------------------------------------ */
@@ -255,6 +243,7 @@ const TECH_KIND: Record<string, ArchNodeKind> = {
   "Next.js": "service",
   Turnstile: "quality",
   Vitest: "quality",
+  "UI tests": "quality",
   Playwright: "quality",
   "axe-core": "quality",
 };
@@ -284,6 +273,17 @@ export function stackGroups(cs: CaseStudy): { kind: ArchNodeKind; items: StackIt
     groups.set(key, [...(groups.get(key) ?? []), t]);
   }
   return KIND_ORDER.filter((k) => groups.has(k)).map((kind) => ({ kind, items: groups.get(kind)! }));
+}
+
+/**
+ * The architecture's one-sentence text, unless figure 1 already carries the same sentence as its caption (the
+ * component view always does, and a designed diagram may): the page says it once.
+ */
+export function architectureText(cs: CaseStudy, locale: Locale): string | undefined {
+  const text = tr(cs.architecture.caption, locale);
+  const main = CASE_DIAGRAMS[cs.slug]?.[0];
+  if (!main) return undefined;
+  return diagram(main).caption[locale].trim() === text.trim() ? undefined : text;
 }
 
 /** Designed diagrams for this case study (main figure first), if any. */

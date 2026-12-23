@@ -1,10 +1,10 @@
-import { KEY_PAGES, NOT_FOUND } from "./pages";
+import { KEY_PAGES, NOT_FOUND, PAGES } from "./pages";
 import { expect, test } from "./fixtures";
 
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440, 1920];
 
 test.describe("no horizontal overflow from 320 to 1920 @desktop-only", () => {
-  for (const path of [...KEY_PAGES, "/work/wakeb-bilingual-chatbot/", "/ar/work/logic-controls-website/", ...NOT_FOUND]) {
+  for (const path of [...new Set([...KEY_PAGES, ...PAGES.filter((p) => !p.includes("/work/") || p.endsWith("/work/")), "/work/wakeb-bilingual-chatbot/", "/ar/work/logic-controls-website/", ...NOT_FOUND])]) {
     test(path, async ({ page }) => {
       const overflow: string[] = [];
       for (const width of WIDTHS) {
@@ -31,7 +31,7 @@ test.describe("keyboard", () => {
 
   test("experience trace: the agent roles open on desktop; arrow keys move between rows; opening one closes the others", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard flows are desktop");
-    await page.goto("/#experience");
+    await page.goto("/about/#experience");
     const rows = page.locator("[data-trace] details.span");
     const count = await rows.count();
     expect(count).toBeGreaterThan(5);
@@ -51,10 +51,11 @@ test.describe("keyboard", () => {
     await expect(first).toBeFocused();
   });
 
-  test("hero graph is one tab stop with arrow-key navigation and an accessible text alternative", async ({ page, isMobile }) => {
+  test("the agent graph is one tab stop with arrow-key navigation and an accessible text alternative", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard flows are desktop");
-    await page.goto("/");
-    const graph = page.locator(".hero [data-hero-graph], .hero .hg").first();
+    await page.goto("/services/ai-agents/");
+    const graph = page.locator("[data-hero-graph], .hg").first();
+    await graph.scrollIntoViewIfNeeded();
     await expect(graph).toBeVisible();
     // The figure carries a text description of the flow (figcaption / sr text / svg desc).
     const described = await graph.evaluate((el) => {
@@ -105,50 +106,27 @@ test.describe("the header between 64 and 80rem (audit L-03) @desktop-only", () =
     });
 });
 
-test.describe("home: section order (audit HM-05)", () => {
+test.describe("home: the order of the page (DESIGN.md 10.0)", () => {
   for (const path of ["/", "/ar/"])
-    test(`${path}: Selected work (01) comes right after the hero, before What I build (02)`, async ({ page }) => {
+    test(`${path}: what he builds, the products, how it runs, the assistant, questions, about, contact`, async ({ page }) => {
       await page.goto(path);
       const ids = await page.evaluate(() => [...document.querySelectorAll("main > section[id]")].map((s) => s.id));
-      expect(ids.slice(0, 4)).toEqual(["top", "work", "what", "experience"]);
-      await expect(page.locator("#work .sec-head__index")).toHaveText("01");
-      await expect(page.locator("#what .sec-head__index")).toHaveText("02");
+      expect(ids).toEqual(["top", "services", "work", "delivery", "assistant", "questions", "about", "contact"]);
+      // The ids that older links, the CV and the assistant open still land somewhere on this page.
+      for (const id of ["experience", "projects", "skills", "education", "open-to", "craft"]) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
+      // Phones reach the products within the first few screens; one filled button before the contact band.
+      expect(await page.locator("main .btn--go").count()).toBe(2);
     });
 });
 
-test.describe("work cards (audit H-01, H-02) @desktop-only", () => {
-  test("every drawing fits its card's media box, at every width", async ({ page }) => {
-    for (const width of [320, 390, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
-      const out = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("#work .work__media")].flatMap((m) => {
-          const box = m.getBoundingClientRect();
-          const svg = m.querySelector(":scope > svg");
-          if (!svg) return [];
-          // The drawing as painted: the viewBox letterboxed into the svg's box (preserveAspectRatio meet).
-          const s = svg.getBoundingClientRect();
-          const vb = (svg as SVGSVGElement).viewBox.baseVal;
-          const k = Math.min(s.width / vb.width, s.height / vb.height);
-          const w = vb.width * k;
-          const h = vb.height * k;
-          const left = s.left + (s.width - w) / 2;
-          const top = s.top + (s.height - h) / 2;
-          const inside = left >= box.left - 0.5 && top >= box.top - 0.5 && left + w <= box.right + 0.5 && top + h <= box.bottom + 0.5;
-          return inside ? [] : [`${m.closest("article")?.querySelector(".work__title")?.textContent?.slice(0, 30)}: ${Math.round(top + h - box.bottom)} px below`];
-        }),
-      );
-      expect(out, `${width}px`).toEqual([]);
-    }
-  });
-
-  test("a card title never splits a domain or a hyphenated compound", async ({ page }) => {
-    for (const path of ["/", "/ar/"])
-      for (const width of [390, 768, 1024, 1180, 1440]) {
+test.describe("titles in the work rows @desktop-only", () => {
+  test("a title never splits a domain or a hyphenated compound", async ({ page }) => {
+    for (const path of ["/", "/ar/", "/work/", "/ar/work/"])
+      for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         const split = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLElement>("#work .work__title .nowrap")]
+          [...document.querySelectorAll<HTMLElement>(".wrow .nowrap")]
             .filter((n) => {
               const r = document.createRange();
               r.selectNodeContents(n);
@@ -159,4 +137,17 @@ test.describe("work cards (audit H-01, H-02) @desktop-only", () => {
         expect(split, `${path} ${width}px`).toEqual([]);
       }
   });
+});
+
+test("the header never flashes: none of its links or buttons fades in from the browser's own colours on load @chromium-only", async ({ page }) => {
+  await page.addInitScript(() => {
+    const ran: string[] = [];
+    Object.assign(window, { ran });
+    document.addEventListener("transitionrun", (e) => (e.target as Element).closest?.(".nav__inner") && ran.push(`${(e.target as Element).className} ${e.propertyName}`), true);
+  });
+  for (const path of ["/", "/ar/work/"]) {
+    await page.goto(path);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => (window as unknown as { ran: string[] }).ran), path).toEqual([]);
+  }
 });

@@ -1,5 +1,5 @@
 /**
- * "Skills, with receipts" on phones (audit VUX-09): below 40rem the seven-column table becomes a list (each skill
+ * "Skills, with receipts" (/about/) on phones (audit VUX-09): below 40rem the seven-column table becomes a list (each skill
  * followed by the places it was used, from the same data), and the full toolbox sits behind a disclosure. The
  * desktop keeps the table and the open toolbox.
  */
@@ -18,7 +18,7 @@ const listReceipts = () =>
   }));
 
 test.describe("skills on phones", () => {
-  for (const path of ["/", "/ar/"])
+  for (const path of ["/about/", "/ar/about/"])
     test(`${path}: a list with the same receipts as the table, no sideways scrolling @desktop-only`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${path}#skills`);
@@ -35,7 +35,7 @@ test.describe("skills on phones", () => {
 
   test("the full toolbox is behind a disclosure on phones @desktop-only", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/#skills");
+    await page.goto("/about/#skills");
     const toggle = page.locator("[data-toolbox-toggle]");
     const body = page.locator("#toolbox-body");
     await expect(toggle).toBeVisible();
@@ -51,7 +51,7 @@ test.describe("skills on phones", () => {
 
   test("desktop keeps the table and the open toolbox @desktop-only", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/#skills");
+    await page.goto("/about/#skills");
     await expect(page.locator(".matrix-wrap")).toBeVisible();
     await expect(page.locator(".matrix-list")).toBeHidden();
     await expect(page.locator("[data-toolbox-toggle]")).toBeHidden();
@@ -61,7 +61,7 @@ test.describe("skills on phones", () => {
   test("without JavaScript the toolbox is shown on phones too @desktop-only", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
-    await page.goto("/#skills");
+    await page.goto("/about/#skills");
     await expect(page.locator("#toolbox-body")).toBeVisible();
     await expect(page.locator("[data-toolbox-toggle]")).toBeHidden();
     await ctx.close();

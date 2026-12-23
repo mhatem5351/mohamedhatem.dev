@@ -1,6 +1,5 @@
 ---
-import StubPage from "~/views/StubPage.astro";
-import { PATHS } from "~/lib/site";
+import GuidePage from "~/views/GuidePage.astro";
 import { publishedGuides } from "@content/routes.ts";
 import type { Guide } from "@content/guides.ts";
 
@@ -12,4 +11,4 @@ interface Props {
 }
 const { guide } = Astro.props;
 ---
-<StubPage locale="ar" path={PATHS.guide(guide.slug)} h1={guide.h1.ar} answer={guide.answer.ar} />
+<GuidePage locale="ar" guide={guide} />

@@ -15,34 +15,46 @@ const running = (page: Page) =>
         return { props: [...props].sort(), cls: t?.getAttribute("class") ?? "", chart: !!t?.closest("[data-motion], [data-motion-once]") };
       }),
   );
+/** Opens a case study with its technical part unfolded (phones fold it). */
+async function openHood(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "networkidle" });
+  const toggle = page.locator("#technical [data-disclose-toggle]");
+  if (await toggle.isVisible()) await toggle.tap();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+}
 /** Brings a chart to the middle of the viewport at once (the page scrolls smoothly otherwise). */
 const centre = (page: Page, sel: string) => page.evaluate((s) => document.querySelector(s)!.scrollIntoView({ block: "center", behavior: "instant" }), sel);
 
+/** The page that carries the agent graph. */
+const GRAPH = "/services/ai-agents/";
+
 test.describe("motion", () => {
-  test("hero graph is a still frame under reduced motion", async ({ page }) => {
+  test("the agent graph is a still frame under reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/", { waitUntil: "networkidle" });
-    const svg = page.locator(".hero .hg-svg");
-    await expect(svg).toBeVisible();
+    await page.goto(GRAPH, { waitUntil: "networkidle" });
+    const svg = page.locator(".hg-svg");
+    await svg.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1200);
     const a = await svg.evaluate((el) => el.innerHTML);
     await page.waitForTimeout(1500);
     const b = await svg.evaluate((el) => el.innerHTML);
     expect(b).toBe(a);
-    await expect(page.locator(".hero .hg-btn")).toBeHidden();
+    await expect(page.locator(".hg-btn")).toBeHidden();
   });
 
-  test("hero graph animates otherwise, and its pause button works and persists", async ({ page, isMobile }) => {
+  test("the agent graph animates otherwise, and its pause button works and persists", async ({ page, isMobile }) => {
     test.skip(isMobile, "pointer/idle timing differs on mobile emulation; covered on desktop");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/", { waitUntil: "networkidle" });
-    const btn = page.locator(".hero .hg-btn");
+    await page.goto(GRAPH, { waitUntil: "networkidle" });
+    const btn = page.locator(".hg-btn");
+    await page.locator(".hg-svg").scrollIntoViewIfNeeded();
     await expect(btn).toBeVisible({ timeout: 10_000 });
     await expect(btn).toHaveAttribute("aria-pressed", "false");
     await btn.click();
     await expect(btn).toHaveAttribute("aria-pressed", "true");
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.locator(".hero .hg-btn")).toHaveAttribute("aria-pressed", "true", { timeout: 10_000 });
+    await page.locator(".hg-svg").scrollIntoViewIfNeeded();
+    await expect(btn).toHaveAttribute("aria-pressed", "true", { timeout: 10_000 });
   });
 
   test("no CSS transform animation runs under reduced motion", async ({ page }) => {
@@ -57,14 +69,24 @@ test.describe("motion", () => {
     expect(running).toBe(0);
   });
 
-  test("the hero graph's pause button now pauses every living chart, and the choice persists", async ({ page, isMobile }) => {
+  test("pausing the graph pauses every living chart on the other pages too", async ({ page, isMobile }) => {
     test.skip(isMobile, "pointer/idle timing differs on mobile emulation; covered on desktop");
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(GRAPH, { waitUntil: "networkidle" });
+    await page.locator(".hg-svg").scrollIntoViewIfNeeded();
+    await page.locator(".hg-btn").click();
+    await page.goto("/work/arabsstock-assistant/", { waitUntil: "networkidle" });
+    await centre(page, "figure.fig");
+    await expect(page.locator("[data-motion].dg-play")).toHaveCount(0);
+    for (const b of await page.locator("[data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the home page has one entrance and nothing that loops", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".hero .hg-btn").click();
-    await centre(page, "#work .work-list");
-    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
-    for (const b of await page.locator("#work [data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(2500);
+    const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity).length);
+    expect(loops).toBe(0);
   });
 });
 
@@ -74,24 +96,24 @@ test.describe("living charts", () => {
   });
 
   test("diagrams move only while on screen, and only with transform and opacity (off the main thread)", async ({ page }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
-    // Nothing plays while the work cards are below the fold.
-    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
-    await centre(page, "#work .work-list");
-    await expect(page.locator("#work [data-motion].dg-play").first()).toBeVisible();
+    await openHood(page, "/work/arabsstock-assistant/");
+    // Nothing plays while the figures are below the fold.
+    await expect(page.locator("#technical [data-motion].dg-play")).toHaveCount(0);
+    await centre(page, "figure.fig");
+    await expect(page.locator("#technical [data-motion].dg-play").first()).toBeVisible();
     // A request travels: comets ride the drawing, the nodes they reach light up.
-    await expect(page.locator("#work svg.dg-comets .dg-cm").first()).toBeAttached();
+    await expect(page.locator("#technical svg.dg-comets .dg-cm").first()).toBeAttached();
     await expect.poll(async () => (await running(page)).filter((a) => /dg-cm|dg-hl/.test(a.cls)).length).toBeGreaterThan(4);
     const props = new Set((await running(page)).filter((a) => a.chart).flatMap((a) => a.props));
     expect([...props].filter((p) => !["opacity", "transform"].includes(p))).toEqual([]);
     // Scrolled away, it stops: no comet animation runs.
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
+    await expect(page.locator("#technical [data-motion].dg-play")).toHaveCount(0);
     await expect.poll(async () => (await running(page)).filter((a) => /dg-cm|dg-hl|dg-bgp/.test(a.cls)).length).toBe(0);
   });
 
   test("a case-study figure animates the drawing that shows, not its hidden twin", async ({ page }) => {
-    await page.goto("/work/arabsstock-assistant/", { waitUntil: "networkidle" });
+    await openHood(page, "/work/arabsstock-assistant/");
     await centre(page, "figure.fig");
     await expect(page.locator("figure.fig [data-motion]").first()).toHaveClass(/dg-play/);
     await expect.poll(async () => (await running(page)).filter((a) => /dg-cm/.test(a.cls)).length).toBeGreaterThan(0);
@@ -105,7 +127,7 @@ test.describe("living charts", () => {
   });
 
   test("a hidden tab stops the charts", async ({ page }) => {
-    await page.goto("/work/arabsstock-assistant/", { waitUntil: "networkidle" });
+    await openHood(page, "/work/arabsstock-assistant/");
     await centre(page, "figure.fig");
     await expect(page.locator("figure.fig [data-motion]").first()).toHaveClass(/dg-play/);
     await page.evaluate(() => {
@@ -116,7 +138,7 @@ test.describe("living charts", () => {
   });
 
   test("one pause control for all of them: visible, named, keyboard operable, shared and persistent (WCAG 2.2.2)", async ({ page, isMobile }) => {
-    await page.goto("/work/wakeb-bilingual-chatbot/", { waitUntil: "networkidle" });
+    await openHood(page, "/work/wakeb-bilingual-chatbot/");
     await centre(page, "#fig-hybrid-rag");
     const btn = page.locator("#fig-hybrid-rag [data-motion-toggle]");
     await expect(btn).toBeVisible();
@@ -132,7 +154,7 @@ test.describe("living charts", () => {
     for (const b of await page.locator("[data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("[data-motion].dg-play")).toHaveCount(0);
     await expect(page.locator("#fig-hybrid-rag .dg-cm").first()).toHaveCSS("opacity", "0");
-    await page.reload({ waitUntil: "networkidle" });
+    await openHood(page, "/work/wakeb-bilingual-chatbot/");
     await centre(page, "#fig-hybrid-rag");
     await expect(btn).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("[data-motion].dg-play")).toHaveCount(0);
@@ -143,7 +165,7 @@ test.describe("living charts", () => {
   });
 
   test("the experience trace grows in once and pings 'now' on the current role", async ({ page, isMobile }) => {
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/about/", { waitUntil: "networkidle" });
     const trace = page.locator(".trace");
     await expect(trace).toHaveAttribute("data-armed", "");
     if (isMobile) {
@@ -166,7 +188,7 @@ test.describe("living charts", () => {
 
   test("reduced motion: the charts are the still drawings, with no pause buttons", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const path of ["/", "/work/arabsstock-assistant/"]) {
+    for (const path of ["/", "/about/", GRAPH, "/work/arabsstock-assistant/"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       await page.evaluate(async () => {
         for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {

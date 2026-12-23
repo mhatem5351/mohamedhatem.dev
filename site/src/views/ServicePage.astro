@@ -1,0 +1,194 @@
+---
+/**
+ * A service page (DESIGN.md 10.0): the answer to the search in the first lines with both ways to start, who it fits and
+ * who it doesn't, what you get, the page's own body, the work it is based on with a real screen, how it runs and what
+ * the client brings to each stage, what changes the time and cost, questions, contact. A part without content is left
+ * out. Everything is in the HTML; the message and the brief already know which service the visitor was reading.
+ */
+import type { Service } from "@content/services.ts";
+import { publishedGuides, publishedServices } from "@content/routes.ts";
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import Breadcrumbs from "~/components/case/Breadcrumbs.astro";
+import Blocks from "~/components/page/Blocks.astro";
+import ServiceCells from "~/components/page/ServiceCells.astro";
+import Contact from "~/components/home/Contact.astro";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import Icon from "~/components/ui/Icon.astro";
+import FaqList from "~/components/ui/FaqList.astro";
+import Plate from "~/components/ui/Plate.astro";
+import Thread from "~/components/ui/Thread.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { inlineHtml } from "~/lib/inline";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { coverOf } from "~/lib/shots";
+import { PATHS, caseStudyBySlug } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  service: Service;
+}
+const { locale, service: s } = Astro.props;
+const m = messages(locale);
+const p = m.servicePage;
+const about = s.name[locale];
+const proofs = s.proofs.map((x) => ({ cs: caseStudyBySlug(x.case)!, fact: x.fact })).filter((x) => x.cs);
+/** The proof with a real screen leads, whatever its place in the list. */
+const lead = proofs.find((x) => coverOf(x.cs, locale)) ?? proofs[0];
+const more = proofs.filter((x) => x !== lead);
+const related = s.related.services.map((slug) => publishedServices.find((x) => x.slug === slug)).filter((x) => x !== undefined);
+const guides = s.related.guides.map((slug) => publishedGuides.find((x) => x.slug === slug)).filter((x) => x !== undefined);
+const body = s.body[locale];
+const hasNeeds = Object.keys(s.needFromYou).length > 0;
+---
+<Base locale={locale} path={PATHS.service(s.slug)} bodyClass="page-tight">
+  <section class="phead" aria-labelledby="page-title">
+    <div class="container">
+      <Breadcrumbs locale={locale} parent="services" current={about} />
+      <div class="svc-top">
+        <div class="phead__copy">
+          <h1 class="phead__title" id="page-title"><BidiText text={s.h1[locale]} locale={locale} /></h1>
+          <p class="lead" set:html={inlineHtml(s.answer[locale], locale)} />
+          <CtaPair locale={locale} about={about} need={s.need} at="service" dockAfter />
+        </div>
+        {
+          (s.fits.length > 0 || s.doesNotFit.length > 0) && (
+            <div class="fits">
+              {s.fits.length > 0 && (
+                <div>
+                  <h2>{p.fits}</h2>
+                  <ul role="list">{s.fits.map((x) => <li set:html={inlineHtml(x[locale], locale)} />)}</ul>
+                </div>
+              )}
+              {s.doesNotFit.length > 0 && (
+                <div class="fits__no">
+                  <h2>{p.doesNotFit}</h2>
+                  <ul role="list">{s.doesNotFit.map((x) => <li set:html={inlineHtml(x[locale], locale)} />)}</ul>
+                </div>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    s.deliverables.length > 0 && (
+      <section class="section section--band" aria-labelledby="get-title">
+        <div class="container two">
+          <div class="head"><h2 id="get-title">{p.deliverables}</h2></div>
+          <dl class="rows">
+            {s.deliverables.map((d) => (
+              <div>
+                <dt>{d.name[locale]}</dt>
+                <dd set:html={inlineHtml(d.text[locale], locale)} />
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  {body.length > 0 && <section class="section"><div class="container"><Blocks locale={locale} blocks={body} split /></div></section>}
+
+  {
+    lead && (
+      <section class="section section--band" aria-labelledby="proof-title">
+        <div class="container proofs">
+          <h2 class="sr-only" id="proof-title">{p.proof}</h2>
+          <div class="proofs__lead">
+            <Plate cs={lead.cs} locale={locale} caption={lead.cs.screensNote?.[locale]} width="42rem" />
+            <div class="proofs__t">
+              <h3><BidiText text={lead.cs.shortTitle[locale]} locale={locale} /></h3>
+              <p set:html={inlineHtml(lead.fact.text[locale], locale)} />
+              <a class="go-link" href={localePath(PATHS.work(lead.cs.slug), locale)}>{p.readCase}<span class="sr-only">: {lead.cs.shortTitle[locale]}</span></a>
+            </div>
+          </div>
+          {more.length > 0 && (
+            <ul class="proofs__more" role="list">
+              {more.map((x) => (
+                <li>
+                  <h3><a class="go-link" href={localePath(PATHS.work(x.cs.slug), locale)}>{x.cs.shortTitle[locale]}</a></h3>
+                  <p set:html={inlineHtml(x.fact.text[locale], locale)} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {/* Phones: these two open on tap, like the questions under them (site.ts; always open without JavaScript). */}
+  <section class="section section--fold" aria-labelledby="steps-title">
+    <div class="container two disclose" data-disclose>
+      <div class="head">
+        <h2 id="steps-title">{p.steps}</h2>
+        <button class="disclose__toggle fold-toggle" type="button" aria-expanded="false" aria-controls="steps-body" aria-labelledby="steps-title" data-disclose-toggle><Icon name="chevron-down" class="disclose__chev" /></button>
+        {hasNeeds && <p class="fold-extra">{p.needFromYou}</p>}
+        <CtaPair locale={locale} about={about} need={s.need} at="service" class="two__act" />
+      </div>
+      <div class="disclose__body" id="steps-body">
+        <Thread locale={locale} needs={hasNeeds ? s.needFromYou : undefined} />
+      </div>
+    </div>
+  </section>
+
+  {
+    s.costFactors.length > 0 && (
+      <section class="section section--band section--fold" aria-labelledby="cost-title">
+        <div class="container two disclose" data-disclose>
+          <div class="head">
+            <h2 id="cost-title">{p.costFactors}</h2>
+            <button class="disclose__toggle fold-toggle" type="button" aria-expanded="false" aria-controls="cost-body" aria-labelledby="cost-title" data-disclose-toggle><Icon name="chevron-down" class="disclose__chev" /></button>
+          </div>
+          <dl class="rows disclose__body" id="cost-body">
+            {s.costFactors.map((d) => (
+              <div>
+                <dt>{d.name[locale]}</dt>
+                <dd set:html={inlineHtml(d.text[locale], locale)} />
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.faqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container two">
+          <div class="head"><h2 id="faq-title">{p.faqs}</h2></div>
+          <FaqList locale={locale} faqs={s.faqs} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (related.length > 0 || guides.length > 0) && (
+      <section class="section section--band section--tight" aria-labelledby="related-title">
+        <div class="container">
+          <div class="head"><h2 id="related-title">{p.related}</h2></div>
+          {related.length > 0 && <ServiceCells locale={locale} services={related} layout="row" />}
+          {guides.length > 0 && (
+            <ul class="glist glist--row" role="list">
+              {guides.map((g) => (
+                <li>
+                  <h3><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h3>
+                  <p><BidiText text={g.card[locale]} locale={locale} /></p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <Contact locale={locale} about={about} need={s.need} at="service" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

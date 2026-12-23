@@ -1,6 +1,6 @@
 /**
  * Company logos: the "Worked at" row shows each company's official logo in its real colours, the right file for the
- * page's theme (dark by default), named by its alt text; the work cards carry the company's tile beside the eyebrow
+ * page's theme (dark by default), named by its alt text; a case study opens with the company's tile beside its name
  * (the employer's for work in a role; for contract or freelance work, the client's own: Al Majed Oud, Logic Controls).
  */
 import { expect, test, useTheme } from "./fixtures";
@@ -49,30 +49,6 @@ test("the logo row stays on one line on desktop and wraps without overflow on ph
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test("every work card carries its company's logo tile beside the eyebrow", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const cards = page.locator("#work article.work");
-  const n = await cards.count();
-  expect(n).toBeGreaterThanOrEqual(7);
-  const tiles = await cards.evaluateAll((els) =>
-    els.map((card) => {
-      const img = card.querySelector<HTMLImageElement>(".work__meta img.work__logo");
-      return { title: card.querySelector(".work__title")?.textContent?.trim() ?? "", src: img?.getAttribute("src") ?? "", alt: img?.alt };
-    }),
-  );
-  for (const t of tiles) {
-    expect(t.src, t.title).toMatch(/\/_astro\//);
-    expect(t.alt, t.title).toBe(""); // decorative: the eyebrow names the company
-  }
-  const tileOf = (re: RegExp) => tiles.find((t) => re.test(t.title))!.src;
-  expect(tileOf(/ArabsStock Assistant/)).toMatch(/arabsstock/);
-  expect(tileOf(/bilingual enterprise assistant/)).toMatch(/wakeb/); // the employer, never the client
-  expect(tileOf(/logic-controls\.com/)).toMatch(/logic-controls/);
-  expect(tileOf(/Al Majed Oud/)).toMatch(/almajed/); // contract work: the client's own tile, not Logic Controls
-  expect(tileOf(/GIS data pipelines/)).toMatch(/tabaqat/);
-  expect(tileOf(/real-estate platform/)).toMatch(/empoweromics/);
-});
-
 const CASE_TILES: Record<string, RegExp> = {
   "sta-tourism-assistants": /globant/,
   "almajed-sales-assistant": /almajed/, // contract work outside the experience list: the client's tile
@@ -88,7 +64,7 @@ for (const lang of ["", "/ar"]) {
   test(`every case study${lang ? " (Arabic)" : ""} opens with its company's logo before the company name`, async ({ page }) => {
     for (const [slug, tile] of Object.entries(CASE_TILES)) {
       await page.goto(`${lang}/work/${slug}/`);
-      const logo = page.locator(".cs-hero .eyebrow > img.cs-hero__logo");
+      const logo = page.locator(".case-by > img");
       await expect(logo, slug).toHaveCount(1);
       await expect.poll(() => logo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { message: slug }).toBe(true);
       const r = await logo.evaluate((img: HTMLImageElement) => {
@@ -106,7 +82,7 @@ for (const lang of ["", "/ar"]) {
         };
       });
       expect(r.src, slug).toMatch(tile);
-      expect(r.alt, slug).toBe(""); // decorative: the eyebrow names the company
+      expect(r.alt, slug).toBe(""); // decorative: the line names the company
       expect(r, slug).toMatchObject({ first: true, before: true, sameLine: true });
     }
   });

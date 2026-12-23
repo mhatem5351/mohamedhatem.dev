@@ -20,6 +20,11 @@ describe("noBreakHtml (C-02: titles never break inside a hyphenated compound or 
     expect(noBreakHtml("موقع logic-controls.com بأربع لغات")).toBe('موقع <span class="nb-unit" dir="ltr">logic-controls.com</span> بأربع لغات');
   });
 
+  it("keeps a quoted domain's quotation marks with it, so an opening mark never ends a line alone", () => {
+    expect(noBreakHtml("Questions about “logic-controls.com”.")).toBe('Questions about <span class="nb-unit">“<bdi dir="ltr">logic-controls.com</bdi>”.</span>');
+    expect(noBreakHtml("أسئلة عن «logic-controls.com»؟")).toContain('<span class="nb-unit">«<bdi dir="ltr">logic-controls.com</bdi>»</span>');
+  });
+
   it("escapes HTML and leaves plain titles alone", () => {
     expect(noBreakHtml("R&D <b>")).toBe("R&amp;D &lt;b&gt;");
     expect(noBreakHtml("STA: Noura and the staff assistant")).toBe("STA: Noura and the staff assistant");

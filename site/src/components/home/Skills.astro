@@ -1,6 +1,6 @@
 ---
 /**
- * 07 Skills (DESIGN.md 12.15): "skills with receipts", a real table where every filled dot is a role, freelance
+ * Skills (DESIGN.md 12.15): "skills with receipts", a real table where every filled dot is a role, freelance
  * project or public repository that used the skill (data and evidence in src/lib/skills-matrix.ts), then the full
  * toolbox from profile.skills with LinkedIn endorsement counts and the passed assessment.
  * Phones (below 40rem): the same data as a list, each skill followed by chips of the places it was used (a seven-
@@ -40,7 +40,7 @@ const GROUP_COLOR: Record<string, string> = {
 ---
 <section class="section section--band" id="skills" aria-labelledby="skills-title">
   <div class="container">
-    <SectionHeader index="07" eyebrow={m.skills.eyebrow} title={m.skills.title} titleId="skills-title" lede={m.skills.lead} />
+    <SectionHeader title={m.skills.title} titleId="skills-title" lede={m.skills.lead} />
 
     <div class="card card--pad matrix-card" data-motion-once>
       <div class="matrix-card__head">
@@ -184,6 +184,6 @@ const GROUP_COLOR: Record<string, string> = {
 </section>
 
 <script>
-  // The receipts pop in column by column the first time the matrix is on screen (components.css 20a).
+  // The receipts pop in column by column the first time the matrix is on screen (about.css, components.css 20a).
   import "~/scripts/motion.ts";
 </script>
