@@ -96,7 +96,7 @@ Source of truth: `design/scripts/build-tokens.mjs` (authored in OKLCH: lapis-nig
 (Tailwind 4 `@theme static` + dark overrides) and `tokens.json`; `site/src/styles/tokens*.css` are copies. Token names
 are kept from the first palette, so **`teal` is turquoise and `sage` is amethyst** (no longer green: the availability
 dots, "copied" checks and success states read `teal-fill` / `success`). Contrast is verified by
-`node design/scripts/check-contrast.mjs` (361 pairs in both themes, including every category `-fill` at 3:1 as a
+`node design/scripts/check-contrast.mjs` (382 pairs in both themes, including every category `-fill` at 3:1 as a
 graphic, the small-text rule below and the components that set their own colours, read from their source: the CTA
 band and the chat launcher's disc, rim and comic bubble; plus 16 colour-vision checks; exits non-zero on any failure;
 currently 0 failures).
@@ -106,29 +106,34 @@ few fixed 10–11.5 px labels) must reach **6:1**, a step above AA's 4.5:1, agai
 `bg-subtle`, `surface`, `surface-2`, and a chip's own tint), in both themes: on a phone, often outdoors, small text
 needs the margin. The script lists those tokens with where each one is used (`muted`, `ink-2`, `ink`, `accent`,
 `on-inverse` and the category text colours teal, coral, sky, sage and slate), so a new palette has to pass it too.
-To meet it, the light `muted` went from `#5B6375` to `#525A6C` (OKLCH lightness 0.50 → 0.4675, hue and chroma
-kept), and the light teal, coral, amethyst and slate text colours went a hair darker (lightness only, −0.003 to
-−0.014; CIEDE2000 0.3 to 1.4). Gold text (`saffron`, light 5.32–5.68) is never set under 13 px (the case-study
+The December 2026 round deepened the same hues (see "The inlay round" below), so every light text colour now clears it
+with room. Gold text (`saffron`) is never set under 14 px (the case-study
 stack chips, the component view's group labels, the assistant flow's step numerals and the callout discs are
 `--text-xs`, where 4.5:1 applies), so it has no small-text rule; the diagrams' own callout numerals (`on-saffron`,
 5.28, 12–13 SVG units) are listed as *to do* (printed, not failing).
+
+**The inlay round (December 2026).** Same palette, set deeper. By night the surfaces were so close to the page that
+cards read as outlines; they are now real lapis night (`bg-subtle`, `surface`, `surface-2`, and every line one step
+up). By day the paper bands are a little warmer and the text colours a step darker, so the page keeps its contrast in
+sunlight. The stone itself, `lapis`, joins as a surface: the same blue in both themes, always with its own inks, used
+in at most three places on a page. Gold means "act here", so a page shows one filled gold button per view.
 
 ### 3.1 Semantic tokens
 
 | Token (`--color-*`) | Light | Dark | Use |
 |---|---|---|---|
 | `bg` | `#F7F6F3` alabaster | `#080E1C` lapis night | page |
-| `bg-subtle` | `#F2F0EC` | `#0B1222` | alternate section bands (home: 01 Work, 03 Experience, 05 Open source, 07 Skills, 09 Contact; every boundary changes band) |
-| `surface` | `#FEFDFC` | `#0F1728` | cards, panels, chat |
-| `surface-2` | `#F1EFEA` | `#161E31` | insets, neutral chips, open trace row |
+| `bg-subtle` | `#EFEBE4` | `#0B1835` | alternate section bands (home: 01 Work, 03 Experience, 05 Open source, 07 Skills, 09 Contact; every boundary changes band) |
+| `surface` | `#FEFDFC` | `#131F3A` | cards, panels, chat |
+| `surface-2` | `#F1EFEA` | `#1C2946` | insets, neutral chips, open trace row |
 | `surface-inverse` | `#131D36` | `#F4F0E7` | primary button, user chat bubble, tooltips |
-| `line` | `#E2DFDA` | `#242C40` | hairlines, card borders (decorative) |
-| `line-strong` | `#CFCCC5` | `#363F54` | hover borders, rules that must be seen |
-| `line-input` | `#7B808D` | `#6B748A` | form-control borders (≥ 3:1, WCAG 1.4.11) |
+| `line` | `#D6D2CA` | `#2E3B56` | hairlines, card borders (decorative) |
+| `line-strong` | `#BDB8AE` | `#485773` | hover borders, rules that must be seen |
+| `line-input` | `#6E7482` | `#7A869F` | form-control borders (≥ 3:1, WCAG 1.4.11) |
 | `ink` | `#131D36` lapis ink | `#F4F0E7` warm ivory | primary text |
 | `ink-2` | `#323D55` | `#CBD1DC` | body copy on cards, secondary text |
-| `muted` | `#525A6C` | `#A1A9BC` | meta, captions, placeholders; the 12 px text colour (≥ 6:1 on every surface) |
-| `subtle` | `#7A808E` | `#7E8698` | decorative / disabled only (never body text in light) |
+| `muted` | `#485164` | `#ADB6C9` | meta, captions, placeholders; the 12 px text colour (≥ 6:1 on every surface) |
+| `subtle` | `#6E7483` | `#8A92A5` | decorative / disabled only (never body text in light) |
 | `on-inverse` | `#F7F6F3` | `#080E1C` | text on `surface-inverse` |
 | `accent` | `#2B51AA` lapis | `#E9BB61` gold | links, active states, focus, emphasis word in H1 |
 | `accent-strong` | `#1C3A8B` | `#F3D68F` | hover/pressed accent text |
@@ -139,7 +144,13 @@ stack chips, the component view's group labels, the assistant flow's step numera
 | `focus` / `focus-halo` | `#2B51AA` / lapis 22% | `#E9BB61` / gold 30% | 2 px focus ring + input halo |
 | `selection` | `#F0DEB3` pale gold | `#274172` lapis | `::selection` |
 | `scrim` | ink 46% | near-black 68% | mobile chat sheet backdrop |
-| `graph-edge` / `graph-grid` / `graph-node` | `#CECAC2` / `#DAD7D0` / `#FEFDFC` | `#384258` / `#222A3C` / `#0B1222` | hero graph, diagrams, dot grid |
+| `graph-edge` / `graph-grid` / `graph-node` | `#BDB8AE` / `#DAD7D0` / `#FEFDFC` | `#44526F` / `#222A3C` / `#0B1835` | hero graph, diagrams, dot grid |
+| `lapis` | `#14337F` | `#14337F` | the inlay: the hero's plate, the lead service, the contact band. At most three on a page |
+| `lapis-line` | `#3F60A7` | `#3F60A7` | the engraved fan on lapis (at 45 %), hairlines on lapis |
+| `on-lapis` / `on-lapis-2` | `#F4F0E7` / `#C9D6F2` | same | text and secondary text on lapis; `on-lapis-2` also draws control borders there |
+| `gold` / `gold-hover` / `on-gold` | `#E8B458` / `#F0CA78` / `#091123` | same | the filled button on lapis in both themes, and its label |
+| `gold-text` | `#E9BB61` | `#E9BB61` | gold words on lapis |
+| `wire` | `#C79A45` | `#8A6A2C` | the gold wire between cells (decorative) |
 | `glow-1/2/3` | lapis 10% / gold 14% / turquoise 6% | lapis 22% / gold 9% / turquoise 6% | hero radial glows (never on text) |
 
 ### 3.2 Category colours (encode meaning, quietly)
@@ -149,12 +160,12 @@ bg), `-tint-line`.
 
 | Token | Colour | Light text / fill | Dark text / fill | Means |
 |---|---|---|---|---|
-| teal | faience turquoise (primary category) | `#0C6464` / `#038586` | `#82D9D5` / `#5AC0BC` | orchestration, agents, current role (Globant); availability, success |
-| saffron | gold | `#885716` / `#B47D19` | `#E9BB61` / `#E8B458` | retrieval, data; honours (award badge) |
-| coral | carnelian | `#9D381F` / `#B84D30` | `#F3957B` / `#DA6C50` | generation, LLM output; errors (`danger`) |
+| teal | faience turquoise (primary category) | `#005F5F` / `#038586` | `#82D9D5` / `#5AC0BC` | orchestration, agents, current role (Globant); availability, success |
+| saffron | gold | `#7C4E0F` / `#B47D19` | `#E9BB61` / `#E8B458` | retrieval, data; honours (award badge) |
+| coral | carnelian | `#91341D` / `#B84D30` | `#F3957B` / `#DA6C50` | generation, LLM output; errors (`danger`) |
 | sky | lapis | `#2B51AA` / `#2855AD` | `#9EBEF8` / `#6591E1` | evaluation, observability, quality |
-| sage | amethyst | `#784488` / `#A66BB9` | `#E5C3EF` / `#DFBCEB` | guard, safety; bilingual; teaching |
-| slate | slate | `#505A6B` / `#515B6C` | `#B3BFCE` / `#7C8795` | serving, infra, tools/MCP, storage |
+| sage | amethyst | `#753C86` / `#A66BB9` | `#E5C3EF` / `#DFBCEB` | guard, safety; bilingual; teaching |
+| slate | slate | `#485366` / `#515B6C` | `#B3BFCE` / `#7C8795` | serving, infra, tools/MCP, storage |
 
 Rules: one accent per component; category colour appears as a 3 px top bar, an icon tile, a chip, a node ring or a
 trace bar, never as a large fill. Never set text in a `-fill` colour. No gradients on text. No purple gradients, no
@@ -179,8 +190,8 @@ inside a chip or next to a label that names the category, so no meaning rests on
 | Chat launcher disc (`chat-avatar.ts`) | disc `#131D36`, inner glow `#6591E1` 30%, rim `#E4AD4B` | lapis set in gold, both themes: rim 9.5:1 on the dark page, disc 15.5:1 on the light one, rim 8.3:1 on its disc |
 | Comic greeting (`chat-avatar.ts`) | paper `#FEFDFC` (94% over the page), ink `#131D36`, greeting line `#2B51AA`, Ben-Day dots `saffron-fill` | ink 14.5:1 and greeting 6.4:1 at worst (on the dark page's slightly greyer paper) |
 | Monogram node (`site.css`, brand assets) | `#E4AD4B` brand gold (by night `accent-fill`); `#B47D19` on light browser tabs | the mark keeps its gold on the lapis tile in both themes |
-| CV sheet (`cv.css`) | the light tokens as fixed values (`#131D36`, `#323D55`, lapis `#2B51AA`, gold `#885716`, stripe turquoise / gold / carnelian fills), with the earlier light muted `#5B6375` (5.93:1 on the sheet's `#FEFDFC`) | the A4 sheet and the PDFs are always paper |
-| Select chevron (`components.css`) | `muted` per theme (`#525A6C` / `#A1A9BC`) as two data URIs | a data URI can't read a custom property |
+| CV sheet (`cv.css`) | the light tokens as fixed values, frozen at the October palette so the PDF never changes with the site (`#131D36`, `#323D55`, lapis `#2B51AA`, gold `#885716`, stripe turquoise / gold / carnelian fills), with the earlier light muted `#5B6375` (5.93:1 on the sheet's `#FEFDFC`) | the A4 sheet and the PDFs are always paper |
+| Select chevron (`components.css`) | `muted` per theme (`#485164` / `#ADB6C9`) as two data URIs | a data URI can't read a custom property |
 | Phone bezel (`components.css`) | `#0A0F1A` | a device colour, near-black lapis |
 
 ### 3.3 Verified pairs (excerpt; full list: `node design/scripts/check-contrast.mjs`)
@@ -191,38 +202,43 @@ inside a chip or next to a label that names the category, so no meaning rests on
 |---|---|---|---|
 | `ink` on `bg` | #131D36 / #F7F6F3 = **15.46** | #F4F0E7 / #080E1C = **16.94** | 4.5 · 6 |
 | `ink-2` on `bg` | #323D55 / #F7F6F3 = **10.05** | #CBD1DC / #080E1C = **12.56** | 4.5 · 6 |
-| `muted` on `bg` | #525A6C / #F7F6F3 = **6.40** | #A1A9BC / #080E1C = **8.18** | 4.5 · 6 |
-| `muted` on `bg-subtle` | #525A6C / #F2F0EC = **6.07** | #A1A9BC / #0B1222 = **7.93** | 4.5 · 6 |
-| `muted` on `surface` | #525A6C / #FEFDFC = **6.80** | #A1A9BC / #0F1728 = **7.60** | 4.5 · 6 |
-| `muted` on `surface-2` (lowest) | #525A6C / #F1EFEA = **6.02** | #A1A9BC / #161E31 = **7.05** | 4.5 · 6 |
+| `muted` on `bg` | #485164 / #F7F6F3 = **7.37** | #ADB6C9 / #080E1C = **9.46** | 4.5 · 6 |
+| `muted` on `bg-subtle` | #485164 / #EFEBE4 = **6.70** | #ADB6C9 / #0B1835 = **8.62** | 4.5 · 6 |
+| `muted` on `surface` | #485164 / #FEFDFC = **7.84** | #ADB6C9 / #131F3A = **8.03** | 4.5 · 6 |
+| `muted` on `surface-2` (lowest) | #485164 / #F1EFEA = **6.93** | #ADB6C9 / #1C2946 = **7.09** | 4.5 · 6 |
 | `accent` on `bg` | #2B51AA / #F7F6F3 = **6.79** | #E9BB61 / #080E1C = **10.78** | 4.5 · 6 |
-| `accent` on `surface` | #2B51AA / #FEFDFC = **7.23** | #E9BB61 / #0F1728 = **10.01** | 4.5 · 6 |
-| `teal` on `bg` | #0C6464 / #F7F6F3 = **6.43** | #82D9D5 / #080E1C = **11.78** | 4.5 · 6 |
-| `saffron` on `bg` | #885716 / #F7F6F3 = **5.68** | #E9BB61 / #080E1C = **10.78** | 4.5 (12 px uses: to do) |
-| `coral` on `bg` | #9D381F / #F7F6F3 = **6.44** | #F3957B / #080E1C = **8.62** | 4.5 · 6 |
+| `accent` on `surface` | #2B51AA / #FEFDFC = **7.23** | #E9BB61 / #131F3A = **9.14** | 4.5 · 6 |
+| `teal` on `bg` | #005F5F / #F7F6F3 = **6.93** | #82D9D5 / #080E1C = **11.78** | 4.5 · 6 |
+| `saffron` on `bg` | #7C4E0F / #F7F6F3 = **6.58** | #E9BB61 / #080E1C = **10.78** | 4.5 (12 px uses: to do) |
+| `coral` on `bg` | #91341D / #F7F6F3 = **7.16** | #F3957B / #080E1C = **8.62** | 4.5 · 6 |
 | `sky` on `bg` | #2B51AA / #F7F6F3 = **6.79** | #9EBEF8 / #080E1C = **10.25** | 4.5 · 6 |
-| `sage` on `bg` | #784488 / #F7F6F3 = **6.52** | #E5C3EF / #080E1C = **12.28** | 4.5 · 6 |
-| `slate` on `bg` | #505A6B / #F7F6F3 = **6.44** | #B3BFCE / #080E1C = **10.33** | 4.5 · 6 |
-| `teal` on `teal-tint` | #0C6464 / #E0F4F4 = **6.09** | #82D9D5 / #0B2827 = **9.53** | 4.5 · 6 |
-| `saffron` on `saffron-tint` | #885716 / #FAEDDB = **5.32** | #E9BB61 / #2E2006 = **8.86** | 4.5 (12 px uses: to do) |
-| `coral` on `coral-tint` | #9D381F / #FFEAE4 = **6.01** | #F3957B / #371911 = **7.17** | 4.5 · 6 |
+| `sage` on `bg` | #753C86 / #F7F6F3 = **7.07** | #E5C3EF / #080E1C = **12.28** | 4.5 · 6 |
+| `slate` on `bg` | #485366 / #F7F6F3 = **7.18** | #B3BFCE / #080E1C = **10.33** | 4.5 · 6 |
+| `teal` on `teal-tint` | #005F5F / #E0F4F4 = **6.57** | #82D9D5 / #0B2827 = **9.53** | 4.5 · 6 |
+| `saffron` on `saffron-tint` | #7C4E0F / #FAEDDB = **6.16** | #E9BB61 / #2E2006 = **8.86** | 4.5 (12 px uses: to do) |
+| `coral` on `coral-tint` | #91341D / #FFEAE4 = **6.69** | #F3957B / #371911 = **7.17** | 4.5 · 6 |
 | `sky` on `sky-tint` | #2B51AA / #E7F0FE = **6.40** | #9EBEF8 / #162339 = **8.38** | 4.5 · 6 |
-| `sage` on `sage-tint` | #784488 / #F7EAFC = **6.08** | #E5C3EF / #281F2B = **10.13** | 4.5 · 6 |
-| `slate` on `slate-tint` | #505A6B / #EDEFF4 = **6.05** | #B3BFCE / #202327 = **8.46** | 4.5 · 6 |
-| `muted` on `teal-tint` (decision source line) | #525A6C / #E0F4F4 = **6.06** | #A1A9BC / #0B2827 = **6.62** | 6 |
+| `sage` on `sage-tint` | #753C86 / #F7EAFC = **6.60** | #E5C3EF / #281F2B = **10.13** | 4.5 · 6 |
+| `slate` on `slate-tint` | #485366 / #EDEFF4 = **6.75** | #B3BFCE / #202327 = **8.46** | 4.5 · 6 |
+| `muted` on `teal-tint` (decision source line) | #485164 / #E0F4F4 = **6.98** | #ADB6C9 / #0B2827 = **7.65** | 6 |
 | `on-inverse` on `surface-inverse` | #F7F6F3 / #131D36 = **15.46** | #080E1C / #F4F0E7 = **16.94** | 4.5 · 6 |
 | `on-accent` on `accent-solid` | #FFFFFF / #2348A1 = **8.36** | #091123 / #E8B458 = **9.95** | 4.5 |
 | `on-saffron` on `saffron-fill` | #091123 / #B47D19 = **5.28** | #091123 / #E8B458 = **9.95** | 4.5 (11 px numerals: to do) |
-| `danger` on `danger-tint` | #9D381F / #FFEAE4 = **6.01** | #F3957B / #371911 = **7.17** | 4.5 |
-| `line-input` on `surface` | #7B808D / #FEFDFC = **3.89** | #6B748A / #0F1728 = **3.83** | 3 (UI) |
+| `danger` on `danger-tint` | #91341D / #FFEAE4 = **6.69** | #F3957B / #371911 = **7.17** | 4.5 |
+| `line-input` on `surface` | #6E7482 / #FEFDFC = **4.61** | #7A869F / #131F3A = **4.47** | 3 (UI) |
 | `focus` on `bg` | #2B51AA / #F7F6F3 = **6.79** | #E9BB61 / #080E1C = **10.78** | 3 (UI) |
-| `subtle` on `bg` | #7A808E / #F7F6F3 = **3.66** | #7E8698 / #080E1C = **5.28** | 3 (large/UI only) |
+| `subtle` on `bg` | #6E7483 / #F7F6F3 = **4.33** | #8A92A5 / #080E1C = **6.18** | 3 (large/UI only) |
 | `teal-fill` on `bg` | #038586 / #F7F6F3 = **4.13** | #5AC0BC / #080E1C = **8.90** | 3 (graphic) |
-| `saffron-fill` on `bg-subtle` (lowest fill) | #B47D19 / #F2F0EC = **3.13** | #E8B458 / #0B1222 = **9.88** | 3 (graphic) |
+| `saffron-fill` on `bg-subtle` (lowest fill) | #B47D19 / #EFEBE4 = **3.00** | #E8B458 / #0B1835 = **9.28** | 3 (graphic) |
 | `coral-fill` on `bg` | #B84D30 / #F7F6F3 = **4.69** | #DA6C50 / #080E1C = **5.73** | 3 (graphic) |
 | `sky-fill` on `bg` | #2855AD / #F7F6F3 = **6.49** | #6591E1 / #080E1C = **6.14** | 3 (graphic) |
-| `sage-fill` on `bg-subtle` | #A66BB9 / #F2F0EC = **3.40** | #DFBCEB / #0B1222 = **11.15** | 3 (graphic) |
+| `sage-fill` on `bg-subtle` | #A66BB9 / #EFEBE4 = **3.26** | #DFBCEB / #0B1835 = **10.47** | 3 (graphic) |
 | `slate-fill` on `bg` | #515B6C / #F7F6F3 = **6.34** | #7C8795 / #080E1C = **5.28** | 3 (graphic) |
+
+| `on-lapis` on `lapis` | #F4F0E7 / #14337F = **10.20** | same | 7 |
+| `on-lapis-2` on `lapis` | #C9D6F2 / #14337F = **7.95** | same | 7 |
+| `gold-text` on `lapis` (on a fan line: 4.90) | #E9BB61 / #14337F = **6.49** | same | 4.5 |
+| `on-gold` on `gold` | #091123 / #E8B458 = **9.95** | same | 7 |
 
 ### 3.4 Theme mechanics
 
@@ -236,7 +252,7 @@ inside a chip or next to a label that names the category, so no meaning rests on
   token has no dark value.
 - `<meta name="theme-color" content="#080E1C">` and `<meta name="color-scheme" content="dark">`, so the browser's
   first frame and its chrome are dark; the boot script switches both to light (`data-light`, the page's own light
-  colour: `#F7F6F3`, the CV's band `#F2F0EC`; the CV's dark chrome is its band, `#0B1222`) for a visitor who chose
+  colour: `#F7F6F3`, the CV's band `#EFEBE4`; the CV's dark chrome is its band, `#0B1835`) for a visitor who chose
   light, and the toggle keeps them in step. The web manifest's theme and background colours are `#080E1C`
   (`brand/manifest.mjs` writes them, and the Arabic manifest, from the dark `bg` token). The CV's A4 sheet stays paper-white inside the dark page, and
   print is unchanged (white).
@@ -260,10 +276,10 @@ inside a chip or next to a label that names the category, so no meaning rests on
 
 | Token | Min → max | Line-height | Tracking | Use |
 |---|---|---|---|---|
-| `2xs` | 12 → 12 px | 1.45 | 0 | mono chips, trace dates, captions |
-| `xs` | 13 → 13 | 1.5 | 0 | eyebrows (mono uppercase +0.08em), meta |
-| `sm` | 14 → 15 | `--lh-ui` 1.45 | 0 | card body, nav, buttons |
-| `base` | 16 → 17 | `--lh-body` 1.65 | 0 | body copy |
+| `2xs` | 12 → 12 px | 1.45 | 0 | labels inside diagrams and charts only |
+| `xs` | 14 → 14 | 1.5 | 0 | meta, captions: the smallest size a sentence may take |
+| `sm` | 15 → 16 | `--lh-ui` 1.45 | 0 | card body, nav, buttons |
+| `base` | 17 → 18 | `--lh-body` 1.65 | 0 | body copy |
 | `md` | 18 → 20 | `--lh-lead` 1.55 | −0.005em | ledes, hero sub-copy |
 | `lg` | 20 → 24 | `--lh-snug` 1.25 | −0.012em | card titles |
 | `xl` | 24 → 30 | 1.25 | −0.018em | case-card titles, prose H2 |
@@ -272,8 +288,8 @@ inside a chip or next to a label that names the category, so no meaning rests on
 | `display` | 40 → 70 | `--lh-display` 1.02 | −0.035em | hero H1 only |
 | `mega` | 64 → 128 | 0.95 | −0.045em | 404 numeral |
 
-`2xs` and `xs` are fixed at their desktop size (they were 11 → 12 and 12 → 13): on phones no content text goes under
-12 px, and the desktop is unchanged. Text at 12 px also takes the 6:1 small-text contrast rule (§3).
+Arabic multiplies these by 1.0625, so body text is 18 → 19 px there. No sentence goes under 14 px; 12 px is for labels
+inside a drawing, and takes the 6:1 small-text contrast rule (§3).
 
 Exact `clamp()` values live in `tokens.css` (`--text-*`, with Tailwind companion vars `--text-*--line-height` and
 `--text-*--letter-spacing`). Headings use `text-wrap: balance`; paragraphs `text-wrap: pretty` (Firefox ignores it;
@@ -284,7 +300,7 @@ harmless). Weights: display 600, body 400, UI 500–600. Never bold Inter beyond
 - `:lang(ar)` switches `--font-sans` / `--font-display` to IBM Plex Sans Arabic first (Latin fallbacks after), and sets:
   `--script-scale: 1.0625` (Arabic text sizes +6.25%: Plex Arabic's tooth height reads small next to Inter),
   `--script-scale-display: 0.92` (Arabic headlines are wider and taller; slightly smaller keeps the same visual
-  weight), line-heights `display 1.3`, `tight 1.3`, `snug 1.45`, `ui 1.6`, `lead 1.8`, `body 1.85`,
+  weight), line-heights `display 1.3`, `tight 1.3`, `snug 1.45`, `ui 1.6`, `lead 1.8`, `body 1.8`,
   `--tracking-scale: 0` (all negative tracking off) and `--tracking-label: 0`.
 - Never letter-space, never uppercase, never italicise Arabic. Eyebrows switch from mono-uppercase to Plex Arabic 600
   at `--text-sm`. Headings use weight 700.
@@ -335,7 +351,7 @@ Files (already subset, in `design/assets/fonts/`; copy to `src/assets/fonts/`):
   40rem (≈ 68 characters of Inter 17 px; Arabic ≈ 60).
 - **Grid**: 4 columns < 640, 8 columns 640–1023, 12 columns ≥ 1024; gap `--grid-gap` (16 → 24 px). Common splits:
   hero 7 / 5, section header 7 / 5 (title / lede bottom-aligned), feature case card 5 / 7, contact 5 / 6.
-- **Vertical rhythm**: `--space-section` 72 → 120 px between sections; `--space-block` 40 → 80 px from a section header
+- **Vertical rhythm**: `--space-section` 56 → 96 px between sections; `--space-block` 28 → 48 px from a section header
   to its content; `--space-stack` 24 → 40 px between groups. Alternate sections sit on `bg-subtle` bands with hairline
   borders, which gives the long page a calm cadence without dividers.
 - **320 → 2560**: at 320 the gutter is 20 px, buttons wrap to full width in the hero, the nav keeps the monogram +

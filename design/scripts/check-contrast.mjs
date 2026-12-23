@@ -97,8 +97,17 @@ add("surface-inverse", ["bg", "surface"], 3, "primary button against page (1.4.1
 // every surface they are drawn on (1.4.11), even though a text label always says the same (1.4.1)
 for (const c of ["accent-fill", "teal-fill", "saffron-fill", "coral-fill", "sky-fill", "sage-fill", "slate-fill"])
   add(c, ["bg", "bg-subtle", "surface"], 3, "graphic: node ring, bar, stroke, dot (1.4.11)");
+// the inlay: text, controls and focus on lapis. The engraved fan runs under the text, so every pair must also hold where
+// a stroke crosses one of its lines (lapis-line at 45 % over lapis, composited below as "component" rows).
+add("on-lapis", "lapis", 7, "headings and text on lapis");
+add("on-lapis-2", "lapis", 7, "secondary text on lapis");
+add("gold-text", "lapis", 4.5, "gold words and links on lapis");
+add("on-lapis-2", "lapis", 3, "control boundary on lapis (1.4.11)");
+add("gold", "lapis", 3, "gold button and focus ring on lapis (1.4.11)");
+add("on-gold", "gold", 7, "gold button label");
+add("on-gold", "gold-hover", 7, "gold button label (hover)");
 // decorative: reported, never fails (idle graph edges and hairlines; meaning is carried elsewhere)
-for (const c of ["graph-edge", "line", "line-strong"])
+for (const c of ["graph-edge", "line", "line-strong", "wire"])
   add(c, ["bg", "surface"], 0, "decorative (informational only)");
 
 // ---- small text: 6:1 for every colour set at 12 px or less ---------------------------------------
@@ -177,6 +186,15 @@ function component(theme, fg, bg, min, use, page = THEMES[theme].bg) {
   const bgHex = `rgb(${bgC.slice(0, 3).map(Math.round).join(" ")})`;
   const r = literal(fg, bgHex);
   rows.push({ theme, fg: use.split(":")[0], bg: "", min, use, fgValue: fg, bgValue: bg, ratio: +r.toFixed(2), pass: r >= min, component: true });
+}
+for (const theme of ["light", "dark"]) {
+  const T = THEMES[theme], line = mixA(T["lapis-line"], 0.45);
+  component(theme, T["on-lapis"], line, 4.5, "lapis fan: text where a line crosses it", T.lapis);
+  component(theme, T["on-lapis-2"], line, 4.5, "lapis fan: secondary text where a line crosses it", T.lapis);
+  component(theme, T["gold-text"], line, 4.5, "lapis fan: gold words where a line crosses them", T.lapis);
+  // an open field in the brief and the contact band: the page's night at 35 % over lapis
+  component(theme, T["on-lapis"], mixA(THEMES.dark.bg, 0.35), 4.5, "field on lapis: typed text", T.lapis);
+  component(theme, T["on-lapis-2"], mixA(THEMES.dark.bg, 0.35), 4.5, "field on lapis: hint text", T.lapis);
 }
 const band = grab("styles/case.css", /\.cta-band\s*\{\s*--color-surface-inverse:\s*(#[0-9A-Fa-f]{6})/, "dark CTA band");
 if (band) {

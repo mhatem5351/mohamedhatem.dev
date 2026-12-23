@@ -28,18 +28,18 @@ const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const COLOR = {
   //                      light        dark
   "bg":                ["#F7F6F3", "#080E1C"], // page (alabaster / lapis night)
-  "bg-subtle":         ["#F2F0EC", "#0B1222"], // alternate section band
-  "surface":           ["#FEFDFC", "#0F1728"], // cards, panels, chat
-  "surface-2":         ["#F1EFEA", "#161E31"], // insets inside cards, code, neutral chips
+  "bg-subtle":         ["#EFEBE4", "#0B1835"], // alternate section band
+  "surface":           ["#FEFDFC", "#131F3A"], // cards, panels, chat
+  "surface-2":         ["#F1EFEA", "#1C2946"], // insets inside cards, code, neutral chips
   "surface-inverse":   ["#131D36", "#F4F0E7"], // primary button, user chat bubble, tooltips
-  "line":              ["#E2DFDA", "#242C40"], // hairlines, card borders (decorative)
-  "line-strong":       ["#CFCCC5", "#363F54"], // hover borders, dividers that must be seen
-  "line-input":        ["#7B808D", "#6B748A"], // form-control boundaries (>= 3:1, WCAG 1.4.11)
+  "line":              ["#D6D2CA", "#2E3B56"], // hairlines, card borders (decorative)
+  "line-strong":       ["#BDB8AE", "#485773"], // hover borders, dividers that must be seen
+  "line-input":        ["#6E7482", "#7A869F"], // form-control boundaries (>= 3:1, WCAG 1.4.11)
   "ink":               ["#131D36", "#F4F0E7"], // primary text (lapis ink / warm ivory)
   "ink-2":             ["#323D55", "#CBD1DC"], // secondary text, body copy on cards
-  "muted":             ["#525A6C", "#A1A9BC"], // meta text, captions, placeholders: the 12 px colour, so >= 6:1 on every
+  "muted":             ["#485164", "#ADB6C9"], // meta text, captions, placeholders: the 12 px colour, so >= 6:1 on every
                                                 // surface (light oklch(0.4675 0.031 266): lightness 0.50 -> 0.4675 for surface-2)
-  "subtle":            ["#7A808E", "#7E8698"], // decorative / disabled only. Not for body text in light.
+  "subtle":            ["#6E7483", "#8A92A5"], // decorative / disabled only. Not for body text in light.
   "on-inverse":        ["#F7F6F3", "#080E1C"], // text on surface-inverse
 
   // lead accent: lapis by day, gold by night
@@ -55,16 +55,16 @@ export const COLOR = {
   // category colours: <name> = text-safe, -fill = stroke/fill (>= 3:1 on the page), -tint = chip bg, -tint-line = chip border.
   // The light text values of teal, coral, sage and slate sit a hair darker than first authored (OKLCH lightness only,
   // -0.003 to -0.014) so their 12 px chip and group labels reach 6:1 on every surface and on their own tint.
-  "teal":              ["#0C6464", "#82D9D5"], // faience turquoise: agents, orchestration, current role
+  "teal":              ["#005F5F", "#82D9D5"], // faience turquoise: agents, orchestration, current role
   "teal-fill":         ["#038586", "#5AC0BC"],
   "teal-tint":         ["#E0F4F4", "#0B2827"],
   "teal-tint-line":    ["#B3DCDC", "#184442"],
-  "saffron":           ["#885716", "#E9BB61"], // gold: retrieval, data; honours
+  "saffron":           ["#7C4E0F", "#E9BB61"], // gold: retrieval, data; honours
   "saffron-fill":      ["#B47D19", "#E8B458"],
   "saffron-tint":      ["#FAEDDB", "#2E2006"],
   "saffron-tint-line": ["#E8CEAA", "#4D3810"],
   "on-saffron":        ["#091123", "#091123"], // numerals on saffron-fill discs (diagram callouts, flow steps)
-  "coral":             ["#9D381F", "#F3957B"], // carnelian: generation, LLM output; errors
+  "coral":             ["#91341D", "#F3957B"], // carnelian: generation, LLM output; errors
   "coral-fill":        ["#B84D30", "#DA6C50"],
   "coral-tint":        ["#FFEAE4", "#371911"],
   "coral-tint-line":   ["#FAC4B5", "#5C2C20"],
@@ -72,30 +72,43 @@ export const COLOR = {
   "sky-fill":          ["#2855AD", "#6591E1"],
   "sky-tint":          ["#E7F0FE", "#162339"],
   "sky-tint-line":     ["#BCD4FE", "#293B5E"],
-  "sage":              ["#784488", "#E5C3EF"], // amethyst: guard, safety; bilingual; teaching
+  "sage":              ["#753C86", "#E5C3EF"], // amethyst: guard, safety; bilingual; teaching
   "sage-fill":         ["#A66BB9", "#DFBCEB"],
   "sage-tint":         ["#F7EAFC", "#281F2B"],
   "sage-tint-line":    ["#E3C7EC", "#443649"],
-  "slate":             ["#505A6B", "#B3BFCE"], // slate: serving, infra, tools/MCP, storage
+  "slate":             ["#485366", "#B3BFCE"], // slate: serving, infra, tools/MCP, storage
   "slate-fill":        ["#515B6C", "#7C8795"],
   "slate-tint":        ["#EDEFF4", "#202327"],
   "slate-tint-line":   ["#CED3DC", "#373C42"],
 
   // status (aliases of the category colours, kept separate so they can diverge later)
-  "success":           ["#0C6464", "#82D9D5"],
-  "warning":           ["#885716", "#E9BB61"],
-  "danger":            ["#9D381F", "#F3957B"],
+  "success":           ["#005F5F", "#82D9D5"],
+  "warning":           ["#7C4E0F", "#E9BB61"],
+  "danger":            ["#91341D", "#F3957B"],
   "danger-tint":       ["#FFEAE4", "#371911"],
   "info":              ["#2B51AA", "#9EBEF8"],
+
+  // the inlay (DESIGN.md 3): the stone the palette is named after, the same in both themes. Used in at most three
+  // places on a page (the hero's plate, the lead service, the contact band), always with the on-lapis inks.
+  "lapis":             ["#14337F", "#14337F"],
+  "lapis-line":        ["#3F60A7", "#3F60A7"], // the engraved fan (mixed at 45 %) and hairlines on lapis
+  "on-lapis":          ["#F4F0E7", "#F4F0E7"], // text on lapis
+  "on-lapis-2":        ["#C9D6F2", "#C9D6F2"], // secondary text and control borders on lapis
+  // gold means "act here": the button on lapis in both themes, and the wire that parts the cells (decorative)
+  "gold":              ["#E8B458", "#E8B458"],
+  "gold-hover":        ["#F0CA78", "#F0CA78"],
+  "gold-text":         ["#E9BB61", "#E9BB61"], // gold words on lapis
+  "on-gold":           ["#091123", "#091123"],
+  "wire":              ["#C79A45", "#8A6A2C"],
 
   // utility
   "focus":             ["#2B51AA", "#E9BB61"], // focus ring (2px solid + 2px offset)
   "focus-halo":        ["rgb(62 109 200 / 0.22)", "rgb(228 173 75 / 0.3)"],
   "selection":         ["#F0DEB3", "#274172"], // pale gold by day, lapis by night
   "scrim":             ["rgb(19 29 54 / 0.46)", "rgb(2 4 8 / 0.68)"],
-  "graph-edge":        ["#CECAC2", "#384258"], // hero graph + diagrams: idle edges
+  "graph-edge":        ["#BDB8AE", "#44526F"], // hero graph + diagrams: idle edges
   "graph-grid":        ["#DAD7D0", "#222A3C"], // dot grid
-  "graph-node":        ["#FEFDFC", "#0B1222"], // node fill
+  "graph-node":        ["#FEFDFC", "#0B1835"], // node fill
   "glow-1":            ["rgb(62 109 200 / 0.1)", "rgb(58 108 206 / 0.22)"],   // lapis (behind the hero graph)
   "glow-2":            ["rgb(232 180 88 / 0.14)", "rgb(233 187 97 / 0.09)"],  // gold
   "glow-3":            ["rgb(90 192 188 / 0.06)", "rgb(90 192 188 / 0.06)"],  // turquoise
@@ -115,11 +128,12 @@ export const FONT = {
 
 // name: [size (clamp, or fixed), line-height, letter-spacing, which script multiplier]
 export const TEXT = {
-  // 2xs and xs are fixed at their old desktop size: no content text under 12 px on phones (they were 11 -> 12 and 12 -> 13)
+  // 2xs is for diagram and chart labels only; xs is the smallest size a sentence may take (14 px). Body text is 17 px on a
+  // phone and 18 px from 1440 px up (Arabic: 18 and 19 px, by --script-scale).
   "2xs":     ["0.75rem",                                           "1.45", "0",        "text"],
-  "xs":      ["0.8125rem",                                         "1.5",  "0",        "text"],
-  "sm":      ["clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem)",  "var(--lh-ui)",   "0", "text"],
-  "base":    ["clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem)",      "var(--lh-body)", "0", "text"],
+  "xs":      ["0.875rem",                                          "1.5",  "0",        "text"],
+  "sm":      ["clamp(0.9375rem, 0.9167rem + 0.0926vw, 1rem)",      "var(--lh-ui)",   "0", "text"],
+  "base":    ["clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)",  "var(--lh-body)", "0", "text"],
   "md":      ["clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem)",    "var(--lh-lead)", "-0.005em", "text"],
   "lg":      ["clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem)",      "var(--lh-snug)", "-0.012em", "display"],
   "xl":      ["clamp(1.5rem, 1.375rem + 0.5556vw, 1.875rem)",      "var(--lh-snug)", "-0.018em", "display"],
@@ -137,8 +151,8 @@ export const SCALAR = {
   "spacing": "0.25rem",
   // fluid layout spacing
   "space-gutter":  "clamp(1.25rem, 0.6667rem + 2.5926vw, 3rem)",     // page side padding: 20 -> 48
-  "space-section": "clamp(4.5rem, 3.5rem + 4.4444vw, 7.5rem)",       // between sections: 72 -> 120
-  "space-block":   "clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem)",      // section header -> content: 40 -> 80
+  "space-section": "clamp(3.5rem, 2.6rem + 3.6vw, 6rem)",             // between sections: 56 -> 96
+  "space-block":   "clamp(1.75rem, 1.3rem + 1.8vw, 3rem)",            // section header -> content: 28 -> 48
   "space-stack":   "clamp(1.5rem, 1.1667rem + 1.4815vw, 2.5rem)",    // between cards / groups: 24 -> 40
   "grid-gap":      "clamp(1rem, 0.75rem + 1.1111vw, 1.5rem)",        // 16 -> 24
   // containers
@@ -205,7 +219,7 @@ export const ARABIC = {
   "lh-snug": "1.45",
   "lh-ui": "1.6",
   "lh-lead": "1.8",
-  "lh-body": "1.85",
+  "lh-body": "1.8",
   "tracking-label": "0",
   "tracking-scale": "0",
   "script-scale": "1.0625",
