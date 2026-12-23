@@ -79,19 +79,23 @@ site/
 │   ├── components/
 │   │   ├── Head.astro      meta, canonical + hreflang, fonts + preloads, OG/Twitter, JSON-LD, analytics beacon
 │   │   ├── nav/ Footer     nav + mobile menu sheet (+ scrim), the phone action dock (ActionDock), footer
-│   │   ├── home/           the home sections (Hero + hero/, Capabilities, SelectedWork, ExperienceTrace, About,
-│   │   │                   OpenSource, AssistantSection, Skills, Education, Contact + contact/)
-│   │   ├── work/           CaseCard, ArchThumb, DateRun
-│   │   ├── case/           case-study template parts (hero, figure, component view, screens gallery, the enlarge
-│   │   │                   dialog (ZoomDialog), TOC, next case, CTA…)
+│   │   ├── home/           the home sections (Hero + hero/, Services, SelectedWork, Delivery, TryOne, Questions,
+│   │   │                   AboutStrip, Contact + contact/) and the /about/ ones (AboutHero, MetricStrip, ExperienceTrace,
+│   │   │                   About, Skills, Capabilities, OpenSource, Education, AssistantSection)
+│   │   ├── page/           service, guide and hub parts: Blocks (the text blocks of ../content), DataTable, ServiceCells
+│   │   ├── demo/           the change-the-data demo and the WhatsApp cost calculator
+│   │   ├── work/           WorkRow, DeliveryLedger, DateRun
+│   │   ├── case/           case-study template parts (CaseTop, Decision, FigurePanel, ComponentView, ScreenGallery, the
+│   │   │                   enlarge dialog (ZoomDialog), Breadcrumbs)
 │   │   ├── cv/ notfound/   CV sheet + toolbar, 404 art
 │   │   ├── hero-graph/     the live agent graph (from design/assets/hero-graph: SSR render + runtime module)
 │   │   ├── chat/ChatMount  thin wrapper around ../chat-widget (see "Chat widget")
-│   │   └── ui/             Icon (inline from the design's sprite), LogoTile, Ltr, SectionHeader, Emph (bold receipts),
-│   │                       MotionToggle (the charts' pause button)
+│   │   └── ui/             Icon (inline from the design's sprite), LogoTile, Ltr, BidiText, SectionHeader, Emph (bold
+│   │                       receipts), CtaPair (WhatsApp + the project brief), Plate (the lapis picture plate), Thread (the
+│   │                       seven stages), FaqList, MotionToggle (the charts' pause button)
 │   ├── lib/                pure helpers (unit-tested): i18n, site, trace, skills-matrix, contact-form, case,
-│   │                       home-work, diagrams, jsonld, page-meta (a page's head from the page list), llms, icons,
-│   │                       analytics, env
+│   │                       cta, brief, inline (bold and links in the page texts), grounded-demo, whatsapp-cost, ledger,
+│   │                       diagrams, jsonld, page-meta (a page's head from the page list), llms, icons, analytics, env
 │   ├── scripts/            site.ts (theme, menu, header, language switch, scroll-spy, reveal, copy, Cairo clock, "/",
 │   │                       data-open-chat and ?ask=1), dock.ts (the phone action dock), zoom-dialog.ts (enlarge view),
 │   │                       track.ts (counts contact actions, see below), chat.ts (mounts the widget), motion.ts + motion-pref.ts (the living charts, see "Motion")
@@ -120,8 +124,8 @@ Dark is the default for every visitor, whatever the OS setting; light is the vis
 
 ## Motion: the living charts
 
-`src/scripts/motion.ts` (imported by the components that have charts) runs the architecture diagrams (work cards,
-the What I build feature, case-study figures, the next-case card), the experience trace and the skills matrix:
+`src/scripts/motion.ts` (imported by the components that have charts) runs the architecture diagrams
+(case-study figures, the What I build feature on /about/), the experience trace and the skills matrix:
 - **Diagrams** (`[data-motion]` around an inlined `svg.dg`): one request per loop travels the diagram's main path as a
   comet, each node it reaches lights up, packets drift along async edges, the orchestrator's ring breathes (grammar in
   `diagram.css`, from `design/scripts/diagrams/lib.mjs`). The comets and packets are Web Animations built from the
