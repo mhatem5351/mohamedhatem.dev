@@ -243,6 +243,7 @@ const TECH_KIND: Record<string, ArchNodeKind> = {
   "Next.js": "service",
   Turnstile: "quality",
   Vitest: "quality",
+  "UI tests": "quality",
   Playwright: "quality",
   "axe-core": "quality",
 };

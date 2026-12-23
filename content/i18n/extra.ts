@@ -69,7 +69,8 @@ export const extra = {
 
   /* ---- the WhatsApp calculator ---- */
   calcFree: { en: "The first 1,000 replies are free.", ar: "أول 1,000 رد مجانية." },
-  calcSum: { en: "{charged} replies × {rate}", ar: "{charged} رد × {rate}" },
+  /** Arabic: the rate is isolated, or its dollar sign lands on the wrong side. */
+  calcSum: { en: "{charged} replies × {rate}", ar: "{charged} رد × \u2066{rate}\u2069" },
 
   /* ---- page furniture ---- */
   whatNext: { en: "What happens next", ar: "ما الخطوة التالية؟" },

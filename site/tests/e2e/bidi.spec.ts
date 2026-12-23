@@ -76,6 +76,15 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
     expect(order[0]!).toBeGreaterThan(order[1]!);
   });
 
+  test("dates of a project read in order: the first month on the right, a range of bare years left to right", async ({ page }) => {
+    for (const [path, rtl] of [["/ar/work/almajed-sales-assistant/", true], ["/work/almajed-sales-assistant/", false]] as const) {
+      await page.goto(path);
+      const ends = await page.locator(".case-facts bdi:has(> .nowrap + .nowrap)").first().locator(".nowrap").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+      expect(ends.length, path).toBe(2);
+      expect(ends[0]! > ends[1]!, path).toBe(rtl);
+    }
+  });
+
   test("/ar/about/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
     await page.goto("/ar/about/");
     expect(await page.locator("#skills [dir=auto]").count()).toBe(0);

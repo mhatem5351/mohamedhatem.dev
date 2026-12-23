@@ -33,10 +33,14 @@ const detail = contextDetail(cs, locale);
 const isLatin = (s: string) => !/[؀-ۿ]/.test(s);
 /** A date range with each end unbreakable ("Sep 2024" never splits from its year; C-18, A-20). */
 const dateUnits = (text: string) => text.split(/(\s+[–—-]\s+)/);
+/** The ends are atomic, so the range's own direction orders them: named months read right to left, bare years don't. */
+const dirOfDates = (text: string) => (isLatin(text) ? "ltr" : "rtl");
 /** A short Latin name in an Arabic title or summary ("Cloudflare Workers") never splits at its space (A-20). */
 const glue = (t: string) => bidiUnits(t, locale).map((u) => u.text).join("");
 const honors = role ? profile.honors.filter((h) => h.roleId === role.id) : [];
-const employment = role ? m.experience.employmentType[role.employmentType] : m.work.freelance;
+/** Work outside a role says what it was in its own words (contribution, context): no "Freelance" by default, which would
+ *  call his own shop a client's. */
+const employment = role ? m.experience.employmentType[role.employmentType] : undefined;
 const mode = role?.workMode ? m.experience.workMode[role.workMode] : undefined;
 const hasPicture = !!coverOf(cs, locale);
 ---
@@ -80,7 +84,7 @@ const hasPicture = !!coverOf(cs, locale);
         <dt>{m.work.labels.contribution}</dt>
         <dd>
           <BidiText text={tr(cs.contribution, locale)} locale={locale} />
-          <small>{[employment, mode].filter(Boolean).join(locale === "ar" ? "، " : ", ")}</small>
+          {employment && <small>{[employment, mode].filter(Boolean).join(locale === "ar" ? "، " : ", ")}</small>}
           {honors.map((h) => <small class="case-facts__award"><Icon name="award" /><BidiText text={h.title[locale]} locale={locale} /></small>)}
         </dd>
       </div>
@@ -94,8 +98,8 @@ const hasPicture = !!coverOf(cs, locale);
       <div>
         <dt>{m.work.labels.period}</dt>
         <dd>
-          {period.isRolePeriod ? <BidiText text={period.main} locale={locale} /> : <Ltr>{dateUnits(period.main).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</Ltr>}
-          {period.small && <small>{period.isRolePeriod ? <Ltr>{dateUnits(period.small).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</Ltr> : period.small}</small>}
+          {period.isRolePeriod ? <BidiText text={period.main} locale={locale} /> : <bdi dir={dirOfDates(period.main)}>{dateUnits(period.main).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</bdi>}
+          {period.small && <small>{period.isRolePeriod ? <bdi dir={dirOfDates(period.small)}>{dateUnits(period.small).map((p, i) => (i % 2 ? p : <span class="nowrap">{p}</span>))}</bdi> : period.small}</small>}
         </dd>
       </div>
       {
