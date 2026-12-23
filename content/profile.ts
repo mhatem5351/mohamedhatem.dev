@@ -921,7 +921,7 @@ const basics: Basics = {
     },
     {
       id: "whatsapp",
-      label: l("WhatsApp", "WhatsApp"),
+      label: l("WhatsApp", "واتساب"),
       display: "+20 114 207 0946",
       href: "https://wa.me/201142070946",
       preferred: true,
@@ -1470,9 +1470,9 @@ const experience: readonly Role[] = [
         "github",
       ),
       factB(
-        ["WhatsApp message classification", "نظام لتصنيف رسائل WhatsApp"],
+        ["WhatsApp message classification", "نظام لتصنيف رسائل واتساب"],
         "Built automatic WhatsApp message classification for text and images (NLP + computer vision), routing each message to Tech, HR, Accounting, Operations or Marketing.",
-        "بناء نظام لتصنيف رسائل WhatsApp تلقائيًا، نصوصًا وصورًا (معالجة اللغة الطبيعية والرؤية الحاسوبية)، وتوجيه كل رسالة إلى القسم المختص: التقنية أو الموارد البشرية أو المحاسبة أو العمليات أو التسويق.",
+        "بناء نظام لتصنيف رسائل واتساب تلقائيًا، نصوصًا وصورًا (معالجة اللغة الطبيعية والرؤية الحاسوبية)، وتوجيه كل رسالة إلى القسم المختص: التقنية أو الموارد البشرية أو المحاسبة أو العمليات أو التسويق.",
         "cv",
         "linkedin",
         "github",
@@ -1502,9 +1502,9 @@ const experience: readonly Role[] = [
         "linkedin", "github",
       ),
       factB(
-        ["text + image WhatsApp classification", "تصنيف لرسائل WhatsApp نصًا وصورة"],
+        ["text + image WhatsApp classification", "تصنيف لرسائل واتساب نصًا وصورة"],
         "Built lead-lifecycle models (7 stages) for broker prioritisation, and text + image WhatsApp classification that routes messages to the right department.",
-        "بناء نماذج لمراحل دورة حياة العميل (7 مراحل) تساعد الوسطاء على ترتيب أولوياتهم، وتصنيف لرسائل WhatsApp نصًا وصورة يوجّهها إلى القسم المختص.",
+        "بناء نماذج لمراحل دورة حياة العميل (7 مراحل) تساعد الوسطاء على ترتيب أولوياتهم، وتصنيف لرسائل واتساب نصًا وصورة يوجّهها إلى القسم المختص.",
         "cv", "linkedin",
       ),
       // Round 6 (HM-25): the name-to-gender model is no longer listed (a sensitive-attribute inference).
@@ -2650,11 +2650,11 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     updated: "2026-12-23",
     summary: l(
       "Unified data from 3,008+ real-estate developers, built lead-prioritisation and WhatsApp-routing models, and shipped typo-tolerant client search.",
-      "توحيد بيانات أكثر من 3,008 من المطوّرين العقاريين، وبناء نماذج لترتيب أولوية العملاء المحتملين وتوجيه رسائل WhatsApp، وبحث لا تعوقه الأخطاء الإملائية.",
+      "توحيد بيانات أكثر من 3,008 من المطوّرين العقاريين، وبناء نماذج لترتيب أولوية العملاء المحتملين وتوجيه رسائل واتساب، وبحث لا تعوقه الأخطاء الإملائية.",
     ),
     needed: l(
       "A real-estate platform took in data from more than 3,008 developers, each in its own format. Brokers needed to know which clients to follow first, and WhatsApp messages had to reach the right department.",
-      "كانت منصة عقارية تستقبل بيانات أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم صيغته الخاصة. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة أولًا، ورسائل WhatsApp بحاجة إلى أن تصل إلى القسم المختص.",
+      "كانت منصة عقارية تستقبل بيانات أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم صيغته الخاصة. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة أولًا، ورسائل واتساب بحاجة إلى أن تصل إلى القسم المختص.",
     ),
     got: [
       fact(
@@ -2671,14 +2671,14 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       ),
       fact(
         "Incoming WhatsApp messages, text and images, sent to the right one of 5 departments.",
-        "رسائل WhatsApp الواردة، نصوصًا وصورًا، تصل إلى القسم المختص من بين 5 أقسام.",
+        "رسائل واتساب الواردة، نصوصًا وصورًا، تصل إلى القسم المختص من بين 5 أقسام.",
         "cv",
         "linkedin",
       ),
     ],
     problem: l(
       "Empoweromics runs a real-time e-map for real estate. Its data came from 3,008+ developers, each with its own schema. Brokers needed to know which leads to chase, inbound WhatsApp messages (text and images) had to reach the right department, and staff had to find clients even when a name was misspelled.",
-      "تدير Empoweromics خريطة إلكترونية للعقارات محدّثة لحظيًا، تأتي بياناتها من أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم مخطط بيانات مختلف. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة، ورسائل WhatsApp الواردة (نصوصًا وصورًا) بحاجة إلى أن تبلغ القسم المختص، والموظفون بحاجة إلى العثور على العملاء حتى لو كُتبت أسماؤهم بأخطاء إملائية.",
+      "تدير Empoweromics خريطة إلكترونية للعقارات محدّثة لحظيًا، تأتي بياناتها من أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم مخطط بيانات مختلف. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة، ورسائل واتساب الواردة (نصوصًا وصورًا) بحاجة إلى أن تبلغ القسم المختص، والموظفون بحاجة إلى العثور على العملاء حتى لو كُتبت أسماؤهم بأخطاء إملائية.",
     ),
     approach: [
       fact(
@@ -2695,7 +2695,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       ),
       fact(
         "WhatsApp classification with NLP for text and computer vision for images, routing to Tech, HR, Accounting, Operations or Marketing.",
-        "تصنيف رسائل WhatsApp بمعالجة اللغة الطبيعية للنصوص والرؤية الحاسوبية للصور، وتوجيهها إلى قسم التقنية أو الموارد البشرية أو المحاسبة أو العمليات أو التسويق.",
+        "تصنيف رسائل واتساب بمعالجة اللغة الطبيعية للنصوص والرؤية الحاسوبية للصور، وتوجيهها إلى قسم التقنية أو الموارد البشرية أو المحاسبة أو العمليات أو التسويق.",
         "cv",
         "linkedin",
       ),
@@ -2728,7 +2728,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         { id: "brokers", label: l("Brokers", "الوسطاء"), kind: "user" },
         { id: "smart-search", label: l("Smart Search (fuzzy)", "بحث تقريبي (Smart Search)"), kind: "retrieval" },
         { id: "clients", label: l("Client records", "سجلات العملاء"), kind: "data" },
-        { id: "whatsapp", label: l("WhatsApp inbox", "رسائل WhatsApp"), kind: "user" },
+        { id: "whatsapp", label: l("WhatsApp inbox", "رسائل واتساب"), kind: "user" },
         { id: "classifier", label: l("Text + image classifier", "مصنِّف النصوص والصور"), kind: "model" },
         { id: "departments", label: l("Department queues", "قوائم انتظار الأقسام"), kind: "service" },
       ],
@@ -2752,7 +2752,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       ),
       fact(
         "Brokers prioritise leads by predicted lifecycle stage; inbound WhatsApp messages reach the right department automatically.",
-        "يرتّب الوسطاء العملاء المحتملين بحسب المرحلة المتوقعة، وتصل رسائل WhatsApp الواردة إلى القسم المختص تلقائيًا.",
+        "يرتّب الوسطاء العملاء المحتملين بحسب المرحلة المتوقعة، وتصل رسائل واتساب الواردة إلى القسم المختص تلقائيًا.",
         "cv",
         "linkedin",
       ),
@@ -2761,7 +2761,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       { value: same("3,008+"), label: l("real-estate developers' data unified", "من المطوّرين العقاريين وُحِّدت بياناتهم"), source: ["linkedin", "github"] },
       { value: same("7"), label: l("client lifecycle stages the lead models predict", "مراحل لدورة حياة العميل تتنبأ بها النماذج"), source: ["cv", "linkedin"] },
       // Tech, HR, Accounting, Operations, Marketing.
-      { value: same("5"), label: l("departments that WhatsApp messages are routed to", "أقسام توجَّه إليها رسائل WhatsApp"), source: ["cv", "linkedin"] },
+      { value: same("5"), label: l("departments that WhatsApp messages are routed to", "أقسام توجَّه إليها رسائل واتساب"), source: ["cv", "linkedin"] },
     ],
     stack: ["Python", "PyTorch", "NLP", "Computer vision", "Azure Functions", "Cosmos DB", "SQL Server"],
     links: [],
@@ -4040,7 +4040,7 @@ const cvData: Cv = {
   },
   // The file name a recruiter's downloads folder or ATS shows: name and role (round 6, HM-39).
   fileName: l("Mohamed-Hatem-AI-Team-Lead-CV.pdf", "Mohamed-Hatem-AI-Team-Lead-CV-Arabic.pdf"),
-  updated: "2026-10-28",
+  updated: "2026-12-23",
 };
 
 /** The profile the whole site renders from. */
@@ -4058,7 +4058,7 @@ export const profile: Profile = {
   site: {
     url: "https://mohamedhatem.dev",
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     repo: "https://github.com/mhatem5351/mohamedhatem.dev",
     defaultLocale: "en",
     sections: ["work", "experience", "projects", "skills", "education", "about", "assistant", "contact"],

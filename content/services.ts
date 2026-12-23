@@ -1052,7 +1052,7 @@ export const services: readonly Service[] = [
       { name: l("Kinds of page", "أنواع الصفحات"), text: l("Ten pages that share one template are one design. Ten different pages are ten.", "عشر صفحات بقالب واحد تصميم واحد، وعشر صفحات مختلفة عشرة تصاميم.") },
       { name: l("Languages", "اللغات"), text: l("Each one adds writing and checking, not only translation.", "كل لغة تضيف كتابة ومراجعة، لا ترجمة فقط.") },
       { name: l("Selling online", "البيع عبر الموقع"), text: l("Stock, delivery rules, offers and refunds are the real work in a shop.", "المخزون وقواعد التوصيل والعروض والاسترجاع هي العمل الحقيقي في المتجر.") },
-      { name: l("Your content", "المحتوى"), text: l("Missing photos and texts delay more projects than code does.", "نقص الصور والنصوص يؤخر المشاريع أكثر من البرمجة.") },
+      { name: l("Your content", "المحتوى"), text: l("Photos and texts that aren't ready hold the launch back.", "تأخر الصور والنصوص يؤخر الإطلاق.") },
       { name: l("AI inside", "الذكاء الاصطناعي داخله"), text: l("An assistant or a smart search is priced as its own part, so you can add it later.", "المساعد أو البحث الذكي جزء مستقل بتكلفته، فيمكن إضافته لاحقًا.") },
     ],
     related: { services: ["ai-chatbots", "company-data-assistants"], guides: ["ai-chatbot-cost"] },

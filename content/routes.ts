@@ -35,7 +35,7 @@ export interface SitePage {
 /** Day the client pages (services, guides, work, about, start) were first published. */
 export const CLIENT_PAGES_PUBLISHED = "2026-12-23";
 /** Day the privacy page's facts were last checked against the Worker, the widget and wrangler.jsonc. */
-export const PRIVACY_UPDATED = "2026-10-11";
+export const PRIVACY_UPDATED = "2026-12-23";
 /** Last content change of the pages whose words live in ./i18n. */
 const ABOUT_UPDATED = "2026-12-23";
 const START_UPDATED = "2026-12-23";
