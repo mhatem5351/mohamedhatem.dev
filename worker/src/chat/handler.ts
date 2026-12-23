@@ -184,12 +184,12 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
       .map((m) => m.trim())
       .filter((m) => /^(gemini|gemma)-[\w.-]{1,60}$/.test(m));
   const override = env.ALLOW_MODEL_OVERRIDE === "1" ? list(req.headers.get("X-Model-Chain")).slice(0, 12) : [];
-  const models = override.length ? override : [env.GEMINI_MODEL || "gemini-3.8-flash", ...list(env.GEMINI_FALLBACK_MODELS)];
+  const models = override.length ? override : [env.GEMINI_MODEL || "gemini-3.5-flash-lite", ...list(env.GEMINI_FALLBACK_MODELS)];
   const answerDeps: AnswerDeps = {
     apiKey: env.GEMINI_API_KEY,
     primary: models[0]!,
     fallbacks: models.slice(1),
-    hedgeMs: Number(env.GEMINI_HEDGE_MS) > 0 ? Number(env.GEMINI_HEDGE_MS) : 3200,
+    hedgeMs: Number(env.GEMINI_HEDGE_MS) > 0 ? Number(env.GEMINI_HEDGE_MS) : 2000,
     cooldowns: new CooldownStore(cache, origin, (p) => ctx.waitUntil(p)),
     // An X-Model-Chain run (local evaluation) counts its Gemini calls: never retry.
     noRetry: override.length > 0,

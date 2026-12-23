@@ -58,6 +58,19 @@ describe("SSE parsing and encoding", () => {
 });
 
 describe("Gemini request body and chunk parsing", () => {
+  it("production's chain starts with the fast model and names no retired alias", async () => {
+    const { readFileSync } = await import("node:fs");
+    const config = readFileSync(`${import.meta.dirname}/../../wrangler.jsonc`, "utf8");
+    const value = (key: string) => new RegExp(`"${key}": "([^"]*)"`).exec(config)![1]!;
+    const chain = [value("GEMINI_MODEL"), ...value("GEMINI_FALLBACK_MODELS").split(",")];
+    expect(chain[0]).toBe("gemini-3.5-flash-lite");
+    expect(new Set(chain).size).toBe(chain.length);
+    // Each family has settings of its own; an unknown name would think at its default and be cut by the token cap.
+    for (const m of chain) if (m !== "gemini-2.5-flash-lite" && !m.startsWith("gemma-")) expect(profileFor(m).thinkingConfig, m).not.toBeNull();
+    for (const retired of ["gemini-2.5-flash", "gemini-3.7-flash", "gemini-3.5-flash"]) expect(chain).not.toContain(retired);
+    expect(Number(value("GEMINI_HEDGE_MS"))).toBe(2000);
+  });
+
   it("thinkingLevel low; 700 answer tokens plus per-model thinking headroom; no tools", () => {
     const body = buildBody("SYS", contents, "gemini-3.8-flash") as any;
     expect(body.systemInstruction).toEqual({ parts: [{ text: "SYS" }] });
@@ -66,7 +79,7 @@ describe("Gemini request body and chunk parsing", () => {
     expect(ANSWER_TOKENS).toBe(700);
     expect(body.tools).toBeUndefined();
     expect((buildBody("S", contents, "gemini-3.5-flash-lite") as any).generationConfig).toEqual({ maxOutputTokens: 2500, thinkingConfig: { thinkingLevel: "low" } });
-    expect(profileFor("gemini-2.5-flash-lite").thinkingConfig).toEqual({ thinkingBudget: 0 });
+    expect(profileFor("gemini-2.5-flash-lite").thinkingConfig).toBeNull(); // off by default
     expect(profileFor("gemma-4-31b-it").thinkingConfig).toBeNull();
   });
 
@@ -333,6 +346,29 @@ describe("streamAnswer: SSE assembly with a mocked Gemini", () => {
   const modelOf = (url: string) => /models\/([^:]+):/.exec(url)![1]!;
   const directive = '<ui>{"contact":null,"section":"experience","followups":["What did he build at Wakeb?","","Is he open to roles?"]}</ui>';
 
+  it("records the model that answered, as Google names it", async () => {
+    const chunk = { candidates: [{ content: { parts: [{ text: "Hi." }] } }], modelVersion: "gemini-3.6-flash" };
+    expect(readChunk(JSON.stringify(chunk))).toMatchObject({ text: "Hi.", modelVersion: "gemini-3.6-flash" });
+    expect(readChunk(JSON.stringify({ ...chunk, modelVersion: "<b>x</b>" }))!.modelVersion).toBeUndefined();
+    const run = (primary: string) =>
+      streamAnswer("SYS", contents, deps(async () => geminiSse([chunk, finalChunk()]), { primary, fallbacks: [] }), memorySink(), new AbortController().signal);
+    const alias = await run("gemini-3.5-flash");
+    expect(alias).toMatchObject({ model: "gemini-3.6-flash", fallback: false });
+    expect(alias.trace).toContain("gemini-3.5-flash=gemini-3.6-flash");
+    expect((await run("gemini-3.6-flash")).trace).not.toContain("=");
+  });
+
+  it("the first model answers with minimal thinking in English, and with low in Arabic and on a role-fit turn", async () => {
+    const levels: unknown[] = [];
+    const fetcher = async (_: string, init: RequestInit) => {
+      levels.push(JSON.parse(String(init.body)).generationConfig.thinkingConfig.thinkingLevel);
+      return geminiSse([textChunk("ok"), finalChunk()]);
+    };
+    for (const turn of [{ lang: "en" }, { lang: "ar" }, { lang: "en", jd: true }] as const)
+      await streamAnswer("SYS", contents, deps(fetcher, { primary: "gemini-3.5-flash-lite", fallbacks: [], ...turn }), memorySink(), new AbortController().signal);
+    expect(levels).toEqual(["minimal", "low", "low"]);
+  });
+
   it("streams the text without the directive, then validated UI events, then done with `finish` only (R7-04)", async () => {
     const sink = memorySink();
     const fetcher = async () =>
@@ -554,7 +590,7 @@ describe("streamAnswer: SSE assembly with a mocked Gemini", () => {
 
   it("reports MAX_TOKENS as finish=length", async () => {
     const sink = memorySink();
-    const fetcher = async () => geminiSse([textChunk("long"), finalChunk("MAX_TOKENS")]);
+    const fetcher = async () => geminiSse([textChunk("long"), finalChunk("MAX_TOKENS", { promptTokenCount: 100, candidatesTokenCount: 700, thoughtsTokenCount: 0 })]);
     await streamAnswer("SYS", contents, deps(fetcher), sink, new AbortController().signal);
     expect(sink.events.at(-1)!.data.finish).toBe("length");
   });
@@ -576,6 +612,18 @@ describe("streamAnswer: SSE assembly with a mocked Gemini", () => {
       expect(r.trace).toContain("primary:finish-other");
       expect(sink.names()).toContain("replace");
       expect(shown(sink)).toBe("He built a bilingual assistant with answer-quality monitoring.");
+      expect(sink.events.at(-1)!.data.finish).toBe("stop");
+    });
+
+    it("asks again when the answer is cut by \"MAX_TOKENS\" far below its cap", async () => {
+      const sink = memorySink();
+      const fetcher = async (url: string) =>
+        modelOf(url) === "primary"
+          ? geminiSse([textChunk("He built chatbots such as"), finalChunk("MAX_TOKENS")]) // 25 tokens of 700
+          : geminiSse([textChunk("He built two bilingual assistants."), finalChunk()]);
+      const r = await streamAnswer("SYS", contents, deps(fetcher, { timeouts: { first: 2000, idle: 500, total: 20_000, ping: 50 } }), sink, new AbortController().signal);
+      expect(r.trace).toContain("primary:finish-max_tokens");
+      expect(shown(sink)).toBe("He built two bilingual assistants.");
       expect(sink.events.at(-1)!.data.finish).toBe("stop");
     });
 

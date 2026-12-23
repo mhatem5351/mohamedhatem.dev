@@ -51,17 +51,17 @@
     "ALLOWED_ORIGINS": "https://mohamedhatem.dev,https://www.mohamedhatem.dev",
     "MAIL_FROM": "website@mohamedhatem.dev",
     "MAIL_TO": "mhatem5351@gmail.com",
-    "GEMINI_MODEL": "gemini-3.8-flash",
-    // Free tier (AI Studio, project gen-lang-client-0776950335): every Flash model 5 RPM / 20 RPD, Flash-Lite 3.5 and
-    // 3.1 15 RPM / 500 RPD, 2.5 Flash-Lite 20 RPD, Gemma 4 30 RPM / 16k input tokens per minute (compact prompt; long
-    // conversations are routed elsewhere). gemini-2.5-flash comes second because it is the fast one (no thinking,
-    // first token 0.7-1.5 s in production), so it is also the first hedge target. In order: ~120 premium answers a
-    // day, then ~1,000 Flash-Lite, then the rest. A 429 or 503 moves to the next model at once and cools the model
-    // down (worker/README.md → "Model selection"). Paid key instead: point GEMINI_API_KEY at it and set this to "".
-    "GEMINI_FALLBACK_MODELS": "gemini-2.5-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemma-4-31b-it,gemma-4-26b-a4b-it",
-    // No first token after this long: start a fast model in parallel, which usually answers within ~1 s (production
-    // with 8 s: p90 time to first token 9-13 s, every slow answer a stalled first model followed by the hedge).
-    "GEMINI_HEDGE_MS": "3200",
+    // Fast first: the bigger Flash models used to come first and kept visitors waiting for the hedge (October to December
+    // 2026: gemini-3.8-flash finished none of 23 production answers). They stay as fallbacks. Flash-Lite 3.5 alone, on
+    // this 25,000-token prompt: first word after 1.6-6.7 s, half of them within 3.5 s (16 local answers, December 2026). Free tier (AI Studio, October 2026; Google no longer publishes
+    // the numbers): Flash-Lite 3.5 and 3.1 about 500 requests a day each, every Flash model 20, Gemma 4 16k input tokens
+    // a minute (compact prompt). gemini-2.5-flash, 3.7-flash and 3.5-flash are only aliases of models in this list now.
+    // gemini-3.1-flash-lite ends on 7 May 2027 (aistudio.google.com/docs/deprecations). A 429 or 503 moves to the next
+    // model at once and cools the model down (worker/README.md → "Model selection").
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_FALLBACK_MODELS": "gemini-3.1-flash-lite,gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemini-helium,gemini-2.5-flash-lite,gemma-4-31b-it,gemma-4-26b-a4b-it",
+    // No first word after this long: start the next fast model in parallel; the first to answer wins.
+    "GEMINI_HEDGE_MS": "2000",
   },
   // Secrets (wrangler secret put …; locally .dev.vars from `npm run dev-vars`):
   //   GEMINI_API_KEY · TURNSTILE_SECRET · SESSION_SECRET · CONFIDENTIAL_HMAC_KEY

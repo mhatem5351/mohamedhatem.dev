@@ -313,7 +313,8 @@ describe("job descriptions (AST-02, AST-03)", () => {
 
 describe("latency (AST-06)", () => {
   it("hedges go to fast models: 2.5 Flash without thinking, Flash-Lite at minimal thinking (normal thinking for job descriptions)", async () => {
-    expect(isFast("gemini-2.5-flash")).toBe(true);
+    expect(isFast("gemini-3.1-flash-lite")).toBe(true);
+    expect(isFast("gemini-4-hydrogen")).toBe(false);
     expect(isFast("gemini-3.5-flash-lite")).toBe(true);
     expect(isFast("gemini-3.8-flash")).toBe(false);
     expect(profileFor("gemini-3.5-flash-lite", { fast: true }).thinkingConfig).toEqual({ thinkingLevel: "minimal" });

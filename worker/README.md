@@ -285,11 +285,12 @@ make mistakes", not a privacy notice). Enabling billing on the Google Cloud proj
 ## Model selection and resilience
 
 The key is on Gemini's **free tier** (project `gen-lang-client-0776950335`; limits from AI Studio → Rate limits,
-October 2026):
+October 2026; Google no longer publishes them, so check AI Studio before relying on a number):
 
 | Model | RPM | TPM (input) | RPD |
 |---|---|---|---|
-| gemini-3.8-flash, 3.7-flash, 3.6-flash, 3.5-flash, 3-flash-preview, 2.5-flash | 5 | 250K | **20 each** |
+| gemini-3.8-flash, 3.6-flash | 5 | 250K | **20 each** |
+| gemini-4-hydrogen, gemini-helium (new in December 2026) | not checked | | |
 | gemini-3.5-flash-lite | 15 | 250K | 500 |
 | gemini-3.1-flash-lite | 15 | 250K | 500 |
 | gemini-2.5-flash-lite | 10 | 250K | 20 |
@@ -299,15 +300,16 @@ October 2026):
 A public chatbot can't live on 20 requests a day, so the Worker walks a chain of free models, transparently to the
 visitor, without billing.
 
-- **Chain** (`GEMINI_MODEL` + `GEMINI_FALLBACK_MODELS`, in order): `gemini-3.8-flash` → `gemini-2.5-flash` (the
-  fast one: no thinking, first token 0.7-1.5 s in production) → `gemini-3.7-flash` → `gemini-3.6-flash` →
-  `gemini-3.5-flash` → `gemini-3-flash-preview` (≈120 premium answers a day) → `gemini-3.5-flash-lite` →
-  `gemini-3.1-flash-lite` (≈1,000 a day) → `gemini-2.5-flash-lite` → `gemma-4-31b-it` → `gemma-4-26b-a4b-it`. Notes: `gemini-3.7-flash` reports `modelVersion: gemini-3.8-flash` but has its own quota (it
-  answered while 3.8 was exhausted); the alias `gemini-flash-lite-latest` (= gemini-3.5-flash-lite) is left out
-  because it may share that model's quota; Gemma accepts a system instruction and streams (verified) but is slow
-  (25–40 s) and allows only 16K input tokens a minute, so it gets a **compact prompt**: short rules + the most
-  important knowledge sections picked at build time (`KNOWLEDGE_COMPACT`, ≤ 20,000 characters; 6.2K tokens in all,
-  counted with `countTokens`) instead of the full ~14.4K-token instruction.
+- **Chain** (`GEMINI_MODEL` + `GEMINI_FALLBACK_MODELS`, in order, since December 2026): `gemini-3.5-flash-lite` →
+  `gemini-3.1-flash-lite` (≈1,000 answers a day between them) → `gemini-4-hydrogen` → `gemini-3.8-flash` →
+  `gemini-3.6-flash` → `gemini-helium` → `gemini-2.5-flash-lite` → `gemma-4-31b-it` → `gemma-4-26b-a4b-it`. The fast
+  models come first because the big ones didn't answer: `gemini-3.8-flash`, first until then, finished none of 23
+  production answers, and visitors waited for the hedge. Left out: `gemini-2.5-flash`, `gemini-3.7-flash` and
+  `gemini-3.5-flash`, which Google now answers with other models of this list (3.5-flash-lite, 3.8-flash, 3.6-flash).
+  `gemini-3.1-flash-lite` ends on 7 May 2027 at the earliest (aistudio.google.com/docs/deprecations). Gemma accepts a
+  system instruction and streams but is slow (25-40 s) and allows only 16K input tokens a minute, so it gets a
+  **compact prompt**: short rules + the most important knowledge sections picked at build time (`KNOWLEDGE_COMPACT`),
+  about 12K tokens in all (our estimate) instead of about 25K.
 - **Failover:** a 429 (RPM, TPM or RPD), 503 (overloaded), other 5xx or network error *before the first token*
   hands over to the next model at once. At most **4 generation attempts per answer** (first try, hedge and
   failovers); an instant 429 rejection (~0.3 s, nothing generated) doesn't count, so the first visitor in a location
@@ -325,31 +327,30 @@ visitor, without billing.
   15K, or skips Gemma (trace `gemma-4-31b-it:too-long`) when even the latest message doesn't.
 - **Everything exhausted:** the Worker answers at once with `error upstream_busy` and the retry time, without
   calling Gemini; the widget shows "very busy, try again in a minute, or reach Hatem directly" with the contact card.
-- **Hedging:** if nothing has come back after `GEMINI_HEDGE_MS` (3.2 s; it was 8 s, which made every stalled first
-  model a 9-13 s wait), a second model starts in parallel, preferring the first fast model left (`gemini-2.5-flash`,
-  then Flash-Lite); a Flash-Lite hedge runs at `thinkingLevel: "minimal"` (first token ~1 s instead of 2-4 s at
-  "low"), except for job-description turns, which keep "low" for accuracy. The first to produce content wins and the
-  other request is aborted.
+- **Hedging:** if nothing has come back after `GEMINI_HEDGE_MS` (2 s), a second model starts in parallel, the first
+  fast model left (`gemini-3.1-flash-lite`). The first to produce content wins and the other request is aborted. One
+  Arabic answer through this hedge: first word after 3.2 s, complete after 3.9 s.
 - **Early stop:** Gemini sometimes ends a stream after a few words with an unexpected finish reason (`OTHER`, or none
-  at all; seen live on `gemini-2.5-flash`: 21 tokens, mid-sentence, reported as a normal stop before this rule). The
+  at all; 21 to 70 tokens, mid-sentence), or with `MAX_TOKENS` far below the cap, which counts as the same thing. The
   answer is then asked again once from the next model, if at least 10 s of the answer budget are left, and its text
   replaces the cut one (`event: replace`). Otherwise `done` says `finish: "length"`, which the widget shows as "the
-  answer was cut short". Trace: `gemini-2.5-flash:finish-other`.
-- **Observability:** the model that answered is in the `done` event, in Analytics Engine (`blob4`; `double11` = 1
-  when a fallback answered; `blob9` = the content-free upstream trace) and, for failovers, in a content-free log line
-  such as `chat ok gemini-3.8-flash:quota429>gemini-3.7-flash:busy503>gemini-3.6-flash:ok first=2210ms total=3105ms`.
+  answer was cut short". Trace: `gemini-3.5-flash-lite:finish-other`.
+- **Observability:** the model that answered is in the `done` event, in Analytics Engine (`blob4`, the name Google
+  reports as `modelVersion`, so a retired alias can't hide; `double11` = 1 when a fallback answered; `blob9` = the content-free upstream trace) and, for failovers, in a content-free log line
+  such as `chat ok gemini-3.5-flash-lite:busy503>gemini-3.1-flash-lite:ok first=2210ms total=3105ms`.
 - **Testing never spends the premium quota:** `chat:smoke` and `chat:eval` send `X-Model-Chain: $EVAL_MODEL`
-  (default `gemini-3.1-flash-lite`, the model production reaches last among the big-quota ones). Only the local
+  (default `gemini-3.1-flash-lite`, which production uses only for hedges and failovers). Only the local
   Worker honours the header (`ALLOW_MODEL_OVERRIDE=1` in `.dev.vars`); production ignores it. Evaluate the premium
   chain only on a small sample after its daily reset: `EVAL_MODEL=default npm run chat:eval -- --only <≤10 ids>`.
 - **Paid key later (config switch, no code change):** `npx wrangler secret put GEMINI_API_KEY` with a key from a
   billed project, set `GEMINI_FALLBACK_MODELS` to `""` (or keep one Flash-Lite model as a safety net) and redeploy:
-  every answer then comes from `GEMINI_MODEL` (`gemini-3.8-flash`). The hedge only applies when a fallback exists.
-- **Per-model settings:** `thinkingLevel: "low"` for Gemini 3 Flash and Flash-Lite (Flash-Lite hedges: "minimal"). For Flash-Lite, "low" beat
-  "minimal" on the hardest evaluation cases (7/8 vs 6/8: exact figures, Arabic length limits, "not stated" answers)
-  for ~1.5 s more. Thinking tokens count against `maxOutputTokens` (Flash-Lite spent up to 1,444 at "low" in the
-  evaluation), so the cap is 700 answer tokens plus per-model thinking headroom (Flash 400, Flash-Lite 1,800,
-  Gemma 1,500; Gemini 2.5 doesn't think: `thinkingBudget: 0`).
+  every answer then comes from `GEMINI_MODEL`. The hedge only applies when a fallback exists.
+- **Per-model settings** (`profileFor` in [`src/chat/gemini.ts`](src/chat/gemini.ts)): Flash-Lite and Helium run at
+  `thinkingLevel: "minimal"` on English turns, and at "low" on Arabic and role-fit turns, where "minimal" gave damaged
+  Arabic (see "Buyer questions" below) and weaker assessments (7/8 against 6/8 on the hardest cases). Hydrogen and the
+  Flash models run at "low". Thinking tokens count against `maxOutputTokens` (Flash-Lite spent up to 1,444 at "low"), so
+  the cap is 700 answer tokens plus headroom per model. Gemini 2.5 Flash-Lite doesn't think unless asked; Gemma always
+  does and takes no setting.
 - **Timeouts:** 40 s to the first content (all models), 20 s idle between chunks, 75 s total; keep-alive pings every
   8 s. Visitor abort (Stop, closed tab) cancels the response stream, which aborts the Gemini request.
 - **Prompt assembly and caching:** `system-prompt.md` → the Worker's security rules (with the canary) → the UI
@@ -402,11 +403,10 @@ WHERE index1 = 'chat' AND timestamp > NOW() - INTERVAL '1' DAY ORDER BY timestam
 | Email Routing / `send_email` | Free; the destination must be a verified Email Routing address; the sender must be on a domain with Email Routing enabled | One email per contact post |
 | Workers Analytics Engine | 100,000 data points written/day, 10,000 read queries/day | One data point per API request; CSP reports at most 5 per request and 60 requests a minute per location |
 | Workers Logs | 200,000 log events/day, 3-day retention | Logs only failures and fallbacks |
-| Gemini API free tier | Per project and model (table in "Model selection"): Flash models 5 RPM / 20 RPD each, Flash-Lite 3.5 and 3.1 15 RPM / 500 RPD, Gemma 4 30 RPM / 16K input tokens per minute. Daily quotas reset around midnight Pacific (Google's `RetryInfo` is authoritative) | A 10-model free chain (~1,150 answers a day before Gemma) with shared cooldowns, ≤ 4 generation attempts per answer, one request when nothing fails. Dev, eval and production share the key's quotas: tests default to gemini-3.1-flash-lite |
+| Gemini API free tier | Per project and model (table in "Model selection"): Flash models 5 RPM / 20 RPD each, Flash-Lite 3.5 and 3.1 15 RPM / 500 RPD, Gemma 4 30 RPM / 16K input tokens per minute. Daily quotas reset around midnight Pacific (Google's `RetryInfo` is authoritative) | A 9-model free chain (~1,000 answers a day on the two fast models) with shared cooldowns, ≤ 4 generation attempts per answer, one request when nothing fails. Dev, eval and production share the key's quotas: tests default to gemini-3.1-flash-lite |
 
-With 20 requests a day per Flash model, the six premium models cover roughly the first 120 answers of a day; after
-that answers come from Flash-Lite, which is what the evaluation measures (see below). The only way to get Flash on
-every answer is a billed key (see "Paid key later"), which is not free.
+Answers come from Flash-Lite, which is what the evaluation measures (see below); the Flash models only step in when both
+Flash-Lite models are over quota or overloaded.
 
 ## Analytics
 
@@ -453,10 +453,10 @@ page.
 | `SESSION_SECRET` | secret | ≥ 32 random bytes, HMAC key for chat sessions |
 | `ALLOWED_ORIGINS` | var | `https://mohamedhatem.dev,https://www.mohamedhatem.dev` (local: localhost ports via `.dev.vars`) |
 | `MAIL_FROM` / `MAIL_TO` | var | `website@mohamedhatem.dev` / `mhatem5351@gmail.com` |
-| `GEMINI_MODEL` | var | `gemini-3.8-flash` |
+| `GEMINI_MODEL` | var | `gemini-3.5-flash-lite` |
 | `GEMINI_FALLBACK_MODELS` | var | comma-separated chain (see "Model selection"); empty disables fallback |
 | `ALLOW_MODEL_OVERRIDE` | `.dev.vars` only | `1` lets the eval/smoke scripts pick models with `X-Model-Chain`; never set in production |
-| `GEMINI_HEDGE_MS` | var | `3200` |
+| `GEMINI_HEDGE_MS` | var | `2000` |
 | `ALLOW_TURNSTILE_TEST` | `.dev.vars` only | `1` accepts Turnstile's test secret and test-key results; never set in production |
 | `MAIL` | `send_email` | destination `mhatem5351@gmail.com` (must be a verified Email Routing destination) |
 | `RL_CHAT`, `RL_CHAT_BURST`, `RL_CHAT_GLOBAL`, `RL_CHAT_SESSION`, `RL_CONTACT` | `ratelimits` | 8/60 s, 3/10 s, 60/60 s (verified requests only), 6/60 s per session, 3/60 s |
@@ -565,6 +565,25 @@ answer:
   answers.
 
 A case passes when every automatic check and the judge pass.
+
+### Buyer questions and the fast model first (2026-12-23, content `6a755b900851`)
+
+The ten client questions (`buyer-…`) and the 13 targeted cases below, `gemini-3.5-flash-lite` alone (no hedge, no
+fallback), automatic checks plus a reading of the buyer, contact and drift answers; no judge.
+
+| | First run | What changed |
+|---|---|---|
+| 13 targeted cases | **13/13** | |
+| Buyer questions, English | 4/5 | one answer said what he "has not built": the project rules now forbid pointing that out; correct when re-run |
+| Buyer questions, Arabic | 4/5 | at "minimal" one answer stopped mid-sentence, one had a broken link and one a misspelt word: Arabic turns now think at "low" |
+
+After the changes three Arabic questions were asked again, one on 3.5-flash-lite and two on 3.1-flash-lite: all
+complete and well formed. One English answer at "minimal" stopped after 70 tokens; in production such an answer is
+asked again from the next model (see "Early stop"), which this single-model run can't do. The samples are small: 30 requests in
+all, four of them 503s or hedges.
+
+First word at "minimal" (16 answers): half within 3.5 s, nine in ten within 6 s, slowest 6.7 s. At "low" (role-fit, 5
+answers): 4.1-11.5 s. Through the 2 s hedge: 3.2 s (one answer).
 
 ### Audit fixes, before and after (2026-10-10, 13 targeted cases, gemini-3.5-flash-lite)
 

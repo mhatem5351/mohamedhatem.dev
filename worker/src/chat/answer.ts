@@ -12,6 +12,7 @@ import {
   isFast,
   meaningful,
   openStream,
+  tokenCap,
   UpstreamError,
   usesCompactPrompt,
   type Chunk,
@@ -159,7 +160,7 @@ export interface AnswerResult {
   totalMs: number;
   tools: ToolName[];
   answerChars: number;
-  /** Content-free trace of what happened upstream, for logs: e.g. "gemini-3.8-flash:quota429>gemini-3.5-flash-lite:ok". */
+  /** Content-free trace of what happened upstream, for logs: e.g. "gemini-3.5-flash-lite:busy503>gemini-3.1-flash-lite:ok". */
   trace: string;
 }
 
@@ -246,6 +247,8 @@ export async function streamAnswer(
   const trace: string[] = [];
   let firstMs: number | null = null;
   let model = deps.primary;
+  /** What Google says answered (`modelVersion`), when it isn't the name asked for. */
+  let answeredBy: string | undefined;
 
   // Parent of every upstream request of this answer: aborted when the visitor leaves and at the end, so nothing
   // keeps running (or counting against the quota) after the answer is over.
@@ -254,7 +257,7 @@ export async function streamAnswer(
 
   const result = (outcome: AnswerResult["outcome"], finish?: DoneEvent["finish"]): AnswerResult => ({
     outcome,
-    model,
+    model: answeredBy ?? model,
     fallback: model !== deps.primary,
     finish,
     usage,
@@ -265,7 +268,7 @@ export async function streamAnswer(
     trace: trace.join(">"),
   });
   const doneEvent = (finish: DoneEvent["finish"]): DoneEvent =>
-    deps.diagnostics ? { finish, usage, ms: { first: firstMs, total: Date.now() - t0 }, model } : { finish };
+    deps.diagnostics ? { finish, usage, ms: { first: firstMs, total: Date.now() - t0 }, model: answeredBy ?? model } : { finish };
   /** `buffer`: sends the held answer (what a streamed answer would have shown by now). */
   const release = async () => {
     if (!held) return;
@@ -343,7 +346,8 @@ export async function streamAnswer(
       trace.push("all-cooling");
       return fail("upstream_busy", cooling.length ? Math.max(1, Math.ceil((Math.min(...cooling) - Date.now()) / 1000)) : 60);
     }
-    const bodyFor = (m: string, hedge: boolean) => buildBody(systemFor(m), inputs.get(m) ?? contents, m, { fast: hedge && !deps.jd });
+    const fastTurn = !deps.jd && deps.lang !== "ar";
+    const bodyFor = (m: string) => buildBody(systemFor(m), inputs.get(m) ?? contents, m, { fast: fastTurn });
     const deadline = t0 + t.total;
     let finishReason: string | undefined;
     let blockReason: string | undefined;
@@ -355,6 +359,7 @@ export async function streamAnswer(
     for (let pool = chain, firstBy = t0 + t.first, retried = false; ; ) {
       const won = await pickModel(pool, bodyFor, { ...deps, cooldowns }, run.signal, firstBy, trace);
       model = won.model;
+      answeredBy = undefined;
       finishReason = undefined;
       blockReason = undefined;
       let last: Usage | undefined;
@@ -365,6 +370,10 @@ export async function streamAnswer(
         if (c.finishReason) finishReason = c.finishReason;
         if (c.blockReason) blockReason = c.blockReason;
         if (c.usage) last = c.usage;
+        if (c.modelVersion && c.modelVersion !== model && !answeredBy) {
+          answeredBy = c.modelVersion;
+          trace.push(`${model}=${answeredBy}`);
+        }
       };
       if (won.first) handle(won.first);
       for (;;) {
@@ -382,7 +391,10 @@ export async function streamAnswer(
       if (!tail.ok) throw new Blocked(tail.reason);
       emit(tail.emit);
 
-      const expected = finishReason === "STOP" || finishReason === "MAX_TOKENS" || SAFETY_REASONS.has(finishReason ?? "") || Boolean(blockReason);
+      // "MAX_TOKENS" far below the cap is an early stop too: the answer never reached its limit.
+      const spent = last ? last.output + last.thoughts : Infinity;
+      const full = finishReason === "MAX_TOKENS" && spent > tokenCap(model, fastTurn) / 2;
+      const expected = finishReason === "STOP" || full || SAFETY_REASONS.has(finishReason ?? "") || Boolean(blockReason);
       if (expected) break;
       trace.push(`${model}:finish-${(finishReason ?? "none").toLowerCase()}`);
       // Never retry on a weaker prompt: a cut full-prompt answer isn't asked again of a compact-prompt model (Gemma,
@@ -547,7 +559,7 @@ type Settled = { c: Contender; ok: true; v: Awaited<Contender["opened"]> } | { c
  */
 export async function pickModel(
   chain: string[],
-  bodyFor: (model: string, hedge: boolean) => Record<string, unknown>,
+  bodyFor: (model: string) => Record<string, unknown>,
   deps: Pick<AnswerDeps, "apiKey" | "hedgeMs" | "fetcher" | "noRetry"> & { cooldowns: CooldownStore },
   signal: AbortSignal,
   deadline: number,
@@ -560,7 +572,7 @@ export async function pickModel(
   const attempts = () => contenders.length - rejected429;
   const canStart = () => waiting.length > 0 && attempts() < MAX_ATTEMPTS;
 
-  /** Starts the next model: in chain order, or for a hedge the first fast model left (with fast settings). */
+  /** Starts the next model: in chain order, or for a hedge the first fast model left. */
   const startNext = (hedging = false): boolean => {
     if (!canStart()) return false;
     const i = hedging ? Math.max(0, waiting.findIndex(isFast)) : 0;
@@ -571,7 +583,7 @@ export async function pickModel(
       const res = await openStream({
         apiKey: deps.apiKey,
         model,
-        body: bodyFor(model, hedging),
+        body: bodyFor(model),
         signal: ctrl.signal,
         deadline,
         fetcher: deps.fetcher,
