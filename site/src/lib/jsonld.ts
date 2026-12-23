@@ -82,8 +82,8 @@ export function person(): Record<string, unknown> {
     name: b.name.en,
     alternateName: [...new Set([b.fullName.en, b.name.ar, b.fullName.ar])],
     jobTitle: b.title.en,
-    // The one-sentence description used everywhere (content/profile.ts → basics.entity), then the role.
-    description: `${b.entity.en} ${messages("en").aboutPage.globant}`,
+    // The one sentence that describes him everywhere (content/profile.ts → basics.entity).
+    description: b.entity.en,
     url: HOME,
     image: PERSON_IMAGE,
     email: `mailto:${contact("email").display}`,
