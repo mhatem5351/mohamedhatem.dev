@@ -143,6 +143,15 @@
   .ledger:has(input[value="1"]:checked) [data-p]:not([data-p="1"]), .ledger:has(input[value="2"]:checked) [data-p]:not([data-p="2"]), .ledger:has(input[value="3"]:checked) [data-p]:not([data-p="3"]) { display: none; }
 }
 
+.ledger__scroll { container-type: inline-size; }
+@media (hover: none) { .ledger__t thead a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
+/* Very narrow, or text at 200 %: the stage becomes a heading over its text. */
+@container (max-width: 16rem) {
+  .ledger__t, .ledger__t :is(thead, tbody, tr, th, td) { display: block; width: auto; }
+  .ledger__t thead th:first-child { display: none; }
+  .ledger__t :is(th, td) { border-block-start: 0; }
+}
+
 /* ---------- change the data ---------- */
 .gd { border: 1px solid var(--color-wire); background: var(--color-surface); }
 .gd__h { padding: 1.25rem 1.25rem 0; font-size: var(--text-lg); line-height: 1.35; }

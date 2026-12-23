@@ -628,7 +628,8 @@ test.describe("phones: the action dock (ERGO-01)", () => {
       test.skip(!isMobile, "phones");
       await load(page, path, theme);
       await expect(page.locator("[data-mh-chat]")).toHaveAttribute("data-art", "on", { timeout: 10_000 });
-      await scrollToEl(page, "#delivery", "start");
+      // Over the finished products: nothing there asks the launcher to step aside.
+      await scrollToEl(page, "#work", "start");
       await expect.poll(() => bar(page)).toEqual({ dock: true, launcher: true });
       expect(await gap(page), "8 px apart (mirrored in Arabic)").toBeGreaterThanOrEqual(8);
       // The greeting (its bubble and its two balls, measured whether it shows or not) sits above the bar, off the dock.
@@ -806,8 +807,8 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
 test.describe("phones: zoom and text size (ERGO-04)", () => {
   test("200 % text: the header wraps, nothing scrolls sideways, the menu button stays on screen", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    test.setTimeout(120_000);
-    for (const path of ["/", "/ar/", "/start/", "/ar/start/", "/services/ai-chatbots/", "/ar/work/almajed-sales-assistant/"]) {
+    test.setTimeout(180_000);
+    for (const path of ["/", "/ar/", "/start/", "/ar/start/", "/services/ai-chatbots/", "/services/company-data-assistants/", "/work/", "/ar/work/almajed-sales-assistant/"]) {
       await load(page, path);
       await page.evaluate(() => {
         const s = new CSSStyleSheet();
@@ -827,7 +828,7 @@ test.describe("phones: zoom and text size (ERGO-04)", () => {
   test("175 % page zoom on an iPhone SE (214 px wide): no sideways scroll", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await page.setViewportSize({ width: 214, height: 381 });
-    for (const path of ["/", "/ar/", "/about/", "/start/", "/ar/start/", "/work/", "/services/ai-chatbots/", "/guides/whatsapp-ai-chatbot-cost/", "/work/sta-tourism-assistants/", "/work/arabsstock-assistant/"]) {
+    for (const path of ["/", "/ar/", "/about/", "/start/", "/ar/start/", "/work/", "/ar/work/", "/services/ai-chatbots/", "/services/company-data-assistants/", "/guides/whatsapp-ai-chatbot-cost/", "/work/sta-tourism-assistants/", "/work/arabsstock-assistant/"]) {
       await load(page, path);
       await page.waitForTimeout(300);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);

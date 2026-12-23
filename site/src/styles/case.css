@@ -43,7 +43,8 @@ html { scroll-padding-block-start: 5.5rem; }
 .case-got__list li::before { content: ""; position: absolute; inset-inline-start: .25rem; inset-block-start: .55em; width: .625rem; height: .625rem; rotate: 45deg; background: var(--color-gold); }
 :root[data-theme="light"] .case-got__list li::before { background: var(--color-wire); }
 .case-got__list--steps li { font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--color-ink-2); }
-.case-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.5rem; border-block-start: 1px solid var(--color-line); padding-block-start: 1.25rem; }
+/* Two columns on every phone from 320 px; one when text is set at 200 %. */
+.case-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 1.25rem 1.5rem; border-block-start: 1px solid var(--color-line); padding-block-start: 1.25rem; }
 .case-nums > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; }
 .case-nums dd { margin: 0; font: 600 var(--text-2xl)/1.1 var(--font-display); color: var(--color-ink); }
 .case-nums dd small { font-size: var(--text-base); font-weight: 500; margin-inline-start: .3em; }
