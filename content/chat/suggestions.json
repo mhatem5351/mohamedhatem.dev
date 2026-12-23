@@ -1,88 +1,88 @@
 {
-  "version": 1,
-  "description": "Suggested questions for the chat widget. `label` is the short chip text; `prompt` is what gets sent. Show the first 4 on small screens.",
+  "version": 2,
+  "description": "Suggested questions for the chat widget. `label` is the short chip text; `prompt` is what gets sent. Show the first 4 on small screens: three for clients, one for recruiters.",
   "en": [
     {
-      "id": "langgraph",
-      "label": "What has he built with LangGraph?",
-      "prompt": "What has he built with LangGraph?"
+      "id": "chatbot-business",
+      "label": "Can he build a chatbot for my business?",
+      "prompt": "Can Hatem build a chatbot for my business? What has he done that's close to it?"
     },
     {
-      "id": "fit-llm",
-      "label": "Is he a fit for a Senior LLM Engineer role?",
-      "prompt": "Is he a fit for a Senior LLM Engineer role? Give me his strengths and any gaps."
+      "id": "end-to-end",
+      "label": "What has he delivered end to end?",
+      "prompt": "What has Hatem delivered end to end, from design to handover?"
     },
     {
-      "id": "serving",
-      "label": "How does he run LLMs in production?",
-      "prompt": "How has he deployed and served LLMs in production?"
+      "id": "project-start",
+      "label": "How does a project start?",
+      "prompt": "How does a project with Hatem start, and what does he need to know first?"
+    },
+    {
+      "id": "fit-team",
+      "label": "Is he a fit for my team?",
+      "prompt": "We're hiring. What roles is Hatem a fit for, and what are his strengths and gaps?"
+    },
+    {
+      "id": "own-data",
+      "label": "Can AI answer from our own data?",
+      "prompt": "Can Hatem build an assistant that answers from our own documents or database? Which project shows it?"
+    },
+    {
+      "id": "cost-factors",
+      "label": "What changes the cost of a chatbot?",
+      "prompt": "What changes the cost of an AI chatbot project?"
+    },
+    {
+      "id": "evaluation",
+      "label": "How does he test an Arabic assistant?",
+      "prompt": "How does Hatem test an assistant in Arabic and English before launch?"
     },
     {
       "id": "contact",
       "label": "How can I contact him?",
       "prompt": "How can I contact him?"
-    },
-    {
-      "id": "arabsstock",
-      "label": "Tell me about the 14-agent assistant",
-      "prompt": "Tell me about the 14-agent ArabsStock Assistant."
-    },
-    {
-      "id": "bilingual",
-      "label": "What bilingual AI has he shipped?",
-      "prompt": "What Arabic and English AI products has he shipped?"
-    },
-    {
-      "id": "evaluation",
-      "label": "How does he evaluate LLM outputs?",
-      "prompt": "How does he evaluate and monitor LLM outputs?"
-    },
-    {
-      "id": "background",
-      "label": "Education and certifications?",
-      "prompt": "What is his education, and which certifications has he earned?"
     }
   ],
   "ar": [
     {
-      "id": "langgraph",
-      "label": "ماذا بنى باستخدام LangGraph؟",
-      "prompt": "ماذا بنى حاتم باستخدام LangGraph؟"
+      "id": "chatbot-business",
+      "label": "هل يمكنه بناء شات بوت لشركتي؟",
+      "prompt": "هل يمكن لحاتم بناء شات بوت لشركتي؟ وما أقرب عمل أنجزه إلى ذلك؟"
     },
     {
-      "id": "fit-llm",
-      "label": "هل يناسب دور مهندس LLM أول؟",
-      "prompt": "هل يناسب حاتم دور مهندس LLM أول؟ اذكر نقاط قوته وما قد ينقصه لهذا الدور."
+      "id": "end-to-end",
+      "label": "ما الذي سلّمه من البداية إلى النهاية؟",
+      "prompt": "ما الأعمال التي تولّاها حاتم من التصميم إلى التسليم؟"
     },
     {
-      "id": "serving",
-      "label": "كيف يشغّل النماذج في بيئة الإنتاج؟",
-      "prompt": "كيف نشر حاتم النماذج اللغوية وتولّى خدمتها في بيئة الإنتاج؟"
+      "id": "project-start",
+      "label": "كيف يبدأ المشروع معه؟",
+      "prompt": "كيف يبدأ المشروع مع حاتم؟ وما الذي يحتاج إلى معرفته أولًا؟"
+    },
+    {
+      "id": "fit-team",
+      "label": "هل يناسب فريقي؟",
+      "prompt": "نبحث عن مهندس لفريقنا. ما الأدوار التي يناسبها حاتم؟ وما نقاط قوته وما قد ينقصه؟"
+    },
+    {
+      "id": "own-data",
+      "label": "هل يجيب المساعد من بيانات شركتنا؟",
+      "prompt": "هل يمكن لحاتم بناء مساعد يجيب من مستنداتنا أو قاعدة بياناتنا؟ وأي مشروع يوضّح ذلك؟"
+    },
+    {
+      "id": "cost-factors",
+      "label": "ما الذي يغيّر تكلفة الشات بوت؟",
+      "prompt": "ما العوامل التي تغيّر تكلفة مشروع شات بوت بالذكاء الاصطناعي؟"
+    },
+    {
+      "id": "evaluation",
+      "label": "كيف يختبر مساعدًا يتحدث العربية؟",
+      "prompt": "كيف يختبر حاتم المساعد الذكي بالعربية والإنجليزية قبل إطلاقه؟"
     },
     {
       "id": "contact",
       "label": "كيف أتواصل معه؟",
       "prompt": "كيف أتواصل مع حاتم؟"
-    },
-    {
-      "id": "arabsstock",
-      "label": "حدّثني عن المساعد المكوّن من 14 وكيلًا",
-      "prompt": "حدّثني عن مساعد ArabsStock المكوّن من 14 وكيلًا."
-    },
-    {
-      "id": "bilingual",
-      "label": "ما الذي أطلقه بالعربية والإنجليزية؟",
-      "prompt": "ما منتجات الذكاء الاصطناعي ثنائية اللغة (العربية والإنجليزية) التي أطلقها حاتم؟"
-    },
-    {
-      "id": "evaluation",
-      "label": "كيف يقيّم مخرجات النماذج؟",
-      "prompt": "كيف يقيّم حاتم مخرجات النماذج اللغوية ويراقب جودتها؟"
-    },
-    {
-      "id": "background",
-      "label": "ما مؤهلاته وشهاداته؟",
-      "prompt": "ما مؤهلات حاتم الدراسية، وما الشهادات التي حصل عليها؟"
     }
   ]
 }
