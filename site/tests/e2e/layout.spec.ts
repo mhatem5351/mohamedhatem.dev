@@ -138,3 +138,16 @@ test.describe("titles in the work rows @desktop-only", () => {
       }
   });
 });
+
+test("the header never flashes: none of its links or buttons fades in from the browser's own colours on load @chromium-only", async ({ page }) => {
+  await page.addInitScript(() => {
+    const ran: string[] = [];
+    Object.assign(window, { ran });
+    document.addEventListener("transitionrun", (e) => (e.target as Element).closest?.(".nav__inner") && ran.push(`${(e.target as Element).className} ${e.propertyName}`), true);
+  });
+  for (const path of ["/", "/ar/work/"]) {
+    await page.goto(path);
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => (window as unknown as { ran: string[] }).ran), path).toEqual([]);
+  }
+});

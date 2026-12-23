@@ -532,6 +532,9 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 @container (max-width: 21.74rem) { .nav__wa .icon { display: none; } }
 .brand > span:not(.brand__mark) { min-width: 0; overflow: hidden; white-space: normal; line-height: 1.15; }
 .nav__inner { container-type: inline-size; }
+/* Chromium gives the contents of a size container their first style in two steps, so the header's buttons faded in from
+   the browser's own link blue on every page load. No transitions there until the page has painted (site.ts). */
+:root:not([data-painted]) .nav__inner * { transition: none; }
 @container (max-width: 21.74rem) {
   .nav__actions > .nav__ask:not(:lang(ar)) .label-short { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nav__actions > .nav__ask:not(:lang(ar)) { width: var(--btn-h); padding: 0; }

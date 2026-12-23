@@ -27,6 +27,8 @@ import "./dock";
 const root = document.documentElement;
 const KEY = "mh-theme";
 
+// The header's own transitions start once the page has painted (components.css, .nav__inner).
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.toggleAttribute("data-painted", true)));
 // iOS Safari applies :active (the pressed states in components.css 21c) only when a touch listener exists.
 document.addEventListener("touchstart", () => {}, { passive: true });
 
