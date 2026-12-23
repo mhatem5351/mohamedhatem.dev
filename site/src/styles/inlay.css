@@ -40,6 +40,7 @@
 @media (hover: hover) { .btn--go:hover { background: var(--color-accent-solid-hover); } .btn--line:hover { border-color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); } }
 .btn--go .icon, .btn--line .icon { width: 1.25rem; height: 1.25rem; }
 /* Phones: the two actions stack at full width, so each is one thumb-wide target and the order is unmistakable. */
+@media (max-width: 22.49rem) { .act > .btn { padding-inline: .75rem; } }
 @media (max-width: 39.99rem) { .act > :is(.btn--go, .btn--line) { flex: 1 1 100%; white-space: normal; text-align: center; line-height: 1.25; padding-block: .625rem; } }
 .go-link { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; color: var(--color-accent); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 @media (hover: hover) { .go-link:hover { text-decoration-color: currentColor; } }

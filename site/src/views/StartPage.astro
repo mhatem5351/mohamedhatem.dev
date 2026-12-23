@@ -40,8 +40,9 @@ const mailBase = `${mailtoHref(locale)}&body=`;
         <h1 class="phead__title" id="page-title">{s.title}</h1>
         <p class="lead">{s.lead}</p>
       </div>
-      {/* Not a <form>: it has nothing to submit, its two links carry the text. */}
-      <div class="brief" role="group" data-brief data-lang={locale} data-js-only aria-labelledby="page-title">
+      {/* Not a <form>: it has nothing to submit, its two links carry the text. On phones the chat launcher waits until
+          it has scrolled past (data-chat-after): it would sit on the answers. */}
+      <div class="brief" role="group" data-chat-after data-brief data-lang={locale} data-js-only aria-labelledby="page-title">
         <div class="brief__qs">
           {
             questions.map((q) => (

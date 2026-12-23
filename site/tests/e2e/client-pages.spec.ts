@@ -82,6 +82,19 @@ test.describe("the project brief", () => {
     await expect(page.locator("[data-cut]")).toBeVisible();
   });
 
+  test("on a phone nothing floats over the answers: the chat launcher waits until the brief has scrolled past", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones");
+    for (const path of ["/start/", "/ar/start/"]) {
+      await page.goto(path);
+      const host = page.locator("[data-mh-chat]");
+      await expect(host).toHaveAttribute("data-art", "on", { timeout: 10_000 });
+      await expect(host).toHaveAttribute("data-dodge", "");
+      await page.locator(".bq").nth(2).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(1500);
+      await expect(host).toHaveAttribute("data-dodge", "");
+    }
+  });
+
   test("the form on the page takes the message over, and sends nothing by itself", async ({ page }) => {
     let posts = 0;
     await page.route("**/api/contact", (r) => (posts++, r.abort()));
