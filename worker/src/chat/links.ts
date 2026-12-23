@@ -26,11 +26,18 @@ const GITHUB = "https://github.com";
 const GITHUB_OWNER = "/mhatem5351/";
 
 /**
+ * Repositories of his that are private: the code of logic-controls.com belongs to a client's site. The model could guess
+ * the address from the case study's own (the same name), and it would open a 404.
+ */
+const PRIVATE_REPOS = ["/mhatem5351/logic-controls-website"];
+
+/**
  * Builds the allow-list from texts that contain the trusted URLs (knowledge base, system prompt).
  *   Other origins (R7-12): exactly the written URLs. The path is compared in full (trailing slash aside), and a query
  *     or fragment only when that exact "?query#fragment" is written with that path: neither
  *     `https://www.globant.com/careers` (only the home page is written) nor `https://wa.me/…?text=…` passes. On GitHub
- *     a sub-path of a written path is allowed too, inside {@link GITHUB_OWNER} only and without a query or fragment.
+ *     a sub-path of a written path is allowed too, inside {@link GITHUB_OWNER} only and without a query or fragment;
+ *     never one of the {@link PRIVATE_REPOS}.
  *   The site (`siteOrigins`): exactly the pages written in the sources, the {@link BASE_SITE_PATHS} and `sitePaths`
  *     (with any #anchor or query), never a guessed path.
  *   mailto: the written addresses, never with a query (`?subject=`, `?body=`, `?cc=` pre-fill a message or add
@@ -96,6 +103,7 @@ export function buildLinkCheck(
     if (!paths || u.username || u.password) return false;
     // The URL parser has already resolved "..", "%2e%2e" and the like: `path` is where the link really goes.
     const path = trimSlash(u.pathname);
+    if (u.origin === GITHUB && PRIVATE_REPOS.some((r) => `${path.toLowerCase()}/`.startsWith(`${r}/`))) return false;
     if (paths.get(path)?.has(u.search + u.hash)) return true;
     // GitHub: a file or folder of one of his repositories. An encoded "/", "\" or "." left in the path is refused,
     // whatever GitHub would make of it.
