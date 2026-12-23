@@ -65,13 +65,13 @@ const knowledgeCompact = compactKnowledge(knowledge, COMPACT_BUDGET);
 if (sources["knowledge.md"] === "content")
   for (const needle of ["96 tools", "M.Sc. in Data Science", "Not in the sources", "GADD", "team of 7", "AWS Certified Machine Learning", "sta-tourism-assistants", "يقود هندسة الذكاء الاصطناعي"])
     if (!knowledgeCompact.includes(needle)) fail(`KNOWLEDGE_COMPACT lost "${needle}": adjust compactKnowledge's priorities or the budget`);
-// Site pages the assistant may link to (links.ts): the fixed pages plus every case-study page in content/profile.ts.
+// Site pages the assistant may link to (links.ts) and a CSP report may name (csp-report.ts): content/routes.ts.
 const sitePaths = await loadSitePaths();
 if (sources["knowledge.md"] === "content") {
   for (const text of [knowledge, systemPrompt])
     for (const m of text.matchAll(/https:\/\/(?:www\.)?mohamedhatem\.dev(\/[^\s)#?"'`]*)?/g)) {
       const path = m[1] || "/";
-      if (sitePaths && !sitePaths.includes(path)) fail(`chat content links ${m[0]}, which is not a page of the site (content/profile.ts)`);
+      if (sitePaths && !sitePaths.includes(path)) fail(`chat content links ${m[0]}, which is not a page of the site (content/routes.ts)`);
     }
 }
 // Random, and kept across regenerations (so `npm test` or a content edit doesn't restart `wrangler dev` for nothing);
@@ -92,7 +92,7 @@ write(
     `export const KNOWLEDGE: string = ${JSON.stringify(knowledge)};\n` +
     `/** ≤ ${COMPACT_BUDGET.toLocaleString("en")} characters of the knowledge base, for models with a small token-per-minute quota (Gemma: 16k). */\n` +
     `export const KNOWLEDGE_COMPACT: string = ${JSON.stringify(knowledgeCompact)};\n` +
-    `/** Paths of mohamedhatem.dev the assistant may link to (fixed pages + content/profile.ts case studies); null = unknown. */\n` +
+    `/** Every page of mohamedhatem.dev, both languages (content/routes.ts); null = unknown. */\n` +
     `export const SITE_PATHS: readonly string[] | null = ${JSON.stringify(sitePaths)};\n` +
     `/** Random per build; appended to the system instruction and blocked in any answer (prompt-leak tripwire). */\n` +
     `export const CANARY: string = ${JSON.stringify(canary)};\n` +
@@ -218,23 +218,21 @@ function compactKnowledge(text, budget) {
 }
 
 /**
- * The site's pages the assistant may link to: home, CV and privacy in both languages, and every case-study page
- * (content/profile.ts → caseStudies[].slug, the same list site/src/pages/work/[slug].astro builds). Null when the
- * profile can't be loaded (fixture runs): the link guard then allows only the paths written in the sources.
+ * The site's published pages in both languages (content/routes.ts, the list the site itself is built and checked with).
+ * Null when it can't be loaded (fixture runs): the link guard then allows only the paths written in the sources.
  */
 async function loadSitePaths() {
-  const entry = join(root, "content", "profile.ts");
+  const entry = join(root, "content", "routes.ts");
   if (!existsSync(entry)) return null;
   try {
     const out = await build({ entryPoints: [entry], bundle: true, format: "esm", platform: "neutral", write: false, logLevel: "silent" });
     const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
-    const slugs = (mod.profile ?? mod.default)?.caseStudies?.map((c) => c.slug).filter((x) => typeof x === "string" && /^[a-z0-9-]+$/.test(x)) ?? [];
-    if (!slugs.length) throw new Error("no case studies");
-    const pages = ["/", "/cv/", "/privacy/", ...slugs.map((slug) => `/work/${slug}/`)];
+    const pages = (mod.sitePages ?? []).map((p) => p.path).filter((p) => typeof p === "string" && /^\/([a-z0-9-]+\/)*$/.test(p));
+    if (!pages.includes("/")) throw new Error("no home page in the list");
     return [...pages, ...pages.map((p) => `/ar${p}`)];
   } catch (e) {
-    if (requireContent) fail(`content/profile.ts could not be loaded for the link allow-list: ${e.message}`);
-    if (!quiet) console.warn(`gen-content: content/profile.ts could not be loaded (${e.message}); site links limited to the sources.`);
+    if (requireContent) fail(`content/routes.ts could not be loaded for the page list: ${e.message}`);
+    if (!quiet) console.warn(`gen-content: content/routes.ts could not be loaded (${e.message}); site links limited to the sources.`);
     return null;
   }
 }

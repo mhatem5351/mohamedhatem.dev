@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Open Graph images (1200 × 630 PNG), EN and AR, for every page: home, cv, privacy and work-<slug> per case study.
+ * Open Graph images (1200 × 630 PNG), EN and AR, for every page of content/routes.ts (one per `ogKey`).
  * Runs before `astro build` (npm run build) and writes site/public/og/<key>-<locale>.png, which Astro copies to
  * dist/og/. Base.astro points og:image / twitter:image at them (src/lib/site.ts → ogImage()).
  *
@@ -110,7 +110,30 @@ function chipCategory(tech) {
 }
 
 /* ------------------------------------------------------------------ cards from content */
-const { profile, messages } = await loadContent();
+const { profile, messages, sitePages, services, guides } = await loadContent();
+/** "Arabic and English" / «العربية والإنجليزية», from the profile's languages. */
+const spoken = (locale) => new Intl.ListFormat(locale === "ar" ? "ar" : "en-GB", { style: "long", type: "conjunction" }).format(profile.basics.languages.map((l) => l.name[locale]));
+
+/**
+ * The client pages (services, guides, the hubs, work, about, start): what the page is, its headline and its one-line card
+ * text. Signed with his name, the two languages and the city; never the employer, whose offer these pages are not.
+ */
+function pageCard(page, locale) {
+  const m = messages(locale);
+  const b = profile.basics;
+  const service = services.find((x) => page.kind === "service" && x.slug === page.slug);
+  const guide = guides.find((x) => page.kind === "guide" && x.slug === page.slug);
+  const [eyebrow, title, summary] = {
+    services: () => [m.nav.services, m.servicesHub.title, page.description[locale]],
+    guides: () => [m.nav.guides, m.guidesHub.title, page.description[locale]],
+    work: () => [m.nav.work, m.workIndex.title, page.description[locale]],
+    about: () => [m.nav.about, b.name[locale], b.entity[locale]],
+    start: () => [m.nav.start, m.start.title, page.description[locale]],
+    service: () => [m.nav.services, service.h1[locale], service.card[locale]],
+    guide: () => [m.nav.guides, guide.h1[locale], guide.card[locale]],
+  }[page.kind]();
+  return { key: page.ogKey, kind: "case", eyebrow, title, summary, chips: [], meta: [b.name[locale], spoken(locale), b.location.city[locale]] };
+}
 
 function caseCard(cs, locale) {
   const m = messages(locale);
@@ -164,6 +187,7 @@ function cards(locale) {
       meta: [b.title[locale], b.employer, b.name[locale]],
     },
     ...[...profile.caseStudies].sort((a, z) => a.order - z.order).map((cs) => caseCard(cs, locale)),
+    ...sitePages.filter((p) => !["home", "cv", "privacy", "case"].includes(p.kind)).map((p) => pageCard(p, locale)),
   ];
 }
 

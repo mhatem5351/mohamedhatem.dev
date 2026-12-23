@@ -16,6 +16,8 @@ import { PATHS, mailtoHref, whatsappHref } from "~/lib/site";
 
 interface Props {
   locale: Locale;
+  /** English path of the current page ("/", "/cv/", "/services/x/"). */
+  path?: string;
 }
 const { locale } = Astro.props;
 const m = messages(locale);

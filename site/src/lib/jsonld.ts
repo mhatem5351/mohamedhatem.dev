@@ -1,10 +1,18 @@
 /**
- * JSON-LD (schema.org) for every page, built only from content/profile.ts and content/i18n:
- *   home:        Person + WebSite + ProfilePage
- *   case study:  WebSite + Article (genre "case study", about the system: its producer, the employer or freelance
- *                client, and its sponsor, the client where it approved being named) + BreadcrumbList
- *   cv:          Person + WebSite + ProfilePage + BreadcrumbList
- *   privacy:     WebSite + WebPage + BreadcrumbList
+ * JSON-LD (schema.org) for every page, built only from content/ (profile, services, guides, routes, i18n). Every page has
+ * the Person and the WebSite, plus:
+ *   home, cv:              ProfilePage
+ *   about:                 AboutPage (about the Person)
+ *   services, guides, work: CollectionPage with the list of its pages
+ *   service:               WebPage + Service (provider: the Person)
+ *   guide:                 Article
+ *   case study:            Article (genre "case study", about the system: its producer, the employer or freelance client,
+ *                          and its sponsor, the client where it approved being named)
+ *   start, privacy:        WebPage
+ * and, except the home page, a BreadcrumbList. `pageJsonLd(page, locale)` is the entry point (layouts/Base.astro).
+ *
+ * Left out on purpose: price, rating, review, address of a business, areaServed, FAQPage and ProfessionalService. The site
+ * states none of them, and FAQ rich results ended in May 2026.
  *
  * One entity, one description: the Person (#person) and the WebSite (#website) have the same content on every page
  * and in both languages (English values; the Arabic names are `alternateName`), so the same @id never carries two
@@ -23,10 +31,10 @@
  */
 import type { CaseStudy, Certification, Client, Locale, Period } from "@content/profile.ts";
 import { datedByRole } from "./case";
-import { PRIVACY_UPDATED, SITE_PUBLISHED, HOME_UPDATED } from "./dates";
 import { format, localePath, messages, parseIso } from "./i18n";
-import { PATHS, absolute, caseStudyBySlug, contact, byLocale, link, ogImage, profile } from "./site";
+import { PATHS, absolute, caseStudies, caseStudyBySlug, contact, byLocale, link, ogImage, profile } from "./site";
 import { versioned } from "./og-version";
+import { pageByPath, publishedGuides, publishedServices, type SitePage } from "@content/routes.ts";
 
 export const PERSON_ID = `${profile.site.url}/#person`;
 export const WEBSITE_ID = `${profile.site.url}/#website`;
@@ -53,9 +61,12 @@ function organization(name: string, url?: string): Record<string, unknown> {
   return { "@type": "Organization", name, ...(url ? { url } : {}) };
 }
 
-/** Topics he works on, from the CV's skills summary (the first items of each line). */
+/** The subjects a client looks for, each shown on the site (service pages, case studies), before the tools. */
+const SUBJECTS = ["AI agents", "AI chatbots", "Retrieval-augmented generation (RAG)", "Arabic natural language processing", "Text-to-SQL", "LLM evaluation"];
+
+/** What he works on: the subjects first, then the tools of the CV's skills summary (the first items of each line). */
 export function knowsAbout(): string[] {
-  const seen = new Set<string>();
+  const seen = new Set<string>(SUBJECTS);
   for (const line of profile.cv.skills) for (const item of line.items.slice(0, 3)) seen.add(item.en);
   return [...seen];
 }
@@ -71,7 +82,8 @@ export function person(): Record<string, unknown> {
     name: b.name.en,
     alternateName: [...new Set([b.fullName.en, b.name.ar, b.fullName.ar])],
     jobTitle: b.title.en,
-    description: b.headline.en,
+    // The one-sentence description used everywhere (content/profile.ts → basics.entity), then the role.
+    description: `${b.entity.en} ${messages("en").aboutPage.globant}`,
     url: HOME,
     image: PERSON_IMAGE,
     email: `mailto:${contact("email").display}`,
@@ -118,24 +130,35 @@ export function website(): Record<string, unknown> {
 /** The author reference used by page-level nodes (the same name and URL as the Person node). */
 const author = (): Record<string, unknown> => ({ "@id": PERSON_ID, "@type": "Person", name: profile.basics.name.en, url: HOME });
 
-function profilePage(locale: Locale, path: string, title: string, description: string, modified: string): Record<string, unknown> {
-  const url = absolute(localePath(path, locale));
+/** The page's own last change: the Arabic page's when it has one. */
+const modifiedOf = (page: SitePage, locale: Locale): string => (locale === "ar" ? page.updatedAr : undefined) ?? page.updated;
+
+/** A page-level node: its name, description and dates are the page list's (content/routes.ts). */
+function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage", page: SitePage, locale: Locale, extra: Record<string, unknown> = {}): Record<string, unknown> {
+  const url = at(page.path, locale);
   return {
     "@context": CONTEXT,
-    "@type": "ProfilePage",
+    "@type": type,
     "@id": `${url}#page`,
     url,
-    name: title,
-    description,
+    name: page.title[locale],
+    description: page.description[locale],
     inLanguage: LANG[locale],
     isPartOf: { "@id": WEBSITE_ID },
-    mainEntity: { "@id": PERSON_ID },
-    about: { "@id": PERSON_ID },
-    datePublished: SITE_PUBLISHED,
-    dateModified: modified,
-    primaryImageOfPage: { "@type": "ImageObject", url: PERSON_IMAGE },
+    author: { "@id": PERSON_ID },
+    datePublished: page.published,
+    dateModified: modifiedOf(page, locale),
+    ...extra,
   };
 }
+
+/** The pages that are about him. */
+const personPage = (type: "ProfilePage" | "AboutPage", page: SitePage, locale: Locale): Record<string, unknown> =>
+  webPage(type, page, locale, {
+    mainEntity: { "@id": PERSON_ID },
+    about: { "@id": PERSON_ID },
+    primaryImageOfPage: { "@type": "ImageObject", url: PERSON_IMAGE },
+  });
 
 interface Crumb {
   name: string;
@@ -158,10 +181,117 @@ const at = (path: string, locale: Locale): string => absolute(localePath(path, l
 /* Pages                                                                                                        */
 /* ------------------------------------------------------------------------------------------------------------ */
 
-export function homeJsonLd(locale: Locale): object[] {
-  const m = messages(locale);
-  return [person(), website(), profilePage(locale, PATHS.home, m.meta.home.title, m.meta.home.description, HOME_UPDATED)];
+/** The page list's entry for a path (a missing one is a bug: check-dist.mjs fails on it too). */
+function listed(path: string): SitePage {
+  const page = pageByPath(path);
+  if (!page) throw new Error(`jsonld: ${path} is not in content/routes.ts`);
+  return page;
 }
+
+/** Home → (hub) → page. */
+function crumbsTo(locale: Locale, ...rest: readonly { name: string; path: string }[]): Record<string, unknown> {
+  return breadcrumbs([{ name: messages(locale).nav.home, url: at("/", locale) }, ...rest.map((c) => ({ name: c.name, url: at(c.path, locale) }))]);
+}
+
+/** The pages a hub lists, in the order it shows them. */
+const itemList = (items: readonly { name: string; path: string }[], locale: Locale): Record<string, unknown> => ({
+  "@type": "ItemList",
+  numberOfItems: items.length,
+  itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, url: at(x.path, locale) })),
+});
+
+function hubJsonLd(page: SitePage, locale: Locale): object[] {
+  const m = messages(locale);
+  const items =
+    page.kind === "services"
+      ? publishedServices.map((x) => ({ name: x.name[locale], path: PATHS.service(x.slug) }))
+      : page.kind === "guides"
+        ? publishedGuides.map((x) => ({ name: x.name[locale], path: PATHS.guide(x.slug) }))
+        : caseStudies.map((x) => ({ name: x.shortTitle[locale], path: PATHS.work(x.slug) }));
+  const name = page.kind === "services" ? m.nav.services : page.kind === "guides" ? m.nav.guides : m.nav.work;
+  return [webPage("CollectionPage", page, locale, { mainEntity: itemList(items, locale) }), crumbsTo(locale, { name, path: page.path })];
+}
+
+function serviceJsonLd(page: SitePage, locale: Locale): object[] {
+  const service = publishedServices.find((x) => x.slug === page.slug);
+  if (!service) return [];
+  const url = at(page.path, locale);
+  return [
+    webPage("WebPage", page, locale, { mainEntity: { "@id": `${url}#service` } }),
+    {
+      "@context": CONTEXT,
+      "@type": "Service",
+      "@id": `${url}#service`,
+      url,
+      mainEntityOfPage: { "@id": `${url}#page` },
+      name: service.name[locale],
+      serviceType: service.serviceType[locale],
+      description: page.description[locale],
+      provider: { "@id": PERSON_ID },
+      // schema.org gives languages to the channel, not to the service: where a project starts, in both languages.
+      availableChannel: { "@type": "ServiceChannel", serviceUrl: at(PATHS.start(), locale), availableLanguage: [LANG.ar, LANG.en] },
+    },
+    crumbsTo(locale, { name: messages(locale).nav.services, path: PATHS.services }, { name: service.name[locale], path: page.path }),
+  ];
+}
+
+function guideJsonLd(page: SitePage, locale: Locale): object[] {
+  const guide = publishedGuides.find((x) => x.slug === page.slug);
+  if (!guide) return [];
+  const url = at(page.path, locale);
+  return [
+    {
+      "@context": CONTEXT,
+      "@type": "Article",
+      "@id": `${url}#article`,
+      url,
+      mainEntityOfPage: url,
+      headline: guide.h1[locale],
+      description: page.description[locale],
+      inLanguage: LANG[locale],
+      image: absolute(versioned(ogImage(page.ogKey, locale))),
+      author: author(),
+      publisher: { "@id": PERSON_ID },
+      isPartOf: { "@id": WEBSITE_ID },
+      datePublished: page.published,
+      dateModified: modifiedOf(page, locale),
+    },
+    crumbsTo(locale, { name: messages(locale).nav.guides, path: PATHS.guides }, { name: guide.name[locale], path: page.path }),
+  ];
+}
+
+/** Everything a page of the list says about itself (content/routes.ts → layouts/Base.astro). */
+export function pageJsonLd(page: SitePage, locale: Locale): object[] {
+  const m = messages(locale);
+  const shared = [person(), website()];
+  switch (page.kind) {
+    case "home":
+      return [...shared, personPage("ProfilePage", page, locale)];
+    case "cv":
+      return [...shared, personPage("ProfilePage", page, locale), crumbsTo(locale, { name: m.nav.cv, path: page.path })];
+    case "about":
+      return [...shared, personPage("AboutPage", page, locale), crumbsTo(locale, { name: m.nav.about, path: page.path })];
+    case "privacy":
+      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.footer.privacy, path: page.path })];
+    case "start":
+      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.nav.start, path: page.path })];
+    case "services":
+    case "guides":
+    case "work":
+      return [...shared, ...hubJsonLd(page, locale)];
+    case "service":
+      return [...shared, ...serviceJsonLd(page, locale)];
+    case "guide":
+      return [...shared, ...guideJsonLd(page, locale)];
+    case "case":
+      return [...shared, ...caseNodes(page, locale)];
+  }
+}
+
+export const homeJsonLd = (locale: Locale): object[] => pageJsonLd(listed(PATHS.home), locale);
+export const cvJsonLd = (locale: Locale): object[] => pageJsonLd(listed(PATHS.cv), locale);
+export const privacyJsonLd = (locale: Locale): object[] => pageJsonLd(listed(PATHS.privacy), locale);
+export const caseStudyJsonLd = (slug: string, locale: Locale): object[] => (caseStudyBySlug(slug) ? pageJsonLd(listed(PATHS.work(slug)), locale) : []);
 
 /** Organisation a case study belongs to, at the level the content discloses (employer or freelance client). */
 function caseOrganisation(cs: CaseStudy, locale: Locale): string {
@@ -177,11 +307,11 @@ function clientOrganisation(client: Client, locale: Locale): Record<string, unkn
   return { "@type": "Organization", name: client.name[locale], alternateName: [client.name[other], ...(client.abbreviation ? [client.abbreviation] : [])] };
 }
 
-export function caseStudyJsonLd(slug: string, locale: Locale): object[] {
-  const cs = caseStudyBySlug(slug);
+function caseNodes(page: SitePage, locale: Locale): object[] {
+  const cs = page.slug ? caseStudyBySlug(page.slug) : undefined;
   if (!cs) return [];
   const m = messages(locale);
-  const url = absolute(localePath(PATHS.work(cs.slug), locale));
+  const url = at(page.path, locale);
   // A link may be one URL per language (SEO-04): each page names its own.
   const links = cs.links.map((l) => ({ ...l, href: byLocale(l.href as string | Record<Locale, string>, locale) }));
   const live = links.find((l) => /^https?:\/\//.test(l.href) && !l.href.includes("github.com"));
@@ -197,12 +327,12 @@ export function caseStudyJsonLd(slug: string, locale: Locale): object[] {
     description: cs.summary[locale],
     genre: m.experience.caseStudy,
     inLanguage: LANG[locale],
-    image: absolute(versioned(ogImage(`work-${cs.slug}`, locale))),
+    image: absolute(versioned(ogImage(page.ogKey, locale))),
     author: author(),
     publisher: { "@id": PERSON_ID },
     isPartOf: { "@id": WEBSITE_ID },
-    datePublished: cs.published,
-    dateModified: cs.updated,
+    datePublished: page.published,
+    dateModified: modifiedOf(page, locale),
     // A stack item may be a product name or a { en, ar } concept (round 7, R7-30).
     keywords: (cs.stack as readonly (string | Record<Locale, string>)[]).map((t) => byLocale(t, locale)).join(", "),
     about: {
@@ -219,53 +349,7 @@ export function caseStudyJsonLd(slug: string, locale: Locale): object[] {
       ...(code ? { hasPart: { "@type": "SoftwareSourceCode", name: new URL(code.href).pathname.split("/").filter(Boolean).at(-1), codeRepository: code.href } } : {}),
     },
   };
-  return [
-    website(),
-    article,
-    breadcrumbs([
-      { name: m.nav.home, url: at("/", locale) },
-      { name: m.nav.work, url: `${at("/", locale)}#work` },
-      { name: cs.shortTitle[locale], url },
-    ]),
-  ];
-}
-
-export function cvJsonLd(locale: Locale): object[] {
-  const m = messages(locale);
-  return [
-    person(),
-    website(),
-    profilePage(locale, PATHS.cv, m.meta.cv.title, m.meta.cv.description, profile.cv.updated),
-    breadcrumbs([
-      { name: m.nav.home, url: at("/", locale) },
-      { name: m.nav.cv, url: at(PATHS.cv, locale) },
-    ]),
-  ];
-}
-
-export function privacyJsonLd(locale: Locale): object[] {
-  const m = messages(locale);
-  const url = absolute(localePath(PATHS.privacy, locale));
-  return [
-    website(),
-    {
-      "@context": CONTEXT,
-      "@type": "WebPage",
-      "@id": `${url}#page`,
-      url,
-      name: m.meta.privacy.title,
-      description: m.meta.privacy.description,
-      inLanguage: LANG[locale],
-      isPartOf: { "@id": WEBSITE_ID },
-      author: author(),
-      datePublished: SITE_PUBLISHED,
-      dateModified: PRIVACY_UPDATED,
-    },
-    breadcrumbs([
-      { name: m.nav.home, url: at("/", locale) },
-      { name: m.footer.privacy, url },
-    ]),
-  ];
+  return [article, crumbsTo(locale, { name: m.nav.work, path: PATHS.workIndex }, { name: cs.shortTitle[locale], path: page.path })];
 }
 
 /** Used by the 404 page title helper and tests: the localized "{title} · Mohamed Hatem". */

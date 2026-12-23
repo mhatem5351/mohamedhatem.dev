@@ -1,0 +1,26 @@
+---
+/**
+ * Contract stub for the client pages: the H1 and the opening answer only, so the head, links, sitemap and checks can be
+ * built and tested before the page designs exist. Replaced view by view (ServicePage, GuidePage, …), then deleted.
+ */
+import Base from "~/layouts/Base.astro";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  /** English path (content/routes.ts). */
+  path: string;
+  h1: string;
+  answer: string;
+}
+const { locale, path, h1, answer } = Astro.props;
+---
+<Base locale={locale} path={path}>
+  <article class="container doc" aria-labelledby="page-title">
+    <header class="doc__head">
+      <h1 class="doc__title" id="page-title">{h1}</h1>
+      <p class="doc__lead">{answer}</p>
+    </header>
+    <slot />
+  </article>
+</Base>

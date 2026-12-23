@@ -1,0 +1,7 @@
+---
+import StubPage from "~/views/StubPage.astro";
+import { messages } from "~/lib/i18n";
+import { PATHS, profile } from "~/lib/site";
+const m = messages("ar");
+---
+<StubPage locale="ar" path={PATHS.about} h1={m.aboutPage.title} answer={`${profile.basics.entity.ar} ${m.aboutPage.globant}`} />
