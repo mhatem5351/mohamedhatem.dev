@@ -1,0 +1,47 @@
+---
+/** What clients ask, beside the guides that answer at length. */
+import "~/styles/home.css";
+import BidiText from "~/components/ui/BidiText.astro";
+import FaqList from "~/components/ui/FaqList.astro";
+import { publishedGuides } from "@content/routes.ts";
+import { homeFaqs } from "~/lib/copy";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const guides = publishedGuides.slice(0, 3);
+---
+{
+  (homeFaqs.length > 0 || guides.length > 0) && (
+    <section class="section" id="questions" aria-label={m.home.faq.title}>
+      <div class="container qna">
+        {homeFaqs.length > 0 && (
+          <div>
+            <div class="head"><h2>{m.home.faq.title}</h2></div>
+            <FaqList locale={locale} faqs={homeFaqs} />
+          </div>
+        )}
+        {guides.length > 0 && (
+          <div class="qna__guides" id="guides">
+            <div class="head">
+              <h2>{m.home.guides.title}</h2>
+            </div>
+            <ul class="glist" role="list">
+              {guides.map((g) => (
+                <li>
+                  <h3><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h3>
+                  <p><BidiText text={g.card[locale]} locale={locale} /></p>
+                </li>
+              ))}
+            </ul>
+            <a class="go-link" href={localePath(PATHS.guides, locale)}>{m.home.guides.all}</a>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

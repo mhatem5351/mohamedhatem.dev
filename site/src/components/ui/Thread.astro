@@ -1,0 +1,32 @@
+---
+/**
+ * The seven stages of a project on one gold wire. A row on a desktop home page (`line`), a list everywhere else; a
+ * service page adds what the client brings to each stage.
+ */
+import type { L10n } from "@content/profile.ts";
+import { STAGES, type StageId } from "@content/services.ts";
+import { messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  line?: boolean;
+  needs?: Partial<Record<StageId, L10n>>;
+}
+const { locale, line = false, needs } = Astro.props;
+const m = messages(locale);
+---
+<ol class:list={["thread", line && "thread--line"]} role="list">
+  {
+    STAGES.map((id) => (
+      <li class="thread__step">
+        <h3 class="thread__name">{m.stages[id].name}</h3>
+        <p class="thread__text">{m.stages[id].text}</p>
+        {needs?.[id] && (
+          <p class="thread__need">
+            <b>{m.servicePage.needFromYou}{locale === "ar" ? ":" : ":"}</b> {needs[id]![locale]}
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ol>

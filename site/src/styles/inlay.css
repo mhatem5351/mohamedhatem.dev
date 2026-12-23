@@ -155,9 +155,36 @@
 
 /* ---------- the contact band ---------- */
 .band { padding-block: var(--space-section); border: 0; }
+/* The fan opens in the end corner and is gone before it reaches the text. */
+.band.fan { background-image: linear-gradient(to left, transparent, var(--color-lapis) 62%), repeating-radial-gradient(circle at 100% 100%, transparent 0 1.7rem, color-mix(in srgb, var(--color-lapis-line) 45%, transparent) 1.7rem calc(1.7rem + 1px)); }
+[dir="rtl"] .band.fan { background-image: linear-gradient(to right, transparent, var(--color-lapis) 62%), repeating-radial-gradient(circle at 0 100%, transparent 0 1.7rem, color-mix(in srgb, var(--color-lapis-line) 45%, transparent) 1.7rem calc(1.7rem + 1px)); }
 .band__in { display: grid; gap: 2.25rem; }
 .band h2 { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); max-width: 20ch; }
 .band em, .hero em { font-style: normal; color: var(--color-accent); }
 @media (min-width: 64rem) { .band__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: start; } }
-/* A lapis band closes the page: the footer's hairline is not needed under it. */
-main > .band:last-child + *, .band + .footer { border-block-start-color: transparent; }
+/* A lapis band closes the page: the footer needs no hairline under it. */
+main:has(> .band:last-child) + .footer, body:has(main > .band:last-child) .footer { border-block-start-color: transparent; }
+.band__in--slim .band__copy { display: contents; }
+.band__copy { display: grid; gap: 1.25rem; align-content: start; justify-items: start; }
+.band__copy > .act { width: 100%; }
+.band__copy > .act > .btn { flex: 1 1 auto; }
+.reach { list-style: none; padding: 0; display: grid; gap: 0; width: 100%; max-width: 26rem; }
+.reach li { display: flex; align-items: center; gap: .5rem; }
+.reach li + li { border-block-start: 1px solid var(--color-lapis-line); }
+.reach a { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.875rem; flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--color-on-lapis); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-on-lapis-2); text-underline-offset: .25em; }
+.reach .icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-on-lapis-2); }
+@media (hover: hover) { .reach a:hover { color: var(--color-gold-text); } }
+.contact-card { border: 1px solid var(--color-lapis-line); padding: 1.25rem 1rem; background: color-mix(in srgb, #000 12%, var(--color-lapis)); }
+@media (min-width: 48rem) { .contact-card { padding: 2rem; } }
+
+/* ---------- the top of an inner page ---------- */
+.phead { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) clamp(2.25rem, 1.5rem + 3vw, 4rem); }
+.phead__copy { display: grid; gap: 1.125rem; justify-items: start; }
+.phead__title { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.12; letter-spacing: -.02em; max-width: 20ch; text-wrap: balance; }
+:lang(ar) .phead__title { font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem); line-height: 1.4; letter-spacing: 0; max-width: 22ch; }
+.phead .lead { max-width: 42rem; }
+:lang(ar) .phead .lead { max-width: 38rem; }
+.phead__more { color: var(--color-ink-2); max-width: 42rem; }
+.phead .act { margin-block-start: .5rem; width: 100%; }
+.phead > .container > * + * { margin-block-start: clamp(2rem, 1.25rem + 2vw, 3rem); }
+.phead .crumbs + .phead__copy, .phead .crumbs + * { margin-block-start: 1.25rem; }

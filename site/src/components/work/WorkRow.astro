@@ -1,0 +1,55 @@
+---
+/**
+ * One finished product as a picture and a few plain sentences: whose it was and in what role, what they needed, what
+ * they got (the large one), and the case study. The whole row is one link; the picture is decorative beside its text.
+ */
+import "~/styles/home.css";
+import type { CaseStudy } from "@content/profile.ts";
+import ArtPicture from "~/components/ui/ArtPicture.astro";
+import Icon from "~/components/ui/Icon.astro";
+import Ltr from "~/components/ui/Ltr.astro";
+import { companyOf } from "~/lib/case";
+import { formatYears, localePath, messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { coverOf } from "~/lib/shots";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  cs: CaseStudy;
+  locale: Locale;
+  large?: boolean;
+  /** Which desktop screen. */
+  n?: number;
+  id?: string;
+  level?: 3 | 4;
+}
+const { cs, locale, large = false, n = 0, id, level = 3 } = Astro.props;
+const m = messages(locale);
+const shot = coverOf(cs, locale, n);
+/** Work done in the Globant role says so where the client's name would stand. */
+const by = cs.roleId === "globant" ? m.home.work.atGlobant : companyOf(cs, locale);
+const H = `h${level}` as "h3" | "h4";
+const sizes = large ? "(min-width: 80rem) 46rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)" : "(min-width: 80rem) 36rem, (min-width: 64rem) 46vw, calc(100vw - 2.5rem)";
+---
+<article class:list={["wrow", large && "wrow--large", !shot && "wrow--text"]} id={id}>
+  {
+    shot && (
+      <div class="wrow__pic" aria-hidden="true" dir="ltr">
+        <ArtPicture img={shot.img} phone={shot.phone} widths={[480, 720, 960, 1280]} sizes={sizes} alt="" />
+      </div>
+    )
+  }
+  <div class="wrow__body">
+    <p class="wrow__by">{by} · <Ltr>{formatYears(cs.period)}</Ltr></p>
+    <H class="wrow__title"><a class="stretched" href={localePath(PATHS.work(cs.slug), locale)} set:html={noBreakHtml(cs.shortTitle[locale], "nowrap")} /></H>
+    <p class="wrow__need" set:html={noBreakHtml(cs.needed[locale], "nowrap")} />
+    {
+      large && cs.got.length > 0 && (
+        <ul class="wrow__got" role="list">
+          {cs.got.slice(0, 3).map((g) => <li set:html={noBreakHtml(g.text[locale], "nowrap")} />)}
+        </ul>
+      )
+    }
+    <span class="go-link" aria-hidden="true">{m.servicePage.readCase}<Icon name="arrow-right" size="sm" /></span>
+  </div>
+</article>

@@ -1,27 +1,18 @@
 ---
 /**
- * Home hero (DESIGN.md 12.5, prototype .hero): H1 (person chip with name and role, then the tagline: the LCP element), lede, the working "Ask my AI"
- * input, actions, availability + live Cairo time, and the live agent graph; the metric strip and the logo row close
- * the section so they peek above the fold at 1440 × 900.
+ * Home hero (DESIGN.md 10.0, 12.5): who he is and what he builds in one H1 (the person chip, then the tagline: the LCP
+ * element), one sentence, the two ways to start, and a real screen set in the lapis plate (Al Majed Oud's Arabic answer:
+ * his own contract, Arabic first, full cycle). A recruiter gets one line of their own, not half of the screen.
  *
- * Phones (< 30rem, components.css §9): the first screen does a recruiter's job. The availability line moves above the
- * headline, the lede is the short one (profile.basics.introShort: the person chip already states the role), and the
- * headline is set smaller, so the ask bar, both buttons and "Open to new roles" fit the first screen of a 375 × 667
- * phone. Both ledes are static HTML, switched by CSS (no shift, no script). Below 40rem the metric strip and the logo
- * row come before the graph (CSS order, one graph).
- * The CV button: on touch screens it opens the CV page, which reads well on a phone (the A4 PDF is one tap further,
- * opened in the browser's viewer); with a mouse it downloads the PDF as before. Both links are in the markup and CSS
- * shows one (pointer media query), so nothing changes after load.
+ * Phones: H1 and both buttons fit the first screen of a 375 x 667 phone in both languages; the plate follows.
  */
+import "~/styles/home.css";
 import { Picture } from "astro:assets";
 import square from "~/assets/photo/mh-square-480.jpg";
-import Icon from "~/components/ui/Icon.astro";
-import MetricStrip from "~/components/home/MetricStrip.astro";
-import LogoRow from "~/components/home/LogoRow.astro";
-import AskBar from "~/components/home/hero/AskBar.astro";
-import HeroGraph from "~/components/home/hero/HeroGraph.astro";
-import { cairoTime, localePath, messages, type Locale } from "~/lib/i18n";
-import { CV_PDF, PATHS, profile } from "~/lib/site";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import Plate from "~/components/ui/Plate.astro";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS, caseStudyBySlug, profile } from "~/lib/site";
 import { introHtml, taglineHtml } from "./hero/text";
 
 interface Props {
@@ -30,19 +21,11 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const b = profile.basics;
-const [before, after] = m.hero.localTime.split("{time}");
-const availabilityShort = (m.hero as { availabilityShort?: string }).availabilityShort;
+const shown = caseStudyBySlug("almajed-sales-assistant")!;
 ---
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
-  <div class="hero__bg" aria-hidden="true"></div>
   <div class="container hero__grid">
     <div class="hero__copy">
-      {/* Phones only (< 30rem): availability above the headline; from 30rem it sits in the meta line under the buttons. */}
-      <p class="hero__status">
-        {/* The roles in one line when the copy has them (hero.availabilityShort, HM-13); else availability and
-            arrangements. */}
-        <a class="hero__status-link" href="#open-to"><i class="dot" aria-hidden="true"></i>{availabilityShort ? <span>{availabilityShort}</span> : <span>{m.hero.availability}<span class="hero__status-detail"> · {m.hero.arrangementsShort}</span></span>}</a>
-      </p>
       {
         /*
          * The H1 carries who and what (name, role) as its first line, the person chip, and the tagline as its main
@@ -55,51 +38,17 @@ const availabilityShort = (m.hero as { availabilityShort?: string }).availabilit
           <Picture src={square} formats={["avif", "webp"]} widths={[64, 96]} sizes="32px" width={32} height={32} alt="" loading="eager" decoding="async" />
           <b>{b.name[locale]}</b><i class="div" aria-hidden="true"></i><span class="person-chip__role"><span class="sr-only">{locale === "ar" ? "، " : ", "}</span>{b.headline[locale]}<span class="sr-only">. </span></span>
         </span>
-        <span class="hero__title" set:html={taglineHtml(b.tagline[locale], locale)} />
+        <span class="hero__title" set:html={taglineHtml(b.tagline[locale], locale, b.taglineEmphasis[locale])} />
       </h1>
-      <p class="hero__lede hero__lede--long" set:html={introHtml(b.intro[locale], locale, b.yearsOfExperience)} />
-      <p class="hero__lede hero__lede--short" set:html={introHtml(b.introShort[locale], locale, b.yearsOfExperience)} />
-      <AskBar locale={locale} />
-      <div class="hero__actions" data-dock-after>
-        <a class="btn btn--secondary" href="#work">
-          {m.hero.ctaWork}
-          <Icon name="arrow-down" class="arrow arrow--down" />
-        </a>
-        <a class="btn btn--ghost hero__cv hero__cv--pdf" href={CV_PDF[locale]} download={profile.cv.fileName[locale]} type="application/pdf">
-          <Icon name="file-text" />
-          {m.hero.ctaCv}
-        </a>
-        <a class="btn btn--ghost hero__cv hero__cv--page" href={localePath(PATHS.cv, locale)} data-cv-cta>
-          <Icon name="file-text" />
-          {m.hero.ctaCvView}
-        </a>
-        <p class="hero__meta">
-          {/* Availability and work arrangements up front (recruiters scan for them); the link goes to the full list. */}
-          {/* The full arrangements, or the short form where the copy column is narrow (64-80rem: three ragged mono lines
-              with a widow; audit H-22). */}
-          <a class="hero__open" href="#open-to"><i class="dot" aria-hidden="true"></i><span>{m.hero.availability}<span class="hero__open-detail"> · <span class="hero__arr-long">{m.hero.arrangements}</span><span class="hero__arr-short">{m.hero.arrangementsShort}</span></span></span></a>
-          {/* The live time needs the script: without it the build's time would be stale (hidden, round 7 RES-01). */}
-          <span data-js-only>
-            <Icon name="clock" size="sm" />
-            {before}<time data-cairo-time>{cairoTime(locale)}</time>{after}
-          </span>
-        </p>
-      </div>
+      <p class="hero__lede" set:html={introHtml(b.introShort[locale], locale, b.yearsOfExperience)} />
+      <CtaPair locale={locale} at="hero" dockAfter />
+      <a class="go-link hero__hiring" href={`${localePath(PATHS.about, locale)}#open-to`}>{m.cta.hiring}</a>
     </div>
-    <HeroGraph locale={locale} />
+    <Plate cs={shown} locale={locale} first width="38rem" class="hero__plate" caption={shown.screensNote?.[locale]} />
   </div>
-  <div class="container metrics-wrap">
-    <MetricStrip locale={locale} />
-    <LogoRow locale={locale} />
+  <div class="container">
+    <ul class="proof" role="list" aria-label={m.home.proof.label}>
+      {[m.home.proof.years, m.home.proof.arabic, m.home.proof.tests, m.home.proof.delivery].map((p) => <li>{p}</li>)}
+    </ul>
   </div>
 </section>
-
-<style>
-  /* The down arrow nudges down, not sideways (the shared .btn:hover .arrow rule assumes a forward arrow). */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .btn:hover :global(.arrow--down),
-    :global([dir="rtl"]) .btn:hover :global(.arrow--down) {
-      transform: translateY(2px);
-    }
-  }
-</style>

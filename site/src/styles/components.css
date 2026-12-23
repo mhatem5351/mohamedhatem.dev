@@ -252,38 +252,15 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 
 /* ---------- 9. Hero ---------- */
 .hero { position: relative; isolation: isolate; padding-block: clamp(2rem, 1.25rem + 2.5vw, 3.75rem) clamp(2.5rem, 2rem + 2vw, 4rem); overflow: clip; }
-.hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.hero__bg::before { /* dot grid, faded toward the text column */
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(circle at 2px 2px, var(--color-graph-grid) 1.15px, transparent 1.5px); background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(60% 75% at 74% 42%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 78%); mask-image: radial-gradient(60% 75% at 74% 42%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 78%); }
-.hero__bg::after { /* glows */
-  content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(36rem 30rem at 74% 44%, var(--color-glow-1), transparent 70%),
-    radial-gradient(28rem 22rem at 92% 13%, var(--color-glow-2), transparent 70%),
-    radial-gradient(30rem 24rem at 4% 90%, var(--color-glow-3), transparent 70%);
-  /* The glows fade out over the hero's top and bottom 10rem (the header's line, the next section), so no lit band ends
-     in a ruler-straight edge there (audit L-01); left and right they meet the viewport's own edge. */
-  --glow-fade: linear-gradient(to bottom, transparent, rgb(0 0 0 / .4) 4rem, #000 10rem, #000 calc(100% - 10rem), rgb(0 0 0 / .4) calc(100% - 4rem), transparent);
-  -webkit-mask-image: var(--glow-fade); mask-image: var(--glow-fade); }
-[dir="rtl"] .hero__bg::before { -webkit-mask-image: radial-gradient(60% 75% at 26% 42%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 78%); mask-image: radial-gradient(60% 75% at 26% 42%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 78%); }
-[dir="rtl"] .hero__bg::after { background: radial-gradient(36rem 30rem at 26% 44%, var(--color-glow-1), transparent 70%), radial-gradient(28rem 22rem at 8% 13%, var(--color-glow-2), transparent 70%), radial-gradient(30rem 24rem at 96% 90%, var(--color-glow-3), transparent 70%); }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 1rem + 3vw, 3rem); align-items: center; }
 /* Keeps a short run ("multi-agent", "logic-controls.com:") on one line, but as an inline block that may still wrap
    inside itself when it is wider than its line (user text spacing, WCAG 1.4.12), instead of overflowing or clipping. */
 .nowrap { display: inline-block; max-width: 100%; }
-@media (min-width: 64rem) { .hero__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem; } }
 .hero__copy { display: grid; gap: 1.375rem; justify-items: start; }
-.hero__copy > .hero__actions { margin-block-start: .25rem; }
 /* The H1 holds the person chip (name, role) and the tagline; each keeps the look it had as a separate element. */
 .hero__h1 { display: grid; gap: 1.375rem; justify-items: start; }
 .hero__title { display: block; font-size: var(--text-display); line-height: var(--text-display--line-height); letter-spacing: var(--text-display--letter-spacing); max-width: 15.5ch; }
 .hero__title em { font-style: normal; color: var(--color-accent); }
-:lang(ar) .hero__title { max-width: 15.5ch; }
-/* Desktop: the English headline takes its column's measure, balanced, so it sets in four lines at 1280-1536 px and the
-   metric strip still peeks above a 900 px fold (the Arabic headline keeps its own measure). */
-@media (min-width: 64rem) { .hero__title { max-width: 20ch; text-wrap: balance; } }
 .hero__lede { font-size: var(--text-md); line-height: var(--text-md--line-height); color: var(--color-ink-2); max-width: 35rem; }
 .hero__lede strong { color: var(--color-ink); font-weight: 600; }
 .person-chip { display: inline-flex; align-items: center; gap: .625rem; padding: .3125rem .875rem .3125rem .3125rem; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: var(--shadow-xs); font-size: var(--text-sm); line-height: 1.2; }
@@ -317,9 +294,6 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .suggest { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: .3125rem .75rem; border-radius: var(--radius-full); border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-surface) 70%, transparent); font-size: var(--text-xs); font-weight: var(--fw-medium); color: var(--color-ink-2); transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast); }
 @media (hover: hover) { .suggest:hover { border-color: var(--color-accent-tint-line); color: var(--color-accent); background: var(--color-accent-tint); } }
 .suggest [lang="ar"] { font-size: 1.05em; }
-.hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-@media (max-width: 29.99rem) { .hero__actions .btn { flex: 1; padding-inline: .75rem; } .hero__actions .label-long { display: none; } }
-@media (min-width: 30rem) { .hero__actions .label-short { display: none; } }
 .hero__art { position: relative; justify-self: center; width: 100%; max-width: 36rem; }
 @media (min-width: 64rem) { .hero__art { margin-inline-end: calc(var(--space-gutter) * -0.5); } }
 .hero__art-frame { position: relative; aspect-ratio: 600 / 520; }
@@ -328,22 +302,6 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 :lang(ar) .hero__caption { font-family: var(--font-arabic); font-size: var(--text-xs); letter-spacing: 0; }
 @media (max-width: 63.99rem) { .hero__art { max-width: 30rem; } }
 
-.hero__top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.hero__meta { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: 0; padding-inline-start: .125rem; font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--color-muted); letter-spacing: .02em; }
-.hero__meta span { display: inline-flex; align-items: center; gap: .5rem; }
-.hero__meta .dot { background: var(--color-teal-fill); }
-:lang(ar) .hero__meta { font-family: var(--font-arabic); font-size: var(--text-xs); letter-spacing: 0; }
-.hero__meta time { font-variant-numeric: tabular-nums; }
-.hero__meta .hero__open .hero__arr-short { display: none; }
-@media (min-width: 64rem) and (max-width: 79.99rem) { .hero__meta .hero__open .hero__arr-long { display: none; } .hero__meta .hero__open .hero__arr-short { display: inline; } }
-/* Arabic at 64-80rem (1024 × 768): a slightly smaller, tighter headline and less air between the hero's parts, so both
-   actions sit above the fold (audit A-14: they ended at 787 px). */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  :lang(ar) .hero__title { font-size: calc(var(--text-display) * .95); line-height: 1.22; }
-  :lang(ar) .hero__copy, :lang(ar) .hero__h1 { gap: 1rem; }
-}
-
-/* ---------- 10. Metric strip + logo row ("Worked at") ---------- */
 .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--color-line); }
 .metric { padding: 1.25rem 1rem 1.375rem; display: grid; gap: .375rem; align-content: start; }
 .metric + .metric { border-inline-start: 1px solid var(--color-line); }
@@ -868,39 +826,6 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
    Everything here is either phone-only (max-width queries), touch-only (pointer: coarse / hover: none) or a safe-area
    addition, so desktop rendering is unchanged. */
 
-/* 21a. Hero: the first screen does a recruiter's job (Hero.astro). */
-.hero__status, .hero__lede--short, .hero__cv--page { display: none; }
-@media (pointer: coarse) { .hero__cv--page { display: inline-flex; } .hero__cv--pdf { display: none; } }
-.hero__status-link { position: relative; display: inline-flex; align-items: center; gap: .5rem; min-height: 2rem; padding: .25rem .875rem .25rem .625rem; border-radius: var(--radius-full); border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-surface) 82%, transparent); box-shadow: var(--shadow-xs); font-family: var(--font-sans); font-size: max(.8125rem, var(--text-xs)); font-weight: var(--fw-medium); line-height: 1.3; color: var(--color-ink); }
-.hero__status-link .dot { background: var(--color-teal-fill); }
-.hero__status-detail { color: var(--color-ink-2); }
-/* A 44 px tall hit area around the 32 px pill. */
-.hero__status-link::after { content: ""; position: absolute; inset: -.5rem 0; }
-@media (max-width: 29.99rem) {
-  .hero { padding-block-start: 1rem; }
-  .hero__copy, .hero__h1 { gap: 1rem; }
-  .hero__status { display: block; }
-  /* 2rem on a phone (1.75rem at 320 px), no 15.5ch cap: four or five lines instead of six. */
-  .hero__title { font-size: calc(min(2rem, 1rem + 4.5vw) * var(--script-scale-display)); max-width: none; }
-  :lang(ar) .hero__title { max-width: none; }
-  .hero__lede--long { display: none; }
-  .hero__lede--short { display: block; }
-  .hero__meta .hero__open { display: none; }
-}
-/* 320 px (audit H-06): the availability pill on one line (its detail is in the About facts), a little less air. */
-@media (max-width: 22.49rem) {
-  .hero__status-detail { display: none; }
-  .hero__copy, .hero__h1 { gap: .75rem; }
-}
-/* Below 40rem the proof (metric strip, "Worked at") comes before the graph: one graph, reordered (DOM order kept). */
-@media (max-width: 39.99rem) {
-  .hero { display: flex; flex-direction: column; }
-  .hero__grid { display: contents; }
-  .hero__copy { order: 1; width: 100%; padding-left: max(var(--space-gutter), env(safe-area-inset-left)); padding-right: max(var(--space-gutter), env(safe-area-inset-right)); }
-  .hero > .metrics-wrap { order: 2; }
-  .hero__art { order: 3; align-self: center; width: calc(100% - 2 * var(--space-gutter)); margin-block-start: clamp(2rem, 1.5rem + 2vw, 2.5rem); }
-}
-
 /* 21b. Touch targets: 44 px on touch screens (Apple HIG 44 pt, Material 48 dp; WCAG 2.5.8 already passes). */
 @media (pointer: coarse) {
   .btn--sm { --btn-h: 2.75rem; }
@@ -913,8 +838,6 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
   .footer ul { gap: 0; }
   .footer a:not(.brand), .footer__link-btn { display: flex; align-items: center; min-height: 2.75rem; width: 100%; }
   .span__cases a, .repos__archive-list a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  .hero__open { position: relative; }
-  .hero__open::after { content: ""; position: absolute; inset: -.875rem 0; }
   /* An inline button in running text keeps its line; its padding (cancelled by the negative margin) grows the hit area. */
   .contact__lede .link { padding-block: .6875rem; margin-block: -.6875rem; }
   .cta-band__mail a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; }
@@ -929,7 +852,7 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
 @media (hover: none) {
   .card--link:active, .channel:active, .chat-preview:active, .next-case:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); }
   .menu-sheet__links a:active, .toc__list a:active, .span > summary:active, .toc-m > summary:active, .fig__desc > summary:active { background-color: color-mix(in srgb, var(--color-accent-fill) 9%, transparent); }
-  .nav__icon-btn:active, .lang-switch:active, .segmented button:active, .mo-btn:active, .btn--ghost:active, .btn--secondary:active, .suggest:active, .hero__status-link:active, .footer a:not(.brand):active, .footer__link-btn:active, .crumbs a:active { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+  .nav__icon-btn:active, .lang-switch:active, .segmented button:active, .mo-btn:active, .btn--ghost:active, .btn--secondary:active, .suggest:active, .footer a:not(.brand):active, .footer__link-btn:active, .crumbs a:active { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
   .btn--accent:active { background: var(--color-accent-solid-hover); }
   .btn--primary:active { background: color-mix(in srgb, var(--color-surface-inverse) 82%, var(--color-accent-fill)); }
   .ask-bar__go:active { background: var(--color-accent-solid-hover); }
@@ -1058,7 +981,7 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
   .brand-logo__img { max-width: 100%; }
   .cap { grid-template-columns: minmax(0, 1fr); }
   .metric__label { max-width: none; }
-  .hero__actions .btn, .btn { white-space: normal; }
+  .btn { white-space: normal; }
 }
 
 /* 21l. Phone disclosures (SelectedWork "More work", OpenSource coursework; site.ts toggles data-open). Desktop and

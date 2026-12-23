@@ -34,7 +34,7 @@ describe("contact form validation (mirrors worker/src/contact/validate.ts)", () 
   });
 
   it("maps the four topics onto the Worker's three subjects", () => {
-    expect(TOPICS.map(topicToSubject)).toEqual(["hiring", "project", "other", "other"]);
+    expect(TOPICS.map(topicToSubject)).toEqual(["project", "hiring", "other", "other"]);
   });
 
   it("builds the request body with the neutral honeypot name", () => {

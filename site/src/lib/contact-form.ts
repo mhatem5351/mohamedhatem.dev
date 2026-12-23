@@ -17,8 +17,8 @@ export const LIMITS = {
 /** Same pattern as the Worker's EMAIL_RE (one @, no spaces, dotted domain, 2+ letter TLD). */
 export const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
-/** The form's topics (content/i18n contact.form.topic.options), in display order. */
-export const TOPICS = ["role", "project", "collaboration", "other"] as const;
+/** The form's topics (content/i18n contact.form.topic.options), in display order: a project first, a job second. */
+export const TOPICS = ["project", "role", "collaboration", "other"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 /** The Worker's subjects (CONTACT_SUBJECTS in worker/src/chat/protocol.ts). */

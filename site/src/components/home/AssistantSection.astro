@@ -1,6 +1,6 @@
 ---
 /**
- * 05 AI assistant (DESIGN.md 12.14b): what the assistant is, how it works (question → Worker → Gemini → answer),
+ * AI assistant (DESIGN.md 12.14b): what the assistant is, how it works (question → Worker → Gemini → answer),
  * and a faithful static preview of the real widget (welcome state only; never a fabricated answer).
  * The preview is the panel's own anatomy (audit M-05): the drawn avatar the panel's header shows (the launcher's art,
  * cropped on the face, with the online dot on it), title and subtitle, the welcome, the disclaimer line, the suggestion
@@ -11,7 +11,6 @@ import "~/styles/home-b.css";
 import avatarArt from "../../../../design/assets/avatar/mh-avatar.svg?raw";
 import BidiText from "~/components/ui/BidiText.astro";
 import Icon from "~/components/ui/Icon.astro";
-import SectionHeader from "~/components/ui/SectionHeader.astro";
 import suggestions from "@content/chat/suggestions.json";
 import { messages, type Locale } from "~/lib/i18n";
 import { noBreakHtml } from "~/lib/nobreak";
@@ -30,10 +29,9 @@ const face = avatarArt
   .replaceAll("mha-", "mhp-")
   .replace('viewBox="-14 -10 148 140"', 'viewBox="14 6 92 92"');
 ---
-<section class="section" id="assistant" aria-labelledby="assistant-title">
+<section class="section section--band" id="assistant" aria-labelledby="assistant-title">
   <div class="container assist">
     <div class="stack stack-lg">
-      <SectionHeader variant="rule" index="06" eyebrow={m.assistant.eyebrow} title={m.assistant.title} titleId="assistant-title" />
       <h2 class="sec-head__title title-14ch" id="assistant-title">{m.assistant.title}</h2>
       <p class="lede">{m.assistant.lead}</p>
       <ol class="assist-flow" aria-label={m.assistant.flowLabel}>

@@ -1,0 +1,50 @@
+---
+/**
+ * A real product screen set in the lapis plate (inlay.css): the desktop screen, with a phone screen of the same
+ * product over its corner when there is one. Without that device, a phone gets the crop made for its width
+ * (`screens[].phone`), since the desktop screen's text would be too small to read. Nothing in the plate is focusable: links and "Enlarge" sit outside.
+ */
+import type { CaseStudy } from "@content/profile.ts";
+import { Picture } from "astro:assets";
+import ArtPicture from "~/components/ui/ArtPicture.astro";
+import type { Locale } from "~/lib/i18n";
+import { coverOf, phoneOf } from "~/lib/shots";
+
+interface Props {
+  cs: CaseStudy;
+  locale: Locale;
+  /** Which desktop screen (0 = the first in the page's language). */
+  n?: number;
+  /** The first picture of the page: loads at once, and the plate plays its one entrance. */
+  first?: boolean;
+  caption?: string;
+  /** Rendered width of the plate on a desktop, for `sizes`. */
+  width?: string;
+  class?: string;
+}
+const { cs, locale, n = 0, first = false, caption, width = "40rem", class: className } = Astro.props;
+const desk = coverOf(cs, locale, n);
+const phone = phoneOf(cs, locale);
+const loading = first ? "eager" : "lazy";
+---
+{
+  desk && (
+    <figure class:list={["plate-fig", className]}>
+      <div class:list={["plate", first && "plate--enter"]}>
+        <div class:list={["plate__in fan", !phone && "plate__in--one"]}>
+          <div class="plate__shots" dir="ltr">
+            <div class="plate__desk">
+              <ArtPicture img={desk.img} phone={phone ? undefined : desk.phone} widths={[480, 640, 960, 1280]} sizes={`(min-width: 64rem) ${width}, 90vw`} alt={desk.alt} loading={loading} />
+            </div>
+            {phone && (
+              <div class="plate__phone">
+                <Picture src={phone.img} formats={["avif", "webp"]} widths={[180, 320, 390].filter((w) => w <= phone.img.width)} sizes="(min-width: 64rem) 12rem, 30vw" quality={72} alt="" loading={loading} decoding="async" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  )
+}

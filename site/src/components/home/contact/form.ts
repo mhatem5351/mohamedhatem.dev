@@ -17,6 +17,8 @@
  *   visitors tap WhatsApp or email above it). The challenge's slot reserves the compact widget's height from the
  *   start when the slot is under 300 px, so nothing moves when it renders.
  */
+import { messageLink } from "~/lib/brief";
+import { track } from "~/scripts/track";
 import { contactPayload, serverFieldErrors, validateContact, type ContactValues, type Field, type FieldError } from "~/lib/contact-form";
 
 interface Turnstile {
@@ -197,8 +199,16 @@ export function initContactForm(): void {
     }
   }
 
-  /** Shows (or clears) the status message; `channels` adds the email and WhatsApp links under it. */
+  /**
+   * Shows (or clears) the status message; `channels` adds the WhatsApp and email links under it, with the visitor's own
+   * message already written in them, so a failure costs them one tap and not the text.
+   */
   function setStatus(text: string, channels = false): void {
+    if (text && channels)
+      for (const a of statusLinks.querySelectorAll<HTMLAnchorElement>("a[data-base]")) {
+        const written = input("message").value.trim();
+        if (written) a.href = messageLink(a.dataset.base!, written).href;
+      }
     status.querySelector<HTMLElement>("[data-status-text]")!.textContent = text;
     statusLinks.hidden = !(text && channels);
     status.classList.toggle("is-on", !!text);
@@ -240,6 +250,23 @@ export function initContactForm(): void {
     if (!validateContact(values()).some((x) => x.field === f)) setFieldError(f, undefined);
   });
 
+  /* ---------------------------------------------------------------- the project brief hands over its text */
+  // { topic: a TOPICS value, message }. A message the visitor already wrote here is never overwritten: the brief goes
+  // above it.
+  document.addEventListener("mh:prefill", (e) => {
+    const { topic, message } = (e as CustomEvent<{ topic?: string; message?: string }>).detail ?? {};
+    if (!success.hidden) success.querySelector<HTMLButtonElement>("[data-again]")!.click();
+    const select = input("subject") as HTMLSelectElement;
+    const option = topic && select.querySelector<HTMLOptionElement>(`option[data-topic="${CSS.escape(topic)}"]`);
+    if (option) option.selected = true;
+    const box = input("message");
+    if (message && !box.value.includes(message)) box.value = box.value.trim() ? `${message}\n\n${box.value}` : message;
+    form.scrollIntoView({ block: "start", behavior: "auto" });
+    input("name").focus({ preventScroll: true });
+  });
+  // Counted once, when someone starts writing (not when the form scrolls past).
+  form.addEventListener("input", () => track("form_start", "contact"), { once: true });
+
   /* ---------------------------------------------------------------- submit */
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -270,19 +297,22 @@ export function initContactForm(): void {
           body: JSON.stringify(contactPayload(v, { turnstileToken: token, honeypot, lang })),
         });
       } catch {
-        setStatus(t.network);
+        track("form_failed", "contact");
+        setStatus(t.network, true);
         return;
       }
       // A token is single-use: get a fresh one for any retry.
       resetTurnstile();
       if (res.ok) {
         const ok = (await res.json().catch(() => ({}))) as { ref?: string };
+        track("form_sent", "contact");
         showSuccess(v, typeof ok.ref === "string" ? ok.ref : "");
         return;
       }
       const isJson = /\bjson\b/i.test(res.headers.get("content-type") ?? "");
       const body = (isJson ? await res.json().catch(() => null) : null) as { error?: string; fields?: string[] } | null;
       const fields = Array.isArray(body?.fields) ? body.fields : undefined;
+      if (res.status === 429 || res.status >= 500) track("form_failed", "contact");
       if (!body && (res.status === 429 || res.status >= 500)) setStatus(t.unavailable, true);
       else if (res.status === 422 && fields?.length) showErrors(serverFieldErrors(fields), true);
       else if (res.status === 403 && body?.error === "turnstile_failed") setStatus(t.turnstile);

@@ -1,6 +1,6 @@
 ---
 /**
- * 02 What I build (DESIGN.md 12.9): a bento of five capability cards. The feature card carries the agent-orchestration
+ * What I build (DESIGN.md 12.9): a bento of five capability cards. The feature card carries the agent-orchestration
  * pattern (decorative thumbnail on a dot-grid inset, moving while on screen, with its pause button); the four
  * others sit two beside it and two under it (components.css 11). The front end is part of "Arabic and English" (the
  * right-to-left interface) and of the logic-controls.com case study in Selected work.
@@ -35,7 +35,7 @@ const featureArt = diagramSvg("agent-orchestration", "thumb", { decorative: true
 ---
 <section class="section" id="what" aria-labelledby="what-title">
   <div class="container">
-    <SectionHeader index="02" eyebrow={c.eyebrow} title={c.title} titleId="what-title" lede={c.lead} />
+    <SectionHeader title={c.title} titleId="what-title" lede={c.lead} />
     {/* Phones: one swipeable row (components.css 21i), a keyboard-focusable, labelled region only while it scrolls (site.ts). */}
     <div class="bento" tabindex="0" role="region" aria-label={c.eyebrow} data-scroll-region>
       <article class="card card--pad bento__feature" data-reveal>

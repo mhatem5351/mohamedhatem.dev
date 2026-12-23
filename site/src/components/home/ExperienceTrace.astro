@@ -1,6 +1,6 @@
 ---
 /**
- * 03 Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study
+ * Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study
  * lanes as spans on one timeline from 2020 to the build year, with a dashed "now" line. Rows are <details>, so they
  * work without JS (the current role open); the script opens the two roles before it too on desktop (Wakeb Data,
  * ArabsStock: the agent work a reader looks for, audit HM-30), makes the rows a single-open accordion for the
@@ -92,7 +92,7 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
 ---
 <section class="section section--band" id="experience" aria-labelledby="exp-title">
   <div class="container">
-    <SectionHeader index="03" eyebrow={m.experience.eyebrow} title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
+    <SectionHeader title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
     <div class={`card trace ${axisClasses(now)}`} data-trace data-motion="is-live" data-motion-once>
       <div class="trace__head">
         <span class="eyebrow">{t.roleColumn}</span>

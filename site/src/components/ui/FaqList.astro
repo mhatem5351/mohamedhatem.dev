@@ -1,0 +1,25 @@
+---
+/** Questions that open on tap. Real <details>, so every answer is in the HTML and works without JavaScript. */
+import type { Faq } from "@content/services.ts";
+import { inlineHtml } from "~/lib/inline";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  faqs: readonly Faq[];
+  /** Level of each question under the section's heading. */
+  level?: 3 | 4;
+}
+const { locale, faqs, level = 3 } = Astro.props;
+const H = `h${level}` as "h3" | "h4";
+---
+<div class="faq">
+  {
+    faqs.map((f) => (
+      <details id={`q-${f.id}`} data-print-open>
+        <summary><H set:html={inlineHtml(f.q[locale], locale)} /></summary>
+        <div class="faq__a"><p set:html={inlineHtml(f.a[locale], locale)} /></div>
+      </details>
+    ))
+  }
+</div>
