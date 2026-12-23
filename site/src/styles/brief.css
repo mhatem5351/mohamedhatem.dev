@@ -1,0 +1,46 @@
+/* The project brief (/start/, views/StartPage.astro): questions strung on the gold wire, the message beside them. */
+.brief { display: grid; gap: 2.5rem 4rem; }
+.brief > * { min-width: 0; }
+.bq { position: relative; border: 0; margin: 0; min-width: 0; padding: 0 0 1.875rem; padding-inline-start: 2.25rem; }
+.bq legend, .bq > label { display: block; padding: 0; font: 600 var(--text-lg)/1.35 var(--font-display); color: var(--color-ink); margin-block-end: .75rem; }
+/* Floated: a legend in its own place moves the box that the stone and the wire are measured from. */
+.bq legend { float: inline-start; width: 100%; }
+.bq legend + * { clear: both; }
+:lang(ar) .bq legend, :lang(ar) .bq > label { font-weight: 700; }
+/* The stone: an empty setting, filled with gold once the question is answered. */
+.bq::before { content: ""; position: absolute; inset-inline-start: .125rem; inset-block-start: .4375rem; width: .8125rem; height: .8125rem; rotate: 45deg; border: 1.5px solid var(--color-wire); background: var(--color-bg); z-index: 1; }
+.bq:is(:has(input:checked), .is-set)::before { background: var(--color-gold); }
+:root[data-theme="light"] .bq:is(:has(input:checked), .is-set)::before { background: var(--color-wire); }
+.bq:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: .5rem; inset-block: 1.25rem -.4375rem; width: 1px; background: var(--color-wire); }
+.bq:last-child { padding-block-end: 0; }
+.bq__opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bq__opt { position: relative; display: flex; }
+.bq__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bq__opt span { display: flex; align-items: center; min-height: 2.875rem; padding: .5rem 1rem; border: 1px solid var(--color-line-input); border-radius: .75rem; line-height: 1.3; color: var(--color-ink); }
+.bq__opt input:checked + span { border-color: var(--color-accent); background: var(--color-accent-tint); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.bq__opt input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) { .bq__opt:hover span { border-color: var(--color-ink); } }
+@media (forced-colors: active) { .bq__opt input:checked + span { outline: 2px solid Highlight; } }
+.brief__out { display: grid; gap: .875rem; align-content: start; border: 1px solid var(--color-wire); background: var(--color-surface); padding: 1.375rem 1.125rem; }
+.brief__out h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
+.brief__hint { color: var(--color-ink-2); margin-block-start: -.5rem; }
+.brief__out textarea.input { min-height: 12rem; font-size: max(16px, var(--text-base)); line-height: 1.6; background: var(--color-bg); field-sizing: content; }
+.brief__again, .brief__copy { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; justify-self: start; color: var(--color-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.brief__again[hidden] { display: none; }
+.brief__copy .icon { width: 1rem; height: 1rem; }
+.brief__copy .i-check, .brief__copy[data-state="copied"] .i-copy { display: none; }
+.brief__copy[data-state="copied"] .i-check { display: block; color: var(--color-success); }
+.brief__cut { padding: .75rem .875rem; border-inline-start: 3px solid var(--color-saffron-fill); background: var(--color-bg-subtle); font-size: var(--text-sm); line-height: 1.5; }
+.brief__out .act > .btn { flex: 1 1 100%; }
+.brief__more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.25rem; }
+.brief__facts { display: grid; gap: .875rem; border-block-start: 1px solid var(--color-line); padding-block-start: 1rem; }
+.brief__facts[hidden] { display: none; }
+.brief__facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.brief__facts dd { margin: 0; color: var(--color-ink); line-height: 1.5; }
+.brief__next { border-block-start: 1px solid var(--color-line); padding-block-start: 1rem; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); }
+.brief__next strong { display: block; color: var(--color-ink); }
+.brief-list { display: grid; gap: 1rem; max-width: 42rem; }
+.brief-list ol { display: grid; gap: .75rem; padding-inline-start: 1.25rem; list-style: decimal; color: var(--color-ink-2); }
+.brief-list strong { color: var(--color-ink); }
+@media (min-width: 48rem) { .brief__out { padding: 2rem; } }
+@media (min-width: 64rem) { .brief { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } .brief__out { position: sticky; inset-block-start: calc(var(--nav-h) + 1rem); } .brief__out textarea.input { min-height: 10rem; } }

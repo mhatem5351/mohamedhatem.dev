@@ -6,6 +6,8 @@
  * launcher, which keeps its corner (the dock ends 0.5rem before it), and the launcher's greeting steps aside from it
  * ([data-chat-hush]).
  *
+ * Not on /start/: the brief there ends in the same two actions, and the dock would cover its answers.
+ *
  * Behaviour (src/scripts/dock.ts): hidden until the page's first buttons ([data-dock-after]) have scrolled away; away
  * while the contact section or the footer is on screen (they offer the same actions), while the menu, the chat or a
  * dialog is open, and while a text field has focus (the keyboard is up). Without JavaScript it never shows: the footer
@@ -27,6 +29,7 @@ const recruiter = path === PATHS.cv || path === PATHS.about;
 /** On the CV page itself the button is the PDF. */
 const onCv = path === PATHS.cv;
 ---
+{path !== PATHS.start() && (
 <nav class="dock" aria-label={m.a11y.quickActions} hidden data-dock data-chat-hush>
   {
     recruiter && (
@@ -48,3 +51,4 @@ const onCv = path === PATHS.cv;
     )
   }
 </nav>
+)}

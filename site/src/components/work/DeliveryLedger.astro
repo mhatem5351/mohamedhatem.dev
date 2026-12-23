@@ -1,0 +1,67 @@
+---
+/**
+ * "Delivery, with receipts" (lib/ledger.ts): seven stages down, finished projects across, a sourced sentence in each
+ * cell. A stage without public evidence is drawn empty and says so. Desktop: a table. Phone: one project at a time,
+ * chosen with real radio buttons and shown with CSS alone; every word is in the HTML either way.
+ */
+import "~/styles/page.css";
+import { ledgerOf } from "~/lib/ledger";
+import { inlineHtml } from "~/lib/inline";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS, caseStudies } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  /** Shows its own title and lead (the /work/ page); inside a body the block before it is the heading. */
+  heading?: boolean;
+}
+const { locale, heading = false } = Astro.props;
+const m = messages(locale);
+const ledger = ledgerOf(caseStudies);
+---
+{
+  ledger && (
+    <section class="ledger" aria-label={m.ledger.title}>
+      {heading && (
+        <div class="head">
+          <h2>{m.ledger.title}</h2>
+          <p class="lead">{m.ledger.lead}</p>
+        </div>
+      )}
+      <fieldset class="ledger__pick">
+        <legend class="sr-only">{m.nav.work}</legend>
+        {ledger.projects.map((p, i) => (
+          <label>
+            <input type="radio" name="ledger" value={String(i + 1)} checked={i === 0} />
+            <span>{p.shortTitle[locale].split(/[:：]/)[0]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="ledger__scroll">
+        <table class="ledger__t">
+          <caption class="sr-only">{m.ledger.lead}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{m.ledger.stage}</th>
+              {ledger.projects.map((p, i) => (
+                <th scope="col" data-p={String(i + 1)}>
+                  <a href={localePath(PATHS.work(p.slug), locale)}>{p.shortTitle[locale].split(/[:：]/)[0]}</a>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ledger.rows.map((r) => (
+              <tr>
+                <th scope="row">{m.stages[r.stage].name}</th>
+                {r.cells.map((c, i) => (
+                  <td data-p={String(i + 1)} class={c ? undefined : "is-empty"}>{c ? <Fragment set:html={inlineHtml(c.text[locale], locale)} /> : <span>{m.ledger.empty}</span>}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}

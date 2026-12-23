@@ -1,0 +1,121 @@
+---
+/**
+ * A guide (DESIGN.md 10.0): the answer first, when it was updated and when its rates were checked, a contents list on
+ * long ones, the body with its sources, the service behind it, questions, the next guide, contact.
+ */
+import type { Guide } from "@content/guides.ts";
+import { publishedGuides, publishedServices } from "@content/routes.ts";
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import "~/styles/home.css";
+import Breadcrumbs from "~/components/case/Breadcrumbs.astro";
+import Blocks from "~/components/page/Blocks.astro";
+import Contact from "~/components/home/Contact.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import FaqList from "~/components/ui/FaqList.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { formatDay } from "~/lib/dates-text";
+import { inlineHtml, inlineText } from "~/lib/inline";
+import { format, localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  guide: Guide;
+}
+const { locale, guide: g } = Astro.props;
+const m = messages(locale);
+const p = m.guidePage;
+const about = g.name[locale];
+const service = publishedServices.find((s) => s.slug === g.service);
+const next = publishedGuides.find((x) => x.slug === g.relatedGuide) ?? publishedGuides.filter((x) => x.slug !== g.slug)[0];
+const body = g.body[locale];
+const heads = body.flatMap((b) => (b.type === "h2" ? [{ id: b.id, text: inlineText(b.text) }] : []));
+/** A contents list earns its place from four sections on. */
+const toc = heads.length >= 4;
+/** Long guides offer the contact actions once in the middle too, before a section, never inside one. */
+const cuts = body.map((b, i) => (b.type === "h2" ? i : -1)).filter((i) => i > 0);
+const cut = heads.length >= 5 ? cuts[Math.ceil(cuts.length / 2) - 1]! : body.length;
+const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
+---
+<Base locale={locale} path={PATHS.guide(g.slug)} bodyClass="page-tight">
+  <article aria-labelledby="page-title">
+    <header class="phead">
+      <div class="container">
+        <Breadcrumbs locale={locale} parent="guides" current={about} />
+        <div class="phead__copy">
+          <h1 class="phead__title" id="page-title"><BidiText text={g.h1[locale]} locale={locale} /></h1>
+          <p class="lead" set:html={inlineHtml(g.answer[locale], locale)} />
+          <p class="gmeta">
+            <time datetime={updated}>{format(p.updated, { date: formatDay(updated, locale) })}</time>
+            {g.ratesChecked && <span>{format(p.ratesChecked, { date: formatDay(g.ratesChecked, locale) })}</span>}
+          </p>
+        </div>
+      </div>
+    </header>
+    <div class="container gd-layout" data-dock-after>
+      {
+        toc && (
+          <nav class="gtoc" aria-label={p.contents}>
+            <details open>
+              <summary>{p.contents}</summary>
+              <ol>
+                {heads.map((h) => (
+                  <li><a href={`#${h.id}`}><BidiText text={h.text} locale={locale} /></a></li>
+                ))}
+              </ol>
+            </details>
+          </nav>
+        )
+      }
+      <div class="gd-body">
+        <Blocks locale={locale} blocks={body.slice(0, cut)} />
+        {
+          cut < body.length && (
+            <>
+              <div class="midact"><CtaPair locale={locale} about={about} need={service?.need} at="guide" /></div>
+              <Blocks locale={locale} blocks={body.slice(cut)} />
+            </>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  {
+    g.faqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container two">
+          <div class="head"><h2 id="faq-title">{m.servicePage.faqs}</h2></div>
+          <FaqList locale={locale} faqs={g.faqs} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--band section--tight" aria-label={m.servicePage.related}>
+    <div class="container cells-pair">
+      {
+        service && (
+          <div class="svc-box">
+            <h2>{p.service}</h2>
+            <h3><a class="go-link" href={localePath(PATHS.service(service.slug), locale)}>{service.name[locale]}</a></h3>
+            <p>{service.card[locale]}</p>
+          </div>
+        )
+      }
+      {
+        next && (
+          <div class="svc-box">
+            <h2>{p.next}</h2>
+            <h3><a class="go-link" href={localePath(PATHS.guide(next.slug), locale)}><BidiText text={next.name[locale]} locale={locale} /></a></h3>
+            <p><BidiText text={next.card[locale]} locale={locale} /></p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <Contact locale={locale} about={about} need={service?.need} at="guide" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

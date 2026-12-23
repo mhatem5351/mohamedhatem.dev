@@ -1,7 +1,7 @@
 ---
 /**
- * The seven stages of a project on one gold wire. A row on a desktop home page (`line`), a list everywhere else; a
- * service page adds what the client brings to each stage.
+ * The seven stages of a project on one gold wire. A row on a desktop home page (`line`), a list everywhere else. A
+ * service page says what the client brings to each stage instead of repeating the general line.
  */
 import type { L10n } from "@content/profile.ts";
 import { STAGES, type StageId } from "@content/services.ts";
@@ -20,12 +20,7 @@ const m = messages(locale);
     STAGES.map((id) => (
       <li class="thread__step">
         <h3 class="thread__name">{m.stages[id].name}</h3>
-        <p class="thread__text">{m.stages[id].text}</p>
-        {needs?.[id] && (
-          <p class="thread__need">
-            <b>{m.servicePage.needFromYou}{locale === "ar" ? ":" : ":"}</b> {needs[id]![locale]}
-          </p>
-        )}
+        <p class="thread__text">{needs?.[id] ? needs[id]![locale] : m.stages[id].text}</p>
       </li>
     ))
   }

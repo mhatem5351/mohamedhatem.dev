@@ -1,0 +1,49 @@
+---
+/**
+ * What WhatsApp itself charges in a month (lib/whatsapp-cost.ts): the customers' country and the replies a month. The
+ * rates come from the guide's own table, so a rate is written once. The first result is in the HTML and matches it.
+ */
+import "~/styles/page.css";
+import { extra } from "@content/i18n/extra.ts";
+import { publishedGuides } from "@content/routes.ts";
+import { FREE_REPLIES, MAX_REPLIES, formatDollars, monthlyCost, ratesFromTable } from "~/lib/whatsapp-cost";
+import { format, messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const guide = publishedGuides.find((g) => g.slug === "whatsapp-ai-chatbot-cost");
+const rates = (guide?.body[locale] ?? []).flatMap((b) => (b.type === "table" ? ratesFromTable(b.rows) : []));
+const START = 5000;
+const first = rates[0];
+const cost = first && monthlyCost(first.perReply, START);
+const rate = (perReply: number) => `$${(perReply / 10_000).toFixed(4)}`;
+const sum = extra.calcSum[locale];
+---
+{
+  first && cost && (
+    <form class="calc" aria-label={m.calculator.title} data-wa-calc data-free={String(FREE_REPLIES)} data-sum={sum} data-chat-avoid>
+      <div class="field">
+        <label for="calc-country">{m.calculator.country}</label>
+        <select class="input" id="calc-country" data-country>
+          {rates.map((r) => <option value={String(r.perReply)}>{r.country}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="calc-replies">{m.calculator.replies}</label>
+        <input class="input" id="calc-replies" type="text" inputmode="numeric" dir="ltr" value={START.toLocaleString("en-US")} maxlength={String(MAX_REPLIES.toLocaleString("en-US").length)} autocomplete="off" data-replies />
+      </div>
+      <output class="calc__out" for="calc-country calc-replies">
+        <span>{m.calculator.result}</span>
+        <strong dir="ltr" data-total>{formatDollars(cost.total)}</strong>
+        <small data-working>{format(sum, { charged: cost.charged.toLocaleString("en-US"), rate: rate(first.perReply) })}</small>
+      </output>
+      <p class="calc__note">{extra.calcFree[locale]} {m.calculator.note}</p>
+    </form>
+  )
+}
+<script>
+  import "~/scripts/wa-calculator.ts";
+</script>

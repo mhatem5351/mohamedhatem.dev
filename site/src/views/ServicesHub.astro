@@ -1,0 +1,45 @@
+---
+/** All services: from the visitor's problem to what to build, then when he is not the right answer. */
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import Blocks from "~/components/page/Blocks.astro";
+import ServiceCells from "~/components/page/ServiceCells.astro";
+import Contact from "~/components/home/Contact.astro";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import FaqList from "~/components/ui/FaqList.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { servicesHubBody, servicesHubFaqs } from "~/lib/copy";
+import { messages, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const body = servicesHubBody[locale];
+---
+<Base locale={locale} path={PATHS.services} bodyClass="page-tight">
+  <section class="phead" aria-labelledby="page-title">
+    <div class="container">
+      <div class="phead__copy">
+        <h1 class="phead__title" id="page-title">{m.servicesHub.title}</h1>
+        <p class="lead">{m.servicesHub.lead}</p>
+        <CtaPair locale={locale} at="service" dockAfter />
+      </div>
+      <ServiceCells locale={locale} level={2} />
+    </div>
+  </section>
+  {body.length > 0 && <section class="section section--band"><div class="container"><Blocks locale={locale} blocks={body} split /></div></section>}
+  {
+    servicesHubFaqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container two">
+          <div class="head"><h2 id="faq-title">{m.servicePage.faqs}</h2></div>
+          <FaqList locale={locale} faqs={servicesHubFaqs} />
+        </div>
+      </section>
+    )
+  }
+  <Contact locale={locale} at="service" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

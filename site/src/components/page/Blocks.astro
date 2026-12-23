@@ -1,0 +1,120 @@
+---
+/**
+ * The body of a service page, a guide or a hub: the blocks of content/services.ts and content/guides.ts as HTML. All of
+ * it is in the markup; the interactive pieces (`widget`) say what they need when JavaScript is off.
+ */
+import type { Block } from "@content/services.ts";
+import Icon from "~/components/ui/Icon.astro";
+import DataTable from "~/components/page/DataTable.astro";
+import HeroGraph from "~/components/home/hero/HeroGraph.astro";
+import TryOne from "~/components/home/TryOne.astro";
+import GroundedDemo from "~/components/demo/GroundedDemo.astro";
+import WhatsAppCalculator from "~/components/demo/WhatsAppCalculator.astro";
+import DeliveryLedger from "~/components/work/DeliveryLedger.astro";
+import { formatDay } from "~/lib/dates-text";
+import { inlineHtml } from "~/lib/inline";
+import { format, messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  blocks: readonly Block[];
+  /** Sets each h2 beside its text (service pages, the services hub); a guide reads as one column. */
+  split?: boolean;
+}
+const { locale, blocks, split = false } = Astro.props;
+type Heading = { readonly id: string; readonly text: string };
+/** The blocks under each h2; what stands before the first one is a section without a heading. */
+const sections: { head: Heading | undefined; blocks: Block[] }[] = [];
+if (split)
+  for (const b of blocks) {
+    if (b.type === "h2") sections.push({ head: b, blocks: [] });
+    else if (sections.length) sections[sections.length - 1]!.blocks.push(b);
+    else sections.push({ head: undefined, blocks: [b] });
+  }
+const m = messages(locale);
+const html = (t: string) => inlineHtml(t, locale);
+---
+{
+  split ? (
+    <div class="txt__secs">
+      {sections.map((sec, i) => {
+        /* Phones: past the first section the text folds behind its heading (site.ts, the same disclosure as the long
+           lists elsewhere: no shift on load, always open without JavaScript and from 40rem up). An interactive piece
+           never folds. */
+        const folds = i > 0 && !!sec.head && !sec.blocks.some((b) => b.type === "widget");
+        return (
+          <div class:list={["txt__sec", folds && "disclose txt__sec--fold"]} data-disclose={folds ? "" : undefined}>
+            {sec.head ? <h2 id={sec.head.id} set:html={html(sec.head.text)} /> : <span />}
+            {folds && (
+              <button class="disclose__toggle txt__toggle" type="button" aria-expanded="false" aria-controls={`${sec.head!.id}-text`} aria-labelledby={sec.head!.id} data-disclose-toggle>
+                <Icon name="chevron-down" class="disclose__chev" />
+              </button>
+            )}
+            <div class={folds ? "disclose__body" : undefined} id={folds ? `${sec.head!.id}-text` : undefined}>
+              <Astro.self locale={locale} blocks={sec.blocks} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+<div class="txt">
+  {
+    blocks.map((b) => {
+      switch (b.type) {
+        case "h2":
+          return <h2 id={b.id} set:html={html(b.text)} />;
+        case "h3":
+          return <h3 id={b.id} set:html={html(b.text)} />;
+        case "p":
+          return <p set:html={html(b.text)} />;
+        case "list":
+          return b.ordered ? (
+            <ol>{b.items.map((i) => <li set:html={html(i)} />)}</ol>
+          ) : (
+            <ul>{b.items.map((i) => <li set:html={html(i)} />)}</ul>
+          );
+        case "table":
+          return <DataTable locale={locale} caption={b.caption} head={b.head} rows={b.rows} numeric={b.numeric} note={b.note} />;
+        case "callout":
+          return (
+            <aside class="callout">
+              {b.title && <p class="callout__t" set:html={html(b.title)} />}
+              <p set:html={html(b.text)} />
+            </aside>
+          );
+        case "sources":
+          return (
+            <section class="sources-list" aria-labelledby="sources">
+              <h2 id="sources">{m.guidePage.sources}</h2>
+              <ol>
+                {b.items.map((s) => (
+                  <li>
+                    <a href={s.href} rel="noopener" set:html={html(s.label)} /> <small>{format(m.guidePage.checked, { date: formatDay(s.checked, locale) })}</small>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        case "widget":
+          return (
+            <div class="widget">
+              {b.id === "ask-assistant" ? (
+                <TryOne locale={locale} bare />
+              ) : b.id === "agent-graph" ? (
+                <HeroGraph locale={locale} />
+              ) : b.id === "grounded-demo" ? (
+                <GroundedDemo locale={locale} />
+              ) : b.id === "whatsapp-calculator" ? (
+                <WhatsAppCalculator locale={locale} />
+              ) : (
+                <DeliveryLedger locale={locale} />
+              )}
+            </div>
+          );
+      }
+    })
+  }
+</div>
+  )
+}

@@ -1,8 +1,6 @@
 ---
 /** What he can build, in cells parted by one gold wire: the first service on lapis, the rest beside it. */
-import "~/styles/home.css";
-import Icon from "~/components/ui/Icon.astro";
-import { publishedServices } from "@content/routes.ts";
+import ServiceCells from "~/components/page/ServiceCells.astro";
 import { localePath, messages, type Locale } from "~/lib/i18n";
 import { PATHS } from "~/lib/site";
 
@@ -18,16 +16,6 @@ const m = messages(locale);
       <h2 id="services-title">{m.home.services.title}</h2>
       <a class="go-link" href={localePath(PATHS.services, locale)}>{m.home.services.all}</a>
     </div>
-    <ul class="cells cells--services" role="list">
-      {
-        publishedServices.map((s, i) => (
-          <li class:list={["cell", i === 0 && "lapis fan"]}>
-            <h3><a class="cell__link" href={localePath(PATHS.service(s.slug), locale)}>{s.name[locale]}</a></h3>
-            <p>{s.card[locale]}</p>
-            <Icon name="arrow-right" class="cell__go" />
-          </li>
-        ))
-      }
-    </ul>
+    <ServiceCells locale={locale} />
   </div>
 </section>

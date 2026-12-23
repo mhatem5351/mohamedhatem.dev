@@ -27,7 +27,7 @@
 @media (max-width: 63.99rem) { .hero .proof { column-gap: 1.25rem; } .hero .proof > li { font-size: var(--text-base); padding-inline-end: 0; } .hero .proof > li:nth-child(n + 3) { border-block-start: 1px solid var(--color-line); } }
 
 /* ---------- services ---------- */
-.cell > h3 .cell__link { color: inherit; }
+.cell__h .cell__link { color: inherit; }
 .cell__go { width: 1.25rem; height: 1.25rem; color: var(--color-accent); margin-block-start: .375rem; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .cell__go { transition: translate var(--duration-base) var(--ease-out); }
@@ -125,3 +125,22 @@
 .who > .logos { grid-column: 1 / -1; }
 @media (min-width: 64rem) { .who { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .who__photo { width: 7.5rem; height: 7.5rem; } }
 @media (min-width: 30rem) { .who__hire { padding: 1.75rem 1.75rem 1rem; } }
+
+/* ---------- /work/ ---------- */
+.jump { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.jump a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-wire); text-underline-offset: .35em; }
+@media (hover: hover) { .jump a:hover { color: var(--color-accent); } }
+.wgrid { display: grid; gap: 2.75rem var(--grid-gap); }
+.wtext { border-block-start: 1px solid var(--color-line); }
+.wtext .wrow { padding-block: 1.5rem; border-block-end: 1px solid var(--color-line); }
+.wtext .wrow__title { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.wgrid + .wtext { margin-block-start: 2.75rem; }
+@media (min-width: 64rem) {
+  .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4rem; }
+  .wgrid > .wrow { grid-column: auto; }
+  .wtext .wrow { grid-column: auto; }
+  .wtext .wrow__body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2.5rem; width: 100%; }
+  .wtext .wrow__by, .wtext .wrow__title { grid-column: 1; }
+  .wtext :is(.wrow__need, .go-link) { grid-column: 2; }
+  .wtext .wrow__need { grid-row: 1 / span 2; }
+}

@@ -18,19 +18,6 @@ html { scroll-padding-block-start: 6.5rem; }
 .read-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--color-teal-fill), var(--color-teal-fill) 70%, var(--color-saffron-fill)); transform-origin: left center; transform: scaleX(var(--p, 0)); }
 [dir="rtl"] .read-progress i { transform-origin: right center; background: linear-gradient(-90deg, var(--color-teal-fill), var(--color-teal-fill) 70%, var(--color-saffron-fill)); }
 
-/* Breadcrumbs + back button */
-.crumbs-row { display: flex; align-items: center; gap: .75rem; min-height: 2.25rem; }
-.back-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-full); border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-ink-2); box-shadow: var(--shadow-xs); flex: none; transition: border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
-@media (hover: hover) { .back-btn:hover { border-color: var(--color-line-input); color: var(--color-ink); } }
-.back-btn .icon { width: 1.0625rem; height: 1.0625rem; }
-@media (prefers-reduced-motion: no-preference) { .back-btn .icon { transition: transform var(--duration-base) var(--ease-out); } }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .back-btn:hover .icon { transform: translateX(-2px); } [dir="rtl"] .back-btn:hover .icon { transform: scaleX(-1) translateX(-2px); } }
-.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; list-style: none; font-size: var(--text-sm); line-height: 1.3; color: var(--color-muted); }
-.crumbs li { display: inline-flex; align-items: center; gap: .5rem; }
-.crumbs li + li::before { content: "/"; font-family: var(--font-mono); color: var(--color-saffron); }
-.crumbs a { color: var(--color-ink-2); border-radius: var(--radius-xs); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; transition: text-decoration-color var(--duration-fast); }
-@media (hover: hover) { .crumbs a:hover { text-decoration-color: currentColor; color: var(--color-ink); } }
-.crumbs [aria-current="page"] { color: var(--color-ink); font-weight: var(--fw-medium); }
 
 /* ---------- 2. Case-study hero ---------- */
 .cs-hero { position: relative; isolation: isolate; padding-block: clamp(1.25rem, .75rem + 1.5vw, 2rem) 0; }
@@ -464,8 +451,6 @@ a.co { text-decoration: none; }
 .fig-panel__kind + .fig-panel__zoom { margin-inline-start: .5rem; }
 @media (pointer: coarse) {
   .fig-panel__zoom, .fig-panel__bar > .mo-btn { width: 2.75rem; height: 2.75rem; }
-  .back-btn { width: 2.75rem; height: 2.75rem; }
-  .crumbs a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .375rem; margin-inline: -.375rem; }
   .fig__desc > summary { min-height: 2.75rem; }
 }
 /* The first figure, wherever it shows its tall compact drawing (below 73.5rem), is cut at ~70 % of the screen with a
@@ -532,19 +517,6 @@ a.co { text-decoration: none; }
 /* --- Titles: a hyphenated compound or a domain is one unit (lib/nobreak.ts, C-02). */
 .nb-unit { display: inline-block; max-width: 100%; }
 
-/* --- Breadcrumbs (C-17, R7-AR-02, R7-AR-04): one line from 40rem, where a long current title ellipsizes, and up to two
-   lines on phones. A Latin name inside an Arabic title (Breadcrumbs.astro: BidiText) is one atomic unit, so the
-   ellipsis drops it whole instead of eating its start ("…poweromics"). Arabic gets the line room its descenders need:
-   in a 1.3 line box the dots under a final ي were clipped and it read as ى. */
-.crumbs { min-width: 0; }
-.crumbs ol { flex-wrap: nowrap; min-width: 0; }
-.crumbs li:last-child { min-width: 0; }
-.crumbs [aria-current="page"] { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crumbs [aria-current="page"] bdi { display: inline-block; max-width: 100%; vertical-align: top; }
-:lang(ar) .crumbs [aria-current="page"] { line-height: 1.75; padding-block: .125em; margin-block: -.125em; }
-@media (max-width: 39.99rem) {
-  .crumbs [aria-current="page"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
-}
 
 /* --- The meta card on small phones (C-18): labels above values from 24rem down, and each end of a date range whole. */
 @media (max-width: 24rem) {

@@ -21,6 +21,7 @@
   --color-focus: var(--color-gold); --color-surface: transparent;
   background-color: var(--color-lapis); color: var(--color-on-lapis);
 }
+.lapis select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 .fan { background-image: repeating-radial-gradient(circle at 100% 100%, transparent 0 1.7rem, color-mix(in srgb, var(--color-lapis-line) 45%, transparent) 1.7rem calc(1.7rem + 1px)); }
 [dir="rtl"] .fan { background-image: repeating-radial-gradient(circle at 0 100%, transparent 0 1.7rem, color-mix(in srgb, var(--color-lapis-line) 45%, transparent) 1.7rem calc(1.7rem + 1px)); }
 @media (forced-colors: active) { .fan { background-image: none; } .plate, .plate__in { clip-path: none; } .plate { border: 1px solid; } .thread__step::before { forced-color-adjust: none; } }
@@ -28,6 +29,7 @@
 /* ---------- headings of the new sections: no numbers, no mono label ---------- */
 .head { display: grid; gap: .875rem; margin-block-end: var(--space-block); }
 .head h2 { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); max-width: 24ch; text-wrap: balance; }
+.head > p { color: var(--color-ink-2); }
 .head--split { align-items: end; }
 @media (min-width: 64rem) { .head--split { grid-template-columns: minmax(0, 1fr) auto; } }
 .lead { font-size: var(--text-md); line-height: var(--text-md--line-height); color: var(--color-ink-2); max-width: 36rem; text-wrap: pretty; }
@@ -72,7 +74,7 @@
 .cell { position: relative; display: grid; gap: .625rem; align-content: start; padding: 1.5rem 1.25rem; background-color: var(--color-bg-subtle); }
 :root:not([data-theme="light"]) .section--band .cell { background-color: var(--color-surface); }
 :root[data-theme="light"] .cell { background-color: var(--color-surface); }
-.cell > h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.cell > .cell__h { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
 .cell > p { color: var(--color-ink-2); text-wrap: pretty; }
 .cell__link::after { content: ""; position: absolute; inset: 0; }
 /* The whole cell is the link; its ring sits just inside the wire, where no neighbour covers it. */
@@ -80,7 +82,7 @@
 .cell:has(.cell__link:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: -6px; }
 @media (hover: hover) { .cell:not(.lapis):hover { background-color: var(--color-surface-2); } .cell:hover .go-link { text-decoration-color: currentColor; } }
 .cell.lapis, :root:not([data-theme="light"]) .section--band .cell.lapis, :root[data-theme="light"] .cell.lapis { background-color: var(--color-lapis); padding-block: 2rem; }
-.cell.lapis > h3 { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); }
+.cell.lapis > .cell__h { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); }
 .cell.lapis > p { font-size: var(--text-md); line-height: var(--text-md--line-height); max-width: 30rem; }
 @media (min-width: 48rem) { .cell { padding: 1.75rem; } }
 @media (min-width: 64rem) {
@@ -110,9 +112,7 @@
 .thread__name { font-size: var(--text-md); line-height: var(--text-lg--line-height); }
 .thread__step > :not(.thread__name) { grid-column: 2; }
 .thread__text { color: var(--color-ink-2); line-height: 1.6; max-width: 36rem; }
-.thread__need { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-muted); margin-block-start: .375rem; max-width: 36rem; }
-.thread__need b { color: var(--color-ink); font-weight: 600; }
-:lang(ar) :is(.thread__text, .thread__need) { max-width: 33rem; }
+:lang(ar) .thread__text { max-width: 33rem; }
 @media (min-width: 64rem) {
   .thread--line { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25rem; }
   .thread--line .thread__step { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; row-gap: .375rem; }

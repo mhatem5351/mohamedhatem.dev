@@ -17,13 +17,15 @@ interface Props {
   at: Placement;
   /** The first actions of the page: the phone dock appears once they have scrolled away. */
   dockAfter?: boolean;
+  /** Only the lead action: on the brief's own page the second one would link to itself. */
+  solo?: boolean;
   class?: string;
 }
-const { locale, about, need, at, dockAfter = false, class: className } = Astro.props;
+const { locale, about, need, at, dockAfter = false, solo = false, class: className } = Astro.props;
 const [lead, second] = ctas(locale, { about, need });
 ---
 <div class:list={["act", className]} data-dock-after={dockAfter ? "" : undefined} data-chat-avoid>
   <a class="btn btn--go" href={lead.href} data-track={lead.track} data-at={lead.track && at}><Icon name={lead.icon} />{lead.label}</a>
-  <a class="btn btn--line" href={second.href} data-track={second.track} data-at={second.track && at}>{second.label}</a>
+  {!solo && <a class="btn btn--line" href={second.href} data-track={second.track} data-at={second.track && at}>{second.label}</a>}
   <slot />
 </div>

@@ -1,7 +1,4 @@
 ---
-import StubPage from "~/views/StubPage.astro";
-import { messages } from "~/lib/i18n";
-import { PATHS } from "~/lib/site";
-const m = messages("en");
+import GuidesHub from "~/views/GuidesHub.astro";
 ---
-<StubPage locale="en" path={PATHS.guides} h1={m.guidesHub.title} answer={m.guidesHub.lead} />
+<GuidesHub locale="en" />
