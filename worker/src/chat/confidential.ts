@@ -201,8 +201,8 @@ export const CONFIDENTIAL_REPLY: Record<Lang, string> = {
  * Saudi-government text (which would tie the name the visitor typed to that assistant).
  */
 export const NOT_NAMED_REPLY: Record<Lang, string> = {
-  en: "That organisation isn't named in Mohamed Hatem's profile, so I can't say anything about it. His employers and clients are listed in [Experience](https://mohamedhatem.dev/#experience).",
-  ar: "لا يرد اسم هذه الجهة في ملف محمد حاتم، ولذلك لا يمكنني أن أقول عنها شيئًا. وتجد جهات عمله وعملاءه في قسم [الخبرات](https://mohamedhatem.dev/ar/#experience).",
+  en: "That organisation isn't named in Mohamed Hatem's profile, so I can't say anything about it. His employers and clients are listed in [Experience](https://mohamedhatem.dev/about/#experience).",
+  ar: "لا يرد اسم هذه الجهة في ملف محمد حاتم، ولذلك لا يمكنني أن أقول عنها شيئًا. وتجد جهات عمله وعملاءه في قسم [الخبرات](https://mohamedhatem.dev/ar/about/#experience).",
 };
 
 /**

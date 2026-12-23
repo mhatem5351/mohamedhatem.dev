@@ -207,8 +207,8 @@ describe("the fixed replies (R7-01, R7-03)", () => {
       expect(mentionsGovAssistant(text)).toBe(false);
       expect(MENTIONS_GADD.test(text)).toBe(false);
     }
-    expect(NOT_NAMED_REPLY.en).toContain("](https://mohamedhatem.dev/#experience)");
-    expect(NOT_NAMED_REPLY.ar).toContain("](https://mohamedhatem.dev/ar/#experience)");
+    expect(NOT_NAMED_REPLY.en).toContain("](https://mohamedhatem.dev/about/#experience)");
+    expect(NOT_NAMED_REPLY.ar).toContain("](https://mohamedhatem.dev/ar/about/#experience)");
   });
 
   it("each has the shape of the model's answers: the text, a section link, two different chips from the pool", () => {
