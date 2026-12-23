@@ -21,8 +21,8 @@ describe("case-study helpers", () => {
   }
 
   it("shows each case study's own organisation in its logo tile, never another client's", () => {
-    // Only the site built for Logic Controls may carry its mark (it is the helper's fallback, so a new case study
-    // without a tile would silently show it).
+    // Only the site built for Logic Controls may carry its mark (it was the helper's fallback once, and a new case study
+    // without a tile silently showed it).
     for (const cs of profile.caseStudies) {
       const logo = caseLogo(cs);
       expect(logo.monogram, cs.slug).toBeTruthy();

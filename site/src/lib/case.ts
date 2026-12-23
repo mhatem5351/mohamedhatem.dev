@@ -32,14 +32,16 @@ export const accentOf = (cs: CaseStudy): Accent => CASE_ACCENT[cs.slug] ?? "teal
 /**
  * The organisation tile beside a case study's eyebrow (hero and work card): the employer's for work done in a role
  * (the government assistant shows Wakeb Data, never its client); for contract or freelance work outside the experience
- * list, the named client's own tile (Al Majed Oud), else Logic Controls' (the freelance site, whose client is not a
- * `client` entry).
+ * list, the named client's own tile (Al Majed Oud). Logic Controls' tile belongs to its own site only: any other work
+ * without a tile gets its organisation's initials.
  */
-export function caseLogo(cs: CaseStudy): { file: string; monogram: string } {
+export function caseLogo(cs: CaseStudy): { file: string | null; monogram: string } {
   const role = roleOf(cs);
   if (role) return { file: role.logo.file ?? role.id, monogram: role.logo.monogram };
   if (cs.client?.tile) return cs.client.tile;
-  return { file: "logic-controls", monogram: "LC" };
+  if (cs.slug === "logic-controls-website") return { file: "logic-controls", monogram: "LC" };
+  const initials = companyOf(cs, "en").split(/\s+/).map((w) => w[0]!.toUpperCase());
+  return { file: null, monogram: initials.slice(0, 2).join("") };
 }
 
 /** Eyebrow parts: organisation / role title (or "Freelance") / years. */
