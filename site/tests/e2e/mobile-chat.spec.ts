@@ -164,6 +164,25 @@ test.describe("the chat sheet on phones", () => {
     expect(content).not.toMatch(/maximum-scale|user-scalable/);
   });
 
+  test("CHAT-01: the log keeps its last lines when the keyboard opens in the very frame the reader reaches the end", async ({ page }) => {
+    await stubKeyboard(page);
+    await page.goto("/");
+    await answerWith(page, LONG, [["show_contact_card", { reason: "general" }]]);
+    await openFromHeader(page);
+    await inShadow(page, "textarea").fill("What has he built?");
+    await inShadow(page, "textarea").press("Enter");
+    await expect(inShadow(page, ".card")).toBeVisible();
+    // Up in the answer first, and long enough for its scroll event: the sheet knows the reader is not at the end.
+    await inShadow(page, ".log").evaluate((l) => new Promise((done) => ((l.scrollTop = 0), setTimeout(done, 200))));
+    const left = await page.evaluate((px) => {
+      const l = document.querySelector("[data-mh-chat]")!.shadowRoot!.querySelector(".log")!;
+      l.scrollTop = l.scrollHeight;
+      (window as unknown as { __keyboard(px: number, panned: boolean): void }).__keyboard(px, true);
+      return l.scrollHeight - l.scrollTop - l.clientHeight;
+    }, Math.round(page.viewportSize()!.height * 0.45));
+    expect(left).toBeLessThan(4);
+  });
+
   for (const [path, lang] of PAGES)
     test(`CHAT-01 ${lang}: with the keyboard up, the header, Close and the composer stay in the visible area`, async ({ page }) => {
       await stubKeyboard(page);

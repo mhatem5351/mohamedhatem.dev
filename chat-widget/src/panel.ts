@@ -561,11 +561,13 @@ export function createPanel(ctx: PanelContext): PanelApi {
    */
   function fit(): void {
     const z = isOpen && vv && vv.scale < 1.01 ? vv : null;
+    // Measured before the height changes: the scroll event that sets `pinned` can still be on its way.
+    const end = pinned || (z && nearBottom());
     host.style.setProperty("--vvh", z ? `${z.height}px` : "");
     host.style.setProperty("--vvt", z ? `${z.offsetTop}px` : "");
     host.toggleAttribute("data-kb", !!z && innerHeight - z.height > 120);
     // A shorter log stays on its last lines if the visitor was there.
-    if (pinned) toBottom();
+    if (end) toBottom();
   }
 
   function setOpen(on: boolean, quiet = false): void {
