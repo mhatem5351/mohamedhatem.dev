@@ -241,4 +241,21 @@ test.describe("what WhatsApp charges", () => {
     await page.locator("#calc-replies").fill(String(free));
     await expect(total).toHaveText(/^\$0(\.00)?$/);
   });
+
+  test("a phone shows the rate and the month's cost without scrolling the table @desktop-only", async ({ page }) => {
+    for (const path of ["/guides/whatsapp-ai-chatbot-cost/", "/ar/guides/whatsapp-ai-chatbot-cost/"])
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const inView = await page.locator(".tbl--figures").evaluate((t) => {
+          const box = t.parentElement!.getBoundingClientRect();
+          return [...t.querySelectorAll("tbody tr:first-child > :nth-child(-n + 3)")].map((c) => {
+            const r = c.getBoundingClientRect();
+            return r.left >= box.left - 1 && r.right <= box.right + 1;
+          });
+        });
+        expect(inView, `${path} at ${width}px`).toEqual([true, true, true]);
+      }
+  });
 });

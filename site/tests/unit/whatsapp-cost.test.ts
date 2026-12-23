@@ -3,18 +3,18 @@ import { FREE_REPLIES, MAX_REPLIES, formatDollars, monthlyCost, parseRate, parse
 
 /** Meta's US dollar rate card as read on 2026-12-23, with the guide's worked example (5,000 replies in a month). */
 const ROWS = [
-  ["Egypt", "$0.0036", "$0.0036", "$0.0644", "$14.40"],
-  ["Saudi Arabia", "$0.0107", "$0.0107", "$0.0576", "$42.80"],
-  ["UAE", "$0.0157", "$0.0157", "$0.0576", "$62.80"],
-  ["Qatar", "$0.0120", "$0.0120", "$0.0341", "$48.00"],
-  ["Kuwait", "$0.0440", "$0.0440", "$0.0792", "$176.00"],
+  ["Egypt", "$0.0036", "$14.40", "$0.0036", "$0.0644"],
+  ["Saudi Arabia", "$0.0107", "$42.80", "$0.0107", "$0.0576"],
+  ["UAE", "$0.0157", "$62.80", "$0.0157", "$0.0576"],
+  ["Qatar", "$0.0120", "$48.00", "$0.0120", "$0.0341"],
+  ["Kuwait", "$0.0440", "$176.00", "$0.0440", "$0.0792"],
 ];
 
 describe("WhatsApp cost calculator", () => {
   it("reproduces the five totals of the worked example, to the cent", () => {
     const rates = ratesFromTable(ROWS);
     expect(rates).toHaveLength(5);
-    rates.forEach((r, i) => expect(formatDollars(monthlyCost(r.perReply, 5000).total), r.country).toBe(ROWS[i]![4]));
+    rates.forEach((r, i) => expect(formatDollars(monthlyCost(r.perReply, 5000).total), r.country).toBe(ROWS[i]![2]));
   });
 
   it("charges nothing up to the free replies, then only what is above them", () => {

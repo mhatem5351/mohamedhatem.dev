@@ -49,7 +49,18 @@
 /* ---------- tables ---------- */
 .tbl-fig { margin: .25rem 0 .75rem; display: grid; gap: .625rem; }
 .tbl-fig figcaption { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-muted); max-width: 42rem; }
-.tbl-wrap { overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--color-line); background: var(--color-surface); }
+/* The glow on an edge says the table runs on: it stays with the frame, and the two covers above it move with the table, so
+   an edge that has been reached shows none. */
+.tbl-wrap {
+  --glow: color-mix(in srgb, var(--color-wire) 55%, transparent);
+  overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--color-line);
+  background:
+    linear-gradient(to right, var(--color-surface) 45%, transparent) 0 0 / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 45%, transparent) 100% 0 / 3rem 100% no-repeat local,
+    linear-gradient(to right, var(--glow), transparent) 0 0 / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--glow), transparent) 100% 0 / 1rem 100% no-repeat scroll,
+    var(--color-surface);
+}
 .tbl { width: 100%; border-collapse: collapse; font-size: var(--text-base); line-height: 1.5; }
 .tbl--wide { min-width: 38rem; }
 .tbl caption { text-align: start; padding: .875rem 1rem; font-weight: 600; color: var(--color-ink); border-block-end: 1px solid var(--color-wire); }
@@ -61,7 +72,7 @@
 .tbl td { color: var(--color-ink-2); }
 .tbl .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tbl-wrap[role="region"] .tbl :is(tbody th, thead > tr > :first-child) { position: sticky; inset-inline-start: 0; background: var(--color-surface); }
-@media (max-width: 29.99rem) { .tbl { font-size: var(--text-sm); } .tbl :is(th, td) { padding: .625rem; } .tbl caption { font-size: var(--text-base); } }
+@media (max-width: 29.99rem) { .tbl { font-size: var(--text-sm); } .tbl :is(th, td) { padding: .625rem; } .tbl caption { font-size: var(--text-base); } .tbl--figures { min-width: 0; } .tbl--figures :is(th, td) { padding-inline: .375rem; } .tbl--figures :is(th, td):first-child { padding-inline-start: .625rem; } .tbl--figures :is(th, td):last-child { padding-inline-end: .625rem; } .tbl--figures thead th { font-size: var(--text-xs); } .tbl--figures thead .num { white-space: normal; } }
 
 /* ---------- service page ---------- */
 .svc-top { display: grid; gap: 2rem 4rem; }

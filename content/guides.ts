@@ -34,11 +34,12 @@ const WHATSAPP_RATES: readonly { readonly country: L10n; readonly reply: number;
   { country: l("Qatar", "قطر"), reply: 120, utility: 120, marketing: 341 },
   { country: l("Kuwait", "الكويت"), reply: 440, utility: 440, marketing: 792 },
 ];
-/** 5,000 replies from one number: the first 1,000 of the month are free. */
+/** 5,000 replies from one number: the first 1,000 of the month are free. The month stands beside the rate it comes from,
+ *  so a phone shows both without scrolling the table. */
 const CHARGED_REPLIES = 4000;
 const rate = (n: number): string => `$${(n / 10_000).toFixed(4)}`;
 const rateRows = (loc: "en" | "ar"): string[][] =>
-  WHATSAPP_RATES.map((r) => [r.country[loc], rate(r.reply), rate(r.utility), rate(r.marketing), `$${((r.reply * CHARGED_REPLIES) / 10_000).toFixed(2)}`]);
+  WHATSAPP_RATES.map((r) => [r.country[loc], rate(r.reply), `$${((r.reply * CHARGED_REPLIES) / 10_000).toFixed(2)}`, rate(r.utility), rate(r.marketing)]);
 
 export const guides: readonly Guide[] = [
   {
@@ -70,10 +71,10 @@ export const guides: readonly Guide[] = [
         {
           type: "table",
           caption: "Meta's price per delivered message, in US dollars",
-          head: ["Customer in", "Reply", "Utility template", "Marketing template", "5,000 replies a month"],
+          head: ["Customer in", "Reply", "5,000 replies a month", "Utility template", "Marketing template"],
           rows: rateRows("en"),
           numeric: [1, 2, 3, 4],
-          note: "Rate card effective 1 October 2026. The card for January 2027 has the same rates for these countries. The last column is for one number: 1,000 replies are free, 4,000 are charged.",
+          note: "Rate card effective 1 October 2026. The card for January 2027 has the same rates for these countries. The 5,000 replies are from one number: 1,000 are free, 4,000 are charged.",
         },
         { type: "p", text: "The country is your customer's, read from the code of their phone number. A shop in Cairo that answers a customer in Kuwait pays the Kuwaiti rate." },
         { type: "widget", id: "whatsapp-calculator" },
@@ -136,10 +137,10 @@ export const guides: readonly Guide[] = [
         {
           type: "table",
           caption: "سعر Meta لكل رسالة تصل، بالدولار الأمريكي",
-          head: ["العميل في", "الرد", "قالب خدمي", "قالب تسويقي", "5,000 رد في الشهر"],
+          head: ["العميل في", "الرد", "5,000 رد في الشهر", "قالب خدمي", "قالب تسويقي"],
           rows: rateRows("ar"),
           numeric: [1, 2, 3, 4],
-          note: "قائمة الأسعار السارية منذ 1 أكتوبر 2026، وقائمة يناير 2027 تحمل الأسعار نفسها لهذه الدول. والعمود الأخير لرقم واحد: 1,000 رد مجاني، و4,000 تُحتسب عليها الرسوم.",
+          note: "قائمة الأسعار السارية منذ 1 أكتوبر 2026، وقائمة يناير 2027 تحمل الأسعار نفسها لهذه الدول. وحُسبت تكلفة 5,000 رد لرقم واحد: 1,000 رد مجاني، و4,000 تُحتسب عليها الرسوم.",
         },
         { type: "p", text: "المقصود دولة عميلك لا دولتك، وتُعرف من مفتاح رقمه. فالمتجر الذي في القاهرة ويرد على عميل في الكويت يدفع سعر الكويت." },
         { type: "widget", id: "whatsapp-calculator" },

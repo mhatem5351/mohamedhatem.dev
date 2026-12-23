@@ -1,7 +1,8 @@
 ---
 /**
  * A small table that scrolls inside itself on a phone, its first column staying in view. Cells carry inline links and
- * bold (lib/inline.ts); numeric columns are set in figures and never mirror.
+ * bold (lib/inline.ts); numeric columns are set in figures and never mirror. A table of mostly figures closes up on a
+ * phone, and where a table runs on past the frame a gold glow marks that edge (page.css).
  */
 import { inlineHtml, inlineText } from "~/lib/inline";
 import type { Locale } from "~/lib/i18n";
@@ -19,7 +20,7 @@ const num = (i: number) => numeric.includes(i);
 ---
 <figure class="tbl-fig">
   <div class="tbl-wrap" tabindex="0" role="region" aria-label={inlineText(caption)} data-scroll-region>
-    <table class:list={["tbl", head.length > 3 && "tbl--wide"]}>
+    <table class:list={["tbl", head.length > 3 && "tbl--wide", numeric.length > 2 && "tbl--figures"]}>
       <caption set:html={inlineHtml(caption, locale)} />
       <thead>
         <tr>{head.map((h, i) => (h ? <th scope="col" class={num(i) ? "num" : undefined} set:html={inlineHtml(h, locale)} /> : <td />))}</tr>
