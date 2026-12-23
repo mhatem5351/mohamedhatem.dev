@@ -89,9 +89,16 @@ describe("case-study helpers", () => {
 describe("screens gallery", () => {
   const sta = profile.caseStudies.find((c) => c.slug === "sta-tourism-assistants")!;
 
-  it("has screens only where publishing them was approved (the named STA and Al Majed Oud case studies), each file present", () => {
-    const WITH_SCREENS = ["sta-tourism-assistants", "almajed-sales-assistant"];
-    for (const cs of profile.caseStudies) expect(!!cs.screens?.length, cs.slug).toBe(WITH_SCREENS.includes(cs.slug));
+  it("has screens only where they may be shown, each file present", () => {
+    // Approved captures (the named STA and Al Majed Oud case studies), or public pages of a site anyone can open.
+    const APPROVED = ["sta-tourism-assistants", "almajed-sales-assistant"];
+    const PUBLIC_SITES = ["bloom-store", "logic-controls-website"];
+    for (const slug of APPROVED) expect(profile.caseStudies.find((c) => c.slug === slug)?.screens?.length, slug).toBeGreaterThan(0);
+    for (const cs of profile.caseStudies.filter((c) => c.screens?.length)) {
+      expect([...APPROVED, ...PUBLIC_SITES], cs.slug).toContain(cs.slug);
+      const present = readdirSync(new URL(`../../src/assets/screens/${cs.slug}/`, import.meta.url));
+      for (const s of cs.screens!) expect(present, s.file).toContain(s.file);
+    }
     // Al Majed Oud: demo-data chat screens, each captioned as such (the sign-in screen has no data), files present.
     const almajed = profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!;
     const almajedFiles = readdirSync(new URL("../../src/assets/screens/almajed-sales-assistant/", import.meta.url));

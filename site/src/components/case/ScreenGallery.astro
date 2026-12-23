@@ -108,7 +108,7 @@ const id = (i: number) => `screens-${i + 1}`;
                           class="shot__img"
                         />
                       ) : phoneCrop(s) ? (
-                        <ArtPicture img={img} phone={phoneCrop(s)} widths={widthsOf(s, img)} sizes={sizesOf(slot)} alt={alt} quality={80} />
+                        <ArtPicture img={img} phone={phoneCrop(s)} widths={widthsOf(s, img)} sizes={sizesOf(slot)} alt={alt} quality={80} class="shot__img" />
                       ) : (
                         <Image
                           src={img}

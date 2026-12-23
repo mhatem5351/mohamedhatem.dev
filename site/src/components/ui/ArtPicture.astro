@@ -15,8 +15,10 @@ interface Props {
   alt: string;
   loading?: "lazy" | "eager";
   quality?: number;
+  /** Class of the <img>, so a page's own rules reach it. */
+  class?: string | undefined;
 }
-const { img, phone, widths, sizes, alt, loading = "lazy", quality = 72 } = Astro.props;
+const { img, phone, widths, sizes, alt, loading = "lazy", quality = 72, class: cls } = Astro.props;
 const fit = (max: number, list: readonly number[]) => [...new Set([...list.filter((w) => w <= max), ...(list.some((w) => w >= max) ? [max] : [])])];
 const wide = fit(img.width, widths);
 const small = phone && fit(phone.width, [375, 560, 750]);
@@ -31,5 +33,5 @@ const crops = phone && small ? await Promise.all((["avif", "webp"] as const).map
       ))
   }
   <source type="image/avif" srcset={avif!.srcSet.attribute} sizes={sizes} />
-  <img src={webp!.src} srcset={webp!.srcSet.attribute} sizes={sizes} width={img.width} height={img.height} alt={alt} loading={loading} decoding="async" />
+  <img src={webp!.src} srcset={webp!.srcSet.attribute} sizes={sizes} width={img.width} height={img.height} alt={alt} loading={loading} decoding="async" class={cls} />
 </picture>

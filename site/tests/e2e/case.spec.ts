@@ -132,7 +132,7 @@ test.describe("home: selected work", () => {
         if (cs.roleId === "globant") await expect(row.locator(".wrow__by")).toContainText(m.home.work.atGlobant);
         await expect(row.locator("a")).toHaveCount(1);
       }
-      await expect(page.locator("#craft")).toContainText("logic-controls.com"); // the id older links open
+      await expect(page.locator("#craft")).toContainText("Logic Controls"); // the id older links open
     });
 });
 
