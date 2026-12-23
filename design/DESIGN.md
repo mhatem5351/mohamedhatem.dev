@@ -142,6 +142,7 @@ in at most three places on a page. Gold means "act here", so a page shows one fi
 | `lapis` | `#14337F` | `#14337F` | the inlay: the hero's plate, the lead service, the contact band. At most three on a page |
 | `lapis-line` | `#3F60A7` | `#3F60A7` | the engraved fan on lapis (at 45 %), hairlines on lapis |
 | `on-lapis` / `on-lapis-2` | `#F4F0E7` / `#C9D6F2` | same | text and secondary text on lapis; `on-lapis-2` also draws control borders there |
+| `on-lapis-danger` / `-tint` / `on-lapis-success` | `#F3957B` / `#371911` / `#82D9D5` | same | the contact form's errors, their message box and "copied" on lapis; `.lapis` maps `danger` and `success` to them, because the light theme's own are made for paper (1.7:1 here) |
 | `gold` / `gold-hover` / `on-gold` | `#E8B458` / `#F0CA78` / `#091123` | same | the filled button on lapis in both themes, and its label |
 | `gold-text` | `#E9BB61` | `#E9BB61` | gold words on lapis |
 | `wire` | `#C79A45` | `#8A6A2C` | the gold wire between cells (decorative) |
@@ -231,6 +232,8 @@ inside a chip or next to a label that names the category, so no meaning rests on
 
 | `on-lapis` on `lapis` | #F4F0E7 / #14337F = **10.20** | same | 7 |
 | `on-lapis-2` on `lapis` | #C9D6F2 / #14337F = **7.95** | same | 7 |
+| `on-lapis-danger` on `lapis` | #F3957B / #14337F = **5.19** | same | 4.5 |
+| `on-lapis-success` on `lapis` | #82D9D5 / #14337F = **7.09** | same | 4.5 |
 | `gold-text` on `lapis` (on a fan line: 4.90) | #E9BB61 / #14337F = **6.49** | same | 4.5 |
 | `on-gold` on `gold` | #091123 / #E8B458 = **9.95** | same | 7 |
 

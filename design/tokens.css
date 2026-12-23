@@ -146,6 +146,9 @@
   --color-lapis-line: #3F60A7;
   --color-on-lapis: #F4F0E7;
   --color-on-lapis-2: #C9D6F2;
+  --color-on-lapis-danger: #F3957B;
+  --color-on-lapis-danger-tint: #371911;
+  --color-on-lapis-success: #82D9D5;
   --color-gold: #E8B458;
   --color-gold-hover: #F0CA78;
   --color-gold-text: #E9BB61;
@@ -227,6 +230,9 @@
   --color-lapis-line: #3F60A7;
   --color-on-lapis: #F4F0E7;
   --color-on-lapis-2: #C9D6F2;
+  --color-on-lapis-danger: #F3957B;
+  --color-on-lapis-danger-tint: #371911;
+  --color-on-lapis-success: #82D9D5;
   --color-gold: #E8B458;
   --color-gold-hover: #F0CA78;
   --color-gold-text: #E9BB61;
@@ -309,6 +315,9 @@
     --color-lapis-line: #3F60A7;
     --color-on-lapis: #F4F0E7;
     --color-on-lapis-2: #C9D6F2;
+    --color-on-lapis-danger: #F3957B;
+    --color-on-lapis-danger-tint: #371911;
+    --color-on-lapis-success: #82D9D5;
     --color-gold: #E8B458;
     --color-gold-hover: #F0CA78;
     --color-gold-text: #E9BB61;

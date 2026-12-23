@@ -102,6 +102,9 @@ for (const c of ["accent-fill", "teal-fill", "saffron-fill", "coral-fill", "sky-
 add("on-lapis", "lapis", 7, "headings and text on lapis");
 add("on-lapis-2", "lapis", 7, "secondary text on lapis");
 add("gold-text", "lapis", 4.5, "gold words and links on lapis");
+add("on-lapis-danger", "lapis", 4.5, "field error on lapis");
+add("on-lapis-danger", "on-lapis-danger-tint", 4.5, "error message on lapis");
+add("on-lapis-success", "lapis", 4.5, "copied, on lapis");
 add("on-lapis-2", "lapis", 3, "control boundary on lapis (1.4.11)");
 add("gold", "lapis", 3, "gold button and focus ring on lapis (1.4.11)");
 add("on-gold", "gold", 7, "gold button label");

@@ -94,6 +94,9 @@ export const COLOR = {
   "lapis-line":        ["#3F60A7", "#3F60A7"], // the engraved fan (mixed at 45 %) and hairlines on lapis
   "on-lapis":          ["#F4F0E7", "#F4F0E7"], // text on lapis
   "on-lapis-2":        ["#C9D6F2", "#C9D6F2"], // secondary text and control borders on lapis
+  "on-lapis-danger":   ["#F3957B", "#F3957B"], // field errors on lapis (the light theme's danger is 1.7:1 there)
+  "on-lapis-danger-tint": ["#371911", "#371911"], // their message box
+  "on-lapis-success":  ["#82D9D5", "#82D9D5"], // "copied" on lapis
   // gold means "act here": the button on lapis in both themes, and the wire that parts the cells (decorative)
   "gold":              ["#E8B458", "#E8B458"],
   "gold-hover":        ["#F0CA78", "#F0CA78"],

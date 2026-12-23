@@ -1,7 +1,8 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page, Request } from "@playwright/test";
 import { en } from "@content/i18n/en.ts";
 import { ar } from "@content/i18n/ar.ts";
-import { expect, test } from "./fixtures";
+import { expect, test, useTheme } from "./fixtures";
 
 const form = (page: Page) => page.locator("#contact form").first();
 /** The inline error under a field (the same text also appears in the error summary). */
@@ -118,6 +119,20 @@ test.describe("contact form", () => {
     await expect(summary).toHaveAttribute("role", "alert");
     await expect(page.getByRole("alert", { name: /Please fix \d+ fields? below\./ })).toBeVisible();
   });
+
+  for (const theme of ["dark", "light"] as const)
+    test(`the errors can be read on the blue panel (${theme})`, async ({ page }) => {
+      if (theme === "light") await useTheme(page, "light");
+      await page.goto("/#contact");
+      await form(page).getByRole("button", { name: en.contact.form.submit }).click();
+      await expect(inline(page, en.contact.errors.messageRequired)).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).include("#contact").withRules(["color-contrast"]).analyze();
+      expect(violations.flatMap((v) => v.nodes.map((n) => n.any[0]?.message))).toEqual([]);
+      // The panel is the same stone in both themes, so its error red is too.
+      const [text, border] = await page.evaluate(() => [getComputedStyle(document.querySelector("#cf-name-err")!).color, getComputedStyle(document.querySelector("#cf-name")!).borderTopColor]);
+      expect(text).toBe("rgb(243, 149, 123)");
+      expect(border).toBe(text);
+    });
 
   test("works in Arabic with Arabic messages", async ({ page }) => {
     await page.goto("/ar/#contact");

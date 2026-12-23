@@ -19,6 +19,7 @@
   --color-accent-solid: var(--color-gold); --color-accent-solid-hover: var(--color-gold-hover); --color-on-accent: var(--color-on-gold);
   --color-line: var(--color-lapis-line); --color-line-strong: var(--color-on-lapis-2); --color-line-input: var(--color-on-lapis-2);
   --color-focus: var(--color-gold); --color-surface: transparent;
+  --color-danger: var(--color-on-lapis-danger); --color-danger-tint: var(--color-on-lapis-danger-tint); --color-success: var(--color-on-lapis-success);
   background-color: var(--color-lapis); color: var(--color-on-lapis);
 }
 .lapis select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F1E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
