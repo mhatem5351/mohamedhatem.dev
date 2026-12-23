@@ -5,7 +5,7 @@ import { linkHeader, reportOnlyPolicy } from "../../scripts/postbuild/early-hint
 import { HOME_UPDATED, PRIVACY_UPDATED, lastModified } from "~/lib/dates";
 
 describe("_redirects rules", () => {
-  const pages = ["/", "/ar/", "/cv/", "/ar/cv/", "/work/x/", "/ar/work/x/"];
+  const pages = ["/", "/ar/", "/cv/", "/ar/cv/", "/work/", "/ar/work/", "/work/x/", "/ar/work/x/"];
   const rules = new Map(redirectRules(pages));
 
   it("sends every slash-less page URL and its index.html form to the page, permanently", () => {
@@ -13,11 +13,20 @@ describe("_redirects rules", () => {
     for (const p of pages) expect(rules.get(`${p}index.html`), p).toBe(p);
   });
 
-  it("sends the /work/ parents to the home page's work section, in each language", () => {
-    expect(rules.get("/work")).toBe("/#work");
-    expect(rules.get("/work/")).toBe("/#work");
-    expect(rules.get("/ar/work")).toBe("/ar/#work");
-    expect(rules.get("/ar/work/")).toBe("/ar/#work");
+  it("/work/ is a page: only its slash-less form redirects", () => {
+    expect(rules.get("/work")).toBe("/work/");
+    expect(rules.get("/work/")).toBeUndefined();
+    expect(rules.get("/ar/work/")).toBeUndefined();
+  });
+
+  it("sends /contact, /projects and /portfolio where a client expects them, in each language, and leaves /hire/ a 404", () => {
+    for (const lang of ["", "/ar"])
+      for (const slash of ["", "/"]) {
+        expect(rules.get(`${lang}/contact${slash}`)).toBe(`${lang}/#contact`);
+        expect(rules.get(`${lang}/projects${slash}`)).toBe(`${lang}/work/`);
+        expect(rules.get(`${lang}/portfolio${slash}`)).toBe(`${lang}/work/`);
+        expect(rules.get(`${lang}/hire${slash}`)).toBeUndefined();
+      }
   });
 
   it("sends guessed URLs to the real ones: sitemap, resume, CV PDFs, security.txt, the unused /en/ prefix", () => {

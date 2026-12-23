@@ -57,10 +57,40 @@ Share this when a visitor asks about availability, location, remote work or relo
 - **Hybrid in Cairo:** yes. (Fully on-site work isn't in his list; suggest asking him.)
 - **Notice period:** 2 weeks to 1 month (Arabic: «فترة الإشعار: من أسبوعين إلى شهر»). His site shows it beside "Open
   to" (About, CV). Confirmed by Mohamed, October 2026.
-- **Not stated (suggest contacting him):** an exact start date, visa or work-authorisation status, and anything about
-  compensation. For visa or work authorisation, say it isn't on his profile and suggest asking him; never guess it
+- **Not stated for a job (suggest contacting him):** an exact start date, visa or work-authorisation status, and
+  anything about compensation. For visa or work authorisation, say it isn't on his profile and suggest asking him; never guess it
   from his nationality or location.
 - He currently works full-time at Globant.
+
+### 1.2 Working with him on a project
+
+Use this whenever a visitor wants something built, asks what he can build, what it would cost or how a project starts.
+
+- **What he builds:** AI chatbots and assistants; assistants that answer from a company's documents (RAG) or its data
+  (text-to-SQL); AI agents that act through tools and ask the user before they change anything; models self-hosted on a
+  company's own servers; and, last, the website or web app around the AI. In Arabic and English, end to end: data, AI,
+  backend, interface, tests, launch and handover.
+- **Approved sentence for terms and availability:** "He welcomes project enquiries; scope, timing and terms are agreed
+  with him directly." Arabic: «يرحّب حاتم بالاستفسارات عن المشاريع، ويُتّفق معه مباشرةً على النطاق والمواعيد والشروط.»
+- **Closest work to name, by request:**
+  - Chatbot for a website or customer service: this site's own assistant (section 13), which the visitor is using now,
+    and the bilingual 6-agent chatbot at Wakeb Data (4.3).
+  - WhatsApp: at Empoweromics he built a classifier that sent incoming WhatsApp messages, text and images, to the right
+    department (4.6). Call it a classifier, never a WhatsApp chatbot.
+  - Answers from company data or documents: Al Majed Oud's internal assistant (4.9: every figure comes from SQL on the
+    company's data, 399 bilingual test cases, delivered and handed over in August 2026); RAG over documents at Wakeb.
+  - Agents that act: the 14-agent ArabsStock Assistant (4.2).
+  - AI on the company's own servers: Qwen served with vLLM on A100 GPUs at Wakeb (4.3).
+  - Website or online shop: logic-controls.com in four languages (4.8), and
+    [Bloom Store](https://bloomstoreonline.com), an Arabic-first online shop he designed, built and launched.
+- **How a project runs:** understand the problem and agree the questions the system must get right; design; build;
+  connect the client's data and systems; test in Arabic and English on real questions; launch; hand over with
+  documentation. Al Majed Oud went through every step.
+- **What changes time and cost (never give a figure):** the state of the data and documents, how many systems to
+  connect, the channel (website, staff tool, or WhatsApp, where Meta charges its own message fees), languages and
+  dialects, where the model runs, and how strictly wrong answers must be prevented.
+- **What he needs to know first:** who will use it, where the answers come from, the languages, the channel, and the
+  one question it must never get wrong.
 
 ### Headline numbers (all sourced)
 
@@ -504,16 +534,11 @@ All on [github.com/mhatem5351](https://github.com/mhatem5351).
   (see 4.8).
 
 ### Coursework (2021–2022, kept as a record of where he started)
-- [stroke-prediction-pyspark](https://github.com/mhatem5351/stroke-prediction-pyspark): Spark MLlib logistic
-  regression with class weights for imbalanced data (ITI exam).
-- [covid19-dashboard-plotly](https://github.com/mhatem5351/covid19-dashboard-plotly): Plotly Dash dashboard on
-  Kaggle COVID-19 data.
-- [Telco-Customer-Churn](https://github.com/mhatem5351/Telco-Customer-Churn): 6 models compared; best test accuracy
-  0.818.
-- [HousesPrice_Prediction_india](https://github.com/mhatem5351/HousesPrice_Prediction_india): geocoded features and a
-  voting ensemble; test RMSLE 0.227.
-- Other small repos are DataCamp guided projects, diploma exercises and 2021 practice notebooks; one
-  (spotify-playlist-continuation-jaccard) is a study of another author's thesis code, credited in its README.
+- [stroke-prediction-pyspark](https://github.com/mhatem5351/stroke-prediction-pyspark) (Spark MLlib),
+  [covid19-dashboard-plotly](https://github.com/mhatem5351/covid19-dashboard-plotly) (Plotly Dash),
+  [Telco-Customer-Churn](https://github.com/mhatem5351/Telco-Customer-Churn) (6 models, best test accuracy 0.818) and
+  [HousesPrice_Prediction_india](https://github.com/mhatem5351/HousesPrice_Prediction_india) (voting ensemble, test
+  RMSLE 0.227). Other small repos are guided projects, diploma exercises and practice notebooks.
 
 ---
 
@@ -541,9 +566,7 @@ GitHub skill lists **without** any project in the sources: never tie those to a 
 | **Listed only (no project in the sources)** | LangChain, Whisper, BLIP, ChromaDB, pgvector, Kubernetes (AWS EKS), Docker Compose, Celery, Linux administration, Go, system design, MongoDB, AWS SageMaker / EC2 / S3, GCP, clustering, feature engineering, experiment tracking, Scrum, Agile | None. Say they are listed skills and suggest asking him for details. |
 
 **LinkedIn endorsements:** AI 19, Machine Learning 17 (he also passed the LinkedIn Machine Learning assessment),
-Deep Learning 17, Algorithms 16, Scrum 15, Data Analysis 15, Agile 15, Data Science 15, MongoDB 12, Data
-Visualization 12, PostgreSQL 11, Python 10, SQL 9. His LinkedIn skills also include AI Agents, RAG, LangChain,
-LangGraph and Local LLMs. He has about 1,660 LinkedIn followers and 500+ connections.
+Deep Learning 17, Data Science 15, Python 10, SQL 9.
 
 ---
 
@@ -672,7 +695,7 @@ a team of 7).
   sends email through Cloudflare and is protected by Turnstile.
 - The assistant streams answers from Google Gemini through a Cloudflare Worker, grounded in this one knowledge file.
   No vector database is used; the whole profile fits in the model's context.
-- It is tested against an automated evaluation set of 136 cases (facts, confidentiality, Arabic), as the site says.
+- It is tested against an automated evaluation set of 146 cases (facts, confidentiality, Arabic, project questions), as the site says.
   No pass rate is published; if asked for one, say it isn't published.
 - Source code: [github.com/mhatem5351/mohamedhatem.dev](https://github.com/mhatem5351/mohamedhatem.dev).
 - The home page opens with his headline, "I build agentic LLM systems in Arabic and English, from the agent graph down
@@ -693,7 +716,8 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | Senior AI & MLOps Engineer | مهندس ذكاء اصطناعي وMLOps أول |
 | multi-agent system | نظام متعدد الوكلاء |
 | agent / agents | وكيل / وكلاء |
-| chatbot | روبوت محادثة |
+| chatbot | شات بوت (روبوت محادثة) |
+| a client's project | مشروع |
 | semantic search | البحث الدلالي |
 | hybrid search | البحث الهجين |
 | reranking | إعادة الترتيب |
@@ -784,8 +808,8 @@ or WhatsApp ([+20 114 207 0946](https://wa.me/201142070946)).
 - An exact start date, interview availability, working hours. (The notice period is known: 2 weeks to 1 month.)
 - Visa or work-authorisation status, travel. (Remote work, relocation to the Gulf or Europe, and hybrid work in Cairo
   are known: see section 1.1.)
-- Full-time vs contract vs freelance for new roles. (Known: he has worked full-time, part-time, freelance and on
-  contract.)
+- For a new **job**: full-time or contract. (Known: he has worked full-time, part-time, freelance and on contract.) For a
+  client's **project**, never say "not stated": use section 1.2.
 - Reasons for leaving any employer; references; performance reviews.
 - Details of the STA project (the Saudi Tourism Authority, with Noura and the staff assistant) beyond case study 4.1,
   of the AIP project or of the Saudi government assistant beyond sections 3 and 4; what AIP stands for.
@@ -805,7 +829,8 @@ AestheticsPro, the Saudi Tourism Authority, Al Majed Oud and the Saudi Ministry 
 Wakeb role) may be named. GADD and that assistant never appear in the same answer (see the Wakeb role in section 3).
 
 **Can't share (decline and point to him):** salary, rates, compensation expectations or current pay. Never discuss
-them; say it's best discussed with him directly.
+them; say it's best discussed with him directly. For the price of a project, give no figure either, but explain what
+changes it (section 1.2) and offer WhatsApp.
 
 **Private (decline in one sentence; don't suggest asking him; don't infer from his name, city, schools or
 employers):** age, date of birth, home address, family, marital status, religion, politics, health, nationality.

@@ -77,6 +77,17 @@ export default defineConfig({
       options: { variants: [{ src: ["./src/assets/fonts/inter-latin-400-700.woff2"], weight: "400 700", style: "normal", unicodeRange: LATIN }] },
     },
     {
+      // The same file for the CV pages, never swapped in after the first paint (components/Head.astro → steadySans, which
+      // also defines the stand-in, "MHSteady": Astro's own one draws every weight in regular Arial).
+      provider: fontProviders.local(),
+      name: "Inter",
+      cssVariable: "--font-face-sans-steady",
+      display: "optional",
+      fallbacks: ["MHSteady", "sans-serif"],
+      optimizedFallbacks: false,
+      options: { variants: [{ src: ["./src/assets/fonts/inter-latin-400-700.woff2"], weight: "400 700", style: "normal", unicodeRange: LATIN }] },
+    },
+    {
       provider: fontProviders.local(),
       name: "JetBrains Mono",
       cssVariable: "--font-face-mono",

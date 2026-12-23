@@ -8,7 +8,7 @@
  * - `{name}` placeholders are filled with `format()`; `Plural` objects with `pluralize()` (see ./types.ts).
  * - Meta titles are <= 60 characters and descriptions <= 155 (checked in content/README.md's QA step).
  */
-import { plural, type Widen } from "./types";
+import { plural, type Widen } from "./types.ts";
 
 export const en = {
   locale: {
@@ -46,6 +46,27 @@ export const en = {
       title: "Page not found · Mohamed Hatem",
       description: "This page doesn't exist. Go back to Mohamed Hatem's portfolio or ask his AI assistant.",
     },
+    services: {
+      title: "AI Services in Arabic and English · Mohamed Hatem",
+      description:
+        "Chatbots, assistants over your documents and data, AI agents, private AI on your own servers, and full web products. Find the one that fits your problem.",
+    },
+    guides: {
+      title: "Guides to AI Chatbots and Assistants · Mohamed Hatem",
+      description: "What an AI chatbot costs to build and run, when to use RAG or SQL, and how to test a chatbot in Arabic. Short guides with their sources.",
+    },
+    work: {
+      title: "Work and Case Studies · Mohamed Hatem",
+      description: "Ten case studies by Mohamed Hatem: Arabic and English AI assistants, search and data systems, and two live web products, with what each one delivered.",
+    },
+    about: {
+      title: "About Mohamed Hatem, AI Engineer in Cairo",
+      description: "Mohamed Hatem builds AI agents, chatbots and RAG assistants in Arabic and English. AI Team Lead at Globant: experience, skills, code and education.",
+    },
+    start: {
+      title: "Start a Project in Five Questions · Mohamed Hatem",
+      description: "Answer five short questions about your chatbot, assistant or product, then send the brief on WhatsApp or by email. Nothing is sent until you press send.",
+    },
     privacy: {
       title: "Privacy · Mohamed Hatem",
       description:
@@ -56,6 +77,8 @@ export const en = {
     ogImageAltCase: "Case study card: {title}. {role}, {company}, {years}.",
     ogImageAltCv: "CV card: Mohamed Hatem, AI Team Lead at Globant, Cairo. {summary}",
     ogImageAltPrivacy: "Privacy card: what mohamedhatem.dev collects, what it doesn't, and where your messages go.",
+    /** Every other page's card: its eyebrow and its headline. */
+    ogImageAltPage: "{label} card: {title}. Mohamed Hatem, mohamedhatem.dev.",
   },
 
   a11y: {
@@ -87,6 +110,9 @@ export const en = {
     assistant: "Ask AI",
     contact: "Contact",
     cv: "CV",
+    services: "Services",
+    guides: "Guides",
+    start: "Describe your project",
   },
 
   /** Phones: the action dock at the bottom of the screen once the hero's buttons have scrolled away. */
@@ -538,7 +564,7 @@ export const en = {
     lead: "My assistant has read my CV, LinkedIn and GitHub. Ask it about my experience, or paste a public job posting to check the fit. It answers in English or Arabic.",
     /** Round 7 (BM-02): how it is tested, with the set's real size (content/chat/eval-set.json) and no pass rate. */
     howItWorks:
-      "How it works: one knowledge file, a Cloudflare Worker and Google Gemini. No vector database; the whole profile fits in the model's context. Tested against an automated evaluation set of 136 cases (facts, confidentiality, Arabic).",
+      "How it works: one knowledge file, a Cloudflare Worker and Google Gemini. No vector database; the whole profile fits in the model's context. Tested against an automated evaluation set of 146 cases (facts, confidentiality, Arabic, project questions).",
     open: "Start a conversation",
     howBuilt: "How it's built",
     flowLabel: "How the assistant works",
@@ -627,6 +653,10 @@ export const en = {
     emailCopied: "Email address copied",
     /** Pre-filled WhatsApp message (URL-encode before use). */
     whatsappPrefill: "Hi Hatem, I found you through mohamedhatem.dev. ",
+    /** The same, naming the page or project it is about. */
+    whatsappAbout: "Hi Hatem, I'd like to talk about {about}. (From mohamedhatem.dev)",
+    /** mailto subject naming the page or project it is about. */
+    emailAbout: "About {about} (mohamedhatem.dev)",
     /** Default subject for mailto links. */
     emailSubject: "Hello from mohamedhatem.dev",
     form: {
@@ -684,6 +714,128 @@ export const en = {
       reference: "Reference: {ref}",
       again: "Send another message",
     },
+  },
+
+  /** The contact actions, the same words everywhere (services, guides, cases, dock, menu, footer). */
+  cta: {
+    whatsapp: "Message me on WhatsApp",
+    describe: "Describe your project",
+    cv: "See my CV",
+    hiring: "Hiring for a team? See my CV and the roles I'm open to",
+  },
+
+  /** The seven stages of a project (home, service pages, case studies, the delivery ledger). */
+  stages: {
+    discover: { name: "Discover", text: "What the problem is, who has it and what a right answer looks like." },
+    design: { name: "Design", text: "Screens and conversations, Arabic and English from the start." },
+    build: { name: "Build", text: "The interface, the backend and the AI behind it." },
+    connect: { name: "Connect", text: "Your documents, databases and sign-in." },
+    test: { name: "Test", text: "Real questions with known answers, run before every release." },
+    launch: { name: "Launch", text: "Deployment, monitoring and a way back." },
+    handover: { name: "Hand over", text: "Code, documentation and a walkthrough." },
+  },
+
+  /** Home page sections for a client (the hero's words are `profile.basics` and `hero`). */
+  home: {
+    proof: { label: "In short", years: "7 years in data and AI", arabic: "Arabic first", tests: "399 bilingual test cases, 248 in Arabic", delivery: "From design to handover" },
+    services: { eyebrow: "Services", title: "What I can build for you", all: "All services" },
+    work: { eyebrow: "Work", title: "Finished products you can look at", all: "All work", atGlobant: "As AI Team Lead at Globant" },
+    thread: { eyebrow: "How I deliver", title: "One person, the whole job" },
+    ask: { title: "Try one now", lead: "This assistant is one I built. Ask it something a client would ask." },
+    faq: { title: "Questions clients ask" },
+    guides: { title: "Guides", all: "All guides" },
+    hiring: {
+      title: "Hiring for a team?",
+      lead: "My experience, code, skills and education are on one page.",
+      experience: "Experience",
+      projects: "Open source",
+      skills: "Skills",
+      education: "Education and certifications",
+      openTo: "Roles I'm open to",
+    },
+  },
+
+  servicePage: {
+    fits: "It fits if",
+    doesNotFit: "It doesn't fit if",
+    deliverables: "What you get",
+    proof: "Work it is based on",
+    steps: "How it runs",
+    needFromYou: "What I need from you",
+    costFactors: "What changes the time and cost",
+    faqs: "Questions",
+    related: "Related",
+    readCase: "Read the case study",
+  },
+
+  guidePage: {
+    contents: "In this guide",
+    updated: "Updated {date}",
+    ratesChecked: "Rates checked on {date}",
+    sources: "Sources",
+    checked: "checked {date}",
+    service: "The service behind this guide",
+    next: "Read next",
+  },
+
+  servicesHub: {
+    title: "AI chatbots, assistants and agents, built end to end",
+    lead: "A chatbot answers your customers, an assistant answers your staff from the company's documents and data, and an agent takes steps in your systems. Start from the problem you have.",
+  },
+
+  guidesHub: {
+    title: "Guides to AI chatbots and assistants",
+    lead: "Short, sourced answers to what companies ask before they build: what it costs, which approach fits and how to test it in Arabic.",
+  },
+
+  workIndex: {
+    title: "Work by Mohamed Hatem",
+    lead: "Ten case studies: AI assistants, search and data systems, and web products. Each says what was needed, what was built and where the facts come from.",
+    groups: { ai: "AI assistants", data: "Search and data", web: "Web products" },
+  },
+
+  aboutPage: {
+    title: "About Mohamed Hatem",
+    globant: "He is AI Team Lead at Globant.",
+    /** Once on the page: the team of 7 is Globant's, client work is his own. */
+    team: "The team of 7 is Globant's. Client projects I deliver myself.",
+  },
+
+  /** /start/: the five questions of the project brief (options: content/brief.ts). */
+  start: {
+    title: "Tell me what you need in five questions",
+    lead: "Tap five short answers and you have a brief to send on WhatsApp or by email. Nothing is stored, and nothing is sent until you press send.",
+    questions: {
+      need: "What do you need?",
+      channel: "Where will people use it?",
+      source: "What should it know?",
+      language: "Which languages?",
+      timing: "When do you need it?",
+      critical: "One question it must never get wrong (optional)",
+    },
+    draft: { title: "Your brief", hint: "Edit anything before you send it.", closest: "Closest work", needFromYou: "What I would need from you", costFactors: "What changes the time and cost" },
+    send: { whatsapp: "Continue on WhatsApp", email: "Send by email", form: "Use the contact form" },
+    noJs: "Copy these questions into WhatsApp or an email and answer them in your own words.",
+  },
+
+  demo: {
+    title: "Change the data, watch the answer",
+    label: "Demo with made-up data and simple rules in your browser, not a live AI model.",
+  },
+
+  calculator: {
+    title: "WhatsApp cost calculator",
+    country: "Your customers are in",
+    replies: "Replies a month",
+    result: "WhatsApp fees a month",
+    note: "WhatsApp fees only, before the AI model, provider fees and tax.",
+  },
+
+  ledger: {
+    title: "Delivery, with receipts",
+    lead: "Seven stages, three projects. An empty cell means there is no public evidence for it.",
+    stage: "Stage",
+    empty: "No public evidence",
   },
 
   footer: {

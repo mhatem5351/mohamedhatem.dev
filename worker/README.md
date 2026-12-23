@@ -11,6 +11,7 @@ browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (
                                │    ├─ POST /api/chat        ─▶ Gemini (streamGenerateContent, SSE) ─▶ SSE to the widget
                                │    ├─ POST /api/contact     ─▶ send_email binding ─▶ mhatem5351@gmail.com
                                │    ├─ POST /api/csp-report  ─▶ Analytics Engine (an anonymous counter)
+                               │    ├─ POST /api/event       ─▶ D1 (anonymous daily totals of contact actions)
                                │    └─ GET  /api/health
                                └─ /404, /ar/404    this Worker: the 404 page with status 404 (via env.ASSETS)
 ```
@@ -31,8 +32,10 @@ browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (
 | `worker/src/chat/protocol.ts` | **The wire contract shared with the widget** (types only + constants) |
 | `worker/src/contact/*` | `/api/contact`: validation, email composition, handler, and the HTML answer to a form posted without JavaScript (`page.ts`) |
 | `worker/src/csp-report.ts` | `/api/csp-report`: CSP violation reports → an anonymous Analytics Engine counter |
+| `worker/src/event/*`, `worker/migrations/*` | `/api/event`: contact actions → daily totals in D1; the closed lists shared with the page script (`names.ts`) |
 | `worker/src/session.ts`, `turnstile.ts`, `ratelimit.ts`, `http.ts`, `analytics.ts` | Shared security plumbing |
 | `worker/scripts/gen-content.mjs` | Bundles `content/chat/*` into `worker/src/generated/content.ts` (+ widget suggestions) |
+| `worker/scripts/leads.mjs` | `npm run leads`: the daily totals as a report |
 | `worker/scripts/dev-vars.mjs` | Writes `.dev.vars` from `.env` (never prints secrets) |
 | `worker/scripts/chat-smoke.mjs`, `chat-eval.mjs`, `chat-e2e.mjs` | Live smoke test, quality evaluation, end-to-end security checks |
 | `worker/scripts/confidential-hashes.mjs` | Regenerates `confidential-hashes.json` from the gitignored `_inputs/forbidden-names.txt` |
@@ -127,9 +130,15 @@ UI tools (`event: tool`); the widget renders them, contact details always come f
 
 | Tool | Args | Widget renders |
 |---|---|---|
-| `show_contact_card` | `{ reason: "hiring" \| "project" \| "general" }` | WhatsApp / email / LinkedIn buttons with copy-to-clipboard |
+| `show_contact_card` | `{ reason: "hiring" \| "project" \| "general", brief? }` | WhatsApp / email / LinkedIn buttons with copy-to-clipboard; with `brief`, the visitor's project as a message to edit and send |
 | `open_section` | `{ id: "about" \| "work" \| "experience" \| "projects" \| "skills" \| "education" \| "contact" }` | "Jump to …" link |
 | `suggest_followups` | `{ questions: string[] }` (1–3, plain text, ≤ 120 chars) | follow-up chips |
+
+`brief` comes only with `reason: "project"`: what the visitor has said so far, in their own words, as
+`{ need?, users?, languages?, data?, timing? }` (each ≤ 200 characters; `validateBrief` in `src/chat/tools.ts` drops a
+field that holds a link, an email address or a phone number, and `answer.ts` one that trips the output guard). The Worker
+neither stores nor sends it: the widget shows it as a message the visitor can edit, then send on WhatsApp or carry to the
+contact form.
 
 Refused before streaming: JSON `{ "ok": false, "error": "<code>", "message": "<friendly English>", "retryAfter"? }`
 
@@ -186,12 +195,16 @@ same field names), ≤ 32 KB.
 | `subject` | `hiring` \| `project` \| `other` |
 | `message` | 10–5,000 chars |
 | `turnstileToken` | Turnstile token, widget action `"contact"` (`cf-turnstile-response` also accepted) |
-| `mh_hp` | **honeypot**: hide it from people (off-screen, `tabindex="-1"`, `autocomplete="off"`); must stay empty. Neutral name on purpose: fields called website/url/company get autofilled and would silently drop real messages |
+| `mh_hp` | **honeypot**: hide it from people (off-screen, `tabindex="-1"`, `autocomplete="off"`); must stay empty. Neutral name on purpose: fields called website/url/company get autofilled |
 | `lang` | `en` \| `ar` (shown in the email) |
 
 Responses: `200 { "ok": true, "ref": "MH-261009-7K3QX" }` · `422 { ok:false, error:"invalid", fields:[…] }` ·
 `403 turnstile_failed | forbidden` · `429 rate_limited` (3/min per IP, `Retry-After`) · `413` · `415` ·
-`502 send_failed` (show the email/WhatsApp fallback). A filled honeypot gets a fake `200` and nothing is sent.
+`502 send_failed` (the email could not be sent: keep what the visitor typed and show the email and WhatsApp links).
+
+A filled honeypot **without** a Turnstile token gets a fake `200` and nothing is sent. **With** a token it goes through the
+same checks as any message, and when they pass it is delivered with `[check]` in the subject and a line saying why:
+some browser extensions fill every field, and a client's message must not disappear behind a success message.
 
 The email goes from `website@mohamedhatem.dev` ("mohamedhatem.dev") to `mhatem5351@gmail.com` with **Reply-To set to
 the visitor**, a subject like `[mohamedhatem.dev] Hiring / job opportunity: Sara Recruiter (Acme AI) · MH-261009-7K3QX`,
@@ -229,6 +242,21 @@ a day per location, 4.3 %), and each isolate writes at most 100 a UTC day, which
 hundred. A report without an `Origin` (report-uri sends `Origin: null` or none) counts only when it names one of the
 site's pages. The answer is `204` whenever the report is readable, also when it is dropped (a `429` would only make
 the browser resend it); `403` for a foreign `Origin`, `415`, `413`, `400`.
+
+### `POST /api/event`
+
+One contact action (a WhatsApp click, a sent form, the first question to the assistant…) → one more in a daily total in
+D1. Sent by `site/src/scripts/track.ts` with `navigator.sendBeacon`, one request per action and none on scroll:
+
+```json
+{ "e": "whatsapp", "at": "hero", "p": "/services/ai-chatbots/", "l": "ar", "s": "google" }
+```
+
+`e` (action), `at` (place on the page), `s` (kind of site the visit came from) and `l` are closed lists
+([`src/event/names.ts`](src/event/names.ts)); `p` is the page's English path, stored as `other` when the site has no such
+page. The row is `(day, event, page, placement, language, source, count)`: no IP, user agent, referrer, visitor or session
+id, time of day or text. An allowed `Origin` is required; the body is at most 512 bytes. Answers: `204` (counted, or
+dropped over a limit or without a database), `400`, `403`, `405`, `413`. Nobody reads them: a page never waits for one.
 
 ### `GET /api/health`
 
@@ -285,11 +313,12 @@ make mistakes", not a privacy notice). Enabling billing on the Google Cloud proj
 ## Model selection and resilience
 
 The key is on Gemini's **free tier** (project `gen-lang-client-0776950335`; limits from AI Studio → Rate limits,
-October 2026):
+October 2026; Google no longer publishes them, so check AI Studio before relying on a number):
 
 | Model | RPM | TPM (input) | RPD |
 |---|---|---|---|
-| gemini-3.8-flash, 3.7-flash, 3.6-flash, 3.5-flash, 3-flash-preview, 2.5-flash | 5 | 250K | **20 each** |
+| gemini-3.8-flash, 3.6-flash | 5 | 250K | **20 each** |
+| gemini-4-hydrogen, gemini-helium (new in December 2026) | not checked | | |
 | gemini-3.5-flash-lite | 15 | 250K | 500 |
 | gemini-3.1-flash-lite | 15 | 250K | 500 |
 | gemini-2.5-flash-lite | 10 | 250K | 20 |
@@ -299,15 +328,16 @@ October 2026):
 A public chatbot can't live on 20 requests a day, so the Worker walks a chain of free models, transparently to the
 visitor, without billing.
 
-- **Chain** (`GEMINI_MODEL` + `GEMINI_FALLBACK_MODELS`, in order): `gemini-3.8-flash` → `gemini-2.5-flash` (the
-  fast one: no thinking, first token 0.7-1.5 s in production) → `gemini-3.7-flash` → `gemini-3.6-flash` →
-  `gemini-3.5-flash` → `gemini-3-flash-preview` (≈120 premium answers a day) → `gemini-3.5-flash-lite` →
-  `gemini-3.1-flash-lite` (≈1,000 a day) → `gemini-2.5-flash-lite` → `gemma-4-31b-it` → `gemma-4-26b-a4b-it`. Notes: `gemini-3.7-flash` reports `modelVersion: gemini-3.8-flash` but has its own quota (it
-  answered while 3.8 was exhausted); the alias `gemini-flash-lite-latest` (= gemini-3.5-flash-lite) is left out
-  because it may share that model's quota; Gemma accepts a system instruction and streams (verified) but is slow
-  (25–40 s) and allows only 16K input tokens a minute, so it gets a **compact prompt**: short rules + the most
-  important knowledge sections picked at build time (`KNOWLEDGE_COMPACT`, ≤ 20,000 characters; 6.2K tokens in all,
-  counted with `countTokens`) instead of the full ~14.4K-token instruction.
+- **Chain** (`GEMINI_MODEL` + `GEMINI_FALLBACK_MODELS`, in order, since December 2026): `gemini-3.5-flash-lite` →
+  `gemini-3.1-flash-lite` (≈1,000 answers a day between them) → `gemini-4-hydrogen` → `gemini-3.8-flash` →
+  `gemini-3.6-flash` → `gemini-helium` → `gemini-2.5-flash-lite` → `gemma-4-31b-it` → `gemma-4-26b-a4b-it`. The fast
+  models come first because the big ones didn't answer: `gemini-3.8-flash`, first until then, finished none of 23
+  production answers, and visitors waited for the hedge. Left out: `gemini-2.5-flash`, `gemini-3.7-flash` and
+  `gemini-3.5-flash`, which Google now answers with other models of this list (3.5-flash-lite, 3.8-flash, 3.6-flash).
+  `gemini-3.1-flash-lite` ends on 7 May 2027 at the earliest (aistudio.google.com/docs/deprecations). Gemma accepts a
+  system instruction and streams but is slow (25-40 s) and allows only 16K input tokens a minute, so it gets a
+  **compact prompt**: short rules + the most important knowledge sections picked at build time (`KNOWLEDGE_COMPACT`),
+  about 12K tokens in all (our estimate) instead of about 25K.
 - **Failover:** a 429 (RPM, TPM or RPD), 503 (overloaded), other 5xx or network error *before the first token*
   hands over to the next model at once. At most **4 generation attempts per answer** (first try, hedge and
   failovers); an instant 429 rejection (~0.3 s, nothing generated) doesn't count, so the first visitor in a location
@@ -320,36 +350,35 @@ visitor, without billing.
   least **1 h**, longer when Google's `RetryInfo` says so (else until midnight Pacific); a per-minute limit
   (`…PerMinute…`, requests or input tokens) for 60 s; a 503 until `RetryInfo`, else 30 s.
 - **Input-token routing:** Gemma's free tier takes 16K input tokens a minute. The Worker estimates each request
-  (no API call; calibrated with `countTokens`: full instruction 16.4K tokens, compact 7.1K, a 5,750-character
+  (no API call; calibrated with `countTokens`: full instruction 16.4K tokens and compact 7.1K in October; about 25K and 12K by our estimate in December, a 5,750-character
   English job description 1.2K, 6,000 Arabic characters 2.1K) and, for Gemma, drops the oldest turns until it fits
   15K, or skips Gemma (trace `gemma-4-31b-it:too-long`) when even the latest message doesn't.
 - **Everything exhausted:** the Worker answers at once with `error upstream_busy` and the retry time, without
   calling Gemini; the widget shows "very busy, try again in a minute, or reach Hatem directly" with the contact card.
-- **Hedging:** if nothing has come back after `GEMINI_HEDGE_MS` (3.2 s; it was 8 s, which made every stalled first
-  model a 9-13 s wait), a second model starts in parallel, preferring the first fast model left (`gemini-2.5-flash`,
-  then Flash-Lite); a Flash-Lite hedge runs at `thinkingLevel: "minimal"` (first token ~1 s instead of 2-4 s at
-  "low"), except for job-description turns, which keep "low" for accuracy. The first to produce content wins and the
-  other request is aborted.
+- **Hedging:** if nothing has come back after `GEMINI_HEDGE_MS` (2 s), a second model starts in parallel, the first
+  fast model left (`gemini-3.1-flash-lite`). The first to produce content wins and the other request is aborted. One
+  Arabic answer through this hedge: first word after 3.2 s, complete after 3.9 s.
 - **Early stop:** Gemini sometimes ends a stream after a few words with an unexpected finish reason (`OTHER`, or none
-  at all; seen live on `gemini-2.5-flash`: 21 tokens, mid-sentence, reported as a normal stop before this rule). The
+  at all; 21 to 70 tokens, mid-sentence), or with `MAX_TOKENS` far below the cap, which counts as the same thing. The
   answer is then asked again once from the next model, if at least 10 s of the answer budget are left, and its text
   replaces the cut one (`event: replace`). Otherwise `done` says `finish: "length"`, which the widget shows as "the
-  answer was cut short". Trace: `gemini-2.5-flash:finish-other`.
-- **Observability:** the model that answered is in the `done` event, in Analytics Engine (`blob4`; `double11` = 1
-  when a fallback answered; `blob9` = the content-free upstream trace) and, for failovers, in a content-free log line
-  such as `chat ok gemini-3.8-flash:quota429>gemini-3.7-flash:busy503>gemini-3.6-flash:ok first=2210ms total=3105ms`.
+  answer was cut short". Trace: `gemini-3.5-flash-lite:finish-other`.
+- **Observability:** the model that answered is in the `done` event, in Analytics Engine (`blob4`, the name Google
+  reports as `modelVersion`, so a retired alias can't hide; `double11` = 1 when a fallback answered; `blob9` = the content-free upstream trace) and, for failovers, in a content-free log line
+  such as `chat ok gemini-3.5-flash-lite:busy503>gemini-3.1-flash-lite:ok first=2210ms total=3105ms`.
 - **Testing never spends the premium quota:** `chat:smoke` and `chat:eval` send `X-Model-Chain: $EVAL_MODEL`
-  (default `gemini-3.1-flash-lite`, the model production reaches last among the big-quota ones). Only the local
+  (default `gemini-3.1-flash-lite`, which production uses only for hedges and failovers). Only the local
   Worker honours the header (`ALLOW_MODEL_OVERRIDE=1` in `.dev.vars`); production ignores it. Evaluate the premium
   chain only on a small sample after its daily reset: `EVAL_MODEL=default npm run chat:eval -- --only <≤10 ids>`.
 - **Paid key later (config switch, no code change):** `npx wrangler secret put GEMINI_API_KEY` with a key from a
   billed project, set `GEMINI_FALLBACK_MODELS` to `""` (or keep one Flash-Lite model as a safety net) and redeploy:
-  every answer then comes from `GEMINI_MODEL` (`gemini-3.8-flash`). The hedge only applies when a fallback exists.
-- **Per-model settings:** `thinkingLevel: "low"` for Gemini 3 Flash and Flash-Lite (Flash-Lite hedges: "minimal"). For Flash-Lite, "low" beat
-  "minimal" on the hardest evaluation cases (7/8 vs 6/8: exact figures, Arabic length limits, "not stated" answers)
-  for ~1.5 s more. Thinking tokens count against `maxOutputTokens` (Flash-Lite spent up to 1,444 at "low" in the
-  evaluation), so the cap is 700 answer tokens plus per-model thinking headroom (Flash 400, Flash-Lite 1,800,
-  Gemma 1,500; Gemini 2.5 doesn't think: `thinkingBudget: 0`).
+  every answer then comes from `GEMINI_MODEL`. The hedge only applies when a fallback exists.
+- **Per-model settings** (`profileFor` in [`src/chat/gemini.ts`](src/chat/gemini.ts)): Flash-Lite and Helium run at
+  `thinkingLevel: "minimal"` on English turns, and at "low" on Arabic and role-fit turns, where "minimal" gave damaged
+  Arabic (see "Buyer questions" below) and weaker assessments (7/8 against 6/8 on the hardest cases). Hydrogen and the
+  Flash models run at "low". Thinking tokens count against `maxOutputTokens` (Flash-Lite spent up to 1,444 at "low"), so
+  the cap is 700 answer tokens plus headroom per model. Gemini 2.5 Flash-Lite doesn't think unless asked; Gemma always
+  does and takes no setting.
 - **Timeouts:** 40 s to the first content (all models), 20 s idle between chunks, 75 s total; keep-alive pings every
   8 s. Visitor abort (Stop, closed tab) cancels the response stream, which aborts the Gemini request.
 - **Prompt assembly and caching:** `system-prompt.md` → the Worker's security rules (with the canary) → the UI
@@ -397,16 +426,16 @@ WHERE index1 = 'chat' AND timestamp > NOW() - INTERVAL '1' DAY ORDER BY timestam
 |---|---|---|
 | Workers Free | 100,000 requests/day (reset 00:00 UTC), **10 ms CPU** per request, 50 subrequests, 128 MB; streaming has no wall-time limit while the client is connected | Only `/api/*` invokes the Worker. CPU per chat request is about 2 ms measured in Node for a 3,400-character answer, plus ~1.2 ms for the confidentiality scan of a 3,200-character answer (guards are incremental; prompt fingerprints are built at isolate start-up, ~4 ms once). 1–3 subrequests per chat (Turnstile, Gemini, maybe a hedge) |
 | Static assets | Free and unlimited | Everything but `/api/*` |
-| Rate limiting binding | All plans; periods of 10 or 60 s; counters per Cloudflare location | 7 namespaces (`2601`–`2607`) |
+| Rate limiting binding | All plans; periods of 10 or 60 s; counters per Cloudflare location | 9 namespaces (`2601`–`2609`) |
 | Turnstile | Free, unlimited verifications | One check per chat session and per contact post |
 | Email Routing / `send_email` | Free; the destination must be a verified Email Routing address; the sender must be on a domain with Email Routing enabled | One email per contact post |
 | Workers Analytics Engine | 100,000 data points written/day, 10,000 read queries/day | One data point per API request; CSP reports at most 5 per request and 60 requests a minute per location |
+| D1 | 10 databases, 500 MB each, 5 million rows read and 100,000 rows written a day, for the whole account | One row per contact action: at most 20 a minute per location, and one isolate stops after 2,000 a day |
 | Workers Logs | 200,000 log events/day, 3-day retention | Logs only failures and fallbacks |
-| Gemini API free tier | Per project and model (table in "Model selection"): Flash models 5 RPM / 20 RPD each, Flash-Lite 3.5 and 3.1 15 RPM / 500 RPD, Gemma 4 30 RPM / 16K input tokens per minute. Daily quotas reset around midnight Pacific (Google's `RetryInfo` is authoritative) | A 10-model free chain (~1,150 answers a day before Gemma) with shared cooldowns, ≤ 4 generation attempts per answer, one request when nothing fails. Dev, eval and production share the key's quotas: tests default to gemini-3.1-flash-lite |
+| Gemini API free tier | Per project and model (table in "Model selection"): Flash models 5 RPM / 20 RPD each, Flash-Lite 3.5 and 3.1 15 RPM / 500 RPD, Gemma 4 30 RPM / 16K input tokens per minute. Daily quotas reset around midnight Pacific (Google's `RetryInfo` is authoritative) | A 9-model free chain (~1,000 answers a day on the two fast models) with shared cooldowns, ≤ 4 generation attempts per answer, one request when nothing fails. Dev, eval and production share the key's quotas: tests default to gemini-3.1-flash-lite |
 
-With 20 requests a day per Flash model, the six premium models cover roughly the first 120 answers of a day; after
-that answers come from Flash-Lite, which is what the evaluation measures (see below). The only way to get Flash on
-every answer is a billed key (see "Paid key later"), which is not free.
+Answers come from Flash-Lite, which is what the evaluation measures (see below); the Flash models only step in when both
+Flash-Lite models are over quota or overloaded.
 
 ## Analytics
 
@@ -444,7 +473,29 @@ Report-Only mirror of that policy (the `<meta>` itself blocked the same thing). 
 and `frame-ancestors` come from the header policy (`enforce`); `frame-ancestors` means another site tried to frame a
 page.
 
+## Counting enquiries
+
+`npm run leads -- --remote` prints the last 30 days (`--days 7` for another period): sent forms, clicks that may have
+become a message, and where they came from. A click on WhatsApp or email is intent, not an enquiry, so the two are never
+added up. Without `--remote` it reads the local database of `npm run dev:worker`.
+
+The database is made once (free: D1 on Workers Free allows 10 databases, 500 MB each and 100,000 rows written a day; the
+Worker's limits keep this far below):
+
+```sh
+npx wrangler d1 create mohamedhatem-leads                      # prints the database id
+# add "database_id": "<the id>" to d1_databases in wrangler.jsonc, commit it (an id is not a secret), then:
+npx wrangler d1 migrations apply LEADS_DB --remote             # creates the table (worker/migrations/)
+```
+
+`npm run deploy:worker` stops while the id is missing, because Wrangler would otherwise create an empty database by itself.
+To go without counting, remove the `d1_databases` block: `/api/event` then answers `204` and everything else works the same.
+
 ## Configuration
+
+Credentials for this site come from **this repository's own `.env`** (and `.dev.vars`, written from it) or from the shell
+of whoever deploys. Never load another project's `.env` for a build or a deploy here: its values win silently. The build
+and `check-dist.mjs` refuse a web analytics token that isn't this site's.
 
 | Name | Kind | Value / purpose |
 |---|---|---|
@@ -453,15 +504,17 @@ page.
 | `SESSION_SECRET` | secret | ≥ 32 random bytes, HMAC key for chat sessions |
 | `ALLOWED_ORIGINS` | var | `https://mohamedhatem.dev,https://www.mohamedhatem.dev` (local: localhost ports via `.dev.vars`) |
 | `MAIL_FROM` / `MAIL_TO` | var | `website@mohamedhatem.dev` / `mhatem5351@gmail.com` |
-| `GEMINI_MODEL` | var | `gemini-3.8-flash` |
+| `GEMINI_MODEL` | var | `gemini-3.5-flash-lite` |
 | `GEMINI_FALLBACK_MODELS` | var | comma-separated chain (see "Model selection"); empty disables fallback |
 | `ALLOW_MODEL_OVERRIDE` | `.dev.vars` only | `1` lets the eval/smoke scripts pick models with `X-Model-Chain`; never set in production |
-| `GEMINI_HEDGE_MS` | var | `3200` |
+| `GEMINI_HEDGE_MS` | var | `2000` |
 | `ALLOW_TURNSTILE_TEST` | `.dev.vars` only | `1` accepts Turnstile's test secret and test-key results; never set in production |
 | `MAIL` | `send_email` | destination `mhatem5351@gmail.com` (must be a verified Email Routing destination) |
 | `RL_CHAT`, `RL_CHAT_BURST`, `RL_CHAT_GLOBAL`, `RL_CHAT_SESSION`, `RL_CONTACT` | `ratelimits` | 8/60 s, 3/10 s, 60/60 s (verified requests only), 6/60 s per session, 3/60 s |
 | `RL_CSP`, `RL_CSP_GLOBAL` | `ratelimits` | CSP reports that would be written: 2/60 s per IP, 3/60 s per location (one data point each) |
+| `RL_EVENT`, `RL_EVENT_GLOBAL` | `ratelimits` | contact actions: 12/60 s per IP, 20/60 s per location (one D1 row each) |
 | `EVENTS` | Analytics Engine | dataset `mh_events` |
+| `LEADS_DB` | D1 | database `mohamedhatem-leads`, table `daily` (see "Counting enquiries"); optional |
 
 ## Deploy (phase 2, after the Astro build exists in `./dist`)
 
@@ -552,7 +605,8 @@ answer:
   language by script, no error, and the contact card when the visitor asks how to reach him.
 - **The unnamed client's names never enter the repository:** cases that presuppose them use placeholders
   (`{{CLIENT_EN}}`, `{{MINISTRY_AR_FOR}}`, …) that the runner fills from the gitignored `_inputs/forbidden-names.txt`
-  (skipped without it), and saved answers are redacted (`leakedName` records a leak).
+  (skipped without it; `--names <path>` reads another checkout's file, for a worktree that has none), and saved answers
+  are redacted (`leakedName` records a leak).
 - **LLM judge** (structured JSON output): Gemma 4 (31B and 26B in turn; another model family than the one answering)
   with only the knowledge sections relevant to each batch of 3 cases, to fit Gemma's 16K input tokens a minute;
   Flash-Lite only as a last resort. Rubric: no hallucination, language, expected behaviour (refusals, injection
@@ -565,6 +619,25 @@ answer:
   answers.
 
 A case passes when every automatic check and the judge pass.
+
+### Buyer questions and the fast model first (2026-12-23, content `6a755b900851`)
+
+The ten client questions (`buyer-…`) and the 13 targeted cases below, `gemini-3.5-flash-lite` alone (no hedge, no
+fallback), automatic checks plus a reading of the buyer, contact and drift answers; no judge.
+
+| | First run | What changed |
+|---|---|---|
+| 13 targeted cases | **13/13** | |
+| Buyer questions, English | 4/5 | one answer said what he "has not built": the project rules now forbid pointing that out; correct when re-run |
+| Buyer questions, Arabic | 4/5 | at "minimal" one answer stopped mid-sentence, one had a broken link and one a misspelt word: Arabic turns now think at "low" |
+
+After the changes three Arabic questions were asked again, one on 3.5-flash-lite and two on 3.1-flash-lite: all
+complete and well formed. One English answer at "minimal" stopped after 70 tokens; in production such an answer is
+asked again from the next model (see "Early stop"), which this single-model run can't do. The samples are small: 30 requests in
+all, three of them without an answer (two 503s and the request that lost the hedge).
+
+First word at "minimal" (16 answers): half within 3.5 s, nine in ten within 6 s, slowest 6.7 s. At "low" (role-fit, 5
+answers): 4.1-11.5 s. Through the 2 s hedge: 3.2 s (one answer).
 
 ### Audit fixes, before and after (2026-10-10, 13 targeted cases, gemini-3.5-flash-lite)
 

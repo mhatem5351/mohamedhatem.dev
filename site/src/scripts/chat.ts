@@ -7,10 +7,14 @@
  * so the default launcher never shows and then changes shape; if the module can't load, data-art="off" shows the
  * default one. The panel header uses the same avatar once it has loaded (ChatWidgetConfig.avatar).
  *
+ * It also counts the chat's two steps (opened, first message; ./track.ts) and hands a project summary written in the chat
+ * on another page to the home page's contact form (`mh:prefill`).
+ *
  * Two more things for phones (see `warmUp` and `manners` below): the panel is ready before the first tap, and the
  * launcher keeps off what the visitor is reading or typing.
  */
 import { mountChat, type ChatLauncher } from "@chat/index.ts";
+import { track } from "./track";
 
 type OpenRequest = { question?: string };
 type ChatWindow = Window & { MHChatQueue?: OpenRequest[]; MHChat?: { open(o?: OpenRequest): void; warm?(): void; launcher?: ChatLauncher } };
@@ -36,6 +40,12 @@ export function mountChatWidget(): void {
       github: d.github ?? "",
     },
   });
+  document.addEventListener("mh:chat-state", (e) => {
+    const s = (e as CustomEvent<{ open?: boolean; quiet?: boolean }>).detail;
+    if (s?.open && !s.quiet) track("chat_open", "chat");
+  });
+  document.addEventListener("mh:chat-first", () => track("chat_first", "chat"));
+  prefillForm();
   const w = window as ChatWindow;
   const queued = w.MHChatQueue ?? [];
   w.MHChatQueue = [];
@@ -58,6 +68,23 @@ export function mountChatWidget(): void {
       .catch(fallback)
       .finally(prefetch); // after the avatar, which the panel header shows too
   afterLoad(() => ("requestIdleCallback" in window ? requestIdleCallback(() => void load(), { timeout: 1500 }) : setTimeout(load, 300)));
+}
+
+/**
+ * "Use in the contact form", pressed in the chat on another page: the widget kept the summary in this tab
+ * (chat-widget/src/store.ts) and went to /#contact. Handed over once every script of the page is listening, then gone.
+ */
+function prefillForm(): void {
+  if (!document.querySelector("#contact form")) return;
+  try {
+    const message = sessionStorage.getItem("mh-chat:prefill");
+    if (!message) return;
+    sessionStorage.removeItem("mh-chat:prefill");
+    const hand = () => document.dispatchEvent(new CustomEvent("mh:prefill", { bubbles: true, detail: { topic: "project", message } }));
+    document.readyState === "complete" ? hand() : addEventListener("load", hand, { once: true });
+  } catch {
+    /* storage blocked: the visitor is at the form, without the text */
+  }
 }
 
 /**

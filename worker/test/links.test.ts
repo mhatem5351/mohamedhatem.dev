@@ -217,6 +217,10 @@ describe("thinking per model", () => {
     expect(profileFor("gemini-3.5-flash-lite", { fast: true })).toEqual({ thinkingConfig: { thinkingLevel: "minimal" }, thinkingHeadroom: 600 });
     expect(profileFor("gemini-3.1-flash-lite")).toEqual({ thinkingConfig: { thinkingLevel: "low" }, thinkingHeadroom: 1800 });
     expect(profileFor("gemini-3.8-flash")).toEqual({ thinkingConfig: { thinkingLevel: "low" }, thinkingHeadroom: 400 });
+    // Helium thinks at "high" unless told otherwise; Hydrogen has no "minimal".
+    expect(profileFor("gemini-helium", { fast: true }).thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+    expect(profileFor("gemini-helium").thinkingConfig).toEqual({ thinkingLevel: "low" });
+    expect(profileFor("gemini-4-hydrogen", { fast: true }).thinkingConfig).toEqual({ thinkingLevel: "low" });
   });
 });
 

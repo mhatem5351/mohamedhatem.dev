@@ -1,0 +1,15 @@
+---
+import StubPage from "~/views/StubPage.astro";
+import { PATHS } from "~/lib/site";
+import { publishedServices } from "@content/routes.ts";
+import type { Service } from "@content/services.ts";
+
+export function getStaticPaths() {
+  return publishedServices.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+---
+<StubPage locale="en" path={PATHS.service(service.slug)} h1={service.h1.en} answer={service.answer.en} />

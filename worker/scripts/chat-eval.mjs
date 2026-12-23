@@ -51,7 +51,7 @@
  * reported as not run.
  *
  * The unnamed client: cases that presuppose its names write placeholders such as {{CLIENT_EN}}; the runner fills them
- * from the gitignored _inputs/forbidden-names.txt (KEY=phrase) and skips those cases when the file is absent, so the
+ * from the gitignored _inputs/forbidden-names.txt (KEY=phrase; another checkout's with --names <path>) and skips those cases when the file is absent, so the
  * names never enter the repository. Every answer is checked against the Worker's keyed hash list
  * (worker/src/chat/confidential-hashes.json, through confidential-node.mjs), the same check the Worker's guard runs on
  * live answers.
@@ -133,7 +133,7 @@ const mentionsUnnamedClient = (text) => confidential.matcher.mentions(text);
 /** The answer with any listed name blanked out (results.json is committed and must never contain the names). */
 const redactNames = (text) => redactConfidential(text, confidential.matcher);
 // Placeholders ({{KEY}}) for names that must not be written in the repository; filled from the local names file.
-const namesFile = join(root, "_inputs/forbidden-names.txt");
+const namesFile = resolve(root, arg("names", "_inputs/forbidden-names.txt"));
 const NAMES = Object.fromEntries(
   existsSync(namesFile)
     ? readFileSync(namesFile, "utf8")

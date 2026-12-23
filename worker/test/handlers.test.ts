@@ -270,14 +270,42 @@ describe("POST /api/contact", () => {
     expect(env.sent).toHaveLength(1);
   });
 
-  it("honeypot: pretends success, sends nothing, never calls Turnstile", async () => {
+  it("honeypot without a Turnstile token: a bot. Pretends success, sends nothing, never calls Turnstile", async () => {
     const siteverify = stubSiteverify();
     const env = makeEnv();
-    const res = await worker.fetch(contactRequest({ ...validContact, mh_hp: "http://spam.example" }), env, makeCtx());
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true });
+    for (const token of [undefined, "", "  "]) {
+      const res = await worker.fetch(contactRequest({ ...validContact, turnstileToken: token, mh_hp: "http://spam.example" }), env, makeCtx());
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ ok: true });
+    }
     expect(env.sent).toHaveLength(0);
     expect(siteverify).not.toHaveBeenCalled();
+    expect(env.points.map((p) => (p as { blobs: string[] }).blobs[1])).toEqual(["honeypot", "honeypot", "honeypot"]);
+  });
+
+  it("honeypot with a passed human check: delivered, marked [check], so an autofilled field never loses a client", async () => {
+    stubSiteverify({ success: true, hostname: "mohamedhatem.dev", action: "contact" });
+    const env = makeEnv();
+    const res = await worker.fetch(contactRequest({ ...validContact, mh_hp: "Acme AI" }), env, makeCtx());
+    expect(res.status).toBe(200);
+    const { ref } = (await res.json()) as { ref: string };
+    expect(env.sent).toHaveLength(1);
+    const mail = env.sent[0] as { subject: string; text: string; html: string; to: string; replyTo: { email: string } };
+    expect(mail.subject).toBe(`[mohamedhatem.dev] [check] Hiring / job opportunity: Sara Recruiter (Acme AI) · ${ref}`);
+    expect(mail.text).toContain("hidden field was filled in");
+    expect(mail.html).toContain("hidden field was filled in");
+    expect(mail).toMatchObject({ to: "mhatem5351@gmail.com", replyTo: { email: "sara@example.com" } });
+    expect((env.points.at(-1) as { blobs: string[] }).blobs[1]).toBe("ok_check");
+  });
+
+  it("honeypot with a failed check or bad fields: the same honest errors as anyone gets", async () => {
+    stubSiteverify({ success: false, "error-codes": ["timeout-or-duplicate"] });
+    const env = makeEnv();
+    const failed = await worker.fetch(contactRequest({ ...validContact, mh_hp: "x" }), env, makeCtx());
+    expect([failed.status, ((await failed.json()) as { error: string }).error]).toEqual([403, "turnstile_failed"]);
+    const invalid = await worker.fetch(contactRequest({ ...validContact, email: "nope", mh_hp: "x" }), env, makeCtx());
+    expect(invalid.status).toBe(422);
+    expect(env.sent).toHaveLength(0);
   });
 
   it("422 with the invalid field names", async () => {
@@ -300,7 +328,12 @@ describe("POST /api/contact", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await worker.fetch(contactRequest(validContact), env, makeCtx());
     expect(res.status).toBe(502);
-    expect(await res.json()).toMatchObject({ ok: false, error: "send_failed" });
+    // What the form needs to offer the other ways: a code of its own, both of them in the text, and no reference number.
+    const body = (await res.json()) as Record<string, string>;
+    expect(body).toMatchObject({ ok: false, error: "send_failed" });
+    expect(body.message).toMatch(/hatem@mohamedhatem\.dev.*WhatsApp/);
+    expect(body).not.toHaveProperty("ref");
+    expect(JSON.stringify(body)).not.toContain("destination");
   });
 
   it("rate limited (3 a minute per IP), foreign origin refused, unsupported type refused", async () => {
@@ -668,5 +701,36 @@ describe("POST /api/chat: per-turn wiring", () => {
     expect((await readSse(metric.res)).some((e) => e.event === "tool")).toBe(false);
     const contact = await chat(body("How can I reach him on WhatsApp?"), { fetcher: answer() });
     expect((await readSse(contact.res)).find((e) => e.event === "tool")?.data.name).toBe("show_contact_card");
+  });
+
+  it("a project request gets the project rules, the card and its summary; so does the answer to a follow-up question", async () => {
+    const ui = '<ui>{"contact":"project","brief":{"need":"Chatbot for the clinic\'s website","users":"patients","data":"see https://example.com/faq"},"section":null,"followups":[]}</ui>';
+    const answer = () => vi.fn(async () => geminiSse([textChunk(`Yes. Who will use it?${ui}`), finalChunk()]));
+    const first = await chat(body("We need a chatbot for our customers"), { fetcher: answer() });
+    expect(systemOf(first.fetcher)).toContain("# This message is from someone who wants something built");
+    // "Our customers" is not a question about his clients.
+    expect(systemOf(first.fetcher)).not.toContain("# This message asks about his clients");
+    const tool = (await readSse(first.res)).find((e) => e.event === "tool");
+    // The field with a link is dropped; the rest arrives as written.
+    expect(tool?.data).toEqual({ name: "show_contact_card", args: { reason: "project", brief: { need: "Chatbot for the clinic's website", users: "patients" } } });
+
+    const turns = [
+      { role: "user", content: "We need a chatbot for our customers" },
+      { role: "assistant", content: "Yes, that is what Hatem builds. Who will use it, and where do the answers come from?" },
+    ];
+    const next = await chat({ messages: [...turns, { role: "user", content: "Patients, in Arabic. The answers are in a PDF." }], lang: "en", turnstileToken: "tok" }, { fetcher: answer() });
+    expect(systemOf(next.fetcher)).toContain("# This message is from someone who wants something built");
+    expect((await readSse(next.res)).some((e) => e.event === "tool" && e.data.name === "show_contact_card")).toBe(true);
+    // A new question, or a thank-you, is read on its own.
+    for (const content of ["What did he study?", "Thanks!", "شكرًا لك"]) {
+      const other = await chat({ messages: [...turns, { role: "user", content }], lang: "en", turnstileToken: "tok" }, { fetcher: answer() });
+      expect(systemOf(other.fetcher), content).not.toContain("# This message is from someone who wants something built");
+      expect((await readSse(other.res)).some((e) => e.event === "tool"), content).toBe(false);
+    }
+  });
+
+  it("naming GADD in a project request keeps the clients' rules", async () => {
+    const r = await chat(body("GADD is his client, right? We want an assistant like that for our staff"), { fetcher: gemini() });
+    expect(systemOf(r.fetcher)).toContain("# This message asks about his clients");
   });
 });

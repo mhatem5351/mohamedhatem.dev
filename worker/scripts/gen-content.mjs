@@ -65,13 +65,13 @@ const knowledgeCompact = compactKnowledge(knowledge, COMPACT_BUDGET);
 if (sources["knowledge.md"] === "content")
   for (const needle of ["96 tools", "M.Sc. in Data Science", "Not in the sources", "GADD", "team of 7", "AWS Certified Machine Learning", "sta-tourism-assistants", "يقود هندسة الذكاء الاصطناعي"])
     if (!knowledgeCompact.includes(needle)) fail(`KNOWLEDGE_COMPACT lost "${needle}": adjust compactKnowledge's priorities or the budget`);
-// Site pages the assistant may link to (links.ts): the fixed pages plus every case-study page in content/profile.ts.
+// Site pages the assistant may link to (links.ts) and a CSP report may name (csp-report.ts): content/routes.ts.
 const sitePaths = await loadSitePaths();
 if (sources["knowledge.md"] === "content") {
   for (const text of [knowledge, systemPrompt])
     for (const m of text.matchAll(/https:\/\/(?:www\.)?mohamedhatem\.dev(\/[^\s)#?"'`]*)?/g)) {
       const path = m[1] || "/";
-      if (sitePaths && !sitePaths.includes(path)) fail(`chat content links ${m[0]}, which is not a page of the site (content/profile.ts)`);
+      if (sitePaths && !sitePaths.includes(path)) fail(`chat content links ${m[0]}, which is not a page of the site (content/routes.ts)`);
     }
 }
 // Random, and kept across regenerations (so `npm test` or a content edit doesn't restart `wrangler dev` for nothing);
@@ -92,7 +92,7 @@ write(
     `export const KNOWLEDGE: string = ${JSON.stringify(knowledge)};\n` +
     `/** ≤ ${COMPACT_BUDGET.toLocaleString("en")} characters of the knowledge base, for models with a small token-per-minute quota (Gemma: 16k). */\n` +
     `export const KNOWLEDGE_COMPACT: string = ${JSON.stringify(knowledgeCompact)};\n` +
-    `/** Paths of mohamedhatem.dev the assistant may link to (fixed pages + content/profile.ts case studies); null = unknown. */\n` +
+    `/** Every page of mohamedhatem.dev, both languages (content/routes.ts); null = unknown. */\n` +
     `export const SITE_PATHS: readonly string[] | null = ${JSON.stringify(sitePaths)};\n` +
     `/** Random per build; appended to the system instruction and blocked in any answer (prompt-leak tripwire). */\n` +
     `export const CANARY: string = ${JSON.stringify(canary)};\n` +
@@ -109,9 +109,8 @@ write(
     `export interface Suggestion {\n  label: string;\n  prompt: string;\n}\n` +
     `export const SUGGESTIONS: { en: Suggestion[]; ar: Suggestion[] } = ${JSON.stringify(suggestions, null, 2)};\n`,
 );
-// Widget copy owned by the content agent (content/i18n/*.ts → chat): mapped onto the widget's own string keys, so
-// the site and the widget never disagree (e.g. the privacy notice). Only plain strings; missing keys keep the
-// widget's built-in text.
+// The widget's strings that the site owns (content/i18n/*.ts → chat), under the widget's own key names. The widget has
+// no copy of its own of these (chat-widget/src/i18n.ts), so a missing one stops the build.
 const COPY_KEYS = {
   title: "title",
   disclaimer: "disclaimer",
@@ -127,25 +126,24 @@ const COPY_KEYS = {
   suggestionsTitle: "suggested",
 };
 const copy = { en: {}, ar: {} };
-const i18nEntry = join(root, "content", "i18n", "index.ts");
-if (existsSync(i18nEntry)) {
-  try {
-    const out = await build({ entryPoints: [i18nEntry], bundle: true, format: "esm", platform: "neutral", write: false, logLevel: "silent" });
-    const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
-    for (const lang of ["en", "ar"]) {
-      const chat = mod.messages?.[lang]?.chat ?? {};
-      for (const [from, to] of Object.entries(COPY_KEYS)) if (typeof chat[from] === "string" && chat[from].trim()) copy[lang][to] = chat[from].trim();
+try {
+  const out = await build({ entryPoints: [join(root, "content", "i18n", "index.ts")], bundle: true, format: "esm", platform: "neutral", write: false, logLevel: "silent" });
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
+  for (const lang of ["en", "ar"])
+    for (const [from, to] of Object.entries(COPY_KEYS)) {
+      const text = mod.messages?.[lang]?.chat?.[from];
+      if (typeof text !== "string" || !text.trim()) throw new Error(`chat.${from} is missing in ${lang}`);
+      copy[lang][to] = text.trim();
     }
-  } catch (e) {
-    if (requireContent) fail(`content/i18n could not be loaded: ${e.message}`);
-    if (!quiet) console.warn(`gen-content: content/i18n could not be loaded (${e.message}); the widget keeps its built-in copy.`);
-  }
+} catch (e) {
+  fail(`content/i18n could not be read for the widget: ${e.message}`);
 }
 write(
   "chat-widget/src/generated/copy.ts",
   banner +
     `/** Widget strings from content/i18n (chat section), keyed by the widget's own string names. */\n` +
-    `export const COPY: { en: Record<string, string>; ar: Record<string, string> } = ${JSON.stringify(copy, null, 2)};\n`,
+    `export type CopyKey = ${Object.values(COPY_KEYS).map((k) => JSON.stringify(k)).join(" | ")};\n` +
+    `export const COPY: Record<"en" | "ar", Record<CopyKey, string>> = ${JSON.stringify(copy, null, 2)};\n`,
 );
 
 if (!quiet) {
@@ -218,23 +216,21 @@ function compactKnowledge(text, budget) {
 }
 
 /**
- * The site's pages the assistant may link to: home, CV and privacy in both languages, and every case-study page
- * (content/profile.ts → caseStudies[].slug, the same list site/src/pages/work/[slug].astro builds). Null when the
- * profile can't be loaded (fixture runs): the link guard then allows only the paths written in the sources.
+ * The site's published pages in both languages (content/routes.ts, the list the site itself is built and checked with).
+ * Null when it can't be loaded (fixture runs): the link guard then allows only the paths written in the sources.
  */
 async function loadSitePaths() {
-  const entry = join(root, "content", "profile.ts");
+  const entry = join(root, "content", "routes.ts");
   if (!existsSync(entry)) return null;
   try {
     const out = await build({ entryPoints: [entry], bundle: true, format: "esm", platform: "neutral", write: false, logLevel: "silent" });
     const mod = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
-    const slugs = (mod.profile ?? mod.default)?.caseStudies?.map((c) => c.slug).filter((x) => typeof x === "string" && /^[a-z0-9-]+$/.test(x)) ?? [];
-    if (!slugs.length) throw new Error("no case studies");
-    const pages = ["/", "/cv/", "/privacy/", ...slugs.map((slug) => `/work/${slug}/`)];
+    const pages = (mod.sitePages ?? []).map((p) => p.path).filter((p) => typeof p === "string" && /^\/([a-z0-9-]+\/)*$/.test(p));
+    if (!pages.includes("/")) throw new Error("no home page in the list");
     return [...pages, ...pages.map((p) => `/ar${p}`)];
   } catch (e) {
-    if (requireContent) fail(`content/profile.ts could not be loaded for the link allow-list: ${e.message}`);
-    if (!quiet) console.warn(`gen-content: content/profile.ts could not be loaded (${e.message}); site links limited to the sources.`);
+    if (requireContent) fail(`content/routes.ts could not be loaded for the page list: ${e.message}`);
+    if (!quiet) console.warn(`gen-content: content/routes.ts could not be loaded (${e.message}); site links limited to the sources.`);
     return null;
   }
 }

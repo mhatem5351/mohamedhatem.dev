@@ -30,9 +30,100 @@ const CONTACT_EN =
 const CONTACT_AR =
   /تواصل|أتواصل|اتواصل|التواصل|للتواصل|أكلم|اكلم|أكلّم|كلمه|رقم(?:ه| الهاتف| الواتساب| واتساب| جواله| جوال| تليفونه| موبايله)|واتس|بريد|إيميل|ايميل|توظيف|أوظف|اوظف|نوظف|مقابلة|السيرة الذاتية|سيرته|الراتب|راتب|الانتقال|ينتقل|متاح(?:ًا)? للعمل|متاح(?:ًا)? للتوظيف|هل (?:هو|حاتم) متاح|التعاقد|العمل الحر|عرض عمل|أتصل|اتصل|لينكد/;
 
-/** True when the visitor wants to reach or hire him, or is assessing him for a role (the contact card helps then). */
+/* ------------------------------------------------------------------ project requests (buyers) */
+
+/** What a client asks for, in their words. Engineers' words (pipeline, retrieval, framework) are left out on purpose. */
+const THING_EN = String.raw`(?:chat\s?bots?|bots?|(?:ai|virtual|digital|voice|smart)\s+(?:assistants?|agents?|system|solution|tool|product)|assistants?|agents?|web\s?sites?|web\s?apps?|landing page|(?:mobile\s+)?apps?|(?:online\s+)?(?:shop|store)|dashboards?|automation|portal|product|solution|system|software)`;
+/** A person to employ, not a thing to build: "We need an AI agent engineer" is a role, "a bot for our managers" isn't. */
+const PERSON_EN =
+  /\b(?:need|want|like|require|looking for|look for)\s+(?:(?!\b(?:for|to|that|which|who|so)\b)[^?.!\n]){0,60}\b(?:engineer|developer|scientist|architect|lead|leader|manager|candidate|employee|intern|role|position|vacancy)s?\b/i;
+const WANTS_EN = new RegExp(
+  // "I need / we want / we're looking for / our clinic needs … a chatbot"; not "I want to know about the assistant".
+  String.raw`\b(?:(?:i|we)(?:\s+(?:also|really|just|would|will|do|might|may|are|am)|['’](?:d|m|re|ll))*\s+(?:need|want|like|require|looking for|look for|thinking (?:of|about)|planning)|(?:our|my)\s+(?:\w+\s+){1,3}(?:needs?|wants?))\b(?!\s+to\s+(?:know|learn|see|understand|hear|read|ask|check|review|compare|find out|discuss his))[^?\n]{0,80}\b${THING_EN}\b`,
+  "i",
+);
+const BUILD_EN = new RegExp(
+  // "Can he build a WhatsApp bot…", "Could you make us an app", "someone to build a chatbot"; never "Did he build a chatbot?".
+  String.raw`\b(?:(?:can|could|would|will|does|do)\s+(?:he|hatem|mohamed(?:\s+hatem)?|you)|(?:someone|somebody|a (?:person|freelancer))\s+(?:to|who can))\s+(?:\w+\s+){0,2}?(?:build|make|create|develop|design|deliver|set up|add|do|offer)\b[^?\n]{0,50}\b${THING_EN}\b`,
+  "i",
+);
+/** The same with an engineer's object: "Can he build RAG systems?" asks what he can do, not for one. */
+const SKILL_EN = /\b(?:rag|retrieval|ml|etl|recommend\w*|distributed|scalable|production(?:-grade)?|multi-agent|real-time|backend|inference)\s+(?:\w+\s+)?(?:systems?|agents?|apps?|products?|software|solutions?)\b/i;
+const FOR_US_EN = /\b(?:us|our|my|me|we|i)\b/i;
+const COST_EN = new RegExp(
+  // "How much does / would a chatbot cost?", "What's the price of a website?", "a quote for an app"; not "how much did it cost".
+  String.raw`\bhow much\b(?!\s+did)[^?\n]{0,60}\b(?:cost|costs|charge|charges|pay|price|budget|for)\b|\b(?:cost|price|quote|quotation|estimate|budget)s?\s+(?:of|for|to (?:build|make|create|develop))\s+(?:(?:an?|the|our|my|building|making|having)\s+)?(?:\w+\s+){0,3}(?:${THING_EN}|project)\b|\bwhat (?:does|would|will|do)\b[^?\n]{0,60}\bcost\b`,
+  "i",
+);
+const THING_OR_WORK_EN = new RegExp(String.raw`\b(?:${THING_EN}|project|build|built|building|work|it|one|this)\b`, "i");
+const PROJECT_EN = new RegExp(
+  [
+    String.raw`\b(?:what|which)\s+(?:\w+\s+)?services?\s+(?:does|do|can|would)\s+(?:he|hatem|mohamed|you)\b`,
+    String.raw`\b(?:his|hatem['’]s|your)\s+services\b`,
+    String.raw`\bservices\s+(?:he|hatem|you)\s+(?:offers?|provides?)\b`,
+    String.raw`\bwhat\s+(?:can|could|would)\s+(?:he|hatem|you)\s+(?:build|make|do|create|deliver)\s+for\s+(?:us|me|my|our)\b`,
+    // Starting, discussing or having a project of the visitor's own.
+    String.raw`\b(?:i|we)\b[^?\n]{0,30}\b(?:start|begin|discuss|kick off|scope|have|got)\b[^?\n]{0,30}\bprojects?\b`,
+    String.raw`\bprojects?\s+(?:with|for)\s+(?:him|hatem|us|me|my|our)\b`,
+    String.raw`\b(?:hire|engage|contract|commission|book|available|open|availability)\b[^?\n]{0,30}\b(?:for|to)\s+(?:an?\s+|our\s+|my\s+|new\s+|client\s+)*(?:\w+\s+)?projects?\b`,
+    String.raw`\b(?:take|takes|accept|accepts|taking|do|does|open to|available for)\b[^?\n]{0,20}\b(?:freelance|consulting|contract)\b[^?\n]{0,12}\b(?:work|projects?|jobs?|gigs?|clients?)\b`,
+  ].join("|"),
+  "i",
+);
+
+/** Arabic: tested on text without tashkeel and with one spelling of alef. */
+const THING_AR = "(?:شات\\s?بوت|شاتبوت|تشات\\s?بوت|بوت|روبوت|مساعد|وكيل|وكلاء|موقع|متجر|تطبيق|نظام|منصه|منصة|منتج|برنامج|لوحة|لوحه|اتمتة|اتمته|ذكاء اصطناعي)";
+const PERSON_AR = /(?:^|\s)(?:مهندس|مهندسة|مطور|مطورة|موظف|موظفة|مرشح|قائد|مدير)(?:\s|$)|وظيفة|وظيفه/;
+const WANTS_AR = new RegExp(
+  `(?:^|[\\s،.!؟])(?:و?(?:احتاج|نحتاج|اريد|نريد|ابغى|نبغى|ابغي|نبغي|ابي|نبي|عايز|عايزين|عاوز|عاوزين|محتاج|محتاجين|نبحث عن|ابحث عن|اود|نود|ارغب|نرغب|نفكر في|افكر في))(?!\\s+(?:ان\\s+)?(?:اعرف|نعرف|معرفة|معرفه|افهم|نفهم|فهم|اسال|نسال|ارى|نرى|اقرا|رؤية|الاطلاع))[^؟?\\n]{0,60}${THING_AR}`,
+);
+const BUILD_AR = new RegExp(
+  `(?:يمكنه|يمكن لحاتم|يستطيع|يقدر|بامكانه|بيقدر|ممكن)(?:\\s+حاتم)?(?:\\s+(?:ان|انه))?\\s+(?:بناء|يبني|انشاء|ينشئ|عمل|يعمل|تطوير|يطور|تصميم|يصمم|تنفيذ|ينفذ|تسليم|يسلم|اضافة|يضيف|ربط|يربط|يسوي|صنع|يصنع)[^؟?\\n]{0,40}${THING_AR}`,
+);
+const COST_AR = new RegExp(`(?:تكلفة|تكلفه|سعر|اسعار|يكلف|تكلف|بكم|عرض سعر)[^؟?\\n]{0,40}(?:${THING_AR}|مشروع|بناء)|(?:كم|ماذا)\\s+(?:س)?(?:يكلف|تكلف)`);
+const PROJECT_AR =
+  /(?:^|\s)(?:ما|ماذا|ايش|وش)\s+(?:هي\s+)?خدمات(?:ه|\s+حاتم)|خدمات(?:ه|\s+حاتم)\s*[؟?]|(?:يقدم|يقدمها|تقدم|تقدمون)[^؟?\n]{0,15}خدمات|الخدمات\s+التي\s+يقدم|(?:^|\s)و?(?:كيف\s+)?(?:نبدا|ابدا|نبدء)\s[^؟?\n]{0,20}مشروع|(?:لدي|لدينا|عندي|عندنا)\s+(?:فكرة\s+)?مشروع|مشروع(?:ا|نا|ي)?\s+(?:مع حاتم|معه|لشركت\S*|لنا)|(?:التعاقد|نتعاقد|اتعاقد)\s+مع|(?:متاح|متفرغ)[^؟?\n]{0,15}(?:لمشروع|لمشاريع|للمشاريع)|(?:يبني|يعمل|يسوي)\s+(?:لنا|لي|لشركتي|لشركتنا)/;
+
+const plainArabic = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا");
+
+/**
+ * The visitor wants something built, or asks what he offers, what it costs or how a project starts: a possible client.
+ * Opens the contact card and adds {@link PROJECT_RULES} (prompt.ts). A role to fill is {@link asksAboutFit}'s, and "Did
+ * he build a chatbot?" or "Can he build RAG systems?" stay ordinary questions about his work.
+ */
+export function asksAboutProject(text: string): boolean {
+  if (asksAboutFit(text)) return false;
+  if (PROJECT_EN.test(text)) return true;
+  if (!PERSON_EN.test(text)) {
+    if (WANTS_EN.test(text)) return true;
+    if (BUILD_EN.test(text) && (!SKILL_EN.test(text) || FOR_US_EN.test(text))) return true;
+  }
+  if (COST_EN.test(text) && THING_OR_WORK_EN.test(text)) return true;
+  const ar = plainArabic(text);
+  if (PROJECT_AR.test(ar) || COST_AR.test(ar)) return true;
+  return !PERSON_AR.test(ar) && (WANTS_AR.test(ar) || BUILD_AR.test(ar));
+}
+
+const QUESTION_MARK = /[?؟]/;
+/** A short thank-you or goodbye. */
+const CLOSING = /^\W*(?:no,?\s+)?(?:thanks?|thank you|thx|ok(?:ay)?|great|perfect|bye)\b|^\s*(?:لا[،,]?\s+)?(?:شكر|مشكور|تمام|حسن|مع السلامة)/i;
+
+/**
+ * The visitor answers the assistant's own question about their project ("Patients, in Arabic. The answers are in a
+ * PDF."): still the same request, so the project rules, the contact card and the summary go on. Looks at the last
+ * three visitor messages; a new question or a thank-you is read on its own.
+ */
+export function continuesProject(messages: readonly { role: string; content: string }[]): boolean {
+  const latest = messages.at(-1)?.content ?? "";
+  const before = messages.at(-2);
+  if (before?.role !== "assistant" || !QUESTION_MARK.test(before.content)) return false;
+  if (QUESTION_MARK.test(latest) || (latest.length < 40 && CLOSING.test(latest)) || asksAboutFit(latest)) return false;
+  return messages.filter((m) => m.role === "user").slice(-4, -1).some((m) => asksAboutProject(m.content));
+}
+
+/** True when the visitor wants to reach or hire him, has a project, or is assessing him for a role (the card helps then). */
 export function wantsContact(text: string): boolean {
-  return CONTACT_EN.test(text) || CONTACT_AR.test(text) || asksAboutFit(text);
+  return CONTACT_EN.test(text) || CONTACT_AR.test(text) || asksAboutFit(text) || asksAboutProject(text);
 }
 
 const UNANSWERABLE =

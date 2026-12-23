@@ -24,29 +24,28 @@ export interface ModelProfile {
 }
 
 /**
- * Generation settings per model family (the fallback chain mixes families; thinking settings only where supported).
- *   Gemini 3 Flash / Flash-Lite: thinkingLevel "low". For Flash-Lite, "low" beat "minimal" on the hardest evaluation
- *     cases (7/8 vs 6/8) for ~1.5 s more; it spends up to ~1,450 thinking tokens (eval max), hence the headroom.
- *     `fast` (a hedge: it only runs because the first model stalled, so time to first token matters most):
- *     Flash-Lite at "minimal" (~1 s to the first token instead of 2-4 s). Job-description turns keep "low".
- *   gemini-flash-lite-latest: an alias (currently gemini-3.5-flash-lite), same settings.
- *   Gemini 2.5 Flash / Flash-Lite: thinkingBudget 0 (no thinking: fast, and nothing to budget for).
+ * Generation settings per model family (the fallback chain mixes families; levels as documented in December 2026).
+ *   Gemini 3 Flash-Lite: "minimal" when `fast` (English turns, except role-fit ones). Arabic turns and role-fit turns use
+ *     "low": at "minimal" three of seven Arabic answers came out damaged (a sentence cut short, a broken link, garbled
+ *     words; December 2026, one run each), and "low" was stronger on the hardest role-fit cases (7/8 against 6/8). It
+ *     spends up to ~1,450 thinking tokens, hence the headroom.
+ *   Gemini Helium: the same two levels. It thinks at "high" unless told otherwise, and those tokens would eat the answer.
+ *   Gemini 4 Hydrogen: "low", its lowest level.
+ *   Gemini 3 Flash: "low" (3.8 has no "minimal").
+ *   Gemini 2.5 Flash-Lite: thinking is off by default, so nothing is sent.
  *   Gemma 4: thinks by default and accepts no thinking settings, so it only gets headroom.
  */
 export function profileFor(model: string, opts: { fast?: boolean } = {}): ModelProfile {
-  if (/^gemini-[3-9][\w.]*-flash-lite|^gemini-flash-lite-latest$/.test(model))
+  if (/^gemini-[3-9][\w.]*-flash-lite|^gemini-flash-lite-latest$|^gemini-helium/.test(model))
     return opts.fast ? { thinkingConfig: { thinkingLevel: "minimal" }, thinkingHeadroom: 600 } : { thinkingConfig: { thinkingLevel: "low" }, thinkingHeadroom: 1800 };
+  if (/^gemini-4-hydrogen/.test(model)) return { thinkingConfig: { thinkingLevel: "low" }, thinkingHeadroom: 1800 };
   if (/^gemini-[3-9]/.test(model) || model === "gemini-flash-latest") return { thinkingConfig: { thinkingLevel: "low" }, thinkingHeadroom: 400 };
-  if (/^gemini-2\.5-flash/.test(model)) return { thinkingConfig: { thinkingBudget: 0 }, thinkingHeadroom: 0 };
   if (/^gemma-/.test(model)) return { thinkingConfig: null, thinkingHeadroom: 1500 };
   return { thinkingConfig: null, thinkingHeadroom: 0 };
 }
 
-/**
- * Fast models, preferred when hedging a slow request: Flash-Lite, and Gemini 2.5 Flash without thinking (measured in
- * production: first token 0.7-1.5 s).
- */
-export const isFast = (model: string) => /flash-lite/.test(model) || /^gemini-2\.5-flash$/.test(model);
+/** Fast models, preferred when hedging a slow request. */
+export const isFast = (model: string) => /flash-lite/.test(model);
 
 /** Models whose free tier allows too few input tokens a minute for the full prompt (Gemma: 16k TPM). */
 export const usesCompactPrompt = (model: string) => /^gemma-/.test(model);
@@ -78,13 +77,16 @@ export function estimateRequestTokens(system: string, contents: GeminiContent[])
   return n;
 }
 
+/** Output cap of a request: the answer plus the model's thinking. */
+export const tokenCap = (model: string, fast = false) => ANSWER_TOKENS + profileFor(model, { fast }).thinkingHeadroom;
+
 export function buildBody(system: string, contents: GeminiContent[], model: string, opts: { fast?: boolean } = {}): Record<string, unknown> {
   const p = profileFor(model, opts);
   return {
     systemInstruction: { parts: [{ text: system }] },
     contents,
     generationConfig: {
-      maxOutputTokens: ANSWER_TOKENS + p.thinkingHeadroom,
+      maxOutputTokens: tokenCap(model, opts.fast),
       ...(p.thinkingConfig ? { thinkingConfig: p.thinkingConfig } : {}),
     },
   };
@@ -224,6 +226,8 @@ export interface Chunk {
   finishReason?: string;
   blockReason?: string;
   usage?: Usage;
+  /** The model that answered, as Google names it: a retired name is answered by another model. */
+  modelVersion?: string;
 }
 
 export function readChunk(data: string): Chunk | null {
@@ -231,6 +235,7 @@ export function readChunk(data: string): Chunk | null {
     candidates?: Array<{ content?: { parts?: GeminiPart[] }; finishReason?: string }>;
     promptFeedback?: { blockReason?: string };
     usageMetadata?: Record<string, number>;
+    modelVersion?: unknown;
   };
   try {
     json = JSON.parse(data);
@@ -243,6 +248,7 @@ export function readChunk(data: string): Chunk | null {
   for (const part of cand?.content?.parts ?? []) if (typeof part.text === "string" && !part.thought) chunk.text += part.text;
   if (cand?.finishReason) chunk.finishReason = cand.finishReason;
   if (json.promptFeedback?.blockReason) chunk.blockReason = json.promptFeedback.blockReason;
+  if (typeof json.modelVersion === "string" && /^[\w.-]{1,60}$/.test(json.modelVersion)) chunk.modelVersion = json.modelVersion;
   const u = json.usageMetadata;
   if (u) {
     chunk.usage = {

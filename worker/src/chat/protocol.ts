@@ -84,8 +84,19 @@ export interface ReplaceEvent {
   t: string;
 }
 
+/**
+ * What a visitor has said about their project so far, in their words: the widget shows it as an editable summary they
+ * can send themselves (WhatsApp, or the contact form). The Worker neither stores nor sends it. Each field: one line of
+ * at most {@link BRIEF_FIELD_MAX} characters, without links, email addresses or phone numbers (tools.ts).
+ */
+export const BRIEF_FIELDS = ["need", "users", "languages", "data", "timing"] as const;
+export type BriefField = (typeof BRIEF_FIELDS)[number];
+export type ChatBrief = Partial<Record<BriefField, string>>;
+export const BRIEF_FIELD_MAX = 200;
+
 export type ToolEvent =
-  | { name: "show_contact_card"; args: { reason: "hiring" | "project" | "general" } }
+  /** `brief` (project requests only) is optional: a page opened before it existed ignores it. */
+  | { name: "show_contact_card"; args: { reason: "hiring" | "project" | "general"; brief?: ChatBrief } }
   | { name: "open_section"; args: { id: SectionId } }
   | { name: "suggest_followups"; args: { questions: string[] } };
 

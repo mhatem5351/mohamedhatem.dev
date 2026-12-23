@@ -1,34 +1,22 @@
 import type { Lang, SectionId } from "../../worker/src/chat/protocol";
-import { COPY } from "./generated/copy";
+import { COPY, type CopyKey } from "./generated/copy";
 
-/** Every string the panel shows, in English and Arabic. `{s}` / `{n}` / `{max}` are placeholders (Western digits in both). */
+/**
+ * The panel's own strings, in English and Arabic; the rest of its copy is the site's (COPY: content/i18n → chat).
+ * `{s}` / `{n}` / `{max}` are placeholders (Western digits in both). */
 const en = {
-  title: "Hatem's AI assistant",
-  disclaimer: "AI answers can be wrong. Check anything important with Hatem directly.",
-  newChat: "New conversation",
   cleared: "Conversation cleared.",
   undo: "Undo",
   close: "Close",
-  send: "Send",
-  stop: "Stop",
-  input: "Your question",
-  placeholder: "Ask about Hatem's experience…",
   counter: "{n} / {max}",
   long: "Only the first {n} characters will be read. If it's longer, paste the requirements part.",
   trimmed: "Trimmed to the first {n} characters.",
   conversation: "Conversation",
-  welcome:
-    "Hi! I'm Hatem's AI assistant. Ask me about his work, his stack, or whether he fits a role. You can paste a job description too.",
-  privacy:
-    "Your messages are sent to Google's Gemini API, and Google may use them to improve its services. Please don't share personal or confidential information.",
-  suggested: "Try asking",
-  thinking: "Thinking…",
   slow: "Still thinking, almost there…",
   verifying: "Checking you're human…",
   verifyPrompt: "Please complete the quick check below.",
   stopped: "Stopped",
   cut: "The answer was cut short. Ask me to continue.",
-  retry: "Try again",
   offline: "You're offline. Reconnect to keep chatting.",
   answered: "Answer: ",
   contactTitle: "Get in touch with Hatem",
@@ -57,35 +45,21 @@ const en = {
   e_bad: "That message couldn't be sent. Try rephrasing it.",
 };
 
-export type Strings = typeof en;
+export type Strings = typeof en & Record<CopyKey, string>;
 
-const ar: Strings = {
-  title: "مساعد حاتم الذكي",
-  disclaimer: "قد تخطئ إجابات الذكاء الاصطناعي، فتحقّق من أي معلومة مهمة مع حاتم مباشرة.",
-  newChat: "محادثة جديدة",
+const ar: typeof en = {
   cleared: "مُسحت المحادثة.",
   undo: "تراجع",
   close: "إغلاق",
-  send: "إرسال",
-  stop: "إيقاف",
-  input: "سؤالك",
-  placeholder: "اسأل عن خبرة حاتم…",
   counter: "{n} / {max}",
   long: "لن يُقرأ إلا أول {n} حرف. وإن كان النص أطول، فالصق قسم المتطلبات وحده.",
   trimmed: "اكتُفي بأول {n} حرف من رسالتك.",
   conversation: "المحادثة",
-  welcome:
-    "مرحبًا! أنا مساعد حاتم الذكي. اسألني عن أعماله وأدواته، أو عن مدى ملاءمته لوظيفة ما، أو الصق وصفًا وظيفيًا.",
-  privacy:
-    "تُرسَل رسائلك إلى Gemini API من Google، وقد تستخدمها Google لتحسين خدماتها، فلا تشارك أي معلومات شخصية أو سرية.",
-  suggested: "جرّب أن تسأل",
-  thinking: "يفكّر…",
   slow: "ما زال يفكّر، لحظات…",
   verifying: "نتحقّق من أنك لست روبوتًا…",
   verifyPrompt: "يُرجى إكمال التحقّق السريع أدناه.",
   stopped: "أُوقف",
   cut: "توقّفت الإجابة قبل اكتمالها. اطلب مني إكمالها.",
-  retry: "أعد المحاولة",
   offline: "أنت غير متصل بالإنترنت. أعد الاتصال لمتابعة المحادثة.",
   answered: "الإجابة: ",
   contactTitle: "تواصل مع حاتم",
@@ -114,10 +88,6 @@ const ar: Strings = {
   e_bad: "تعذّر إرسال هذه الرسالة. جرّب صياغتها بطريقة أخرى.",
 };
 
-/**
- * Built-in strings, overridden by the content copy (content/i18n → chat, via gen-content.mjs). The built-in values
- * of the keys the content owns mirror that copy, so the fallback reads the same and costs almost nothing gzipped.
- */
 export const STRINGS: Record<Lang, Strings> = { en: { ...en, ...COPY.en }, ar: { ...ar, ...COPY.ar } };
 
 /** Error code (protocol + client-side "network") → message key; anything else → e_generic. */

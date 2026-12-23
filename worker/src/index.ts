@@ -6,6 +6,7 @@
  *   POST /api/contact     contact form → email to the owner (contact/handler.ts); a form posted without JavaScript
  *                         gets an HTML page back (contact/page.ts)
  *   POST /api/csp-report  CSP violation reports → an anonymous counter (csp-report.ts)
+ *   POST /api/event       a visitor action → an anonymous daily total (event/handler.ts)
  *   GET  /api/health      { ok, version } for smoke tests and uptime checks
  *   GET  /404, /ar/404    the 404 pages with status 404 (as static assets they would answer 200: a soft 404)
  *
@@ -15,6 +16,7 @@ import { handleChat } from "./chat/handler";
 import { handleContact } from "./contact/handler";
 import { handleCspReport } from "./csp-report";
 import type { Env } from "./env";
+import { handleEvent } from "./event/handler";
 import { CONTENT_VERSION } from "./generated/content";
 import { json, methodNotAllowed, preflight } from "./http";
 
@@ -54,6 +56,8 @@ export default {
           return req.method === "POST" ? await handleContact(req, env) : methodNotAllowed(req, env);
         case "/api/csp-report":
           return req.method === "POST" ? await handleCspReport(req, env) : methodNotAllowed(req, env, "POST, OPTIONS");
+        case "/api/event":
+          return req.method === "POST" ? await handleEvent(req, env, ctx) : methodNotAllowed(req, env, "POST, OPTIONS");
         case "/api/health":
           return req.method === "GET" || req.method === "HEAD"
             ? json(req, env, 200, { ok: true, version: CONTENT_VERSION })

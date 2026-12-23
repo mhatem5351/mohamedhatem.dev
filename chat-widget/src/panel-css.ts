@@ -99,6 +99,8 @@ textarea{flex:1;min-width:0;min-height:2.75rem;max-height:9rem;margin:0;padding:
 ::placeholder{color:var(--mut);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 :placeholder-shown{direction:inherit}\
 textarea:focus-visible{outline-color:transparent;border-color:var(--focus);box-shadow:0 0 0 3px var(--color-focus-halo)}\
+.br{display:block;width:100%;min-height:8.5rem;max-height:12rem;resize:vertical;field-sizing:content}\
+.br+.note{margin:.5rem 0 .75rem;font-size:.8125rem}\
 .ct{align-self:center;padding:.125rem .375rem;border-radius:.375rem;color:var(--mut);font-size:.75rem}\
 .ct.over{background:var(--dtint);color:var(--ink);font-weight:600}\
 .go{width:2.75rem;height:2.75rem;background:var(--accs);color:var(--onacc)}\

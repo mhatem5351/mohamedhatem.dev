@@ -11,7 +11,7 @@ import { CONTACT_MAX_BODY, contactRef, oneLine, validateContact } from "./valida
 
 /**
  * POST /api/contact → { ok: true, ref } | { ok: false, error, message, fields? }.
- * origin → rate limit → size → parse (JSON or form) → honeypot → validation → Turnstile → send_email.
+ * origin → rate limit → size → parse (JSON or form) → honeypot without a token → validation → Turnstile → send_email.
  * A form posted without JavaScript (wantsHtml) gets the same checks and statuses, answered as an HTML page (page.ts).
  */
 export async function handleContact(req: Request, env: Env): Promise<Response> {
@@ -21,8 +21,8 @@ export async function handleContact(req: Request, env: Env): Promise<Response> {
   const html = wantsHtml(req);
   const page: Omit<PageInput, "outcome"> = { lang: langFromReferer(req) };
   let hadToken = false;
-  const reply = (status: number, body: ContactResponse, extra: Record<string, string> = {}) => {
-    track(env.EVENTS, { kind: "contact", outcome: body.ok ? "ok" : body.error, country, totalMs: Date.now() - t0 });
+  const reply = (status: number, body: ContactResponse, extra: Record<string, string> = {}, outcome = body.ok ? "ok" : body.error) => {
+    track(env.EVENTS, { kind: "contact", outcome, country, totalMs: Date.now() - t0 });
     if (html) return contactPage(status, { ...page, outcome: pageOutcome(body, hadToken) });
     return json(req, env, status, body, extra);
   };
@@ -74,10 +74,15 @@ export async function handleContact(req: Request, env: Env): Promise<Response> {
     hadToken = !!(text("turnstileToken") || text("cf-turnstile-response"));
   }
 
-  // Honeypot first: bots get a convincing success and nothing is sent. Neutral name on purpose: browsers and password
-  // managers autofill fields called website/url/company, which would silently drop a real message.
-  const honeypot = get("mh_hp");
-  if (typeof honeypot === "string" && honeypot.trim()) {
+  // The honeypot, a field people don't see. Without a Turnstile token it is a bot: a convincing success, nothing sent.
+  // With one it may be a person whose browser or extension filled every field, so the message goes through the same
+  // checks as any other and is delivered marked "[check]": a real enquiry is never dropped behind a success message.
+  const filled = (k: string) => {
+    const x = get(k);
+    return typeof x === "string" && x.trim() !== "";
+  };
+  const trapped = filled("mh_hp");
+  if (trapped && !filled("turnstileToken") && !filled("cf-turnstile-response")) {
     track(env.EVENTS, { kind: "contact", outcome: "honeypot", country, totalMs: Date.now() - t0 });
     if (html) return contactPage(200, { lang: page.lang, outcome: "sent", sent: { name: "", email: "", ref: contactRef() } });
     return json(req, env, 200, { ok: true, ref: contactRef() } satisfies ContactResponse);
@@ -97,7 +102,7 @@ export async function handleContact(req: Request, env: Env): Promise<Response> {
   if (!check.ok) return reply(403, { ok: false, error: "turnstile_failed", message: "The human check did not pass. Please try again." });
 
   const ref = contactRef();
-  const email = buildContactEmail(v.value.data, { ref, from: env.MAIL_FROM, to: env.MAIL_TO, receivedAt: new Date(), country });
+  const email = buildContactEmail(v.value.data, { ref, from: env.MAIL_FROM, to: env.MAIL_TO, receivedAt: new Date(), country, check: trapped });
   try {
     await env.MAIL.send(email);
   } catch (e) {
@@ -109,7 +114,7 @@ export async function handleContact(req: Request, env: Env): Promise<Response> {
     });
   }
   page.sent = { name: v.value.data.name, email: v.value.data.email, ref };
-  return reply(200, { ok: true, ref });
+  return reply(200, { ok: true, ref }, {}, trapped ? "ok_check" : "ok");
 }
 
 /** The no-JavaScript page for an answer: a missing token (always, for a native post) reads as "needs JavaScript". */

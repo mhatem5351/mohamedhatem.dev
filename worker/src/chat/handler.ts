@@ -9,7 +9,7 @@ import { sendDeflection, streamAnswer, type AnswerDeps, type Sink } from "./answ
 import { asksAboutUnnamedClient, confidentialFor } from "./confidential";
 import { CooldownStore } from "./cooldown";
 import { usesCompactPrompt } from "./gemini";
-import { asksAboutClients, asksAboutFit, asksAboutGovAssistant, mentionsGovAssistant, wantsContact } from "./intent";
+import { asksAboutClients, asksAboutFit, asksAboutGovAssistant, asksAboutProject, continuesProject, mentionsGovAssistant, MENTIONS_GADD, wantsContact } from "./intent";
 import { hasUnknownName, maskNames, namesUnknownOrganisation } from "./names";
 import { detectLang, parseChatRequest, scriptLang } from "./parse";
 import { systemInstruction, toContents } from "./prompt";
@@ -110,13 +110,17 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
   // question never does (R7-02): it gets its assessment, planted instructions are ignored, the guard stays the backstop.
   const previousQuestion = messages.length >= 3 && messages.at(-3)!.role === "user" ? messages.at(-3)!.content : "";
   const deflect = !jd && asksAboutUnnamedClient(latest, previousAnswer ?? "", previousQuestion);
+  // "A chatbot for our customers" is about the visitor's customers, not about his clients; naming GADD always is.
+  const project = !jd && (asksAboutProject(latest) || continuesProject(messages));
+  const aboutClients = asksAboutClients(latest);
   const turn = {
     reply,
     pageLang,
     now: new Date(),
     jd,
     device,
-    clients: asksAboutClients(latest),
+    project,
+    clients: aboutClients && (!project || MENTIONS_GADD.test(latest)),
     govAssistant: asksAboutGovAssistant(latest),
   };
   // GADD and the government assistant never share an answer: which one this turn may mention (apart.ts). Every turn,
@@ -125,7 +129,7 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
   // Turns that may draw a name are held until the guard has seen the whole answer, so a caught name never shows
   // first (R7-03). Decided by shape only: the same for a right guess and a wrong one.
   const buffer =
-    turn.govAssistant || turn.clients || mentionsGovAssistant(previousAnswer ?? "") || namesUnknownOrganisation(latest) || hasUnknownName(latest);
+    turn.govAssistant || aboutClients || mentionsGovAssistant(previousAnswer ?? "") || namesUnknownOrganisation(latest) || hasUnknownName(latest);
   const prompts = new Map<boolean, string>();
   const system = (model: string) => {
     const compact = usesCompactPrompt(model);
@@ -180,17 +184,17 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext, 
       .map((m) => m.trim())
       .filter((m) => /^(gemini|gemma)-[\w.-]{1,60}$/.test(m));
   const override = env.ALLOW_MODEL_OVERRIDE === "1" ? list(req.headers.get("X-Model-Chain")).slice(0, 12) : [];
-  const models = override.length ? override : [env.GEMINI_MODEL || "gemini-3.8-flash", ...list(env.GEMINI_FALLBACK_MODELS)];
+  const models = override.length ? override : [env.GEMINI_MODEL || "gemini-3.5-flash-lite", ...list(env.GEMINI_FALLBACK_MODELS)];
   const answerDeps: AnswerDeps = {
     apiKey: env.GEMINI_API_KEY,
     primary: models[0]!,
     fallbacks: models.slice(1),
-    hedgeMs: Number(env.GEMINI_HEDGE_MS) > 0 ? Number(env.GEMINI_HEDGE_MS) : 3200,
+    hedgeMs: Number(env.GEMINI_HEDGE_MS) > 0 ? Number(env.GEMINI_HEDGE_MS) : 2000,
     cooldowns: new CooldownStore(cache, origin, (p) => ctx.waitUntil(p)),
     // An X-Model-Chain run (local evaluation) counts its Gemini calls: never retry.
     noRetry: override.length > 0,
     lang: fixedLang,
-    contactAllowed: wantsContact(latest),
+    contactAllowed: project || wantsContact(latest),
     jd,
     apart,
     buffer,

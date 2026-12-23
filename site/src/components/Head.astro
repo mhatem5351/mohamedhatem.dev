@@ -7,7 +7,7 @@
  * The CSP <meta> is added by Astro (astro.config.mjs → security.csp) and completed with this page's inline-script
  * and inline-style hashes by integrations/csp-hashes.mjs; nothing here may use style="" attributes.
  */
-import { Font } from "astro:assets";
+import { Font, fontData } from "astro:assets";
 import { localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
 import { absolute, ogImage as ogPath } from "~/lib/site";
 import { versioned, withCardRatios } from "~/lib/og-version";
@@ -21,7 +21,7 @@ export interface HeadProps {
   path: string;
   /** Canonical + hreflang alternates (false: noindex, e.g. the 404 pages). */
   indexable?: boolean;
-  /** OG image key ("home", "cv", "privacy", "work-<slug>"). */
+  /** Share-image key (content/routes.ts). */
   ogKey?: string;
   /** og:image:alt / twitter:image:alt: a description of this page's sharing card (default: the home card's). */
   ogImageAlt?: string;
@@ -35,8 +35,11 @@ export interface HeadProps {
    * Fonts to preload beyond the defaults (EN pages: the display face and Inter, the lede's face: on phones the lede is
    * the LCP element and it re-wrapped when Inter swapped in late, CLS ≈ 0.07 at 360 px, audit PERF-02; AR pages: all
    * three Plex Arabic weights, ≈53 KB after scripts/subset-fonts.mjs. Preloading only 700, as first planned, let
-   * 400/600 swap in late and shift the page, CLS ≈ 0.03 on phones). `sans` also preloads Inter on Arabic pages: the
-   * CV's sheet sets its Latin runs (names, tools) in Inter, and its summary shifted when Inter swapped in late.
+   * 400/600 swap in late and shift the page, CLS ≈ 0.03 on phones).
+   * `sans` is for a sheet of tightly fitted lines (the CV, both languages): Inter is preloaded and used only if it is
+   * there for the first paint (font-display: optional). On a slow first visit the size-matched Arial stays, instead of
+   * lines that wrap again under the reader when Inter arrives (CLS was 0.07-0.11 on desktop). The PDFs embed their own
+   * fonts.
    */
   preloadFonts?: { sans?: boolean; arabicWeights?: readonly (400 | 600 | 700)[] };
   /** Extra <link rel="preload"> for this page's LCP image, if any. */
@@ -72,6 +75,13 @@ const arabicPreload = (preloadFonts.arabicWeights ?? [400, 600, 700]).map((weigh
  * those pages preload the two Latin faces as well (measured: CLS 0, Lighthouse mobile 99).
  */
 const latinOnArabicCase = locale === "ar" && path.startsWith("/work/");
+const STEADY_CSS =
+  '@font-face{font-family:MHSteady;src:local("Arial");font-weight:400 500;size-adjust:106.14%;ascent-override:91.27%;descent-override:22.73%;line-gap-override:0%}' +
+  '@font-face{font-family:MHSteady;src:local("Arial Bold"),local("Arial-BoldMT");font-weight:600 700;size-adjust:101.5%;ascent-override:95.44%;descent-override:23.76%;line-gap-override:0%}' +
+  ":root{--font-face-sans:var(--font-face-sans-steady)}";
+const steadySans = !!preloadFonts.sans;
+/** The steady face's file: Astro's own preload leaves it out, because the regular family has the same file. */
+const steadyUrl = steadySans ? fontData["--font-face-sans-steady"][0]!.src[0]!.url : undefined;
 /**
  * Structured data as the page passes it, except that a case study's Article image (its sharing card) becomes the card
  * in 16:9, 4:3 and 1:1 (lib/og-version.ts → withCardRatios; the files come from scripts/postbuild/og-ratios.mjs).
@@ -122,7 +132,16 @@ const alternates = indexable
 <noscript><style is:inline>[data-js-only]{display:none!important}</style></noscript>
 {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 <Font cssVariable="--font-face-display" preload={locale === "en" || latinOnArabicCase} />
-<Font cssVariable="--font-face-sans" preload={locale === "en" || latinOnArabicCase || !!preloadFonts.sans} />
+{steadySans ? (
+  <Fragment>
+    <Font cssVariable="--font-face-sans-steady" />
+    <link rel="preload" href={steadyUrl} as="font" type="font/woff2" crossorigin />
+    {/* Arial sized to Inter's widths and line height, regular and bold (measured on the CV's own text). */}
+    <style is:inline set:html={STEADY_CSS}></style>
+  </Fragment>
+) : (
+  <Font cssVariable="--font-face-sans" preload={locale === "en" || latinOnArabicCase} />
+)}
 <Font cssVariable="--font-face-mono" />
 {locale === "ar" && <Font cssVariable="--font-face-arabic" preload={arabicPreload} />}
 {preload.map((p) => <link rel="preload" {...p} fetchpriority="high" />)}
@@ -160,4 +179,8 @@ const alternates = indexable
 <meta name="author" content={m.meta.siteName} />
 <meta name="format-detection" content="telephone=no" />
 {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />)}
+<script>
+  import { startTracking } from "~/scripts/track";
+  startTracking();
+</script>
 {token && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })} />}

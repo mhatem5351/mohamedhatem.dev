@@ -2,7 +2,7 @@
 
 Framework-agnostic TypeScript + CSS-in-TS, no dependencies. The page pays for a ~2.6 KB gzip bubble; the panel
 (~16.9 KB gzip) loads on the first hover, focus, touch or click of the bubble (or `MHChat.warm()`), or at once when it
-was open on the previous page of the tab (budget: 19.5 KB gzip total, measured with fflate so CI and local builds agree;
+was open on the previous page of the tab (budget: 21 KB gzip total, measured with fflate so CI and local builds agree;
 checked by `npm run widget:size`). Styles live in a shadow root
 and read the design tokens (`design/tokens.css`) through CSS custom properties, so light/dark and the Arabic font
 follow the page. Talks to `POST /api/chat` (contract: `worker/src/chat/protocol.ts`, `worker/README.md`).
@@ -159,6 +159,26 @@ site, so they are outside this widget's size budget; the hook costs 22 bytes gzi
   takes a row of its own.
 - Turnstile follows the page's theme (`<html data-theme="light|dark">`, else the OS).
 
+### Project summary
+
+When a visitor describes something they want built, the Worker's `show_contact_card` event may carry a `brief`
+(`need`, `users`, `languages`, `data`, `timing`: what they said, one line each; `worker/src/chat/protocol.ts`). The panel
+then loads `src/brief.ts` and shows, in place of the contact card, an editable message with **Send on WhatsApp** and
+**Use in the contact form**. Nothing is sent until the visitor presses send, and the Worker neither stores nor sends the
+text. The form button closes the panel and
+
+- on the home page scrolls to the section, then fires `mh:prefill` on `document` (it bubbles to `window`) with
+  `{ topic: "project", message }`: last, so the form's own scroll and focus win;
+- elsewhere keeps the message in `sessionStorage` (`<storageKey>:prefill`) and goes to `/#contact` (or `/ar/#contact`), where
+  `site/src/scripts/chat.ts` fires the same event.
+
+If the file can't load, the plain contact card shows. Pages opened before a deploy ignore `brief`.
+
+### Links in an answer
+
+A link to a part of the same page scrolls there without a navigation (the panel closes first if it would cover it). It
+updates the address with `history.replaceState` and fires `hashchange`, so the page can unfold a part it keeps folded.
+
 ## Development
 
 ```sh
@@ -168,7 +188,8 @@ npm run test:widget:unit   # Vitest: markdown (links, isolation), SSE, language,
 npm run widget:size        # gzip budget
 ```
 
-Size today (gzip, fflate): loader 2.61 KB (budget 3 KB), total 19.49 KB (budget 19.5 KB). The budget was 18.5 KB,
+Size today (gzip, fflate): loader 2.61 KB (budget 3 KB), total 20.78 KB (budget 21 KB), of which the project
+summary's own file, fetched only when an answer has one, is 1.03 KB. The budget was 18.5 KB,
 met to the byte after the launcher hook and the `avatar` option (+22 B). It rose by 20 B with the Lapis palette
 (2026-10-10): the token fallbacks in `VARS` and the default launcher's bubble and glyph carry the Lapis colours (lapis
 ink, alabaster, turquoise, gold, carnelian, lapis), +17 B gzip. The fallbacks only apply on a page without the design

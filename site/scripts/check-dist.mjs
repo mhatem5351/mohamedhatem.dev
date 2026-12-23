@@ -4,6 +4,7 @@
  *
  *   node scripts/check-dist.mjs                 checks ../dist
  *   node scripts/check-dist.mjs --dist <dir>    checks another build (e.g. a scratch build)
+ *   node scripts/check-dist.mjs --deploy        before a deploy (npm run deploy:worker): no build made for local tests
  *
  * Fails (exit 1) on:
  *   secrets          key patterns (AIza…, sk-…, ghp_…, github_pat_…), the names TURNSTILE_SECRET / SESSION_SECRET /
@@ -18,10 +19,11 @@
  *                    Worker); _headers over the Workers limits (100 rules, 2,000 characters a line)
  *   pages            <html lang/dir> (Arabic under /ar/), <title>, meta description, canonical + hreflang en/ar/
  *                    x-default (not on 404 pages, which must be noindex), og:image file present, JSON-LD parses,
- *                    exactly one <h1>, internal links / src / srcset / #anchors resolve, no insecure http:// URLs
+ *                    exactly one <h1>, a BreadcrumbList ending at the page (not on home), internal links / src / srcset / #anchors resolve, no insecure http:// URLs
  *   files            _headers, _redirects, robots.txt, sitemap-index.xml, llms.txt, favicons and manifests are present;
- *                    _redirects has a 301 for every page's slash-less URL, for /work/ and for the guessed URLs, and
- *                    every target exists; text files declare UTF-8; every sitemap URL has a <lastmod> date;
+ *                    _redirects has a 301 for every page's slash-less URL and for the guessed URLs, and
+ *                    every target exists; text files declare UTF-8; the sitemap has exactly the pages of the list, each
+ *                    with a <lastmod> date and its en/ar/x-default alternates;
  *                    .well-known/security.txt (RFC 9116) has a Contact and an Expires at least 30 days away, and a
  *                    Policy pointing at the repository's SECURITY.md, which gives the same contact; the
  *                    IndexNow key file holds its own name; _headers reports CSP violations and sends CORP on /_astro/*
@@ -35,18 +37,26 @@
  *                    wherever #website is referenced; Articles with full ISO datePublished / dateModified and their
  *                    card in 16:9, 4:3 and 1:1 (files present);
  *                    codeRepository only on SoftwareSourceCode; og:image:alt describes each page's own card
- * Warnings (no failure): long titles/descriptions, pages not in the expected list.
+ *   page list        every page of content/routes.ts is built, and every built page is in the list
+ *   analytics        every page carries one Web Analytics tag, with this site's token exactly (src/lib/analytics.ts), and
+ *                    no other site's token is in the shell or ../.env; MH_DISABLE_ANALYTICS=1 allows a build without it
+ *   --deploy         also: MH_DISABLE_ANALYTICS is ignored, no Turnstile test key is in the build, and the D1 binding in
+ *                    wrangler.jsonc has its database id (without one, wrangler deploy creates an empty database)
+ * Warnings (no failure): long titles/descriptions.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cspHash, elements, fileForPath, pageText, parsePolicy, tags, walk, withoutCode } from "./lib/html.mjs";
+import { loadAnalytics } from "./lib/content.mjs";
+import { missingDatabaseIds } from "./lib/wrangler-config.mjs";
 import { allPages } from "./lib/pages.mjs";
 import { pdfPagesText } from "./lib/pdf-text.mjs";
 import { rtlRunsText } from "./lib/pdf-rtl-text.mjs";
 import { loadConfidential } from "../../worker/src/chat/confidential-node.mjs";
 
 const args = process.argv.slice(2);
+const DEPLOY = args.includes("--deploy");
 const DIST = resolve(args.includes("--dist") ? args[args.indexOf("--dist") + 1] : fileURLToPath(new URL("../../dist", import.meta.url)));
 const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
 const SITE = "https://mohamedhatem.dev";
@@ -139,7 +149,7 @@ for (const f of ["_headers", "_redirects", "robots.txt", "sitemap-index.xml", "l
   if (!fileSet.has(f)) fail(f, "missing from the build");
 
 /* ------------------------------------------------------------------ redirects (Workers static assets _redirects) */
-// Slash-less URLs and the /work/ parent get permanent redirects (html_handling's own are 307); see
+// Slash-less URLs get permanent redirects (html_handling's own are 307); see
 // scripts/postbuild/redirects.mjs. Rules are exact paths: one per page, plus the index.html forms.
 if (fileSet.has("_redirects")) {
   const rules = new Map(
@@ -161,15 +171,17 @@ if (fileSet.has("_redirects")) {
     need(`${page}index.html`, page);
   }
   need("/index.html", "/");
-  need("/work", "/#work");
-  need("/work/", "/#work");
-  need("/ar/work", "/ar/#work");
-  need("/ar/work/", "/ar/#work");
   // URLs people and tools guess (postbuild/redirects.mjs → ALIASES).
   need("/sitemap.xml", "/sitemap-index.xml");
   need("/resume", "/cv/");
   need("/cv.pdf", "/cv/Mohamed-Hatem-CV.pdf");
   need("/security.txt", "/.well-known/security.txt");
+  for (const lang of ["", "/ar"]) {
+    need(`${lang}/contact/`, `${lang}/#contact`);
+    need(`${lang}/projects/`, `${lang}/work/`);
+    need(`${lang}/portfolio/`, `${lang}/work/`);
+  }
+  if ([...rules.keys()].some((from) => /^(\/ar)?\/hire\/?$/.test(from))) fail("_redirects", "/hire/ must answer 404, not redirect");
   need("/en", "/");
   need("/en/*", "/:splat");
   const dynamic = [...rules.keys()].filter((from) => from.includes("*") || from.includes("/:"));
@@ -285,18 +297,28 @@ else {
 if (fileSet.has("_headers") && !/^\/mohamed-hatem\.vcf\s*\n\s+Content-Type: text\/vcard; charset=utf-8\s*\n\s+Content-Disposition: inline; filename="Mohamed-Hatem\.vcf"/m.test(read("_headers")))
   fail("_headers", "no text/vcard rule (Content-Type, then Content-Disposition inline) for /mohamed-hatem.vcf");
 
-/* ------------------------------------------------------------------ sitemap <lastmod> */
+/* ------------------------------------------------------------------ the page list, the sitemap and the build agree */
+const expected = new Set(await allPages());
+for (const path of expected) if (!fileSet.has(fileForPath(path))) fail("page list", `${path} is in content/routes.ts but wasn't built`);
+const inSitemap = new Set();
 for (const f of files.filter((x) => /^sitemap-\d+\.xml$/.test(x))) {
   const urls = [...read(f).matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   if (!urls.length) fail(f, "no <url> entries");
-  for (const u of urls) if (!/<lastmod>\d{4}-\d{2}-\d{2}(T[^<]*)?<\/lastmod>/.test(u)) fail(f, `no <lastmod> date for ${u.match(/<loc>([^<]*)/)?.[1]}`);
+  for (const u of urls) {
+    const loc = u.match(/<loc>([^<]*)/)?.[1] ?? "";
+    const path = loc.replace(SITE, "") || "/";
+    inSitemap.add(path);
+    if (!expected.has(path)) fail(f, `${loc} is not in the page list (content/routes.ts)`);
+    if (!/<lastmod>\d{4}-\d{2}-\d{2}(T[^<]*)?<\/lastmod>/.test(u)) fail(f, `no <lastmod> date for ${loc}`);
+    for (const l of ["en", "ar", "x-default"]) if (!u.includes(`hreflang="${l}"`)) fail(f, `no ${l} alternate for ${loc}`);
+  }
 }
+for (const path of expected) if (!inSitemap.has(path)) fail("sitemap", `${path} is missing`);
 
 /* ------------------------------------------------------------------ pages */
 const htmlFiles = files.filter((f) => f.endsWith(".html"));
 const pagePath = (f) => `/${f.replace(/index\.html$/, "")}`;
 const ids = new Map(htmlFiles.map((f) => [f, new Set([...read(f).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
-const expected = new Set(await allPages());
 
 let checkedLinks = 0;
 const entities = new Map();
@@ -308,7 +330,7 @@ for (const f of htmlFiles) {
   const path = pagePath(f);
   const ar = path.startsWith("/ar/");
   const is404 = /(^|\/)404(\.html|\/index\.html)$/.test(f);
-  if (!is404 && !expected.has(path)) warn(f, "page is not in the expected page list (scripts/lib/pages.mjs)");
+  if (!is404 && !expected.has(path)) fail(f, "page is not in the page list (content/routes.ts)");
 
   // <html lang dir>
   const htmlTag = tags(html, "html")[0];
@@ -428,6 +450,10 @@ for (const f of htmlFiles) {
         if (typeof img !== "string" || !img.startsWith(`${SITE}/`) || !fileSet.has(fileForPath(new URL(img).pathname))) fail(f, `Article image missing from the build: ${img}`);
     }
   }
+  if (!is404 && path !== "/" && path !== "/ar/") {
+    const crumbs = nodes.find((n) => n["@type"] === "BreadcrumbList")?.itemListElement ?? [];
+    if (crumbs.length < 2 || crumbs.at(-1).item !== `${SITE}${path}`) fail(f, "no BreadcrumbList that ends at this page");
+  }
   if (json.includes(`"@id":"${SITE}/#website"`) && !nodes.some((n) => n["@type"] === "WebSite")) fail(f, "JSON-LD refers to #website without a WebSite node");
   if (/"@type":"(?!SoftwareSourceCode)[^"]+"[^{}]*"codeRepository"/.test(json)) fail(f, "codeRepository outside a SoftwareSourceCode node");
 
@@ -513,14 +539,28 @@ for (const { f, ar, manifest, title } of appLinks) {
 }
 
 /* ------------------------------------------------------------------ analytics beacon */
-// When the repo's .env configures Cloudflare Web Analytics, every page must carry the (cookieless) beacon with it.
-const analyticsConfigured =
-  !!process.env.CF_WEB_ANALYTICS_TOKEN ||
-  (existsSync(ENV_FILE) && /^\s*CF_WEB_ANALYTICS_TOKEN\s*=\s*["']?[a-f0-9]{32}/im.test(readFileSync(ENV_FILE, "utf8")));
-if (analyticsConfigured && process.env.MH_DISABLE_ANALYTICS !== "1")
-  for (const f of htmlFiles)
-    if (!/<script defer src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js" data-cf-beacon="\{&quot;token&quot;:&quot;[a-f0-9]{32}&quot;\}"><\/script>/.test(read(f)))
-      fail(f, "Cloudflare Web Analytics beacon missing (CF_WEB_ANALYTICS_TOKEN is set)");
+// Every page carries this site's own (cookieless) tag, compared with the exact token: any 32-hex value used to pass, and
+// another site's went live. MH_DISABLE_ANALYTICS=1 allows a build without it, except for a deploy (--deploy).
+const analytics = await loadAnalytics();
+const badEnv = analytics.analyticsProblem(process.env, existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") : "");
+if (badEnv) fail("analytics", badEnv);
+const analyticsOff = process.env.MH_DISABLE_ANALYTICS === "1" && !DEPLOY;
+const BEACON = {
+  foreign: "Cloudflare Web Analytics tag has another site's token",
+  several: "more than one Cloudflare Web Analytics tag",
+  missing: "Cloudflare Web Analytics tag missing",
+};
+for (const f of htmlFiles) {
+  const state = analytics.beaconOf(read(f));
+  if (state !== "ok" && !(state === "missing" && analyticsOff)) fail(f, BEACON[state]);
+}
+// A local build may carry Turnstile's test key (README "Quick start"); on the live site it would switch the check off.
+if (DEPLOY) {
+  for (const f of files.filter((x) => /\.(html|js)$/.test(x)))
+    if (/\b[123]x0{20}[0-9A-F]{2}\b/i.test(read(f))) fail(f, "Turnstile test key in a build about to be deployed (rebuild without PUBLIC_TURNSTILE_SITE_KEY)");
+  const missing = missingDatabaseIds(readFileSync(fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)), "utf8"));
+  for (const name of missing) fail("wrangler.jsonc", `D1 binding ${name} has no database_id: create the database and add its id, or remove the binding (worker/README.md → "Counting enquiries")`);
+}
 
 /* ------------------------------------------------------------------ report */
 for (const w of warnings) console.warn(`  warn  ${w}`);

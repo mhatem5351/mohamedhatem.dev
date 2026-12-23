@@ -2,6 +2,7 @@
  * Shared fixtures: every test page gets
  *  - third-party stubs: the Cloudflare Web Analytics beacon (empty script) and Turnstile (a fake api.js whose
  *    render() calls back with a test token), so tests are hermetic and deterministic;
+ *  - /api/event answered with 204 (contact actions; enquiries.spec.ts reads the requests);
  *  - /api/chat answered with 503 "unavailable" unless a test routes it (the widget then shows its offline state);
  *  - a console/pageerror collector (`errors`), asserted empty by the page sweep.
  */
@@ -36,6 +37,7 @@ export async function stubThirdParties(page: Page): Promise<void> {
   await page.route("https://static.cloudflareinsights.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
   await page.route("https://cloudflareinsights.com/**", (r) => r.fulfill({ status: 204, body: "" }));
   await page.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE_STUB }));
+  await page.route("**/api/event", (r) => r.fulfill({ status: 204, body: "" }));
   await page.route("**/api/chat", (r) =>
     r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "unavailable", message: "offline in tests" }) }),
   );
@@ -70,6 +72,37 @@ export const test = base.extend<{ errors: string[] }>({
 });
 
 export { expect };
+
+/**
+ * A plain "open the chat" button in the page's header, for the scenarios about the chat itself: it works like every
+ * [data-open-chat] button of the site (scripts/site.ts and chat.ts listen on the document) and doesn't depend on where
+ * the design puts its own. Returns its selector; adding it twice changes nothing.
+ */
+export async function askButton(page: Page): Promise<string> {
+  await page.evaluate(() => {
+    if (document.querySelector("[data-test-ask]")) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Ask";
+    b.dataset.testAsk = b.dataset.openChat = "";
+    b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-expanded", "false");
+    Object.assign(b.style, { position: "absolute", insetBlockStart: "8px", insetInlineEnd: "80px", width: "48px", height: "44px", zIndex: "1" });
+    document.querySelector("[data-nav]")!.append(b);
+  });
+  return "[data-test-ask]";
+}
+
+/** Marks the page's first visible element for `selector`, so in-page checks can find the same one. */
+export async function markVisible(page: Page, selector: string): Promise<string> {
+  await page.evaluate((sel) => {
+    document.querySelector("[data-test-target]")?.removeAttribute("data-test-target");
+    const el = [...document.querySelectorAll<HTMLElement>(sel)].find((x) => x.checkVisibility({ visibilityProperty: true }));
+    el?.setAttribute("data-test-target", "");
+  }, selector);
+  await expect(page.locator("[data-test-target]")).toHaveCount(1);
+  return "[data-test-target]";
+}
 
 /** Sets the stored theme before any script runs. */
 export async function useTheme(page: Page, theme: "light" | "dark"): Promise<void> {
