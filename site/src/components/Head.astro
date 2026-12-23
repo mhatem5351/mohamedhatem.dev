@@ -36,14 +36,12 @@ export interface HeadProps {
    * the LCP element and it re-wrapped when Inter swapped in late, CLS ≈ 0.07 at 360 px, audit PERF-02; AR pages: all
    * three Plex Arabic weights, ≈53 KB after scripts/subset-fonts.mjs. Preloading only 700, as first planned, let
    * 400/600 swap in late and shift the page, CLS ≈ 0.03 on phones).
+   * `sans` is for a sheet of tightly fitted lines (the CV, both languages): Inter is preloaded and used only if it is
+   * there for the first paint (font-display: optional). On a slow first visit the size-matched Arial stays, instead of
+   * lines that wrap again under the reader when Inter arrives (CLS was 0.07-0.11 on desktop). The PDFs embed their own
+   * fonts.
    */
-  preloadFonts?: { arabicWeights?: readonly (400 | 600 | 700)[] };
-  /**
-   * For a sheet of tightly fitted lines (the CV, both languages): Inter is preloaded and used only if it is there for
-   * the first paint (font-display: optional). On a slow first visit the size-matched Arial stays, instead of lines that
-   * wrap again under the reader when Inter arrives (CLS was 0.07-0.11 on desktop). The PDFs embed their own fonts.
-   */
-  steadySans?: boolean;
+  preloadFonts?: { sans?: boolean; arabicWeights?: readonly (400 | 600 | 700)[] };
   /** Extra <link rel="preload"> for this page's LCP image, if any. */
   preload?: readonly { href: string; as: "image"; type?: string; imagesrcset?: string; imagesizes?: string }[];
 }
@@ -61,7 +59,6 @@ const {
   jsonLd = [],
   themeColor = { light: "#F7F6F3", dark: "#080E1C" },
   preloadFonts = {},
-  steadySans = false,
   preload = [],
 } = Astro.props as HeadProps;
 
@@ -82,6 +79,7 @@ const STEADY_CSS =
   '@font-face{font-family:MHSteady;src:local("Arial");font-weight:400 500;size-adjust:106.14%;ascent-override:91.27%;descent-override:22.73%;line-gap-override:0%}' +
   '@font-face{font-family:MHSteady;src:local("Arial Bold"),local("Arial-BoldMT");font-weight:600 700;size-adjust:101.5%;ascent-override:95.44%;descent-override:23.76%;line-gap-override:0%}' +
   ":root{--font-face-sans:var(--font-face-sans-steady)}";
+const steadySans = !!preloadFonts.sans;
 /** The steady face's file: Astro's own preload leaves it out, because the regular family has the same file. */
 const steadyUrl = steadySans ? fontData["--font-face-sans-steady"][0]!.src[0]!.url : undefined;
 /**
