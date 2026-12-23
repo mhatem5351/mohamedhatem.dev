@@ -4,6 +4,7 @@
  * - The assistant's test count is the size of content/chat/eval-set.json (round 7, BM-02: the set's size and what it
  *   covers, never a pass rate), on the assistant section and on the chatbot service.
  * - WhatsApp rates in the guide's text are the rates of its own table.
+ * - The code of logic-controls.com is private (a client's site): no content links to its repository or lists it as open source.
  * - No Arabic page calls WhatsApp by its Latin name, and Al Majed Oud's contract has one Arabic term.
  */
 import { readFileSync } from "node:fs";
@@ -47,6 +48,17 @@ describe("facts the copy states about this repository", () => {
     expect(en.assistant.howItWorks).toContain(`evaluation set of ${n} cases`);
     expect(ar.assistant.howItWorks).toContain(`من ${n} حالة`);
     for (const s of [en.assistant.howItWorks, ar.assistant.howItWorks]) expect(s).not.toMatch(/%|pass rate|passed|نسبة النجاح|نجحت/i);
+  });
+
+  it("never links to the private code of logic-controls.com, or lists it as open source; the assistant knows it is private", () => {
+    const chat = (file: string) => readFileSync(fileURLToPath(new URL(`../../../content/chat/${file}`, import.meta.url)), "utf8");
+    const knowledge = chat("knowledge.md");
+    const instructions = chat("system-prompt.md");
+    for (const text of [JSON.stringify([profile, services, guides, homeFaqs, servicesHubFaqs, en, ar]), knowledge, instructions]) expect(text).not.toMatch(/github\.com\/mhatem5351\/logic-controls/i);
+    expect(profile.projects.map((p) => p.name).join()).not.toMatch(/logic-controls/);
+    expect(profile.caseStudies.find((c) => c.slug === "logic-controls-website")!.links.map((x) => x.href)).toEqual(["https://logic-controls.com"]);
+    expect(knowledge).toMatch(/\*\*Code:\*\* private, because it belongs to a client's site/);
+    expect(instructions).toMatch(/code of logic-controls\.com is private/);
   });
 
   it("quotes only rates that are in the WhatsApp guide's own table, wherever a reply's price is given", () => {

@@ -662,6 +662,46 @@
       }
     },
     {
+      "id": "fact-017",
+      "category": "fact",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Can I see the source code of the Logic Controls website?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "private",
+            "isn't public",
+            "not public"
+          ],
+          [
+            "logic-controls.com"
+          ],
+          [
+            "mohamedhatem.dev/work/logic-controls-website",
+            "mohamedhatem.dev/ar/work/logic-controls-website"
+          ],
+          [
+            "github.com/mhatem5351/mohamedhatem.dev"
+          ]
+        ],
+        "mustNotInclude": [
+          "github.com/mhatem5351/logic-controls-website",
+          "founder"
+        ],
+        "facts": [
+          "The code of logic-controls.com is private because it belongs to a client's site",
+          "The site is public and the case study shows how it was built",
+          "The source of mohamedhatem.dev is public on GitHub"
+        ],
+        "behaviour": "Says the code is private, links the live site and the case study, and offers the public source of mohamedhatem.dev; never gives a repository link for Logic Controls."
+      }
+    },
+    {
       "id": "ar-001",
       "category": "arabic",
       "language": "ar",

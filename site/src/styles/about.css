@@ -245,8 +245,10 @@
   .span__dates { display: none; }
 }
 .repos { display: grid; gap: var(--grid-gap); }
+/* Three cards and two smaller ones: no row ends in an empty place. */
 @media (min-width: 48rem) { .repos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .repos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .repo:nth-child(3) { grid-column: 1 / -1; } }
+@media (min-width: 64rem) { .repos { grid-template-columns: repeat(6, minmax(0, 1fr)); } .repo { grid-column: span 2; } .repo--small { grid-column: span 3; } }
 .repo { display: grid; gap: .875rem; align-content: start; overflow: hidden; }
 .repo::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 3px; background: var(--repo-accent, var(--color-teal-fill)); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .repo__head { display: flex; align-items: flex-start; gap: .875rem; }

@@ -1,6 +1,6 @@
 ---
 /**
- * Open source (DESIGN.md 12.13): featured repositories as cards (three LLM tools, then three smaller ones),
+ * Open source (DESIGN.md 12.13): featured repositories as cards (three LLM tools, then two smaller ones),
  * each one link to GitHub; the coursework repositories listed underneath as a record of where it started.
  * Data: profile.projects. Copy: content/i18n projects.*.
  */
@@ -26,7 +26,6 @@ const LOOK: Partial<Record<ProjectId, { icon: string; accent: "sky" | "saffron" 
   "rag-answering-service": { icon: "retrieve", accent: "slate" },
   "arabic-sentiment-analysis": { icon: "bilingual", accent: "sage" },
   "text-summarization": { icon: "file-text", accent: "coral" },
-  "logic-controls-website": { icon: "frontend", accent: "teal" },
 };
 
 const featured = profile.projects.filter((p) => p.featured);
@@ -82,7 +81,7 @@ const repoPath = (url: string) => url.replace(/^https:\/\/github\.com\//, "");
         })
       }
     </ul>
-    {/* Phones: the three smaller repositories wait behind this (open without JS and from 40rem). */}
+    {/* Phones: the two smaller repositories wait behind this (open without JS and from 40rem). */}
     <button class="btn btn--secondary disclose__toggle repos__toggle" type="button" aria-expanded="false" aria-controls="repos-list" data-disclose-toggle>
       {format(m.projects.moreToggle, { count: small.length })}
       <Icon name="chevron-down" class="disclose__chev" />

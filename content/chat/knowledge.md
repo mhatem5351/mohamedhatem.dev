@@ -431,7 +431,9 @@ study has its own page on the site, linked below (English page, then the Arabic 
   machine panel visitors can run); a two-step quote form with attachments and spam protection, sent to the company's inbox.
 - **Outcome:** live at [logic-controls.com](https://logic-controls.com); **WCAG 2.2 AA** with zero axe violations;
   **Lighthouse 98–100 on mobile and 100 on desktop**; about **950 unit and 900 end-to-end tests** in CI.
-- Code: [github.com/mhatem5351/logic-controls-website](https://github.com/mhatem5351/logic-controls-website).
+- **Code:** private, because it belongs to a client's site, so there is no repository to link. The site itself is public,
+  and the case study shows how it was built. For code of his that anyone can read, the source of this website is public
+  (section 13).
 - With 4.10, this shows the web side of his work; his main focus remains AI engineering.
 
 ### 4.9 Al Majed Oud internal sales assistant (contract, April – August 2026)
@@ -536,10 +538,6 @@ All on [github.com/mhatem5351](https://github.com/mhatem5351).
 - **[Text summarization](https://github.com/mhatem5351/Text-Summarization-NLP)**: a Dash app comparing DistilBART, T5
   and TextRank summaries of a news article or URL, with sentence-aligned chunking for long inputs. A team project in
   the ITI AI diploma.
-
-### Client site
-- **[logic-controls-website](https://github.com/mhatem5351/logic-controls-website)**: the code of logic-controls.com
-  (see 4.8).
 
 ### Coursework (2021–2022, kept as a record of where he started)
 - [stroke-prediction-pyspark](https://github.com/mhatem5351/stroke-prediction-pyspark) (Spark MLlib),
@@ -697,7 +695,7 @@ a team of 7).
   sends email through Cloudflare and is protected by Turnstile.
 - The assistant streams answers from Google Gemini through a Cloudflare Worker, grounded in this one knowledge file.
   No vector database is used; the whole profile fits in the model's context.
-- It is tested against an automated evaluation set of 146 cases (facts, confidentiality, Arabic, project questions), as the site says.
+- It is tested against an automated evaluation set of 147 cases (facts, confidentiality, Arabic, project questions), as the site says.
   No pass rate is published; if asked for one, say it isn't published.
 - Source code: [github.com/mhatem5351/mohamedhatem.dev](https://github.com/mhatem5351/mohamedhatem.dev).
 - The home page opens with his headline (section 1; Arabic: «أبني وكلاء ذكاء اصطناعي وشات بوت ومساعدات ذكية بالعربية

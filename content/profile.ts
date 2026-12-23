@@ -42,7 +42,8 @@ export interface L10n {
  * - `cv`: `_inputs/cv.pdf` (Oct 2026).
  * - `linkedin`: `_inputs/linkedin-experience.snapshot.yml` plus the About / extras quoted in `_inputs/SOURCES.md`.
  * - `github`: `_inputs/github-readme-text.md`, `_inputs/github-public-repos.md` and the public repos' READMEs.
- * - `logic-controls`: the Logic Controls facts in `_inputs/SOURCES.md` and the logic-controls-website README.
+ * - `logic-controls`: the Logic Controls facts in `_inputs/SOURCES.md`, the live site and its repository's README (private
+ *   since 2026-12-23: a client's site, so nothing here links to its code).
  * - `mohamed`: confirmed by Mohamed directly (answers relayed on 2026-10-09: M.Sc. status, work arrangements,
  *   which clients are named, CV).
  */
@@ -150,14 +151,13 @@ export type CaseStudySlug =
   | "bloom-store"
   | "logic-controls-website";
 
-/** Stable id of a project (open source, client or coursework). */
+/** Stable id of a public repository (open source or coursework). */
 export type ProjectId =
   | "staged-llm-evaluator"
   | "prompt-reliability-harness"
   | "rag-answering-service"
   | "arabic-sentiment-analysis"
   | "text-summarization"
-  | "logic-controls-website"
   | "stroke-prediction-pyspark"
   | "covid19-dashboard"
   | "telco-churn"
@@ -541,14 +541,14 @@ export interface CaseStudy {
   readonly source: Sources;
 }
 
-/** A public repository or shipped site. */
+/** A public repository. */
 export interface Project {
   /** Stable id. */
   readonly id: ProjectId;
-  /** Repository or product name. */
+  /** Repository name. */
   readonly name: string;
-  /** `llm` = LLM tooling, `ml` = ML / NLP, `web` = client frontend, `coursework` = AI-diploma archive. */
-  readonly kind: "llm" | "ml" | "web" | "coursework";
+  /** `llm` = LLM tooling, `ml` = ML / NLP, `coursework` = AI-diploma archive. */
+  readonly kind: "llm" | "ml" | "coursework";
   /** Featured on the Projects section (coursework never is). */
   readonly featured: boolean;
   /** Year of the work. */
@@ -561,8 +561,6 @@ export interface Project {
   readonly stack: readonly string[];
   /** Repository URL. */
   readonly repo: string;
-  /** Live URL, if any. */
-  readonly live?: string;
   /** SPDX licence id, if the repo has one. */
   readonly license?: string;
   /** Short credit note for team work, if any. */
@@ -672,7 +670,7 @@ export interface Profile {
   readonly experience: readonly Role[];
   /** Case studies, in display order. */
   readonly caseStudies: readonly CaseStudy[];
-  /** Projects: featured open source first, then client work, then coursework. */
+  /** Public repositories: featured open source first, then coursework. */
   readonly projects: readonly Project[];
   /** Skills by group. */
   readonly skills: readonly SkillGroup[];
@@ -2990,19 +2988,16 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "Four languages, each with its own way to get in touch: WhatsApp first in Arabic, a quote request first in English.",
         "أربع لغات، ولكل منها طريقتها في التواصل: واتساب أولًا بالعربية، وطلب عرض السعر أولًا بالإنجليزية.",
         "logic-controls",
-        "github",
       ),
       fact(
         "A machine panel that visitors run in the browser: start it, cause a fault, clear the alarm.",
         "لوحة تشغيل آلة يجربها الزائر في المتصفح: يشغّلها، ويُحدث عطلًا، ثم يزيل الإنذار.",
         "logic-controls",
-        "github",
       ),
       fact(
         "A two-step quote form with file attachments that lands in the company's inbox.",
         "نموذج من خطوتين لطلب عرض سعر، يقبل المرفقات ويصل إلى بريد الشركة.",
         "logic-controls",
-        "github",
       ),
     ],
     delivery: {
@@ -3010,37 +3005,31 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "Two audiences: factories in Egypt, and foreign manufacturers setting up plants there.",
         "جمهوران: مصانع في مصر، ومصنّعون أجانب يؤسّسون مصانعهم فيها.",
         "logic-controls",
-        "github",
       ),
       design: fact(
         "Each language has its own addresses and its own main contact button, and Arabic runs right to left.",
         "لكل لغة عناوينها وزر تواصلها الرئيسي، والعربية من اليمين إلى اليسار.",
         "logic-controls",
-        "github",
       ),
       build: fact(
         "Pages prepared in advance, a working machine panel and a two-step quote form.",
         "صفحات مُعَدّة مسبقًا، ولوحة تشغيل آلة تعمل، ونموذج من خطوتين لطلب عرض سعر.",
         "logic-controls",
-        "github",
       ),
       connect: fact(
         "Quote requests go to the company's inbox with their files, behind spam protection.",
         "تصل طلبات عروض الأسعار إلى بريد الشركة مع مرفقاتها، خلف حماية من الرسائل المزعجة.",
         "logic-controls",
-        "github",
       ),
       test: fact(
         "About 950 unit and 900 end-to-end tests, and an accessibility check with no violations.",
         "نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف، وفحص لإتاحة الوصول دون مخالفات.",
         "logic-controls",
-        "github",
       ),
       launch: fact(
         "Live at logic-controls.com on a free hosting plan. The domain is the only paid item.",
         "منشور على logic-controls.com بخطة استضافة مجانية، واسم النطاق هو البند المدفوع الوحيد.",
         "logic-controls",
-        "github",
       ),
     },
     cover: { file: "01-home-en.webp", alt: l("The Logic Controls home page in English", "الصفحة الرئيسية لموقع Logic Controls بالإنجليزية") },
@@ -3053,31 +3042,26 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "Fixed pages and one small server function. Every page is prepared in advance and served from a free plan. The function does only what needs a server: it chooses the visitor's language and sends the quote form.",
         "صفحات ثابتة ووظيفة خادم صغيرة واحدة. كل صفحة مُعَدّة مسبقًا وتُقدَّم من خطة مجانية، ولا تفعل الوظيفة إلا ما يحتاج إلى خادم: اختيار لغة الزائر وإرسال نموذج عرض السعر.",
         "logic-controls",
-        "github",
       ),
       fact(
         "Contact that follows the reader. The Arabic pages lead with WhatsApp and the English ones with a quote request. The form asks for what an engineer needs before pricing, in two short steps.",
         "تواصل يتبع القارئ. تبدأ الصفحات العربية بواتساب، والإنجليزية بطلب عرض السعر. ويسأل النموذج عمّا يحتاجه المهندس قبل التسعير، في خطوتين قصيرتين.",
         "logic-controls",
-        "github",
       ),
       fact(
         "Show the work, don't describe it. The company programs machine panels, so the site has one that visitors can run. It is a simulation in the browser, and it respects the setting for less motion.",
         "العمل يُعرض ولا يُوصف. تبرمج الشركة لوحات تشغيل الآلات، ولذلك في الموقع لوحة يستطيع الزائر تشغيلها. وهي محاكاة في المتصفح تحترم إعداد تقليل الحركة.",
         "logic-controls",
-        "github",
       ),
       fact(
         "Four languages that can't drift apart. The build stops if a text is missing in any of them.",
         "أربع لغات لا يسبق بعضها بعضًا. يتوقف البناء إن نقص نص في أي منها.",
         "logic-controls",
-        "github",
       ),
       fact(
         "Checked on every change: about 950 unit and 900 end-to-end tests on Chrome, Android and iPhone Safari, with accessibility checks in every language.",
         "يُفحص مع كل تعديل: نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف على Chrome وAndroid وSafari على iPhone، مع فحوص لإتاحة الوصول بكل لغة.",
         "logic-controls",
-        "github",
       ),
     ],
     architecture: {
@@ -3110,30 +3094,21 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "Live at logic-controls.com in English, Arabic, Chinese and Turkish, with the domain as the only running cost.",
         "منشور على logic-controls.com بالإنجليزية والعربية والصينية والتركية، ولا يكلّف تشغيله إلا اسم النطاق.",
         "logic-controls",
-        "github",
       ),
       fact(
         "Lighthouse 98–100 on phones and 100 on desktops, and no accessibility violations against WCAG 2.2 AA.",
         "نتيجة Lighthouse من 98 إلى 100 على الجوال و100 على سطح المكتب، دون أي مخالفة لمعيار إتاحة الوصول WCAG 2.2 AA.",
         "logic-controls",
-        "github",
-      ),
-      fact(
-        "The source code is public, so anyone can read how it is built and tested.",
-        "الشيفرة المصدرية منشورة، فيستطيع أي أحد أن يقرأ كيف بُني الموقع وكيف يُختبر.",
-        "logic-controls",
-        "github",
       ),
     ],
     figures: [
-      { value: same("4"), label: l("languages", "لغات"), source: ["logic-controls", "github"] },
-      { value: same("98–100"), label: l("Lighthouse, mobile", "Lighthouse على الجوال"), source: ["logic-controls", "github"] },
-      { value: l("950 + 900", "950 و900"), label: l("unit + end-to-end tests", "اختبار وحدة واختبار من طرف إلى طرف"), source: ["logic-controls", "github"] },
+      { value: same("4"), label: l("languages", "لغات"), source: ["logic-controls"] },
+      { value: same("98–100"), label: l("Lighthouse, mobile", "Lighthouse على الجوال"), source: ["logic-controls"] },
+      { value: l("950 + 900", "950 و900"), label: l("unit + end-to-end tests", "اختبار وحدة واختبار من طرف إلى طرف"), source: ["logic-controls"] },
     ],
     stack: ["Astro", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "Turnstile", "Vitest", "UI tests", "axe-core"],
     links: [
       { label: l("Live site", "الموقع"), href: "https://logic-controls.com" },
-      { label: l("Source code", "الشيفرة المصدرية"), href: "https://github.com/mhatem5351/logic-controls-website" },
     ],
     screensNote: l("Public pages of the live site, captured in December 2026.", "صفحات عامة من الموقع المنشور، التُقطت في ديسمبر 2026."),
     screens: [
@@ -3184,7 +3159,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         caption: l("The same form on a phone, in Arabic.", "النموذج نفسه على الجوال بالعربية."),
       },
     ],
-    source: ["logic-controls", "github"],
+    source: ["logic-controls", "mohamed"],
   },
   {
     slug: "aip-semantic-search",
@@ -3512,35 +3487,6 @@ const projects: readonly Project[] = [
     source: ["github"],
   },
   {
-    id: "logic-controls-website",
-    name: "logic-controls-website",
-    kind: "web",
-    featured: true,
-    year: 2026,
-    description: l(
-      "Source of logic-controls.com: a 4-language Astro site on Cloudflare Workers with an interactive HMI demo.",
-      "الشيفرة المصدرية لموقع logic-controls.com: موقع Astro بأربع لغات على Cloudflare Workers مع عرض HMI تفاعلي.",
-    ),
-    highlights: [
-      fact(
-        "WCAG 2.2 AA (axe-clean); Lighthouse 98–100 on mobile, 100 on desktop.",
-        "متوافق مع WCAG 2.2 AA دون مخالفات في axe، ونتيجة Lighthouse من 98 إلى 100 على الجوال و100 على سطح المكتب.",
-        "logic-controls",
-        "github",
-      ),
-      fact(
-        "About 950 unit and 900 end-to-end tests in CI, across Chrome, Android and iPhone Safari.",
-        "نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف في التكامل المستمر، على Chrome وAndroid وSafari على iPhone.",
-        "logic-controls",
-        "github",
-      ),
-    ],
-    stack: ["Astro", "TypeScript", "Tailwind CSS", "Cloudflare Workers"],
-    repo: "https://github.com/mhatem5351/logic-controls-website",
-    live: "https://logic-controls.com",
-    source: ["logic-controls", "github"],
-  },
-  {
     id: "stroke-prediction-pyspark",
     name: "stroke-prediction-pyspark",
     kind: "coursework",
@@ -3742,7 +3688,7 @@ const skills: readonly SkillGroup[] = [
       { name: same("AWS (SageMaker, EC2, S3, Athena, EKS)"), evidence: ["case:tabaqat-gis"], source: ["cv", "linkedin"] },
       { name: same("Azure (Functions, Cosmos DB, DevOps)"), evidence: ["role:empoweromics", "case:almajed-sales-assistant"], source: ["cv", "linkedin"] },
       { name: same("GCP"), evidence: [], source: ["cv"] },
-      { name: same("Cloudflare Workers"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
+      { name: same("Cloudflare Workers"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
     ],
   },
   {
@@ -3753,11 +3699,11 @@ const skills: readonly SkillGroup[] = [
       "مواقع متعددة اللغات تراعي معايير إتاحة الوصول، وتدعم العربية من اليمين إلى اليسار، ومختبَرة من طرف إلى طرف.",
     ),
     skills: [
-      { name: same("TypeScript"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
-      { name: same("Astro"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
-      { name: same("Tailwind CSS"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
-      { name: l("Accessibility (WCAG 2.2 AA)", "إتاحة الوصول (WCAG 2.2 AA)"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
-      { name: l("Arabic RTL & internationalisation", "دعم العربية (RTL) وتعدد اللغات"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
+      { name: same("TypeScript"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
+      { name: same("Astro"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
+      { name: same("Tailwind CSS"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
+      { name: l("Accessibility (WCAG 2.2 AA)", "إتاحة الوصول (WCAG 2.2 AA)"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
+      { name: l("Arabic RTL & internationalisation", "دعم العربية (RTL) وتعدد اللغات"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
       { name: l("Testing (Vitest, UI tests)", "الاختبارات (Vitest واختبارات الواجهة)"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
     ],
   },

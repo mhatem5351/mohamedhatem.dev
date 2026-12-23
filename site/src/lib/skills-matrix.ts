@@ -68,7 +68,7 @@ export const MATRIX_ROWS: readonly MatrixRow[] = [
   { key: "prefect", group: "serving", cells: { tabaqat: "case:tabaqat-gis" } },
   // Quality
   { key: "evaluation", group: "quality", cells: { globant: "role:globant", wakeb: "case:gov-bilingual-assistant", arabsstock: "role:arabsstock", oss: "project:staged-llm-evaluator" } },
-  { key: "frontendQa", group: "quality", cells: { earlier: "case:logic-controls-website", oss: "project:logic-controls-website" } },
+  { key: "frontendQa", group: "quality", cells: { earlier: "case:logic-controls-website" } },
   // Data and ML
   { key: "nlp", group: "data", cells: { wakeb: "case:wakeb-bilingual-chatbot", empoweromics: "case:empoweromics-ml", oss: "project:arabic-sentiment-analysis" } },
   { key: "vision", group: "data", cells: { arabsstock: "case:arabsstock-assistant", empoweromics: "case:empoweromics-ml" } },

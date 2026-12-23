@@ -88,7 +88,6 @@ describe("JSON-LD", () => {
   it("puts codeRepository only on a SoftwareSourceCode node", () => {
     const json = JSON.stringify(all);
     expect(json).not.toMatch(/"@type":"(?!SoftwareSourceCode)[^"]+"[^{}]*"codeRepository"/);
-    expect(json).toContain('"@type":"SoftwareSourceCode"');
   });
 
   it("emits valid, safe JSON for every page in both languages", () => {
