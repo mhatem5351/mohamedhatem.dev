@@ -14,10 +14,12 @@ import { format, messages, type Locale } from "~/lib/i18n";
 
 interface Props {
   locale: Locale;
-  /** Its own heading (the Al Majed Oud case); in a service page's body the block before it is the heading. */
+  /** Its own heading; in a service page's body the block before it is the heading. */
   heading?: boolean;
+  /** False inside a section that already has the demo's title (the Al Majed Oud case): two landmarks, one name. */
+  named?: boolean;
 }
-const { locale, heading = false } = Astro.props;
+const { locale, heading = false, named = true } = Astro.props;
 const m = messages(locale);
 const t = (k: keyof typeof extra) => extra[k][locale];
 const keys = Object.keys(extra).filter((k) => /^demo[A-Z]/.test(k)) as (keyof typeof extra)[];
@@ -25,7 +27,7 @@ const strings = JSON.stringify(Object.fromEntries(keys.map((k) => [k, t(k)]))).r
 const questions = [t("demoQ1"), t("demoQ2"), t("demoQ3"), t("demoQ4"), t("demoQ5")];
 const lamp = DEMO_ROWS.find((r) => r.id === "lamp")!;
 ---
-<section class="gd" aria-label={m.demo.title} data-grounded-demo data-lang={locale} data-chat-avoid>
+<section class="gd" aria-label={named ? m.demo.title : undefined} data-grounded-demo data-lang={locale} data-chat-avoid>
   {heading && <h3 class="gd__h">{m.demo.title}</h3>}
   <div class="gd__in">
     <div class="gd__data">

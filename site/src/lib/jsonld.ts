@@ -64,10 +64,13 @@ function organization(name: string, url?: string): Record<string, unknown> {
 /** The subjects a client looks for, each shown on the site (service pages, case studies), before the tools. */
 const SUBJECTS = ["AI agents", "AI chatbots", "Retrieval-augmented generation (RAG)", "Arabic natural language processing", "Text-to-SQL", "LLM evaluation"];
 
+/** The CV's shorter names for two of the subjects: listed once. */
+const SAME = ["RAG", "LLM and agent evaluation"];
+
 /** What he works on: the subjects first, then the tools of the CV's skills summary (the first items of each line). */
 export function knowsAbout(): string[] {
   const seen = new Set<string>(SUBJECTS);
-  for (const line of profile.cv.skills) for (const item of line.items.slice(0, 3)) seen.add(item.en);
+  for (const line of profile.cv.skills) for (const item of line.items.slice(0, 3)) if (!SAME.includes(item.en)) seen.add(item.en);
   return [...seen];
 }
 

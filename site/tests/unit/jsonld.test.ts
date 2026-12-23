@@ -177,6 +177,8 @@ describe("JSON-LD", () => {
     expect(person().description).toBe(`${profile.basics.entity.en} He is AI Team Lead at Globant.`);
     expect(person().knowsAbout).toEqual(expect.arrayContaining(["AI agents", "AI chatbots"]));
     expect((person().knowsAbout as string[])[0]).toBe("AI agents");
+    // One subject, one entry: not "RAG" beside its full name.
+    expect((person().knowsAbout as string[]).filter((x) => /\bRAG\b|evaluation/.test(x))).toEqual(["Retrieval-augmented generation (RAG)", "LLM evaluation"]);
   });
 
   it("every page but the home page has a breadcrumb from Home to itself, through its hub", () => {

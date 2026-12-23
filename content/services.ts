@@ -823,7 +823,7 @@ export const services: readonly Service[] = [
     },
     costFactors: [
       { name: l("Hardware", "العتاد"), text: l("Owned, rented by the month, or still to be bought.", "مملوك، أو مستأجر بالشهر، أو لم يُشترَ بعد.") },
-      { name: l("Size of the model", "حجم النموذج"), text: l("A smaller model that passes your tests is cheaper every day after.", "النموذج الأصغر الذي يجتاز اختباراتك أرخص في كل يوم يليها.") },
+      { name: l("Size of the model", "حجم النموذج"), text: l("A smaller model that passes your tests is cheaper every day after.", "النموذج الأصغر الذي يجتاز اختباراتك يوفّر عليك كل يوم بعد ذلك.") },
       { name: l("People at the same moment", "المستخدمون في اللحظة نفسها"), text: l("Ten people and a thousand need very different machines.", "عشرة مستخدمين وألف يحتاجون إلى أجهزة مختلفة تمامًا.") },
       { name: l("How closed the network is", "مدى انغلاق الشبكة"), text: l("With no internet at all, every update has to be carried in.", "بلا إنترنت مطلقًا يجب نقل كل تحديث إلى الداخل يدويًا.") },
       { name: l("Who runs it later", "من يشغّله لاحقًا"), text: l("Training your engineers is part of the work.", "تدريب مهندسيك جزء من العمل.") },

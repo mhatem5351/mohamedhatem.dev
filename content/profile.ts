@@ -2162,8 +2162,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     // pixels; the desktop sign-in's brand panel is not used: it carries a store count). The chat screens run on
     // illustrative demo data ("Demo branch 1", made-up figures), never company data, and their captions say so.
     screensNote: l(
-      "Screens from the app. The chat screens run on illustrative demo data, not company figures.",
-      "لقطات من التطبيق، تعرض فيها شاشات المحادثة بيانات توضيحية لا أرقام الشركة.",
+      "Screens from Al Majed Oud's sales assistant. The chat screens run on illustrative demo data, not company figures.",
+      "لقطات من مساعد المبيعات في الماجد للعود، تعرض فيها شاشات المحادثة بيانات توضيحية لا أرقام الشركة.",
     ),
     screens: [
       {
