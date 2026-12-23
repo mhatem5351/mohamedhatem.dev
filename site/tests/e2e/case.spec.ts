@@ -21,7 +21,8 @@ test.describe("the first screen of a case study", () => {
       for (const cs of profile.caseStudies) {
         await page.goto(`${prefix}/work/${cs.slug}/`);
         const top = page.locator(".case-top");
-        expect(plain(await top.locator("h1").innerText()), cs.slug).toBe(plain(cs.title[locale]));
+        // textContent: WebKit's innerText drops the space where a line wraps before an unbreakable name.
+        expect(plain((await top.locator("h1").textContent())!), cs.slug).toBe(plain(cs.title[locale]));
         expect(plain(await top.locator(".case-top__need .lead").innerText()), cs.slug).toBe(plain(cs.needed[locale]));
         expect(plain(await top.locator(".case-facts dd").first().innerText()), cs.slug).toContain(plain(cs.contribution[locale]));
         await expect(top.locator(".case-by__brief"), cs.slug).toHaveCount(cs.depth === "brief" ? 1 : 0);
