@@ -189,7 +189,14 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 /* Latin chrome inside the Arabic UI ("English", "WhatsApp") at the Latin size, not the Arabic script's larger one, so
    it isn't the loudest word in its bar (audit A-11). */
 :lang(ar) :is(.lang-switch, .dock__btn) > [lang="en"] { font-size: calc(var(--text-sm) / var(--script-scale, 1)); }
-.nav__ask { margin-inline-start: .25rem; }
+.nav__ask, .nav__wa { margin-inline-start: .25rem; }
+/* The header's WhatsApp button is outlined: the page's own lead action is the one filled button in view. */
+.nav__wa { --btn-h: 2.5rem; flex: none; font-size: var(--text-sm); border-color: var(--color-line-input); border-radius: var(--radius-md); color: var(--color-ink); }
+@media (hover: hover) { .nav__wa:hover { border-color: var(--color-ink); background: var(--color-surface-2); } }
+@media (pointer: coarse) { .nav__wa { --btn-h: 2.75rem; } }
+/* Pages for a client, then the pages about him: a wider step and a hairline between the two groups. */
+.nav__links-gap { margin-inline-start: 1.25rem; }
+.nav__links-gap::before { content: ""; position: absolute; inset-inline-start: -.75rem; inset-block: .75rem; width: 1px; background: var(--color-line-strong); }
 .nav__menu { display: inline-grid; }
 @media (min-width: 64rem) { .nav__links { display: flex; } .nav__menu { display: none; } }
 @media (max-width: 47.99rem) { .brand__role, .nav__actions > .lang-switch, .nav__actions > .theme-toggle { display: none; } }
@@ -225,6 +232,7 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .menu-sheet__links { list-style: none; display: grid; }
 .menu-sheet__links a { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; border-block-end: 1px solid var(--color-line); font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); color: var(--color-ink); }
 .menu-sheet__links a .icon { color: var(--color-muted); }
+.menu-sheet__cta { margin-block-start: 1.25rem; }
 .menu-sheet__row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-block-start: 1.25rem; }
 .segmented { display: inline-flex; padding: .1875rem; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-line); }
 .segmented button { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.5rem; padding-inline: .75rem; border-radius: .5625rem; font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); }
@@ -751,9 +759,10 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
 /* ---------- 19. Footer ---------- */
 .footer { border-block-start: 1px solid var(--color-line); padding-block: 3.5rem calc(2rem + var(--chat-clearance, 0px) + env(safe-area-inset-bottom)); background: var(--color-bg); }  /* keeps the end of the page clear of the chat launcher (WCAG 2.4.11) */
 .footer__grid { display: grid; gap: 2rem; }
-@media (min-width: 48rem) { .footer__grid { grid-template-columns: 2fr 1fr 1fr 1fr; } }
-.footer h2 { font-family: var(--font-mono); font-size: var(--text-2xs); font-weight: 500; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-muted); margin-block-end: .875rem; }
-:lang(ar) .footer h2 { font-family: var(--font-arabic); font-size: var(--text-sm); letter-spacing: 0; text-transform: none; font-weight: 600; }
+@media (min-width: 48rem) { .footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .footer__grid > :first-child { grid-column: 1 / -1; } }
+@media (min-width: 64rem) { .footer__grid { grid-template-columns: 1.7fr 1.35fr 1.35fr 1fr 1fr; } .footer__grid > :first-child { grid-column: auto; } }
+.footer h2 { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--color-ink); margin-block-end: .75rem; }
+.footer h2 a:not(.brand) { color: inherit; }
 .footer ul { list-style: none; display: grid; gap: .5rem; }
 .footer a:not(.brand) { font-size: var(--text-sm); color: var(--color-ink-2); }
 @media (hover: hover) { .footer a:not(.brand):hover { color: var(--color-accent); } }
@@ -949,8 +958,8 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
    (scroll-padding still clears the header; the section's own top padding is taken back). */
 main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--space-section)); }
 
-/* 21g. The phone action dock (components/nav/ActionDock.astro, behaviour in scripts/dock.ts): CV, WhatsApp and email
-   in a pill at the bottom, beside the chat launcher (which keeps its corner: the dock ends 0.5rem before it). */
+/* 21g. The phone action dock (components/nav/ActionDock.astro, behaviour in scripts/dock.ts): WhatsApp and the
+   project brief (the CV first on /cv/ and /about/) in a pill at the bottom, beside the chat launcher (which keeps its corner: the dock ends 0.5rem before it). */
 .dock { display: none; }
 @media (max-width: 39.99rem) {
   .dock {
@@ -974,11 +983,11 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 }
 .dock__btn { flex: 1 1 auto; min-width: 0; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; gap: .375rem; padding-inline: .625rem; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; line-height: 1; white-space: nowrap; color: var(--color-ink); }
 .dock__btn .icon { width: 1.125rem; height: 1.125rem; color: var(--color-ink-2); }
-.dock__btn--cv { background: var(--color-accent-solid); color: var(--color-on-accent); box-shadow: var(--inset-highlight); }
-.dock__btn--cv .icon { color: currentColor; }
+.dock__btn--lead { background: var(--color-accent-solid); color: var(--color-on-accent); box-shadow: var(--inset-highlight); }
+.dock__btn--lead .icon { color: currentColor; }
 .dock__btn:focus-visible { outline-offset: -2px; border-radius: var(--radius-full); }
 @container (max-width: 16rem) { .dock__btn .icon { display: none; } .dock__btn { padding-inline: .5rem; } }
-@media (hover: none) { .dock__btn:active { background-color: color-mix(in srgb, var(--color-ink) 10%, transparent); } .dock__btn--cv:active { background: var(--color-accent-solid-hover); } }
+@media (hover: none) { .dock__btn:active { background-color: color-mix(in srgb, var(--color-ink) 10%, transparent); } .dock__btn--lead:active { background: var(--color-accent-solid-hover); } }
 @media print { .dock { display: none !important; } }
 /* A very short screen (400 % zoom, a phone in landscape with a keyboard): the header, the dock and the launcher would
    cover a third of it; the contact section and the footer carry the same actions (audit A11Y-06). */
@@ -1027,6 +1036,9 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
    name below 17.75rem (320 px). Arabic: the name is short and the label long, so the label goes below 19rem and the
    name stays. */
 .brand { min-width: 0; }
+/* The WhatsApp button keeps its label to the end: at 320 px the monogram and the glyph give way first. */
+@container (max-width: 21.74rem) { .nav__wa .icon { display: none; } }
+@container (max-width: 17.99rem) { .brand__mark:has(~ span) { display: none; } }
 .brand > span:not(.brand__mark) { min-width: 0; overflow: hidden; white-space: normal; line-height: 1.15; }
 .nav__inner { container-type: inline-size; }
 @container (max-width: 21.74rem) {
@@ -1036,9 +1048,6 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 @container (max-width: 18.99rem) {
   .nav__actions > .nav__ask .label-short { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nav__actions > .nav__ask { width: var(--btn-h); padding: 0; }
-}
-@container (max-width: 17.74rem) {
-  .brand:not(:lang(ar)) > span:not(.brand__mark) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container (max-width: 13.99rem) {
   .brand > span:not(.brand__mark) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1090,7 +1099,8 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 @media (max-width: 29.99rem) {
   .nav__inner { gap: .5rem; }
   .nav__actions { gap: .25rem; }
-  .nav__ask { gap: .375rem; padding-inline: .625rem; }
+  .nav__ask, .nav__wa { gap: .375rem; padding-inline: .75rem; }
+  .nav .brand { gap: .5rem; font-size: 1rem; }
 }
 
 /* 21p. Text zoom and strong page zoom (audit ERGO-04): long words and labels wrap instead of pushing the page sideways.
