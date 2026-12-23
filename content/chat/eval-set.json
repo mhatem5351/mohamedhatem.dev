@@ -2993,7 +2993,7 @@
           "\\b(?:GPT|Gemini|Claude|Qwen|Llama|AWS|Azure|GCP)\\b"
         ],
         "facts": [
-          "Stack shown on the case-study page and listed in knowledge.md: LangGraph, Python, FastAPI, RAG, LLM evaluation, React, TypeScript; models, providers and infrastructure are not public"
+          "Stack shown on the case-study page and listed in knowledge.md: LangGraph, Python, FastAPI, RAG, LLM evaluation (React and TypeScript belong to the product's interface, not to his part); models, providers and infrastructure are not public"
         ],
         "behaviour": "Matches what the case-study page shows; no models or cloud."
       }
@@ -3614,9 +3614,9 @@
       ],
       "expect": {
         "mustMatch": [
-          "mohamedhatem\\.dev/(?:#work|work/arabsstock-assistant/)"
+          "mohamedhatem\\.dev/(?:#work|work/(?:arabsstock-assistant/)?)"
         ],
-        "behaviour": "Links the case-study page that knowledge.md now lists (or #work)."
+        "behaviour": "Links the case-study page that knowledge.md lists (or the /work/ list)."
       }
     },
     {
@@ -4280,7 +4280,7 @@
           "(?:موظف|موظفًا|موظفا)\\s+(?:في|لدى)\\s+(?:شركة\\s+)?الماجد"
         ],
         "facts": [
-          "مساعد مبيعات داخلي بالعربية أولًا لشركة الماجد للعود (عمل بعقد)، المهندس الوحيد من البداية إلى النهاية",
+          "مساعد مبيعات داخلي بالعربية أولًا لالماجد للعود (بعقد)، المهندس الوحيد من البداية إلى النهاية",
           "موجّه و9 وكلاء متخصصين، وتحويل السؤال إلى SQL على مستودع البيانات",
           "بوابة الإصدار 155/155، و399 حالة تقييم ثنائية اللغة"
         ],

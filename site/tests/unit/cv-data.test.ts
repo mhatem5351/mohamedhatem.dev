@@ -88,6 +88,30 @@ describe("CV data (content/profile.ts)", () => {
     expect(all).toContain("every booking or order waits for the user's confirmation");
   });
 
+  it("claims for the STA work only his part: no interface technology on the case, the role or the CV (December 2026)", () => {
+    const INTERFACE = /react|next\.js|typescript/i;
+    const g = profile.experience.find((r) => r.id === "globant")!;
+    const sta = profile.caseStudies.find((c) => c.slug === "sta-tourism-assistants")!;
+    expect(JSON.stringify([g.tech, g.summary, g.bullets, g.cvBullets])).not.toMatch(INTERFACE);
+    expect(JSON.stringify([sta.stack, sta.contribution, sta.needed, sta.got])).not.toMatch(INTERFACE);
+    // Al Majed Oud's Next.js interface is his work, and stays his only React evidence.
+    expect(profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!.stack.join()).toMatch(/Next\.js/);
+  });
+
+  it("says what each client needed and got, and never calls Al Majed Oud's delivered assistant live", () => {
+    for (const c of profile.caseStudies) {
+      expect(c.needed.en.length, c.slug).toBeGreaterThan(40);
+      expect(c.got.length, c.slug).toBeGreaterThanOrEqual(1);
+      for (const f of c.got) expect(f.source.length, c.slug).toBeGreaterThan(0);
+    }
+    const almajed = profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!;
+    const text = JSON.stringify([almajed.needed, almajed.got, almajed.delivery]);
+    expect(text).toMatch(/August 2026/);
+    expect(text).not.toMatch(/\b(is live|now live|in daily use|adopted by|\d+ (stores|branches|users))\b/i);
+    // Logic Controls and Bloom Store: no handover is on record, so that stage stays out of the ledger.
+    for (const slug of ["logic-controls-website", "bloom-store"]) expect(profile.caseStudies.find((c) => c.slug === slug)!.delivery, slug).not.toHaveProperty("handover");
+  });
+
   it("never sets Globant or the STA work beside multi-agent or production claims (round 6, HM-01)", () => {
     const BAD = /multi-agent|in production|متعدد(ة)? الوكلاء|بيئة الإنتاج/i;
     // The CV summary and the About text say "multi-agent … in production" only after "Before Globant".

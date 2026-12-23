@@ -24,43 +24,97 @@ export interface BriefNeed extends BriefOption<NeedId> {
 
 const l = (en: string, ar: string): L10n => ({ en, ar });
 
+/** The words are short on purpose: they sit beside the draft message on a phone. The long version is on each service page. */
 export const briefNeeds: readonly BriefNeed[] = [
   {
     id: "chatbot",
     label: l("A chatbot for customers", "شات بوت للعملاء"),
     closest: "wakeb-bilingual-chatbot",
-    needFromYou: [l("The questions customers ask most", "أكثر الأسئلة التي يطرحها العملاء")],
-    costFactors: [l("How complete your content is", "مدى اكتمال المحتوى"), l("Handing over to a person", "تحويل المحادثة إلى موظف")],
+    needFromYou: [
+      l("The 20 or 30 questions customers ask most", "أكثر 20 أو 30 سؤالًا يطرحها عملاؤك"),
+      l("The pages or files that hold the right answers", "الصفحات أو الملفات التي فيها الإجابات الصحيحة"),
+      l("Who takes over when it can't answer", "من يتولى المحادثة حين لا يجد إجابة"),
+    ],
+    costFactors: [
+      l("How complete and consistent your content is", "مدى اكتمال المحتوى واتساقه"),
+      l("Answers only, or orders and bookings too", "إجابات فقط، أو طلبات وحجوزات أيضًا"),
+      l("Website, WhatsApp or both", "الموقع أو واتساب أو كلاهما"),
+    ],
   },
   {
     id: "data",
     label: l("Answers from our documents or data", "إجابات من مستنداتنا أو بياناتنا"),
     closest: "almajed-sales-assistant",
-    needFromYou: [l("Sample documents or tables", "نماذج من المستندات أو الجداول")],
-    costFactors: [l("How clean the data is", "مدى نظافة البيانات"), l("Sign-in and permissions", "تسجيل الدخول والصلاحيات")],
+    needFromYou: [
+      l("A few sample documents or tables, with private details removed", "نماذج من المستندات أو الجداول بعد حذف البيانات الخاصة"),
+      l("Questions your staff ask today, with their right answers", "أسئلة يطرحها موظفوك اليوم، مع إجاباتها الصحيحة"),
+      l("Who may see what", "من يحق له الاطلاع على ماذا"),
+    ],
+    costFactors: [
+      l("How clean the data is", "مدى نظافة البيانات"),
+      l("How many subjects it must cover", "عدد الموضوعات التي يغطيها"),
+      l("Sign-in and permissions", "تسجيل الدخول والصلاحيات"),
+    ],
   },
   {
     id: "agent",
     label: l("An agent that takes actions", "وكيل ينفّذ المهام"),
     closest: "arabsstock-assistant",
-    needFromYou: [l("The systems it should work with", "الأنظمة التي سيعمل معها")],
-    costFactors: [l("The number of systems to connect", "عدد الأنظمة المطلوب ربطها"), l("Who approves what", "من يوافق على ماذا")],
+    needFromYou: [
+      l("One task written down step by step", "مهمة واحدة مكتوبة خطوة بخطوة"),
+      l("The systems it should work with, and a test account", "الأنظمة التي سيعمل معها، وحساب للاختبار"),
+      l("Which steps a person must approve", "الخطوات التي يجب أن يوافق عليها شخص"),
+    ],
+    costFactors: [
+      l("The number of systems, and whether they have an API", "عدد الأنظمة، وهل لها API"),
+      l("How many actions it can take", "عدد الإجراءات التي ينفّذها"),
+      l("Whether a mistake can be undone", "هل يمكن التراجع عن الخطأ"),
+    ],
   },
   {
     id: "private",
     label: l("AI on our own servers", "ذكاء اصطناعي على خوادمنا"),
     closest: "wakeb-bilingual-chatbot",
-    needFromYou: [l("Where the data must stay", "أين يجب أن تبقى البيانات")],
-    costFactors: [l("The servers you have", "الخوادم المتاحة لديك"), l("The model the task needs", "النموذج الذي تحتاجه المهمة")],
+    needFromYou: [
+      l("Where the data must stay, and who decided it", "أين يجب أن تبقى البيانات، ومن قرر ذلك"),
+      l("The servers or cloud account you have", "الخوادم أو الحساب السحابي المتاح لديك"),
+      l("How many people will use it at the same time", "عدد من سيستخدمونه في الوقت نفسه"),
+    ],
+    costFactors: [
+      l("The GPUs the model needs", "معالجات الرسوميات التي يحتاجها النموذج"),
+      l("The model that passes your own questions", "النموذج الذي ينجح في أسئلتك"),
+      l("Who runs it after launch", "من يشغّله بعد الإطلاق"),
+    ],
   },
   {
     id: "web",
     label: l("A website, shop or dashboard", "موقع أو متجر أو لوحة تحكم"),
-    closest: "logic-controls-website",
-    needFromYou: [l("Your content and languages", "المحتوى واللغات المطلوبة")],
-    costFactors: [l("Languages and content", "اللغات والمحتوى"), l("Who edits it later", "من سيحدّثه لاحقًا")],
+    closest: "bloom-store",
+    needFromYou: [
+      l("The one thing a visitor should do there", "الشيء الواحد الذي تريد أن يفعله الزائر"),
+      l("Your texts and photos, or who will prepare them", "نصوصك وصورك، أو من سيجهّزها"),
+      l("Two or three sites you like, and why", "موقعان أو ثلاثة تعجبك، ولماذا"),
+    ],
+    costFactors: [
+      l("How many different kinds of page it has", "عدد أنواع الصفحات المختلفة"),
+      l("The number of languages", "عدد اللغات"),
+      l("Selling online: stock, delivery, offers, refunds", "البيع عبر الموقع: المخزون والتوصيل والعروض والاسترجاع"),
+    ],
   },
-  { id: "unsure", label: l("Not sure yet", "لم أحدد بعد"), closest: null, needFromYou: [l("The problem in one sentence", "المشكلة في جملة واحدة")], costFactors: [] },
+  {
+    id: "unsure",
+    label: l("Not sure yet", "لم أحدد بعد"),
+    closest: null,
+    needFromYou: [
+      l("The problem in one sentence", "المشكلة في جملة واحدة"),
+      l("Who has it, and how often", "من يواجهها، وكم مرة تتكرر"),
+      l("How you deal with it today", "كيف تتعامل معها اليوم"),
+    ],
+    costFactors: [
+      l("Whether a ready-made tool is enough", "هل تكفي أداة جاهزة"),
+      l("What a wrong answer would cost you", "ما الذي تخسره عند إجابة خاطئة"),
+    ],
+  },
 ];
 
 export const briefChannels: readonly BriefOption<ChannelId>[] = [

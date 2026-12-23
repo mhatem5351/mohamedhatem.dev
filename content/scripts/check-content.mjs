@@ -15,6 +15,11 @@ import { fileURLToPath } from "node:url";
 import { profile } from "../profile.ts";
 import { en } from "../i18n/en.ts";
 import { ar } from "../i18n/ar.ts";
+import { STAGES, homeFaqs, services, servicesHubBody, servicesHubFaqs } from "../services.ts";
+import { guides, guidesHubBody } from "../guides.ts";
+import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings } from "../brief.ts";
+import { sitePages } from "../routes.ts";
+import { checkPages } from "./check-pages.mjs";
 import { KEY_ENV, loadConfidential } from "../../worker/src/chat/confidential-node.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,17 +75,18 @@ for (const [label, m] of [["en", en], ["ar", ar]]) {
   const check = (name, s, max) => {
     if ([...s].length > max) fail(`${label} ${name} is ${[...s].length} chars (max ${max}): ${s}`);
   };
-  check("meta.home.title", m.meta.home.title, 60);
-  check("meta.home.description", m.meta.home.description, 155);
   check("meta.notFound.title", m.meta.notFound.title, 60);
-  check("meta.cv.title", m.meta.cv.title, 60);
-  check("meta.cv.description", m.meta.cv.description, 155);
   check("meta.notFound.description", m.meta.notFound.description, 155);
-  for (const c of profile.caseStudies) {
-    check(`case ${c.slug} meta title`, m.meta.caseStudy.title.replace("{title}", c.shortTitle[label]), 60);
-    check(`case ${c.slug} summary`, c.summary[label], 155);
-    check(`case ${c.slug} shortTitle`, c.shortTitle[label], 40);
+  // Every page of the site (../routes.ts): its title and description, each used once.
+  for (const p of sitePages) {
+    check(`${p.path} title`, p.title[label], 60);
+    check(`${p.path} description`, p.description[label], 155);
   }
+  for (const field of ["title", "description"]) {
+    const all = sitePages.map((p) => p[field][label]);
+    for (const x of new Set(all.filter((v, i) => all.indexOf(v) !== i))) fail(`${label}: two pages have the ${field} "${x}"`);
+  }
+  for (const c of profile.caseStudies) check(`case ${c.slug} shortTitle`, c.shortTitle[label], 40);
 }
 
 // ---------- the phone hero's short lede (it must fit the first screen of a 375 × 667 phone) ----------
@@ -198,6 +204,23 @@ for (const rx of evalSet.globalChecks?.mustNotMatch ?? [])
   if (!hit(global, "He has 6+ years of experience.")) fail("global 6+ years regex misses the wrong claim");
 }
 
+// ---------- services, guides, hubs, home questions, project brief, the cases' client fields ----------
+const pages = checkPages({
+  services,
+  guides,
+  faqSets: { homeFaqs, servicesHubFaqs },
+  bodies: { servicesHubBody, guidesHubBody },
+  brief: { needs: briefNeeds, channels: briefChannels, sources: briefSources, languages: briefLanguages, timings: briefTimings },
+  cases: profile.caseStudies,
+  paths: sitePages.map((p) => p.path),
+  stages: STAGES,
+  evalCases: evalSet.cases.length,
+  banned: BANNED_EN,
+  today: new Date(),
+});
+for (const e of pages.errors) fail(e);
+for (const w of pages.warnings) console.warn(process.env.GITHUB_ACTIONS ? `::warning title=Content::${w}` : `content check: ${w}`);
+
 // ---------- M.Sc. is never "held"; the unnamed client is never named ----------
 // The unnamed client's names (the Saudi government client of the Wakeb assistant) must not appear in this repository,
 // so they are checked by keyed hash (HMAC-SHA-256): every word, 2- and 3-word sequence (spaced and joined), spelled-out
@@ -283,5 +306,5 @@ if (errors.length) {
 }
 console.log(
   `content check: OK (${profile.experience.length} roles, ${profile.caseStudies.length} case studies, ${profile.projects.length} projects, ` +
-    `${Object.keys(fe).length} UI strings, ${evalSet.cases.length} eval cases)`,
+    `${services.length} services, ${guides.length} guides, ${sitePages.length} pages, ${Object.keys(fe).length} UI strings, ${evalSet.cases.length} eval cases)`,
 );

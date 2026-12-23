@@ -28,10 +28,9 @@ export const en = {
     siteName: "Mohamed Hatem",
     titleSeparator: " · ",
     home: {
-      title: "Mohamed Hatem · AI Team Lead, Agentic LLM Systems",
-      /** Round 7 (R7-13): the team of 7 and the 7 years in separate sentences. */
+      title: "Mohamed Hatem · Arabic & English AI Agents, Chatbots, RAG",
       description:
-        "AI Team Lead at Globant, leading a team of 7 on the Saudi Tourism Authority's AI assistants. 7 years in data and AI: agentic LLM systems, RAG, LLM serving.",
+        "I build AI agents, chatbots and RAG assistants in Arabic and English, end to end, from first idea to tested product. AI Team Lead at Globant, Cairo.",
     },
     caseStudy: {
       /** Filled with the case study's `shortTitle`. */
@@ -44,7 +43,7 @@ export const en = {
     },
     notFound: {
       title: "Page not found · Mohamed Hatem",
-      description: "This page doesn't exist. Go back to Mohamed Hatem's portfolio or ask his AI assistant.",
+      description: "This page doesn't exist. Go back to Mohamed Hatem's home page, see his services, or ask his AI assistant.",
     },
     services: {
       title: "AI Services in Arabic and English · Mohamed Hatem",
@@ -73,7 +72,7 @@ export const en = {
         "What mohamedhatem.dev collects and what it doesn't: the AI assistant, the contact form, cookieless analytics and the one optional session cookie.",
     },
     /** og:image:alt of each sharing card: it describes the card in the link preview (scripts/og.mjs draws them). */
-    ogImageAlt: "Mohamed Hatem, AI Team Lead at Globant: agentic LLM systems, RAG and LLM serving, in Arabic and English",
+    ogImageAlt: "Mohamed Hatem builds AI agents, chatbots and RAG assistants in Arabic and English. AI Team Lead at Globant, Cairo.",
     ogImageAltCase: "Case study card: {title}. {role}, {company}, {years}.",
     ogImageAltCv: "CV card: Mohamed Hatem, AI Team Lead at Globant, Cairo. {summary}",
     ogImageAltPrivacy: "Privacy card: what mohamedhatem.dev collects, what it doesn't, and where your messages go.",
@@ -167,8 +166,8 @@ export const en = {
     scrollCue: "Scroll for more",
     /** The "Ask my AI" input in the hero: it opens the assistant with the typed question. */
     ask: {
-      label: "Ask my AI assistant about my work",
-      placeholder: "Ask my AI about my work",
+      label: "Ask my AI assistant about your project or my work",
+      placeholder: "Ask about your project",
       submit: "Ask",
       /** Prefix for the example question shown in the other language, written in that language. */
       otherLanguage: "اسأل بالعربية",
@@ -470,7 +469,7 @@ export const en = {
         etl: "ETL and SQL",
         cloud: "Cloud (AWS, Azure, Cloudflare)",
       },
-      earlierNote: "Freelance & earlier: Logic Controls (front end), AestheticsPro, Misria Digital Payments.",
+      earlierNote: "Freelance & earlier: Al Majed Oud (contract), Logic Controls and Bloom Store (web), AestheticsPro, Misria Digital Payments.",
       allTitle: "The full toolbox",
       /** Phones: the toolbox sits behind this disclosure. */
       allToggle: "Show all {count} tools",
@@ -560,8 +559,8 @@ export const en = {
 
   assistant: {
     eyebrow: "AI assistant",
-    title: "Ask about my work",
-    lead: "My assistant has read my CV, LinkedIn and GitHub. Ask it about my experience, or paste a public job posting to check the fit. It answers in English or Arabic.",
+    title: "Ask about your project or my work",
+    lead: "My assistant answers from my case studies, CV and public code, in English or Arabic. Ask it what I could build for you, or paste a public job posting to check the fit.",
     /** Round 7 (BM-02): how it is tested, with the set's real size (content/chat/eval-set.json) and no pass rate. */
     howItWorks:
       "How it works: one knowledge file, a Cloudflare Worker and Google Gemini. No vector database; the whole profile fits in the model's context. Tested against an automated evaluation set of 146 cases (facts, confidentiality, Arabic, project questions).",
@@ -583,17 +582,17 @@ export const en = {
     avatar: {
       name: "Ask Hatem's AI assistant",
       hi: "Hi!",
-      text: "Ask my AI assistant about my work.",
+      text: "Ask my AI assistant what I can build for you.",
       hide: "Hide message",
     },
     title: "Hatem's AI assistant",
     /** Panel header line under the title (one line in the 400 px panel) and the preview card on the home page. */
     subtitle: "From his CV, LinkedIn and GitHub",
     greeting:
-      "Hi! I'm Hatem's AI assistant. Ask me about his work, his stack, or whether he fits a role. You can paste a job description too.",
+      "Hi! I'm Hatem's AI assistant. Tell me what you need built, or ask about his work and experience. Hiring? Paste the job description.",
     suggestionsTitle: "Try asking",
     inputLabel: "Your question",
-    placeholder: "Ask about Hatem's experience…",
+    placeholder: "Ask about a project or his work…",
     jdHint: "Tip: paste a public job posting and ask “Is he a fit?”",
     send: "Send",
     stop: "Stop",
@@ -633,9 +632,9 @@ export const en = {
 
   contact: {
     eyebrow: "Contact",
-    title: "Let's talk",
-    /** Round 7 (HM-13): the same two roles as "Open to" (no MLOps). */
-    lead: "Hiring an AI Team Lead or a Senior LLM Engineer, or planning a project? WhatsApp and email are the quickest ways to reach me. The form sends straight to my inbox.",
+    title: "Tell me what you need",
+    /** Clients first (December 2026); a recruiter has the hiring strip and the CV. No reply time: he hasn't given one. */
+    lead: "A few lines are enough, in Arabic or English: what you need, who will use it and where the answers are today. WhatsApp and email are the quickest ways to reach me.",
     localTime: "It's {time} in Cairo right now.",
     /** Sentence after the lead with an inline button that opens the assistant. */
     askFirst: { before: "Or", action: "ask my AI", after: "first." },
@@ -661,7 +660,7 @@ export const en = {
     emailSubject: "Hello from mohamedhatem.dev",
     form: {
       title: "Or send a message",
-      lead: "I reply from {email}.",
+      lead: "It goes straight to my inbox. I reply to the address you give here, from {email}.",
       required: "Required",
       optional: "Optional",
       name: { label: "Your name", placeholder: "" },
@@ -679,7 +678,7 @@ export const en = {
       },
       message: {
         label: "Message",
-        placeholder: "A few lines about the role or the project…",
+        placeholder: "What you need, who will use it and in which languages…",
         hint: "{min} to {max} characters.",
       },
       honeypot: "Leave this field empty",
@@ -702,9 +701,9 @@ export const en = {
       messageTooLong: "Please keep your message under {max} characters.",
       turnstile: "The spam check didn't finish. Please let it complete, then send again.",
       rateLimited: "Too many messages in a short time. Please try again in a few minutes.",
-      server: "Something went wrong and your message wasn't sent. Please email {email} or message me on WhatsApp.",
+      server: "Something went wrong and your message wasn't sent. Your text is still here: send it to me on WhatsApp or to {email} instead.",
       /** The form can't be reached at all (a non-JSON 429 or 5xx, e.g. the site's daily request limit): use the channels. */
-      unavailable: "The form isn't available right now, so your message wasn't sent. Please email or WhatsApp me instead:",
+      unavailable: "The form isn't available right now, so your message wasn't sent. Your text is still here; send it by email or WhatsApp instead:",
       network: "You seem to be offline. Your message wasn't sent; please try again.",
     },
     success: {
@@ -739,14 +738,14 @@ export const en = {
   home: {
     proof: { label: "In short", years: "7 years in data and AI", arabic: "Arabic first", tests: "399 bilingual test cases, 248 in Arabic", delivery: "From design to handover" },
     services: { eyebrow: "Services", title: "What I can build for you", all: "All services" },
-    work: { eyebrow: "Work", title: "Finished products you can look at", all: "All work", atGlobant: "As AI Team Lead at Globant" },
+    work: { eyebrow: "Work", title: "Work you can look at", all: "All work", atGlobant: "As AI Team Lead at Globant" },
     thread: { eyebrow: "How I deliver", title: "One person, the whole job" },
-    ask: { title: "Try one now", lead: "This assistant is one I built. Ask it something a client would ask." },
-    faq: { title: "Questions clients ask" },
-    guides: { title: "Guides", all: "All guides" },
+    ask: { title: "Try one now", lead: "The assistant on this site is my own work, in Arabic and English. Ask it what you would ask me." },
+    faq: { title: "Questions before we start" },
+    guides: { title: "What it costs, what to choose, how to test it", all: "All guides" },
     hiring: {
       title: "Hiring for a team?",
-      lead: "My experience, code, skills and education are on one page.",
+      lead: "I lead a team of 7 at Globant. My experience, code, skills and education are on one page.",
       experience: "Experience",
       projects: "Open source",
       skills: "Skills",
@@ -797,8 +796,8 @@ export const en = {
   aboutPage: {
     title: "About Mohamed Hatem",
     globant: "He is AI Team Lead at Globant.",
-    /** Once on the page: the team of 7 is Globant's, client work is his own. */
-    team: "The team of 7 is Globant's. Client projects I deliver myself.",
+    /** Once on the site: the team of 7 is Globant's, client work is his own. Third person, after `globant`. */
+    team: "The team of 7 he leads there is Globant's; client projects are his own work.",
   },
 
   /** /start/: the five questions of the project brief (options: content/brief.ts). */
@@ -832,10 +831,10 @@ export const en = {
   },
 
   ledger: {
-    title: "Delivery, with receipts",
-    lead: "Seven stages, three projects. An empty cell means there is no public evidence for it.",
+    title: "Seven stages, three finished projects",
+    lead: "What each stage left behind, so you can check it. An empty cell means there is nothing public to show for it.",
     stage: "Stage",
-    empty: "No public evidence",
+    empty: "Nothing public",
   },
 
   footer: {
@@ -844,7 +843,7 @@ export const en = {
     copyright: "© {year} Mohamed Hatem",
     lastUpdated: "Last updated {date}",
     backToTop: "Back to top",
-    summary: "AI Team Lead at Globant. Agentic LLM systems, RAG and LLM serving, in Arabic and English. Cairo, working remotely.",
+    summary: "AI agents, chatbots and assistants in Arabic and English, end to end. AI Team Lead at Globant, working remotely from Cairo.",
     columns: {
       site: "Site",
       elsewhere: "Elsewhere",
@@ -876,6 +875,7 @@ export const en = {
           "The site uses the free tier of the Gemini API, and on that tier Google may use the messages it receives to improve its services. Please don't share personal or confidential information in the chat.",
           "The Worker doesn't log or store what you write. It records anonymous numbers for capacity planning: how many answers, how long they took, how long the messages were, which model answered, the reply language and the country, never your IP address or your text.",
           "Your conversation is kept in your browser's session storage so it survives a page change, and it is gone when you close the tab.",
+          "If you describe a project, the assistant can write a short summary of it for you to send me. You can edit it, and nothing reaches me until you send it yourself on WhatsApp or by email.",
         ],
       },
       contact: {
@@ -883,6 +883,7 @@ export const en = {
         body: [
           "When you send the form, your name, email address, company (optional), topic and message are emailed to me through Cloudflare Email Routing, with your address as the reply-to. The site keeps no copy; it only counts that a message was sent.",
           "WhatsApp and email links open your own apps; what you send there is between you and those services.",
+          "The five questions of the project brief are answered in your browser. The page doesn't store or send your answers; they reach me only in the message you choose to send.",
         ],
       },
       spam: {
@@ -903,6 +904,7 @@ export const en = {
         title: "Analytics",
         body: [
           "Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn't build a profile of you or follow you across sites.",
+          "The site also keeps an anonymous daily count of a few actions, such as opening WhatsApp, sending the form or starting a chat: which action, on which page, in which language, and the kind of site the visit came from. It stores no IP address, no browser details, no visitor id and nothing you type.",
           "If your browser blocks something on a page because of the site's security policy, it may send an automatic report. The site keeps only a count of which rule and which page, nothing about you.",
         ],
       },
@@ -926,7 +928,7 @@ export const en = {
   /** Sharing images (site/scripts/og.mjs) and machine-readable summaries (llms.txt). */
   seo: {
     /** Focus areas on the home sharing image, shown as "A · B · C". */
-    ogFocus: ["Agentic LLM systems", "RAG", "LLM serving"],
+    ogFocus: ["AI agents", "Chatbots", "RAG assistants"],
     /** The home sharing card's small client line (for the OG generator; round 6, HM-33). */
     ogClient: "Saudi Tourism Authority assistants",
     /** The CV's sharing card (the meta description reads as a page summary, not as text on an image). */
@@ -941,7 +943,7 @@ export const en = {
     /** Label under the home-screen icon (manifest `short_name`, iOS `apple-mobile-web-app-title`): at most ~12 characters. */
     shortName: "M. Hatem",
     /** Install dialog description. {name}: `basics.name`; {headline}: `basics.headline`. */
-    description: "{name}, {headline}: agentic LLM systems, RAG and LLM serving.",
+    description: "{name}, {headline}: AI agents, chatbots and assistants in Arabic and English.",
     /** Long-press shortcuts on the installed icon (`shortName` where the launcher has little room). */
     shortcuts: {
       ask: { name: "Ask my AI assistant", shortName: "Ask AI" },
