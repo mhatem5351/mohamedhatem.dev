@@ -39,7 +39,8 @@
  *   page list        every page of content/routes.ts is built, and every built page is in the list
  *   analytics        every page carries one Web Analytics tag, with this site's token exactly (src/lib/analytics.ts), and
  *                    no other site's token is in the shell or ../.env; MH_DISABLE_ANALYTICS=1 allows a build without it
- *   --deploy         also: MH_DISABLE_ANALYTICS is ignored, and no Turnstile test key is in the build
+ *   --deploy         also: MH_DISABLE_ANALYTICS is ignored, no Turnstile test key is in the build, and the D1 binding in
+ *                    wrangler.jsonc has its database id (without one, wrangler deploy creates an empty database)
  * Warnings (no failure): long titles/descriptions.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -47,6 +48,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cspHash, elements, fileForPath, pageText, parsePolicy, tags, walk, withoutCode } from "./lib/html.mjs";
 import { loadAnalytics } from "./lib/content.mjs";
+import { missingDatabaseIds } from "./lib/wrangler-config.mjs";
 import { allPages } from "./lib/pages.mjs";
 import { pdfPagesText } from "./lib/pdf-text.mjs";
 import { rtlRunsText } from "./lib/pdf-rtl-text.mjs";
@@ -532,9 +534,12 @@ for (const f of htmlFiles) {
   if (state !== "ok" && !(state === "missing" && analyticsOff)) fail(f, BEACON[state]);
 }
 // A local build may carry Turnstile's test key (README "Quick start"); on the live site it would switch the check off.
-if (DEPLOY)
+if (DEPLOY) {
   for (const f of files.filter((x) => /\.(html|js)$/.test(x)))
     if (/\b[123]x0{20}[0-9A-F]{2}\b/i.test(read(f))) fail(f, "Turnstile test key in a build about to be deployed (rebuild without PUBLIC_TURNSTILE_SITE_KEY)");
+  const missing = missingDatabaseIds(readFileSync(fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)), "utf8"));
+  for (const name of missing) fail("wrangler.jsonc", `D1 binding ${name} has no database_id: create the database and add its id, or remove the binding (worker/README.md → "Counting enquiries")`);
+}
 
 /* ------------------------------------------------------------------ report */
 for (const w of warnings) console.warn(`  warn  ${w}`);

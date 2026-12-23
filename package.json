@@ -16,6 +16,7 @@
     "chat:smoke": "node worker/scripts/chat-smoke.mjs",
     "chat:eval": "node worker/scripts/chat-eval.mjs",
     "chat:e2e": "node worker/scripts/chat-e2e.mjs",
+    "leads": "node worker/scripts/leads.mjs",
     "check:content": "tsx content/scripts/check-content.mjs",
     "deploy:worker": "npm run check:content && node site/scripts/check-dist.mjs --deploy && node worker/scripts/gen-content.mjs --require-content && node site/scripts/keep-previous-assets.mjs && wrangler deploy && node site/scripts/keep-previous-assets.mjs --save",
     "widget:build": "node chat-widget/scripts/build.mjs",

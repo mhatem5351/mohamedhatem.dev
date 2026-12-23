@@ -580,7 +580,7 @@ fallback), automatic checks plus a reading of the buyer, contact and drift answe
 After the changes three Arabic questions were asked again, one on 3.5-flash-lite and two on 3.1-flash-lite: all
 complete and well formed. One English answer at "minimal" stopped after 70 tokens; in production such an answer is
 asked again from the next model (see "Early stop"), which this single-model run can't do. The samples are small: 30 requests in
-all, four of them 503s or hedges.
+all, three of them without an answer (two 503s and the request that lost the hedge).
 
 First word at "minimal" (16 answers): half within 3.5 s, nine in ten within 6 s, slowest 6.7 s. At "low" (role-fit, 5
 answers): 4.1-11.5 s. Through the 2 s hedge: 3.2 s (one answer).

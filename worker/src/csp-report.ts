@@ -33,33 +33,19 @@
 import { countryOf } from "./analytics";
 import type { Env } from "./env";
 import { allowedOrigin, clientKey, parseJsonBytes, readCapped, SECURITY_HEADERS } from "./http";
-import { checkLimits } from "./ratelimit";
+import { SITE_PATHS } from "./generated/content";
+import { checkLimits, dailyAllowance } from "./ratelimit";
 
 /** Chromium batches reports; 16 KB holds a full batch of ordinary ones. */
 export const CSP_REPORT_MAX_BODY = 16 * 1024;
 /** Data points one isolate may write per UTC day (a soft cap under the per-location rate limit; see the header). */
 export const CSP_ISOLATE_DAILY_POINTS = 100;
 
-/** This isolate's spend today. Module state lives as long as the isolate (minutes to hours), never across them. */
-const spent = { day: "", points: 0 };
-
+const allowance = dailyAllowance(CSP_ISOLATE_DAILY_POINTS);
 /** Takes one point from this isolate's daily allowance; false once it is used up. */
-export function takeIsolatePoint(now: number = Date.now()): boolean {
-  const day = new Date(now).toISOString().slice(0, 10);
-  if (spent.day !== day) {
-    spent.day = day;
-    spent.points = 0;
-  }
-  if (spent.points >= CSP_ISOLATE_DAILY_POINTS) return false;
-  spent.points++;
-  return true;
-}
-
+export const takeIsolatePoint = allowance.take;
 /** Tests only: a fresh daily allowance. */
-export function resetIsolatePoints(): void {
-  spent.day = "";
-  spent.points = 0;
-}
+export const resetIsolatePoints = allowance.reset;
 
 export type CspFormat = "reporting-api" | "report-uri" | "beacon";
 
@@ -73,7 +59,7 @@ export interface CspViolation {
 /** Keywords browsers put in blockedURL / blocked-uri instead of a URL. */
 const BLOCKED_KEYWORDS = new Set(["inline", "eval", "wasm-eval", "data", "blob", "self", "trusted-types-policy", "trusted-types-sink"]);
 /** The site's page paths (EN and AR): anything else (404 URLs people typed, query strings) becomes "other". */
-const PAGE = /^\/(?:ar\/)?(?:(?:work\/[a-z0-9-]{1,60}|cv|privacy)\/)?$/;
+const PAGES = new Set(SITE_PATHS ?? []);
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
@@ -102,7 +88,7 @@ export function cleanPage(raw: string, siteHosts: readonly string[]): string {
   try {
     const u = new URL(raw);
     if (!siteHosts.includes(u.host)) return "foreign";
-    return PAGE.test(u.pathname) ? u.pathname : "other";
+    return PAGES.has(u.pathname) ? u.pathname : "other";
   } catch {
     return "other";
   }

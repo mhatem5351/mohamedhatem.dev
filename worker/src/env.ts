@@ -13,6 +13,11 @@ export interface Env {
   /** CSP violation reports: per visitor IP, and per Cloudflare location for all visitors together. */
   RL_CSP?: RateLimit;
   RL_CSP_GLOBAL?: RateLimit;
+  /** Visitor actions (POST /api/event): per visitor IP, and per Cloudflare location for all visitors together. */
+  RL_EVENT?: RateLimit;
+  RL_EVENT_GLOBAL?: RateLimit;
+  /** D1: daily totals of visitor actions (worker/migrations/). Without it they aren't counted and nothing else changes. */
+  LEADS_DB?: D1Database;
   /** Workers Analytics Engine (anonymous counts and latency only). */
   EVENTS?: AnalyticsEngineDataset;
 

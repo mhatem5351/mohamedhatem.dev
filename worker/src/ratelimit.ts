@@ -25,3 +25,27 @@ export async function checkLimits(rules: Rule[]): Promise<LimitResult> {
   }
   return { ok: true };
 }
+
+/**
+ * A soft daily cap kept in this isolate's memory, under the per-location limits: a sustained flood, which Cloudflare
+ * serves from a few warm isolates, then stops early instead of running at the limit all day. `take` is false once
+ * `limit` was taken in the current UTC day.
+ */
+export function dailyAllowance(limit: number): { take: (now?: number) => boolean; reset: () => void } {
+  let day = "";
+  let used = 0;
+  return {
+    take(now = Date.now()) {
+      const today = new Date(now).toISOString().slice(0, 10);
+      if (day !== today) {
+        day = today;
+        used = 0;
+      }
+      return used < limit && ++used > 0;
+    },
+    reset() {
+      day = "";
+      used = 0;
+    },
+  };
+}
