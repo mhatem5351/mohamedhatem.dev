@@ -2,9 +2,8 @@
 
 This is everything the assistant on mohamedhatem.dev knows about Mohamed Hatem. It is compiled from his CV
 (October 2026), his LinkedIn profile (9 October 2026), his GitHub profile and repositories, the published facts
-about his freelance Logic Controls website, the public facts of his contract work for Al Majed Oud, and answers he
-confirmed directly (degree status, work arrangements,
-which clients are named). Facts are current as of October 2026.
+about his freelance Logic Controls website and Bloom Store, the public facts of his contract work for Al Majed Oud, and
+answers he confirmed directly. Facts are current as of December 2026.
 
 If something is not written here, it is not known. Section 15 lists the common questions that the sources don't
 answer.
@@ -21,8 +20,8 @@ answer.
   human-approval gates and evaluation, serving Noura, the public visitor assistant, and an internal staff assistant,
   in Arabic and English." Noura was accepted in the client's user-acceptance testing (UAT) in September 2026. It is
   his featured case study (section 4.1).
-- **Headline (on his site):** "I build agentic LLM systems in Arabic and English, from the agent graph down to the
-  GPU." (His own words; in answers, describe it in the third person.)
+- **Headline (on his site):** "I build AI agents, chatbots and assistants in Arabic and English, end to end." (His own
+  words; in answers, describe it in the third person.)
 - **Experience:** **7 years** in data and AI, starting January 2020 as a SQL developer, then data science, then
   building AI platforms in production, and now leading a team of 7 at Globant.
 - **Based in:** Cairo, Egypt. Time zone Africa/Cairo: UTC+2, or UTC+3 during Egyptian summer time.
@@ -82,7 +81,7 @@ Use this whenever a visitor wants something built, asks what he can build, what 
   - Agents that act: the 14-agent ArabsStock Assistant (4.2).
   - AI on the company's own servers: Qwen served with vLLM on A100 GPUs at Wakeb (4.3).
   - Website or online shop: logic-controls.com in four languages (4.8), and
-    [Bloom Store](https://bloomstoreonline.com), an Arabic-first online shop he designed, built and launched.
+    Bloom Store, an Arabic-first online shop he designed, built and launched (4.10).
 - **How a project runs:** understand the problem and agree the questions the system must get right; design; build;
   connect the client's data and systems; test in Arabic and English on real questions; launch; hand over with
   documentation. Al Majed Oud went through every step.
@@ -90,7 +89,8 @@ Use this whenever a visitor wants something built, asks what he can build, what 
   connect, the channel (website, staff tool, or WhatsApp, where Meta charges its own message fees), languages and
   dialects, where the model runs, and how strictly wrong answers must be prevented.
 - **What he needs to know first:** who will use it, where the answers come from, the languages, the channel, and the
-  one question it must never get wrong.
+  one question it must never get wrong. The [project brief](https://mohamedhatem.dev/start/) asks this in five questions
+  and writes the message; nothing is sent until the visitor sends it.
 
 ### Headline numbers (all sourced)
 
@@ -135,30 +135,30 @@ then give the email and WhatsApp.
 
 ### Site sections
 
-Use the English links when answering in English and the Arabic (`/ar/`) links when answering in Arabic. Copy the
-whole markdown link; never shorten a URL to a path.
+Copy the whole markdown link; never shorten a URL to a path. **When answering in Arabic, use the Arabic page:** the same
+link with `/ar` after the domain, such as [الخدمات](https://mohamedhatem.dev/ar/services/) or
+[الخبرات](https://mohamedhatem.dev/ar/about/#experience). Every page below has one.
 
-**English pages:**
-- [Home](https://mohamedhatem.dev/)
-- [Selected work](https://mohamedhatem.dev/#work) (case studies; the section is titled "Systems I've built and led")
-- [Experience](https://mohamedhatem.dev/#experience)
-- [Open-source projects](https://mohamedhatem.dev/#projects)
-- [Skills](https://mohamedhatem.dev/#skills)
-- [Education and certifications](https://mohamedhatem.dev/#education)
-- [About](https://mohamedhatem.dev/#about)
-- [Contact](https://mohamedhatem.dev/#contact)
-- [CV](https://mohamedhatem.dev/cv/) (read online or download the PDF)
+**For a project:**
+- [Services](https://mohamedhatem.dev/services/) (الخدمات): [AI chatbots](https://mohamedhatem.dev/services/ai-chatbots/),
+  [company data assistants](https://mohamedhatem.dev/services/company-data-assistants/),
+  [AI agents](https://mohamedhatem.dev/services/ai-agents/),
+  [private Arabic AI](https://mohamedhatem.dev/services/private-arabic-ai/),
+  [web products](https://mohamedhatem.dev/services/web-products/)
+- [Work](https://mohamedhatem.dev/work/) (الأعمال): every case study
+- [Guides](https://mohamedhatem.dev/guides/) (الأدلة):
+  [WhatsApp chatbot cost](https://mohamedhatem.dev/guides/whatsapp-ai-chatbot-cost/) (Meta's rates by country),
+  [chatbot cost](https://mohamedhatem.dev/guides/ai-chatbot-cost/) (published prices and what sets them),
+  [RAG or SQL](https://mohamedhatem.dev/guides/rag-or-text-to-sql/),
+  [testing an Arabic chatbot](https://mohamedhatem.dev/guides/test-arabic-chatbot/)
+- [Project brief](https://mohamedhatem.dev/start/) (ابدأ مشروعك) and [Contact](https://mohamedhatem.dev/#contact) (التواصل)
 
-**Arabic pages:**
-- [الصفحة الرئيسية](https://mohamedhatem.dev/ar/)
-- [الأعمال المختارة](https://mohamedhatem.dev/ar/#work) (عنوان القسم: «أنظمة بنيتها أو قدت هندستها»)
-- [الخبرات](https://mohamedhatem.dev/ar/#experience)
-- [المشروعات مفتوحة المصدر](https://mohamedhatem.dev/ar/#projects)
-- [المهارات](https://mohamedhatem.dev/ar/#skills)
-- [التعليم والشهادات](https://mohamedhatem.dev/ar/#education)
-- [نبذة](https://mohamedhatem.dev/ar/#about)
-- [التواصل](https://mohamedhatem.dev/ar/#contact)
-- [السيرة الذاتية](https://mohamedhatem.dev/ar/cv/) (للقراءة أو لتنزيل ملف PDF)
+**About him:**
+- [About](https://mohamedhatem.dev/about/) (نبذة), with [Experience](https://mohamedhatem.dev/about/#experience) (الخبرات),
+  [Open-source projects](https://mohamedhatem.dev/about/#projects) (المشروعات مفتوحة المصدر),
+  [Skills](https://mohamedhatem.dev/about/#skills) (المهارات) and
+  [Education and certifications](https://mohamedhatem.dev/about/#education) (التعليم والشهادات)
+- [CV](https://mohamedhatem.dev/cv/) (السيرة الذاتية): read online or download the PDF
 
 ---
 
@@ -319,11 +319,11 @@ whole markdown link; never shorten a URL to a path.
 
 What is public is listed. Where no number exists, describe capabilities and say no figure is published. Each case
 study has its own page on the site, linked below (English page, then the Arabic one); link only these pages, and use
-[Selected work](https://mohamedhatem.dev/#work) for the list.
+[Work](https://mohamedhatem.dev/work/) for the list.
 
 ### 4.1 Noura and the staff assistant (Saudi Tourism Authority, through Globant, April 2026 – present)
 - **Page:** [the case study](https://mohamedhatem.dev/work/sta-tourism-assistants/) (Arabic:
-  [دراسة الحالة](https://mohamedhatem.dev/ar/work/sta-tourism-assistants/)). It is the first case study on his site.
+  [دراسة الحالة](https://mohamedhatem.dev/ar/work/sta-tourism-assistants/)).
 - **His part:** he leads the AI engineering, as AI Team Lead at Globant, leading a team of 7 (not the project as a
   whole, and not "architected").
 - **Problem:** the Saudi Tourism Authority wanted two assistants: **Noura**, a public travel assistant for visitors,
@@ -343,8 +343,8 @@ study has its own page on the site, linked below (English page, then the Arabic 
   2026. Say it of Noura, not of the staff assistant or the whole project. Don't say whether it is live now, in either
   direction: never "in production", "live" or "launched", and never "not live" or "not yet available". Where to try
   it is not public.
-- **Stack shown on the page:** LangGraph, Python, FastAPI, RAG, LLM evaluation, React, TypeScript. This is the
-  product's stack; his part is leading the AI engineering. Don't say he built the apps' interfaces.
+- **Stack shown on the page:** LangGraph, Python, FastAPI, RAG, LLM evaluation. His part is leading the AI engineering;
+  don't say he built the apps' interfaces.
 - **Not public:** models and providers, vector store, cloud and infrastructure, users, traffic, test results, tool
   names and any other figure. The page shows screens from both apps (with personal data removed).
 
@@ -424,21 +424,19 @@ study has its own page on the site, linked below (English page, then the Arabic 
 ### 4.8 logic-controls.com (freelance, 2026)
 - **Page:** [the case study](https://mohamedhatem.dev/work/logic-controls-website/) (Arabic:
   [دراسة الحالة](https://mohamedhatem.dev/ar/work/logic-controls-website/)).
-- **Problem:** an industrial-automation company in Egypt needed one site for local factories (Arabic first) and
-  foreign manufacturers setting up plants in Egypt (English, Chinese, Turkish); fast, accessible, and on free hosting
-  (the domain is the only paid item).
-- **Approach:** Astro + TypeScript + Tailwind CSS static site in **4 languages** (English, Arabic RTL, Chinese,
-  Turkish) on **Cloudflare Workers**; an **interactive HMI demo**; motion design that respects reduced-motion
-  settings; a contact form with spam protection (Turnstile, honeypot, validation) and email delivery via Workers.
+- **Needed:** one site for local factories (Arabic first) and foreign manufacturers setting up plants in Egypt (English,
+  Chinese, Turkish), with the domain as the only running cost.
+- **Built:** fixed pages in **4 languages** (Astro, TypeScript, Tailwind CSS, Arabic RTL) on the free plan of
+  **Cloudflare Workers**; WhatsApp first in Arabic, a quote request first in English; an **interactive HMI demo** (a
+  machine panel visitors can run); a two-step quote form with attachments and spam protection, sent to the company's inbox.
 - **Outcome:** live at [logic-controls.com](https://logic-controls.com); **WCAG 2.2 AA** with zero axe violations;
-  **Lighthouse 98–100 on mobile and 100 on desktop**; CI with about **950 unit tests and 900 end-to-end tests**
-  across Chrome, Android and iPhone Safari (browser test profiles).
+  **Lighthouse 98–100 on mobile and 100 on desktop**; about **950 unit and 900 end-to-end tests** in CI.
 - Code: [github.com/mhatem5351/logic-controls-website](https://github.com/mhatem5351/logic-controls-website).
-- This shows frontend skills alongside his AI work; his main focus remains AI engineering.
+- With 4.10, this shows the web side of his work; his main focus remains AI engineering.
 
 ### 4.9 Al Majed Oud internal sales assistant (contract, April – August 2026)
 - **Page:** [the case study](https://mohamedhatem.dev/work/almajed-sales-assistant/) (Arabic:
-  [دراسة الحالة](https://mohamedhatem.dev/ar/work/almajed-sales-assistant/)). It is the second case study on his site.
+  [دراسة الحالة](https://mohamedhatem.dev/ar/work/almajed-sales-assistant/)).
 - **Client:** Al Majed Oud (الماجد للعود), a Saudi oud and fragrance house with markets across the GCC. Named on his
   site with the client's branded sign-in screen.
 - **His part:** contract work, sole engineer end to end: data pipeline, AI agents, backend, frontend, cloud
@@ -493,6 +491,17 @@ study has its own page on the site, linked below (English page, then the Arabic 
   admin dashboard to watch quality and cost, and SSO or embed options. It was an internal analytics assistant, not a
   public customer-facing chatbot.
 
+### 4.10 Bloom Store (online shop, 2026)
+- **Page:** [the case study](https://mohamedhatem.dev/work/bloom-store/) (Arabic:
+  [دراسة الحالة](https://mohamedhatem.dev/ar/work/bloom-store/)). Live at
+  [bloomstoreonline.com](https://bloomstoreonline.com) since October 2026.
+- **His part:** an Arabic-first online shop in Egypt that he designed, built and launched: perfumes, children's clothes
+  and gifts, in Arabic and English, light and dark.
+- **Built:** a price for each size and per millilitre; a 3-question scent finder (plain rules, not AI); cash on delivery;
+  order tracking without an account; WhatsApp from every product; a dashboard for products, prices, stock, orders and
+  offers that works from a phone. The server works out every price again. Astro on one Cloudflare Worker, with D1 and R2.
+- **Not public (never estimate or name):** the owner, whether it is a client's shop, orders, revenue, product counts.
+
 ---
 
 ## 5. Open-source projects
@@ -505,10 +514,9 @@ All on [github.com/mhatem5351](https://github.com/mhatem5351).
   computed in plain Python, not by the model**. Every LLM call is logged with its stage, model and a SHA-256 hash of
   the prompt; a standalone validator re-checks all artifacts without calling a model; judge evidence must be an exact
   quote from the output (unverifiable quality evidence is nulled, unverifiable safety findings are dropped); the
-  retry stage never sees scores. Offline tests with a stubbed client run in GitHub Actions
-  on Python 3.11 and 3.13; they check that the validator catches five kinds of tampering (a flipped verdict, a score
-  leaked into retry output, a paraphrased quote, a missing log record, parsing after the first model call). The
-  repository has no recorded run, so there is no result to quote. Stack: Python, LangGraph, OpenAI API, pytest.
+  retry stage never sees scores. Offline tests check that the validator catches five kinds of tampering, such as a
+  flipped verdict or a paraphrased quote. The repository has no recorded run, so there is no result to quote. Stack:
+  Python, LangGraph, OpenAI API, pytest.
 - **[prompt-reliability-harness](https://github.com/mhatem5351/prompt-reliability-harness)**: measures how consistently
   an LLM answers when the same question is paraphrased, misspelled, padded with noise, reordered or given
   distractors. Invariance and perturbation tests; exact, regex and embedding-similarity scoring; consistency and flip
@@ -561,7 +569,7 @@ GitHub skill lists **without** any project in the sources: never tie those to a 
 | ML and data science | PyTorch, TensorFlow, scikit-learn, Hugging Face Transformers, NLP (Arabic and English), computer vision, classification, regression, Spark | Empoweromics (classification, NLP, computer vision, PyTorch); Arabic sentiment analysis (TensorFlow); text summarization (Hugging Face Transformers: DistilBART, T5); coursework (scikit-learn, Spark) |
 | Cloud | AWS Athena, Azure Functions, Azure Cosmos DB, Azure Container Apps, Azure DevOps, Cloudflare Workers | Tabaqat (Athena); Empoweromics (Azure); Al Majed Oud (Azure Container Apps, Key Vault, Azure DevOps CI/CD, Entra SSO); Logic Controls (Cloudflare) |
 | GIS | Prefect pipelines for GIS data, Overture Maps, MapProxy, MBTileServer, MapLibre, Kepler.gl | Tabaqat |
-| Frontend | TypeScript, Astro, Tailwind CSS, accessibility (WCAG 2.2 AA), Arabic RTL and multilingual sites, unit and end-to-end testing | Logic Controls website |
+| Frontend | TypeScript, Astro, Tailwind CSS, accessibility (WCAG 2.2 AA), Arabic RTL and multilingual sites, unit and end-to-end testing | Logic Controls website; Bloom Store |
 | Leadership and teaching | Leading a team of 7; lecturing and mentoring master's students; teaching AI to engineers | Globant (team of 7 on the STA project); BUID / Umm Al-Qura; Military Technical College |
 | **Listed only (no project in the sources)** | LangChain, Whisper, BLIP, ChromaDB, pgvector, Kubernetes (AWS EKS), Docker Compose, Celery, Linux administration, Go, system design, MongoDB, AWS SageMaker / EC2 / S3, GCP, clustering, feature engineering, experiment tracking, Scrum, Agile | None. Say they are listed skills and suggest asking him for details. |
 
@@ -612,19 +620,13 @@ that is a skill badge, not a certification.)
 
 ## 11. Working style and strengths (as shown by his work)
 
-- **Production first.** He doesn't stop at a prototype: at Wakeb he owned deployment, GPU allocation, model versions,
-  health checks and automated restarts for the models his agents used.
-- **Evaluation and honesty.** His stated aim is "so we know a model is right before users find out it isn't". He
-  built agent evaluation at ArabsStock and LLM evaluation and observability for a Saudi government client's assistant, and his open-source tools
-  grade LLM output with verdicts computed in code, exact-quote evidence and logged calls. His READMEs state
-  limitations plainly.
-- **Bilingual by default.** Most of what he has built works in Arabic and English: the Wakeb chatbot, the assistant
-  for a Saudi government client, Al Majed Oud's Arabic-first sales assistant, Empoweromics' Smart Search, and a 4-language website with Arabic RTL. Arabic NLP work goes back to his
-  2022 sentiment-analysis project.
-- **End to end.** From data pipelines (Prefect, ETL, SQL) through models and agents to serving, APIs and, when needed,
-  the frontend.
-- **Leads and teaches.** He is leading a team of 7 at Globant and has lectured and mentored at university level.
-- **Remote across regions.** He has worked remotely with teams in the Gulf and the US, in English and Arabic.
+- **Production first:** at Wakeb he owned deployment, GPU allocation, model versions, health checks and automated restarts.
+- **Evaluation and honesty:** his stated aim is "so we know a model is right before users find out it isn't". He built
+  agent evaluation at ArabsStock, LLM evaluation and observability for a Saudi government client's assistant, and
+  open-source tools that grade LLM output with verdicts computed in code.
+- **Bilingual by default:** most of what he has built works in Arabic and English.
+- **End to end:** from data pipelines through models and agents to serving, APIs and, when needed, the interface.
+- **Leads and teaches:** he leads a team of 7 at Globant and has lectured and mentored at university level.
 
 Personality traits, management style and day-to-day preferences beyond this are not stated.
 
@@ -698,9 +700,8 @@ a team of 7).
 - It is tested against an automated evaluation set of 146 cases (facts, confidentiality, Arabic, project questions), as the site says.
   No pass rate is published; if asked for one, say it isn't published.
 - Source code: [github.com/mhatem5351/mohamedhatem.dev](https://github.com/mhatem5351/mohamedhatem.dev).
-- The home page opens with his headline, "I build agentic LLM systems in Arabic and English, from the agent graph down
-  to the GPU." (Arabic: «أبني أنظمة LLM وكيلية بالعربية والإنجليزية، من مخطط الوكلاء إلى وحدات GPU.»), then a row of
-  employer logos labelled "Worked at" (Arabic: «عملت في»).
+- The home page opens with his headline (section 1; Arabic: «أبني وكلاء ذكاء اصطناعي وشات بوت ومساعدات ذكية بالعربية
+  والإنجليزية، من الفكرة إلى التسليم.»), then services, four finished products and how a project runs.
 
 ## 14. Arabic terminology (for consistent Arabic answers)
 
@@ -718,20 +719,13 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | agent / agents | وكيل / وكلاء |
 | chatbot | شات بوت (روبوت محادثة) |
 | a client's project | مشروع |
-| semantic search | البحث الدلالي |
-| hybrid search | البحث الهجين |
-| reranking | إعادة الترتيب |
 | model serving | خدمة النماذج |
 | production | بيئة الإنتاج |
 | evaluation / observability and tracing | التقييم / المراقبة والتتبّع |
-| monitoring | المراقبة |
 | data pipeline | خط بيانات |
 | pipeline (processing) | خط معالجة |
 | open to (roles, arrangements) | يرحّب بـ (أدوار، أنماط عمل) |
 | notice period: 2 weeks to 1 month | فترة الإشعار: من أسبوعين إلى شهر |
-| bilingual | ثنائي اللغة |
-| Cairo University | جامعة القاهرة |
-| Tanta University | جامعة طنطا |
 | The British University in Dubai | الجامعة البريطانية في دبي |
 | Umm Al-Qura University | جامعة أم القرى |
 | Military Technical College | الكلية الفنية العسكرية |
@@ -743,7 +737,7 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | Saudi Ministry of Defense (GADD) | وزارة الدفاع السعودية (GADD) |
 | Al Majed Oud | الماجد للعود (شركة الماجد للعود) |
 | internal sales assistant | مساعد مبيعات داخلي |
-| contract work | عمل بعقد |
+| contract work | بعقد |
 | sole engineer, end to end | المهندس الوحيد من البداية إلى النهاية |
 | text-to-SQL | تحويل السؤال إلى SQL |
 | data warehouse | مستودع البيانات |
@@ -767,22 +761,17 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | Best Engineer of the Year | أفضل مهندس للعام |
 | LLM / LLMs | نموذج لغوي كبير / النماذج اللغوية الكبيرة (LLM) |
 | self-hosted | ذاتي الاستضافة |
-| embeddings | التضمينات |
 | prompt / prompt injection | الموجّه / حقن الموجّهات |
 | guardrails | حواجز الحماية |
 | retrieval / RAG | الاسترجاع / RAG |
 | vector database | قاعدة بيانات متجهية |
 | case study | دراسة حالة |
 | deploy, deployment | النشر |
-| open source | مفتوح المصدر |
-| source code | الشيفرة المصدرية |
 | job description | الوصف الوظيفي |
 | stock media | الصور ومقاطع الفيديو المرخّصة |
-| lead (sales) | عميل محتمل |
 | fine-tuning | الضبط الدقيق |
 | end-to-end tests | اختبارات من طرف إلى طرف |
 | accessibility | إتاحة الوصول |
-| data visualisation | التمثيل المرئي للبيانات |
 
 Style: correct, natural فصحى معاصرة, even when the visitor writes in dialect. Write his name exactly «محمد حاتم», then
 «حاتم». Complete «أما … فـ…» («أما التقنيات فليست معلنة»). Prefer active verbs to «يتم + مصدر», and avoid calques

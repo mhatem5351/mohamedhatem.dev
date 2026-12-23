@@ -502,7 +502,7 @@ export const ar: Messages = {
     },
     earlierRoles: "أدوار سابقة",
     openSource: "مشروعات مفتوحة المصدر",
-    contractWork: "عمل بعقد",
+    contractWork: "بعقد",
     alsoUsed: "واستخدمت أيضًا",
     noticePeriod: "فترة الإشعار: {period}",
     atsNote: "لأنظمة تتبّع المتقدّمين للوظائف، استخدم النسخة الإنجليزية (PDF).",
