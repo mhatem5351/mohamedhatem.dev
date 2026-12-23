@@ -174,7 +174,7 @@ describe("JSON-LD", () => {
       expect(json, url).not.toMatch(/"(?:offers|price|priceRange|priceSpecification|aggregateRating|review|areaServed|openingHours|telephone)"/);
       expect(json, url).not.toMatch(/"@type":"(?:FAQPage|Question|ProfessionalService|LocalBusiness|Offer|AggregateRating|Review)"/);
     }
-    expect(person().description).toBe(profile.basics.entity.en);
+    expect(person().description).toBe(`${profile.basics.entity.en} He is AI Team Lead at Globant.`);
     expect(person().knowsAbout).toEqual(expect.arrayContaining(["AI agents", "AI chatbots"]));
     expect((person().knowsAbout as string[])[0]).toBe("AI agents");
   });

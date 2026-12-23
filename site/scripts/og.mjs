@@ -114,6 +114,9 @@ const { profile, messages, sitePages, services, guides } = await loadContent();
 /** "Arabic and English" / «العربية والإنجليزية», from the profile's languages. */
 const spoken = (locale) => new Intl.ListFormat(locale === "ar" ? "ar" : "en-GB", { style: "long", type: "conjunction" }).format(profile.basics.languages.map((l) => l.name[locale]));
 
+/** The home card's line: what he builds, in eight words, readable in a chat preview. */
+const POSITIONING = { en: "AI agents, chatbots and RAG in Arabic and English", ar: "وكلاء ذكاء اصطناعي وشات بوت بالعربية والإنجليزية" };
+
 /**
  * The client pages (services, guides, the hubs, work, about, start): what the page is, its headline and its one-line card
  * text. Signed with his name, the two languages and the city; never the employer, whose offer these pages are not.
@@ -159,10 +162,8 @@ function cards(locale) {
       key: "home",
       kind: "home",
       name: b.name[locale],
+      line: POSITIONING[locale],
       role: [b.title[locale], b.employer],
-      focus: [...m.seo.ogFocus],
-      // A small client line under the focus (round 6, HM-33), when the copy has one.
-      client: m.seo.ogClient ?? null,
     },
     {
       key: "cv",
@@ -196,7 +197,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /**
  * Text for a card, as HTML: escaped (Arabic runs rely on the page's dir="rtl" and the browser's bidi algorithm, as on
  * the site), and on Arabic cards each short Latin name ("Cloudflare Workers", "WCAG 2.2 AA": up to three
- * words and 24 characters) kept on one line, so a product name never splits across the card's lines (audits D-11,
+ * words and 24 characters) and «شات بوت» kept on one line, so a name never splits across the card's lines (audits D-11,
  * A-20). Longer Latin runs still wrap between words.
  */
 const LATIN_RUN = /[A-Za-z0-9][A-Za-z0-9.+/&'-]*(?: [A-Za-z0-9][A-Za-z0-9.+/&'-]*)*/g;
@@ -210,7 +211,8 @@ const isolate = (s, locale) => {
     out += esc(s.slice(at, m.index)) + (short ? `<span class="nw">${esc(run)}</span>` : esc(run));
     at = m.index + run.length;
   }
-  return out + esc(s.slice(at));
+  // «شات بوت» is one word to a reader: never at two ends of a line.
+  return (out + esc(s.slice(at))).replace(/[وبل]?(?:ال|لل)?شات بوت/g, '<span class="nw">$&</span>');
 };
 
 const PAGE_CSS = `
@@ -240,16 +242,13 @@ body{-webkit-font-smoothing:antialiased;font-kerning:normal;text-rendering:geome
 .stripe i{display:block;height:7px;border-radius:3.5px}
 .stripe i:nth-child(1){width:75.6px;background:${C("teal-fill")}}.stripe i:nth-child(2){width:42px;background:${C("saffron-fill")}}.stripe i:nth-child(3){width:22.4px;background:${C("coral-fill")}}
 .home .flow{top:0}
-.name{font:700 92px/1 "OG Display","OG Arabic",sans-serif;letter-spacing:-.035em;color:${C("ink")};white-space:nowrap}
-[lang=ar] .name{font-size:84px;letter-spacing:0;line-height:1.3}
-.role{margin-top:26px;display:flex;gap:12px;align-items:baseline;font:500 40px/1.2 "OG Display","OG Arabic",sans-serif;letter-spacing:-.01em;color:${C("ink-2")};white-space:nowrap}
-[lang=ar] .role{font-size:38px;letter-spacing:0}
-.role .sep{color:${C("teal")}}.role .org{color:${C("accent")}}
-.focus{margin-top:40px;max-width:720px;font:500 26px/1.5 "OG Mono","OG Arabic",monospace;color:${C("ink-2")}}
-[lang=ar] .focus{font:500 30px/1.6 "OG Arabic","OG Sans",sans-serif}
-.focus .sep{color:${C("coral")}}
-.client{margin-top:18px;max-width:720px;display:flex;align-items:center;gap:12px;font:500 26px/1.35 "OG Sans","OG Arabic",sans-serif;color:${C("muted")}}
-.client::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:${C("teal-fill")}}
+.name{font:600 44px/1.1 "OG Display","OG Arabic",sans-serif;letter-spacing:-.015em;color:${C("accent")};white-space:nowrap}
+[lang=ar] .name{font-size:44px;letter-spacing:0;line-height:1.35}
+.line{margin-top:20px;max-width:720px;font:700 72px/1.06 "OG Display","OG Arabic",sans-serif;letter-spacing:-.03em;color:${C("ink")};text-wrap:balance}
+[lang=ar] .line{font-size:66px;letter-spacing:0;line-height:1.28}
+.role{margin-top:30px;display:flex;gap:12px;align-items:baseline;font:500 36px/1.2 "OG Display","OG Arabic",sans-serif;letter-spacing:-.01em;color:${C("ink-2")};white-space:nowrap}
+[lang=ar] .role{letter-spacing:0}
+.role .sep{color:${C("teal")}}
 .home .stripe{position:static;margin-top:40px}
 bdi{unicode-bidi:isolate}
 .nw{white-space:nowrap}
@@ -259,8 +258,8 @@ function cardHtml(card, locale) {
   const rtl = locale === "ar";
   const t = TEMPLATES[card.kind];
   const mirror = rtl ? ` transform="translate(${W} 0) scale(-1 1)"` : "";
-  // The home card's graph sits a little smaller and further out, so the long English name keeps its full size with 40 px
-  // of air before the guard node (audit D-03); the glows and the dot grid stay where they are.
+  // The home card's graph sits a little smaller and further out, so its headline keeps its size with 40 px of air before
+  // the guard node (audit D-03); the glows and the dot grid stay where they are.
   const decor = card.kind === "home" ? t.decor.replace(/^(<g[^>]*>(?:<rect [^>]*\/>)+)([\s\S]*)<\/g>$/, '$1<g transform="translate(36 0) translate(950 330) scale(.92) translate(-950 -330)">$2</g></g>') : t.decor;
   const bg = `<svg class="bg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${t.defs}<rect width="${W}" height="${H}" fill="${C("bg")}"/><g fill="none"${mirror}>${decor}</g></svg>`;
   const top = `<div class="top"><svg class="mark" viewBox="0 0 46.7 40" aria-hidden="true">${t.mark}</svg><span class="domain">mohamedhatem.dev</span></div>`;
@@ -268,12 +267,9 @@ function cardHtml(card, locale) {
   let flow;
   if (card.kind === "home") {
     flow = `<div class="flow" data-settle>
-      <h1 class="name">${esc(card.name)}</h1>
+      <p class="name">${esc(card.name)}</p>
+      <h1 class="line">${isolate(card.line, locale)}</h1>
       <p class="role"><span>${isolate(card.role[0], locale)}</span>${sep}<span class="org" dir="ltr">${esc(card.role[1])}</span></p>
-      <p class="focus">${card.focus
-        .map((f, i) => `<span class="nw">${i ? '<span class="sep">·</span> ' : ""}${isolate(f, locale)}</span>`)
-        .join(" ")}</p>
-      ${card.client ? `<p class="client">${isolate(card.client, locale)}</p>` : ""}
       <div class="stripe"><i></i><i></i><i></i></div>
     </div>`;
   } else {
@@ -338,15 +334,17 @@ function layout() {
   const chips = document.querySelector(".chips");
   if (chips) while (chips.scrollWidth > chips.clientWidth + 1 && chips.children.length > 1) chips.lastElementChild.remove();
   const flow = document.querySelector(".flow");
-  const h = flow.getBoundingClientRect().height;
   if (card.classList.contains("home")) {
-    flow.style.top = `${Math.round(132 + (568 - 132 - h) * 0.55)}px`;
-    // The name, the role and the focus line end at least 40 px before the graph (the long English name met its guard
-    // node): each steps down a pixel at a time until it does.
-    for (const [sel, min] of [[".name", 64], [".role", 30], [".focus", 22]]) {
+    // Below the domain with air, above the bottom margin.
+    const place = () => (flow.style.top = `${Math.round(148 + Math.max(0, 568 - 148 - flow.getBoundingClientRect().height) * 0.55)}px`);
+    place();
+    // Every line ends at least 40 px before the graph: each steps down a pixel at a time until it does.
+    for (const [sel, min] of [[".name", 36], [".line", 52], [".role", 30]]) {
       const el = document.querySelector(sel);
-      while (el && into(el, 40) > 0 && parseFloat(getComputedStyle(el).fontSize) > min) el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) - 1}px`;
+      const size = () => parseFloat(getComputedStyle(el).fontSize);
+      while ((into(el, 40) > 0 || flow.getBoundingClientRect().height > 420) && size() > min) el.style.fontSize = `${size() - 1}px`;
     }
+    place();
   } else {
     const top = 168;
     // Whole flow must end above the bottom margin: shrink the title, then the summary, then drop chips.
@@ -370,8 +368,20 @@ function layout() {
       summary.style.overflow = "hidden";
     }
     if (bottom() > 572) document.querySelector(".chips")?.remove();
-    const room = 568 - top - flow.getBoundingClientRect().height;
-    flow.style.top = `${Math.round(top + Math.max(0, room) * 0.5)}px`;
+    const place = () => (flow.style.top = `${Math.round(top + Math.max(0, 568 - top - flow.getBoundingClientRect().height) * 0.5)}px`);
+    place();
+    // Text that ends within 24 px of the graph wraps a little earlier, as long as the card still has the height.
+    for (const el of document.querySelectorAll(".title, .summary")) {
+      const width = el.getBoundingClientRect().width;
+      for (let w = width; into(el, 24) > 0 && w > width - 160; w -= 8) {
+        el.style.maxWidth = `${w}px`;
+        place();
+      }
+      if (into(el, 24) > 0 || bottom() > 572) el.style.maxWidth = "";
+      const size = () => parseFloat(getComputedStyle(el).fontSize);
+      for (let least = size() - 4; into(el, 24) > 0 && size() > least; ) el.style.fontSize = `${size() - 1}px`;
+      place();
+    }
     const meta = document.querySelector(".meta").getBoundingClientRect();
     const stripe = document.querySelector(".stripe--end");
     stripe.style.top = `${Math.round(meta.top + meta.height / 2 - 3.5)}px`;

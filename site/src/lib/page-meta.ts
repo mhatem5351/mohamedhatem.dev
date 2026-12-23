@@ -6,7 +6,7 @@ import { pageByPath, publishedGuides, publishedServices, type SitePage } from "@
 import { companyOf, roleOf } from "./case";
 import { format, formatYears, messages, tr, type Locale } from "./i18n";
 import { pageJsonLd } from "./jsonld";
-import { caseStudyBySlug } from "./site";
+import { caseStudyBySlug, profile } from "./site";
 
 export interface PageMeta {
   title: string;
@@ -31,7 +31,7 @@ export function cardText(page: SitePage, locale: Locale): { label: string; title
     case "work":
       return { label: m.nav.work, title: m.workIndex.title };
     case "about":
-      return { label: m.nav.about, title: m.aboutPage.title };
+      return { label: m.nav.about, title: tr(profile.basics.name, locale) };
     case "start":
       return { label: m.nav.start, title: m.start.title };
     case "service":
