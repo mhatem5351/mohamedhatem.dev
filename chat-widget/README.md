@@ -174,6 +174,11 @@ text. The form button closes the panel and
 
 If the file can't load, the plain contact card shows. Pages opened before a deploy ignore `brief`.
 
+### Links in an answer
+
+A link to a part of the same page scrolls there without a navigation (the panel closes first if it would cover it). It
+updates the address with `history.replaceState` and fires `hashchange`, so the page can unfold a part it keeps folded.
+
 ## Development
 
 ```sh

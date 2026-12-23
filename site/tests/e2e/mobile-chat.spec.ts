@@ -10,7 +10,7 @@
 import type { CDPSession, Page } from "@playwright/test";
 import { ar } from "@content/i18n/ar.ts";
 import { en } from "@content/i18n/en.ts";
-import { expect, test, useTheme } from "./fixtures";
+import { askButton, expect, test, useTheme } from "./fixtures";
 
 type Lang = "en" | "ar";
 const PAGES: [path: string, lang: Lang][] = [["/", "en"], ["/ar/", "ar"]];
@@ -54,7 +54,7 @@ async function press(page: Page, sel: string) {
   else await page.mouse.click(x, y);
 }
 async function openFromHeader(page: Page) {
-  await press(page, ".nav__ask");
+  await press(page, await askButton(page));
   await expect(sheet(page)).toBeVisible();
   await settled(page);
 }
@@ -314,13 +314,13 @@ test.describe("the chat sheet on phones", () => {
     await expect(sheet(page)).toBeHidden();
   });
 
-  test("CHAT-07: focus returns to what opened the chat (header Ask AI, the hero's ask bar), and the launcher stays aside over the hero", async ({ page }) => {
+  test("CHAT-07: focus returns to what opened the chat (a button, the hero's ask bar), and the launcher stays aside over the hero", async ({ page }) => {
     await page.goto("/");
     await ready(page);
     await openFromHeader(page);
     await inShadow(page, `[aria-label="${UI.en.close}"]`).click();
     await expect(sheet(page)).toBeHidden();
-    expect(await page.evaluate(() => document.activeElement?.classList.contains("nav__ask"))).toBe(true);
+    expect(await page.evaluate(() => !!document.activeElement?.matches("[data-test-ask]"))).toBe(true);
 
     // The hero's ask bar: focus goes back to the bar (its send button, so the keyboard doesn't pop up again).
     await answerWith(page, "He leads an AI team at Globant.");
@@ -458,7 +458,7 @@ test.describe("the chat sheet on phones", () => {
     await page.waitForTimeout(4500);
     expect(chunks).toEqual([]);
     expect(await page.evaluate(() => !!document.querySelector("[data-mh-chat]")!.shadowRoot!.querySelector(".pn"))).toBe(false);
-    await page.locator(".nav__ask").dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+    await page.locator(await askButton(page)).dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
     await expect.poll(() => page.evaluate(() => !!document.querySelector("[data-mh-chat]")!.shadowRoot!.querySelector(".pn"))).toBe(true);
     await expect(sheet(page)).toBeHidden(); // built, not opened
   });
@@ -534,7 +534,7 @@ test.describe("the chat sheet on phones", () => {
     await pastHero(page);
     await expect.poll(shown, { timeout: 8000 }).toBe(true);
     const t0 = Date.now();
-    await expect.poll(shown, { timeout: 7000 }).toBe(false);
+    await expect.poll(shown, { timeout: 7000, intervals: [100] }).toBe(false);
     expect(Date.now() - t0).toBeLessThan(5600);
   });
 
@@ -589,6 +589,8 @@ test.describe("the chat sheet on phones", () => {
     await inShadow(page, ".md a[href$='#architecture']").click();
     await expect(sheet(page)).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`${path}#architecture$`));
+    // The figure is there to see, also when the page keeps its technical part folded on phones.
+    await expect(page.locator("#architecture")).toBeInViewport();
     // The enlarge view from there: Back closes it, and only it.
     await zoom.tap();
     await expect(dialog).toBeVisible();

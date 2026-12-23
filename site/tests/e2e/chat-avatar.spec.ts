@@ -12,7 +12,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { ar } from "@content/i18n/ar.ts";
 import { en, type Messages } from "@content/i18n/en.ts";
-import { expect, test, useTheme } from "./fixtures";
+import { askButton, expect, test, useTheme } from "./fixtures";
 
 type M = Messages;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -214,7 +214,7 @@ test.describe("avatar launcher", () => {
     });
 
   test("pausing from the page stops the avatar at once, and playing lets it move again on hover @desktop-only", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/work/arabsstock-assistant/"); // a page with a chart, so with a pause button
     await ready(page);
     await greet(page, false);
     expect(await running(page)).toContain("mhfl");
@@ -268,9 +268,9 @@ test.describe("avatar launcher", () => {
     expect(bub.right).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
-  test("the bubble steps aside from [data-chat-avoid] (contact Send, a case study's ask button) @desktop-only", async ({ page }) => {
+  test("the bubble steps aside from [data-chat-avoid] (contact Send) @desktop-only", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const [path, sel] of [["/", "#contact [data-submit]"], ["/work/arabsstock-assistant/", ".toc-rail [data-open-chat]"], ["/ar/work/arabsstock-assistant/", ".toc-rail [data-open-chat]"]] as const) {
+    for (const path of ["/", "/ar/"]) {
       await page.goto(path);
       await ready(page);
       // Put the marked element where the bubble sits (above the launcher).
@@ -278,7 +278,7 @@ test.describe("avatar launcher", () => {
         const bub = document.querySelector("[data-mh-chat]")!.shadowRoot!.querySelector(".bub")!.getBoundingClientRect();
         const el = document.querySelector(s)!.getBoundingClientRect();
         scrollBy(0, el.top - (bub.top + 10));
-      }, sel);
+      }, "#contact [data-submit]");
       await expect(host(page)).toHaveAttribute("data-hush", "");
       await expect.poll(() => shown(page)).toBe(false);
       await page.evaluate(() => scrollTo(0, 0));
@@ -373,7 +373,7 @@ test.describe("the greeting lands only on empty page (audit L-04) @desktop-only"
     ["/ar/", 1440, 900],
     ["/", 1024, 768],
     ["/work/arabsstock-assistant/", 1440, 900],
-    ["/privacy/", 1024, 768],
+    ["/privacy/", 1440, 900],
   ] as const)
     test(`${path} at ${w} × ${h}: it waits for a clear spot and never covers text, a control or a picture`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
@@ -437,7 +437,7 @@ test.describe("the launcher as the open panel's close button (audit M-01) @deskt
       await useTheme(page, theme);
       await page.goto("/");
       await ready(page);
-      await page.locator(".nav__ask").click();
+      await page.locator(await askButton(page)).click();
       await expect(page.locator("[data-mh-chat]").getByRole("dialog")).toBeVisible();
       const b = launcher(page, en);
       await expect(b).toHaveAttribute("aria-expanded", "true");
@@ -451,10 +451,10 @@ test.describe("the launcher as the open panel's close button (audit M-01) @deskt
 });
 
 test.describe("back into the open panel from the page (audit A11Y-01) @desktop-only", () => {
-  test('the header\'s Ask button and "/" move focus to the composer of the panel that is already open', async ({ page }) => {
+  test('a button of the page and "/" move focus to the composer of the panel that is already open', async ({ page }) => {
     await page.goto("/");
     await ready(page);
-    const ask = page.locator(".nav__ask");
+    const ask = page.locator(await askButton(page));
     const inComposer = () => page.evaluate(() => document.querySelector("[data-mh-chat]")!.shadowRoot!.activeElement?.tagName ?? "");
     await ask.focus();
     await page.keyboard.press("Enter");

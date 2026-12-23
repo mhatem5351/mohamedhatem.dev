@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { en } from "@content/i18n/en.ts";
-import { expect, test } from "./fixtures";
+import { askButton, expect, markVisible, test } from "./fixtures";
 
 /** Records every window.MHChat.open() call (the widget defines MHChat when it mounts). */
 async function spyOnChat(page: Page) {
@@ -65,13 +65,14 @@ test.describe("Ask my AI", () => {
     await expect(panel(page)).toBeVisible();
   });
 
-  test("buttons with data-open-chat open the assistant", async ({ page, isMobile }) => {
+  test("the page's own buttons with data-open-chat open the assistant", async ({ page }) => {
     await spyOnChat(page);
-    await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator(".nav__ask").click();
-    await expect.poll(async () => (await opens(page)).length).toBeGreaterThan(0);
-    await expect(panel(page)).toBeVisible();
-    test.skip(isMobile, "keyboard shortcut is desktop");
+    for (const path of ["/", "/work/arabsstock-assistant/"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await page.locator(await markVisible(page, "main button[data-open-chat]")).click();
+      await expect.poll(async () => (await opens(page)).length, path).toBeGreaterThan(0);
+      await expect(panel(page), path).toBeVisible();
+    }
   });
 
   test('"/" opens the assistant from anywhere outside a text field', async ({ page, isMobile }) => {
@@ -137,7 +138,7 @@ test.describe("Ask my AI", () => {
     }
   });
 
-  test("on phones the bubble waits until the hero's ask bar has scrolled past, and the header still opens the chat", async ({ page, isMobile }) => {
+  test("on phones the bubble waits until the hero's ask bar has scrolled past, and a button of the page still opens the chat", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones only");
     await page.goto("/", { waitUntil: "networkidle" });
     const host = page.locator("[data-mh-chat]");
@@ -150,11 +151,11 @@ test.describe("Ask my AI", () => {
     await page.locator("[data-hero-ask]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
     await expect(host).not.toHaveAttribute("data-dodge", "");
     await expect.poll(() => bubbleVisibility(page)).toBe("visible");
-    // Back to the top, the header's Ask AI still opens the chat, focused inside the sheet (on the conversation, so
+    // Back to the top, a button there still opens the chat, focused inside the sheet (on the conversation, so
     // the keyboard stays down: mobile-chat.spec.ts).
     await page.evaluate(() => scrollTo(0, 0));
     await expect(host).toHaveAttribute("data-dodge", "");
-    await page.locator(".nav__ask").click();
+    await page.locator(await askButton(page)).click();
     await expect(panel(page)).toBeVisible();
     await expect(host).not.toHaveAttribute("data-dodge", "");
     await expect.poll(() => page.evaluate(() => document.querySelector("[data-mh-chat]")!.shadowRoot!.activeElement?.className)).toBe("log");
@@ -166,11 +167,12 @@ test.describe("Ask my AI", () => {
       await page.goto(path, { waitUntil: "networkidle" });
       const host = page.locator("[data-mh-chat]");
       await expect(host).toHaveAttribute("data-art", "on", { timeout: 10_000 }); // the avatar launcher is in
-      // Scroll so the rail's ask button sits where the bubble is (the audit's 1440 × 900 view).
-      await page.locator(".toc-rail [data-open-chat]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom - (innerHeight - 14)));
-      await expect.poll(() => coveredBy(page, ".toc-rail [data-open-chat]")).toBe(false);
-      await expect.poll(() => speechCovers(page, ".toc-rail [data-open-chat]")).toBe(false);
-      if (await sideBySide(page, ".toc-rail [data-open-chat]")) await expect(host).toHaveAttribute("data-dodge", "");
+      // Scroll so that button sits where the bubble is (the audit's 1440 × 900 view).
+      const ask = await markVisible(page, "main button[data-open-chat]");
+      await page.locator(ask).evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom - (innerHeight - 14)));
+      await expect.poll(() => coveredBy(page, ask)).toBe(false);
+      await expect.poll(() => speechCovers(page, ask)).toBe(false);
+      if (await sideBySide(page, ask)) await expect(host).toHaveAttribute("data-dodge", "");
       await page.evaluate(() => scrollTo(0, 0));
       await expect(host).not.toHaveAttribute("data-dodge", "");
     }

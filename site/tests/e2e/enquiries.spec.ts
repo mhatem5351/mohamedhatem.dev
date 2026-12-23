@@ -4,7 +4,7 @@
  */
 import type { Page } from "@playwright/test";
 import { EVENT_MAX_BODY, EVENT_NAMES, PLACEMENTS, SOURCES } from "../../../worker/src/event/names.ts";
-import { expect, test } from "./fixtures";
+import { expect, markVisible, test } from "./fixtures";
 
 /** The bodies sent to /api/event so far. Contact links are kept from leaving the page. */
 async function record(page: Page): Promise<string[]> {
@@ -62,7 +62,7 @@ test.describe("contact actions are counted @desktop-only", () => {
   test("opening the chat counts once, and its first question once", async ({ page }) => {
     const sent = await record(page);
     await page.goto("/");
-    await page.locator("header [data-open-chat]").first().click();
+    await page.locator(await markVisible(page, "main button[data-open-chat]")).click();
     await expect.poll(() => sent.map((b) => (JSON.parse(b) as { e: string }).e)).toContain("chat_open");
     const events = sent.map((b) => JSON.parse(b) as { e: string; at: string; s: string });
     expect(events.filter((x) => x.e === "chat_open")).toHaveLength(1);

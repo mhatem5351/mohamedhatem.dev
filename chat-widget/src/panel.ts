@@ -772,9 +772,11 @@ export function createPanel(ctx: PanelContext): PanelApi {
     const dy = target.getBoundingClientRect().top - (parseFloat(getComputedStyle(de).scrollPaddingTop) || 0);
     const hide = sheet.matches || [target, ...target.querySelectorAll("input,select,textarea,button")].some((c) => under(c, dy) >= COVER);
     const go = () => {
+      history.replaceState(history.state, "", a.hash);
+      // replaceState fires no event, and the page may have to unfold the part the target is in before it can be shown.
+      dispatchEvent(new HashChangeEvent("hashchange"));
       // The page's own scroll-behavior applies (the site scrolls smoothly unless reduced motion is preferred).
       target.scrollIntoView();
-      history.replaceState(history.state, "", a.hash);
       if (hide) {
         if (target.tabIndex < 0) target.tabIndex = -1; // a section: focusable from script only
         target.focus({ preventScroll: true });
