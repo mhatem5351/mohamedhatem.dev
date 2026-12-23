@@ -1,16 +1,16 @@
 ---
 /**
- * The hero's "Ask my AI" input (DESIGN.md 12.5 ask bar, made a real input): type a question, press Enter or the
- * go button, and the assistant opens and asks it (window.mhOpenChat from src/scripts/site.ts, queued until the
- * widget is ready). Empty submit just opens the assistant.
+ * The "Ask my AI" input of the home page's assistant section (a real input): type a question, press Enter or the go
+ * button, and the assistant opens and asks it (window.mhOpenChat from src/scripts/site.ts, queued until the widget is
+ * ready). Empty submit just opens the assistant.
  *
- * While the field is empty and unfocused, an aria-hidden overlay types one example question, once, on every screen
- * (the first of the chat's suggestions that fits the field), rests on it for a moment and gives way to the
- * placeholder: the hero graph stays the first screen's one motion (audits M-08, R7-PERF-01). It stops under reduced
- * motion, in a hidden tab, offscreen, and while the hero graph is paused (its pause button is the hero's motion
- * control, WCAG 2.2.2). A question longer than the field scrolls like real typing (the latest characters stay in
- * view), then rests showing its start with the end faded (R7-HOME-09). The overlay is contained (each tick lays out
- * only itself). Without JS the placeholder shows and the form leads to the contact section.
+ * While the field is empty and unfocused, an aria-hidden overlay types one example question, once, the first time the
+ * bar is on screen (the first of the chat's suggestions that fits the field), rests on it for a moment and gives way to
+ * the placeholder: under five seconds in all, so it needs no pause button (WCAG 2.2.2). It never runs under reduced
+ * motion, in a hidden tab, offscreen, or when the visitor has paused the site's motion elsewhere. A question longer
+ * than the field scrolls like real typing (the latest characters stay in view), then rests showing its start with the
+ * end faded (R7-HOME-09). The overlay is contained (each tick lays out only itself). Without JS the placeholder shows
+ * and the form leads to the contact section.
  *
  * The field is at least 16 px on every screen: iOS Safari zooms the page into any focused field under 16 px and
  * doesn't zoom back out (audit HERO-02). Never "maximum-scale" in the viewport meta: it blocks pinch-zoom.
@@ -180,7 +180,6 @@ const examples = [
   const form = document.querySelector<HTMLFormElement>("[data-hero-ask]");
   const input = form?.querySelector<HTMLInputElement>("input");
   const out = form?.querySelector<HTMLElement>("[data-typed]");
-  const hero = form?.closest<HTMLElement>("[data-hero]");
 
   if (form && input && out) {
     form.addEventListener("submit", (e) => {
@@ -215,10 +214,10 @@ const examples = [
     const examples: Example[] = JSON.parse(form.dataset.examples || "[]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     // One example, typed once, on every screen; then the static placeholder (a loop kept the main thread busy for as
-    // long as the first screen was read, and competed with the hero graph: audits M-08, R7-PERF-01).
+    // long as the section was read: audits M-08, R7-PERF-01).
     let done = false;
     let inView = true;
-    let paused = false;
+    let paused = false; // the visitor paused motion on another page (scripts/motion-pref.ts)
     try {
       paused = localStorage.getItem("hero-graph:paused") === "1";
     } catch {
@@ -233,7 +232,6 @@ const examples = [
     let fieldW = -1;
     let qi = -1;
     let ci = 0;
-    let step = 1;
     let wait = 0;
     /** The first example that fits the field without scrolling (on a phone too), else the first one. */
     const pick = (): number => {
@@ -247,8 +245,11 @@ const examples = [
 
     function tick(): void {
       if (wait > 0) {
-        wait--;
-        if (!wait) overlay?.classList.remove("is-rest");
+        if (--wait) return;
+        overlay?.classList.remove("is-rest", "is-over");
+        out!.textContent = "";
+        done = true;
+        sync();
         return;
       }
       // Wider than the field? (Its overflow is on the start side, which scrollWidth doesn't count: measure the text.)
@@ -259,7 +260,7 @@ const examples = [
       }
       if (qi < 0) qi = pick();
       const ex = examples[qi]!;
-      ci += step;
+      ci += 1;
       out!.textContent = ex.text.slice(0, ci);
       out!.lang = ex.lang;
       let width: number;
@@ -270,14 +271,8 @@ const examples = [
       }
       overlay?.classList.toggle("is-over", width > (ctx && overlay ? fieldW : out!.clientWidth) + 1);
       if (ci >= ex.text.length) {
-        step = -1;
-        wait = 30;
+        wait = 28;
         overlay?.classList.add("is-rest");
-      }
-      if (ci <= 0) {
-        done = true;
-        out!.textContent = "";
-        sync();
       }
     }
 
@@ -290,7 +285,6 @@ const examples = [
         clearInterval(timer);
         timer = undefined;
       }
-      if (hero) hero.toggleAttribute("data-paused", paused);
     }
 
     input.addEventListener("focus", sync);
@@ -303,19 +297,6 @@ const examples = [
         inView = entries[entries.length - 1]!.isIntersecting;
         sync();
       }).observe(form);
-    }
-    // The hero graph's pause button (added by its runtime) is the hero's motion control.
-    const art = hero?.querySelector(".hero__art");
-    if (art) {
-      new MutationObserver(() => {
-        const btn = art.querySelector<HTMLButtonElement>(".hg-btn");
-        if (!btn || btn.hidden) return;
-        const next = btn.getAttribute("aria-pressed") === "true";
-        if (next !== paused) {
-          paused = next;
-          sync();
-        }
-      }).observe(art, { subtree: true, attributes: true, attributeFilter: ["aria-pressed", "hidden"], childList: true });
     }
     sync();
   }

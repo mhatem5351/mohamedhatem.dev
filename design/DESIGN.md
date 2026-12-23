@@ -414,7 +414,7 @@ Motion is an enhancement: every component is complete and usable with no motion 
 | Button / arrow | arrow nudges 3 px in reading direction | 240 ms | hover | none |
 | Trace span | chevron rotates; row background | 240 ms | open/close | instant |
 | Mobile menu | fade + 6 px drop | 240 ms | open | instant |
-| Chat launcher (avatar) | a short fade-in on first appearance; a wave (hand ±17° from the wrist, forearm ±3° from the elbow, head ±2.5°), a 2 px float and a blink with the greeting, on hover and on keyboard focus | fade 450 ms, 1.7 s wave, float 2.4 s period, blink 180 ms | first appearance after load, on idle (on phones once the page's hold-back marker, the hero's ask bar or a case study's hero actions, has scrolled past); then only with the greeting, hover or focus | still avatar |
+| Chat launcher (avatar) | a short fade-in on first appearance; a wave (hand ±17° from the wrist, forearm ±3° from the elbow, head ±2.5°), a 2 px float and a blink with the greeting, on hover and on keyboard focus | fade 450 ms, 1.7 s wave, float 2.4 s period, blink 180 ms | first appearance after load, on idle (on phones once the page's first actions have scrolled past, together with the dock); then only with the greeting, hover or focus | still avatar |
 | Chat greeting bubble | two balls pop one after the other (scale 0→1.2→1), the comic bubble pops (scale .35→1.05→1, tilted 2.2°), words fade in one by one while the mouth talks (scaleY .42–1.1) | balls 350 ms (+120 ms), bubble 450 ms (+240 ms), words 110 ms apart; shown about 5 s | after the visitor's first scroll, at a rest, only where it lands on empty page; once per session; never on the CV or the 404; hover / keyboard focus show it on demand; Escape dismisses it from anywhere | still bubble, all words shown |
 | Chat header avatar | mouth talks; two blinks | 360 ms loop while an answer streams in (the cursor shows); blinks 1.2 s and 4.2 s after the panel opens | streaming / open | still |
 | Chat panel | grows from launcher: scale .96→1, y 8→0, opacity | 380 ms `--ease-spring` | open | opacity 120 ms |
@@ -615,7 +615,7 @@ my AI" on About, the 404 and the chat send button), **primary** (ink), **seconda
 
 ### 12.4 Chips, badges, kbd
 `.chip` mono 11–12 px, radius 6, neutral by default (`surface-2`), category variants for semantic tags only.
-`.badge` (pill, saffron) for honours ("Best Engineer of the Year"). `.suggest` pill chips under the ask bar (sans 12–13 px).
+`.badge` (pill, saffron) for honours ("Best Engineer of the Year"). 
 `.kbd` for the "/" shortcut hint.
 
 ### 12.5 Hero (`.hero`)
@@ -742,8 +742,8 @@ confirmation. Phones: hint and error show between label and input; errors are `s
 On touch screens Turnstile loads when the form is first used; its height is reserved up front.
 
 ### 12.18 Footer
-Monogram + name, one-line summary, tri-colour stripe; columns Services / Work and guides / About / Elsewhere, then language,
-theme and pause; base row "© Mohamed Hatem" and what the site is built with.
+Monogram, name and a one-line summary; columns Services / Guides / Site (work, about, CV, the brief, privacy, language,
+theme) / Contact; base row "© Mohamed Hatem" and what the site is built with.
 
 ### 12.19 Chat widget ("Ask my AI")
 Full spec and every state in `prototypes/chat-widget.html` (+ `-ar`), styles `prototypes/chat.css`, behaviour
@@ -760,9 +760,9 @@ focused, and it never shows once the chat has been opened. By day it is paper wi
 comic": surface paper, ivory words, a gold outline and gold balls. Mirrored on `/ar/` (launcher bottom-start, the hand on the page side). The avatar arrives after load;
 until then the launcher is hidden, so nothing changes shape on screen. The launcher never covers the page's own CTAs:
 it steps aside (fades, then leaves the tab order and the accessibility tree) while it would overlap any
-`[data-chat-avoid]` element, and the greeting bubble alone steps aside while it would cover one (the hero ask bar, the case-study "Ask my AI
+`[data-chat-avoid]` element, and the greeting bubble alone steps aside while it would cover one (the ask bar, the case-study "Ask my AI
 about this project" buttons, the contact form's Send and copy buttons, the assistant section's CTA), and on phones it
-appears only once the page's hold-back marker (`[data-chat-after]`: the hero's ask bar, a case study's hero actions)
+appears only once the page's hold-back marker (`[data-chat-after]` or `[data-dock-after]`: the page's first actions, so it and the dock arrive as one bar)
 has scrolled past, together with the action dock beside it, and never on a line of a text being read
 (`[data-chat-read]`: the CV sheet, checked against its line boxes); never while the chat is open or the launcher has focus; the
 header's "Ask my AI" button always opens the chat. Panel 400 × 640 (desktop) growing from the launcher; header with
