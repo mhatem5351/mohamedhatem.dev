@@ -417,7 +417,7 @@ for (const wrap of document.querySelectorAll<HTMLElement>("[data-scroll-region]"
 }
 
 /* ------------------------------------------------------------------ phone disclosures (toolbox, more work, coursework) */
-// Below 40rem a few long lists sit behind a "Show …" button (home-b.css / components.css hide them while .js is set,
+// Below 40rem a few long lists sit behind a "Show …" button (about.css / components.css hide them while .js is set,
 // so there is no shift on load); the button only toggles them. Without JS the lists are always shown.
 const setOpen = (box: HTMLElement, open: boolean) => {
   box.toggleAttribute("data-open", open);

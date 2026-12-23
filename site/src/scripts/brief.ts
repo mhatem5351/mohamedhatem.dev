@@ -6,7 +6,7 @@
 import { briefMessage, messageLink, needFromUrl, type BriefAnswers } from "~/lib/brief";
 import { track } from "./track";
 
-const form = document.querySelector<HTMLFormElement>("[data-brief]");
+const form = document.querySelector<HTMLElement>("[data-brief]");
 if (form) {
   const locale = form.dataset.lang === "ar" ? "ar" : "en";
   const draft = form.querySelector<HTMLTextAreaElement>("[data-draft]")!;
@@ -21,7 +21,7 @@ if (form) {
   let started = false;
   let done = false;
 
-  const answers = (): BriefAnswers => Object.fromEntries([...new FormData(form)].filter(([, v]) => v)) as BriefAnswers;
+  const answers = (): BriefAnswers => Object.fromEntries([...form.querySelectorAll<HTMLInputElement>("input[type=radio]:checked, input[type=text]")].filter((i) => i.value).map((i) => [i.name, i.value])) as BriefAnswers;
 
   function setLinks(): void {
     let short = false;
@@ -66,8 +66,10 @@ if (form) {
     write();
     draft.focus();
   });
-  // Return in the one-line field must not submit (and reload) the page.
-  form.addEventListener("submit", (e) => e.preventDefault());
+  // Return in the one-line field puts a phone's keyboard away.
+  critical.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) critical.blur();
+  });
   form.querySelector("[data-to-form]")!.addEventListener("click", (e) => {
     e.preventDefault();
     track("brief_send", "brief");

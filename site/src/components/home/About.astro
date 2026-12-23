@@ -21,7 +21,7 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const b = profile.basics;
-// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from home-b.css tokens).
+// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from about.css tokens).
 const orbit = orbitRaw.replace(/<!--[\s\S]*?-->/g, "").replace(/<style>[\s\S]*?<\/style>/g, "").trim();
 const [timeBefore, timeAfter] = m.hero.localTime.split("{time}") as [string, string];
 /** The notice period beside "Open to" (round-7 decision; the copy and the fact arrive with the content round, so the

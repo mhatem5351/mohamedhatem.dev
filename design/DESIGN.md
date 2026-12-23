@@ -895,7 +895,8 @@ Without JavaScript: the questions as a checklist, then WhatsApp and email.
 - JS ≤ 60 KB gzip excluding the chat widget: theme + nav (~1 KB inline), hero graph (≤ 15 KB budget), trace
   enhancement (< 1 KB), copy buttons and ask-bar (< 2 KB). The chat widget loads on first intent; the launcher's avatar
   (art + motion CSS + behaviour, ≈ 7 KB gzip, target ≤ 12 KB) after load, on idle.
-- CSS: ≤ 40 KB gzip a page, split by template. Images: AVIF first, WebP fallback, `loading="lazy"` below the fold.
+- CSS: ≤ 40 KB gzip a page, split by template (about 23 KB on the home page, 33 KB on a case study); a part only one page
+  uses never goes into the global stylesheet. Images: AVIF first, WebP fallback, `loading="lazy"` below the fold.
 - Motion CPU: the living charts animate only transform and opacity, on the compositor. Measured in Chromium
   (`Performance.getMetrics`, 8 s idle with the chart on screen): 0.03–0.04 % main-thread time on the home charts and
   0.06–0.17 % on case-study figures, the same as a still page (0.03–0.05 %); offscreen, in hidden tabs and when paused,

@@ -122,7 +122,7 @@ test.describe("the project brief", () => {
     const page = await ctx.newPage();
     for (const [, prefix, m] of LOCALES) {
       await page.goto(`${prefix}/start/`);
-      await expect(page.locator("form.brief")).toBeHidden();
+      await expect(page.locator(".brief")).toBeHidden();
       await expect(page.locator(".brief-list")).toContainText(m.start.questions.need);
       await expect(page.locator('#contact a[href*="wa.me"]').first()).toBeVisible();
       await expect(page.locator('#contact a[href^="mailto:"]').first()).toBeVisible();

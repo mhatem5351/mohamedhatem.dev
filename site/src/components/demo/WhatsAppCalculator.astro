@@ -4,6 +4,7 @@
  * rates come from the guide's own table, so a rate is written once. The first result is in the HTML and matches it.
  */
 import "~/styles/page.css";
+import "~/styles/demo.css";
 import { extra } from "@content/i18n/extra.ts";
 import { publishedGuides } from "@content/routes.ts";
 import { FREE_REPLIES, MAX_REPLIES, formatDollars, monthlyCost, ratesFromTable } from "~/lib/whatsapp-cost";
@@ -24,7 +25,7 @@ const sum = extra.calcSum[locale];
 ---
 {
   first && cost && (
-    <form class="calc" aria-label={m.calculator.title} data-wa-calc data-free={String(FREE_REPLIES)} data-sum={sum} data-chat-avoid>
+    <div class="calc" role="group" aria-label={m.calculator.title} data-wa-calc data-free={String(FREE_REPLIES)} data-sum={sum} data-chat-avoid>
       <div class="field">
         <label for="calc-country">{m.calculator.country}</label>
         <select class="input" id="calc-country" data-country>
@@ -41,7 +42,7 @@ const sum = extra.calcSum[locale];
         <small data-working>{format(sum, { charged: cost.charged.toLocaleString("en-US"), rate: rate(first.perReply) })}</small>
       </output>
       <p class="calc__note">{extra.calcFree[locale]} {m.calculator.note}</p>
-    </form>
+    </div>
   )
 }
 <script>

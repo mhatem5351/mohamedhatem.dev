@@ -2,7 +2,7 @@
 /**
  * What I build (DESIGN.md 12.9): a bento of five capability cards. The feature card carries the agent-orchestration
  * pattern (decorative thumbnail on a dot-grid inset, moving while on screen, with its pause button); the four
- * others sit two beside it and two under it (components.css 11). The front end is part of "Arabic and English" (the
+ * others sit two beside it and two under it (about.css). The front end is part of "Arabic and English" (the
  * right-to-left interface) and of the logic-controls.com case study in Selected work.
  */
 import Icon from "~/components/ui/Icon.astro";
@@ -26,7 +26,7 @@ const cards: { key: Key; icon: string; tile: string }[] = [
   { key: "evaluation", icon: "evaluate", tile: "icon-tile--sky" },
   { key: "bilingual", icon: "bilingual", tile: "icon-tile--sage" },
 ];
-/** "A · B · C" → items (the first emphasised), set as a separator list (components.css .sep-list: a "·" never
+/** "A · B · C" → items (the first emphasised), set as a separator list (about.css .sep-list: a "·" never
  *  dangles at a line's edge; audit H-07); Latin-only stack lines stay LTR on Arabic pages. */
 const stack = (line: string) => ({ items: line.split(" · "), ltr: !/[؀-ۿ]/.test(line) });
 /** The pattern itself (router, subgraph agents, a model, evaluation; no client), not the Wakeb drawing the Wakeb work
@@ -36,7 +36,7 @@ const featureArt = diagramSvg("agent-orchestration", "thumb", { decorative: true
 <section class="section" id="what" aria-labelledby="what-title">
   <div class="container">
     <SectionHeader title={c.title} titleId="what-title" lede={c.lead} />
-    {/* Phones: one swipeable row (components.css 21i), a keyboard-focusable, labelled region only while it scrolls (site.ts). */}
+    {/* Phones: one swipeable row (about.css), a keyboard-focusable, labelled region only while it scrolls (site.ts). */}
     <div class="bento" tabindex="0" role="region" aria-label={c.eyebrow} data-scroll-region>
       <article class="card card--pad bento__feature" data-reveal>
         <div class="cap">

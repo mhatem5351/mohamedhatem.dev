@@ -40,7 +40,8 @@ const mailBase = `${mailtoHref(locale)}&body=`;
         <h1 class="phead__title" id="page-title">{s.title}</h1>
         <p class="lead">{s.lead}</p>
       </div>
-      <form class="brief" data-brief data-lang={locale} data-js-only aria-labelledby="page-title">
+      {/* Not a <form>: it has nothing to submit, its two links carry the text. */}
+      <div class="brief" role="group" data-brief data-lang={locale} data-js-only aria-labelledby="page-title">
         <div class="brief__qs">
           {
             questions.map((q) => (
@@ -103,7 +104,7 @@ const mailBase = `${mailtoHref(locale)}&body=`;
           }
           <p class="brief__next"><strong>{extra.whatNext[locale]}</strong> {extra.whatNextText[locale]}</p>
         </div>
-      </form>
+      </div>
       <noscript>
         <div class="brief-list">
           <p>{s.noJs}</p>

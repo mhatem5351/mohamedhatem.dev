@@ -2,7 +2,7 @@
 import { formatDollars, monthlyCost, parseReplies } from "~/lib/whatsapp-cost";
 import { track } from "./track";
 
-const form = document.querySelector<HTMLFormElement>("[data-wa-calc]");
+const form = document.querySelector<HTMLElement>("[data-wa-calc]");
 if (form) {
   const country = form.querySelector<HTMLSelectElement>("[data-country]")!;
   const replies = form.querySelector<HTMLInputElement>("[data-replies]")!;
@@ -20,6 +20,5 @@ if (form) {
   form.addEventListener("input", () => track("demo_use", "guide"), { once: true });
   // The field shows the number that was used: thousands separated, letters gone, the limit applied.
   replies.addEventListener("blur", () => (replies.value = last.toLocaleString("en-US")));
-  form.addEventListener("submit", (e) => e.preventDefault());
   show();
 }
