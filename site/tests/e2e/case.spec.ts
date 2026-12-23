@@ -187,7 +187,8 @@ test.describe("figures (round 6: C-01, C-04, C-05, C-07, C-08, C-24)", () => {
           return s.getBoundingClientRect().width / s.viewBox.baseVal.width;
         });
         const btn = page.locator("#architecture [data-zoom-figure]");
-        await btn.scrollIntoViewIfNeeded();
+        // Settled and clickable before the position is read: a click retried while the figure still moves scrolls the page itself.
+        await btn.click({ trial: true });
         const y = await page.evaluate(() => scrollY);
         await btn.click();
         const dialog = page.locator("dialog[data-zoom-dialog]");

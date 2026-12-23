@@ -148,3 +148,17 @@ test.describe("work rows on Arabic pages (U 1)", () => {
     }
   });
 });
+
+test.describe("a Latin word keeps the spaces around it", () => {
+  test("no row lays out bare text beside an isolated word: the space between them would vanish", async ({ page }) => {
+    for (const path of ["/ar/", "/ar/services/", "/ar/services/ai-chatbots/", "/ar/guides/whatsapp-ai-chatbot-cost/", "/ar/guides/rag-or-text-to-sql/", "/ar/guides/test-arabic-chatbot/", "/ar/work/"]) {
+      await page.goto(path);
+      const glued = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("body :has(> bdi)")]
+          .filter((el) => /flex|grid/.test(getComputedStyle(el).display) && [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()))
+          .map((el) => el.textContent!.trim()),
+      );
+      expect(glued, path).toEqual([]);
+    }
+  });
+});

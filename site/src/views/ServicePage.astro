@@ -21,6 +21,7 @@ import Thread from "~/components/ui/Thread.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import { extra } from "@content/i18n/extra.ts";
 import { inlineHtml } from "~/lib/inline";
+import { noBreakHtml } from "~/lib/nobreak";
 import { localePath, messages, type Locale } from "~/lib/i18n";
 import { coverOf } from "~/lib/shots";
 import { PATHS, caseStudyBySlug } from "~/lib/site";
@@ -102,7 +103,7 @@ const hasNeeds = Object.keys(s.needFromYou).length > 0;
           <div class="proofs__lead">
             <Plate cs={lead.cs} locale={locale} caption={lead.cs.screensNote?.[locale]} width="42rem" />
             <div class="proofs__t">
-              <h3><BidiText text={lead.cs.shortTitle[locale]} locale={locale} /></h3>
+              <h3 set:html={noBreakHtml(lead.cs.shortTitle[locale], "nowrap")} />
               <p set:html={inlineHtml(lead.fact.text[locale], locale)} />
               <a class="go-link" href={localePath(PATHS.work(lead.cs.slug), locale)}>{p.readCase}<span class="sr-only">: {lead.cs.shortTitle[locale]}</span></a>
             </div>

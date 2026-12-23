@@ -508,7 +508,7 @@ export const guides: readonly Guide[] = [
             ["Every figure in the answer must be in the rows", "A number the model made up"],
           ],
         },
-        { type: "h2", id: "please-clarify", text: "\"Which month do you mean?\" is a good answer" },
+        { type: "h2", id: "please-clarify", text: "“Which month do you mean?” is a good answer" },
         { type: "p", text: "People ask \"how much did we sell?\" and forget the period. A weak assistant picks one and hopes. A good one asks. Of the 399 test cases for Al Majed Oud, 64 check only this: that the assistant asks for what is missing, or says that the data can't answer." },
         { type: "h2", id: "arabic-problems", text: "Three problems you meet only in Arabic" },
         {

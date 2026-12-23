@@ -13,6 +13,7 @@ import WhatsAppCalculator from "~/components/demo/WhatsAppCalculator.astro";
 import DeliveryLedger from "~/components/work/DeliveryLedger.astro";
 import { formatDay } from "~/lib/dates-text";
 import { inlineHtml } from "~/lib/inline";
+import { noBreakHtml } from "~/lib/nobreak";
 import { format, messages, type Locale } from "~/lib/i18n";
 
 interface Props {
@@ -33,6 +34,8 @@ if (split)
   }
 const m = messages(locale);
 const html = (t: string) => inlineHtml(t, locale);
+/** A heading never breaks inside a hyphenated word ("ready-made"), like every other title on the site. */
+const headHtml = (t: string) => (locale === "en" ? noBreakHtml(t, "nowrap") : html(t));
 ---
 {
   split ? (
@@ -44,7 +47,7 @@ const html = (t: string) => inlineHtml(t, locale);
         const folds = i > 0 && !!sec.head && !sec.blocks.some((b) => b.type === "widget");
         return (
           <div class:list={["txt__sec", folds && "disclose txt__sec--fold"]} data-disclose={folds ? "" : undefined}>
-            {sec.head ? <h2 id={sec.head.id} set:html={html(sec.head.text)} /> : <span />}
+            {sec.head ? <h2 id={sec.head.id} set:html={headHtml(sec.head.text)} /> : <span />}
             {folds && (
               <button class="disclose__toggle txt__toggle" type="button" aria-expanded="false" aria-controls={`${sec.head!.id}-text`} aria-labelledby={sec.head!.id} data-disclose-toggle>
                 <Icon name="chevron-down" class="disclose__chev" />
@@ -63,9 +66,9 @@ const html = (t: string) => inlineHtml(t, locale);
     blocks.map((b) => {
       switch (b.type) {
         case "h2":
-          return <h2 id={b.id} set:html={html(b.text)} />;
+          return <h2 id={b.id} set:html={headHtml(b.text)} />;
         case "h3":
-          return <h3 id={b.id} set:html={html(b.text)} />;
+          return <h3 id={b.id} set:html={headHtml(b.text)} />;
         case "p":
           return <p set:html={html(b.text)} />;
         case "list":

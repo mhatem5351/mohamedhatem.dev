@@ -62,7 +62,7 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
               <summary>{p.contents}</summary>
               <ol>
                 {heads.map((h) => (
-                  <li><a href={`#${h.id}`}><BidiText text={h.text} locale={locale} /></a></li>
+                  <li><a href={`#${h.id}`}><span><BidiText text={h.text} locale={locale} /></span></a></li>
                 ))}
               </ol>
             </details>
@@ -109,7 +109,7 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
         next && (
           <div class="svc-box">
             <h2>{p.next}</h2>
-            <h3><a class="go-link" href={localePath(PATHS.guide(next.slug), locale)}><BidiText text={next.name[locale]} locale={locale} /></a></h3>
+            <h3><a class="go-link" href={localePath(PATHS.guide(next.slug), locale)}><span><BidiText text={next.name[locale]} locale={locale} /></span></a></h3>
             <p><BidiText text={next.card[locale]} locale={locale} /></p>
           </div>
         )
