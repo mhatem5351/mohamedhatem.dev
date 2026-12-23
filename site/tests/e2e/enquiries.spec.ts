@@ -105,4 +105,42 @@ test.describe("a project summary from the chat reaches the home page's form", ()
       await page.waitForTimeout(300);
       expect(await handed()).toEqual([]);
     });
+
+  test("pressed on the home page itself: the chat makes way, and the form's scroll and focus come last", async ({ page, isMobile }) => {
+    const ev = (e: string, d: unknown) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`;
+    await page.route("**/api/chat", (r) =>
+      r.fulfill({
+        contentType: "text/event-stream",
+        body:
+          ev("meta", { id: "m1", lang: "en", sessionExp: Date.now() + 30 * 60_000 }) +
+          ev("token", { t: "That is what Hatem builds." }) +
+          ev("tool", { name: "show_contact_card", args: { reason: "project", brief: { need: "Chatbot for our clinic", users: "patients" } } }) +
+          ev("done", { finish: "stop", usage: { input: 1, output: 1, thoughts: 0, cached: 0 }, ms: { first: 1, total: 2 }, model: "mock" }),
+      }),
+    );
+    // What the contact form does with the message (components/home/contact/form.ts): show itself, focus the name.
+    await page.addInitScript(() =>
+      document.addEventListener("mh:prefill", (e) => {
+        (window as Window & { handed?: unknown }).handed = (e as CustomEvent).detail;
+        const name = document.querySelector<HTMLElement>("#cf-name")!;
+        name.closest("form")!.scrollIntoView({ block: "start", behavior: "auto" });
+        name.focus({ preventScroll: true });
+      }),
+    );
+    await page.goto("/");
+    await page.waitForFunction(() => !!(window as Window & { MHChat?: unknown }).MHChat);
+    await page.evaluate(() => (window as unknown as { MHChat: { open(o: object): void } }).MHChat.open({}));
+    const chat = page.locator("[data-mh-chat]");
+    await chat.locator("form textarea").fill("We need a chatbot for our clinic");
+    await chat.locator("form textarea").press("Enter");
+    const box = chat.locator(".card textarea");
+    await expect(box).toHaveValue(/What I need: Chatbot for our clinic\nWho will use it: patients$/);
+    const message = await box.inputValue();
+    await chat.getByRole("link", { name: "Use in the contact form" }).click();
+    await expect.poll(() => page.evaluate(() => (window as Window & { handed?: unknown }).handed)).toEqual({ topic: "project", message });
+    await expect(page.locator("#cf-name")).toBeFocused();
+    await expect(page.locator("#cf-name")).toBeInViewport();
+    if (isMobile) await expect(chat.getByRole("dialog")).toBeHidden();
+    await expect(page).toHaveURL(/\/#contact$/);
+  });
 });

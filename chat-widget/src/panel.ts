@@ -174,6 +174,8 @@ export function createPanel(ctx: PanelContext): PanelApi {
     return nodes.length ? h("div", { class: "tl" }, ...nodes) : null;
   }
 
+  /** The project message on its way to this page's own form: handed over once the page is there (the log's click handler). */
+  let handOver = "";
   /**
    * The visitor's project as an editable message (brief.ts); if its code can't load, the plain contact card. Once
    * loaded, a redraw fills the slot before the browser paints.
@@ -184,8 +186,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
       e.draft = text;
       save();
     };
-    const toForm = (message: string, home: boolean) =>
-      home ? document.dispatchEvent(new CustomEvent("mh:prefill", { bubbles: true, detail: { topic: "project", message } })) : setPrefill(key, message);
+    const toForm = (message: string, home: boolean) => (home ? (handOver = message) : setPrefill(key, message));
     void import("./brief")
       .then((m) => m.briefCard({ h, icon }, brief, lang, dirOf(Object.values(brief).join(" ")), contact.whatsapp, e.draft, edit, toForm))
       .catch(() => contactCard(contact, t, announce))
@@ -778,6 +779,9 @@ export function createPanel(ctx: PanelContext): PanelApi {
         if (target.tabIndex < 0) target.tabIndex = -1; // a section: focusable from script only
         target.focus({ preventScroll: true });
       }
+      // Last, so the form's own scroll and focus win.
+      if (handOver) document.dispatchEvent(new CustomEvent("mh:prefill", { bubbles: true, detail: { topic: "project", message: handOver } }));
+      handOver = "";
     };
     hide ? closeThen(go) : go();
   });

@@ -167,7 +167,8 @@ then loads `src/brief.ts` and shows, in place of the contact card, an editable m
 **Use in the contact form**. Nothing is sent until the visitor presses send, and the Worker neither stores nor sends the
 text. The form button closes the panel and
 
-- on the home page fires `mh:prefill` on `document` (it bubbles to `window`) with `{ topic: "project", message }`;
+- on the home page scrolls to the section, then fires `mh:prefill` on `document` (it bubbles to `window`) with
+  `{ topic: "project", message }`: last, so the form's own scroll and focus win;
 - elsewhere keeps the message in `sessionStorage` (`<storageKey>:prefill`) and goes to `/#contact` (or `/ar/#contact`), where
   `site/src/scripts/chat.ts` fires the same event.
 
