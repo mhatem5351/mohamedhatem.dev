@@ -18,7 +18,7 @@ describe("llms.txt", () => {
     const known = new Set(sitePages.map((p) => p.path));
     for (const text of [llmsTxt(), llmsFullTxt()]) {
       for (const p of sitePages.filter((x) => ["service", "guide", "case", "start", "about"].includes(x.kind))) expect(text, p.path).toContain(`(https://mohamedhatem.dev${p.path})`);
-      for (const [, path] of text.matchAll(/\]\(https:\/\/mohamedhatem\.dev(\/[^)#.]*)\)/g)) expect(known.has(path!.replace(/^\/ar\//, "/")), path).toBe(true);
+      for (const [, path] of text.matchAll(/\]\(https:\/\/mohamedhatem\.dev(\/[^)#.?]*)(?:\?[^)#]*)?\)/g)) expect(known.has(path!.replace(/^\/ar\//, "/")), path).toBe(true);
       // Page copy is written for the site's renderer: no emphasis marks or site-relative links may be left.
       expect(text).not.toMatch(/\*\*|\]\(\//);
       expect(text).not.toMatch(/undefined|\[object/);

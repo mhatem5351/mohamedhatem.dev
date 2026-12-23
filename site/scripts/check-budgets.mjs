@@ -15,7 +15,8 @@
  * Fonts: every @font-face source is a self-hosted .woff2; the English home preloads Space Grotesk (its H1 face) and
  * Inter (the lede's face: on phones the lede is the LCP element, and it re-wrapped when Inter swapped in late, audit
  * PERF-02) and nothing else; the Arabic home preloads the three IBM Plex Sans Arabic weights (≈53 KB after
- * scripts/subset-fonts.mjs: preloading only 700 let 400/600 swap in late and shift the page) and no Latin face.
+ * scripts/subset-fonts.mjs: preloading only 700 let 400/600 swap in late and shift the page) and no Latin face; the CV
+ * pages preload Inter and never swap it in after the first paint (their lines wrapped again: CLS 0.07-0.11).
  * LCP: an image marked fetchpriority="high" must be preloaded (the design's LCP is the H1 text, so normally none).
  * Third-party scripts (Cloudflare Web Analytics, Turnstile) are listed but not counted: they load deferred / on use.
  */
@@ -148,6 +149,12 @@ for (const f of pageFiles) {
     const allowed = path === "/" ? [want, faceUrl("Inter")] : [400, 600, 700].map((w) => faceUrl("IBM Plex Sans Arabic", w));
     for (const p of fontPreloads) if (!allowed.includes(p)) errors.push(`${path}: unexpected font preload ${p}`);
     for (const p of fontPreloads) if (!tags(html, "link").find((l) => l.attrs.get("href") === p && l.attrs.has("crossorigin"))) errors.push(`${path}: font preload ${p} lacks crossorigin`);
+  }
+
+  if (/^(\/ar)?\/cv\/$/.test(path)) {
+    const inter = [...inlineCss.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]).filter((f) => /font-family:\s*"?Inter/.test(f) && !/fallback/.test(f));
+    if (!inter.length || inter.some((f) => !/font-display:\s*optional/.test(f))) errors.push(`${path}: Inter must be font-display: optional here (Head.astro → steadySans)`);
+    if (!fontPreloads.includes(faceUrl("Inter"))) errors.push(`${path}: Inter is not preloaded`);
   }
 
   // LCP images

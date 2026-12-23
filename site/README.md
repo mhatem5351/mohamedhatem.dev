@@ -72,8 +72,8 @@ site/
 │   ├── verify-csp.mjs      CSP check with the real third-party scripts
 │   └── screenshots.mjs     visual review renders
 ├── src/
-│   ├── pages/              thin routes: index, ar/index, work/[slug], ar/work/[slug], cv, privacy, 404 (+ ar/),
-│   │                       robots.txt, llms.txt, llms-full.txt
+│   ├── pages/              thin routes: one per page type (+ ar/), robots.txt, llms.txt, llms-full.txt; which pages exist
+│   │                       is decided in ../content/routes.ts
 │   ├── views/              one view per page type, shared by both locales (HomePage, CaseStudyPage, CvPage, …)
 │   ├── layouts/            Base (site chrome) and Document (the CV: own toolbar); both use components/Head.astro
 │   ├── components/
@@ -90,10 +90,11 @@ site/
 │   │   └── ui/             Icon (inline from the design's sprite), LogoTile, Ltr, SectionHeader, Emph (bold receipts),
 │   │                       MotionToggle (the charts' pause button)
 │   ├── lib/                pure helpers (unit-tested): i18n, site, trace, skills-matrix, contact-form, case,
-│   │                       home-work, diagrams, jsonld, icons, env
+│   │                       home-work, diagrams, jsonld, page-meta (a page's head from the page list), llms, icons,
+│   │                       analytics, env
 │   ├── scripts/            site.ts (theme, menu, header, language switch, scroll-spy, reveal, copy, Cairo clock, "/",
 │   │                       data-open-chat and ?ask=1), dock.ts (the phone action dock), zoom-dialog.ts (enlarge view),
-│   │                       chat.ts (mounts the widget), motion.ts + motion-pref.ts (the living charts, see "Motion")
+│   │                       track.ts (counts contact actions, see below), chat.ts (mounts the widget), motion.ts + motion-pref.ts (the living charts, see "Motion")
 │   ├── styles/             global.css (Tailwind + tokens + layers), base/components (ported from
 │   │                       design/prototypes/proto.css), diagram.css, site.css (CSP-safe additions), page CSS
 │   └── assets/             fonts (subset), photo, logo tiles and brand logos (design/assets/logos), showcase
@@ -240,11 +241,11 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
     the chat panel open and after scrolling every page; `scripts/verify-csp.mjs` runs the same check with the real
     Turnstile (test key, solved) and beacon scripts.
 - **Redirects (`postbuild/redirects.mjs` → `dist/_redirects`):** permanent 301s for every page's slash-less URL and
-  its `index.html` form, and `/work/`, `/ar/work/` → the home page's `#work` section. Workers static assets apply
-  `_redirects` before `html_handling` (whose own redirects are 307s) and before asset lookup; matching is exact, so
+  its `index.html` form. Workers static assets apply `_redirects` before `html_handling` (whose own redirects are 307s) and before asset lookup; matching is exact, so
   `/cv/` never matches `/cv` (no loop), and the query string is kept. Generated from the built pages, so new pages are
   covered; `check-dist.mjs` and `tests/e2e/seo.spec.ts` check them, and `scripts/serve.mjs` applies them locally.
-  Guessed URLs (`ALIASES`) redirect too: `/sitemap.xml` → `/sitemap-index.xml`, `/resume` → `/cv/`, `/cv.pdf` and
+  Guessed URLs (`ALIASES`) redirect too, in both languages where it matters: `/contact/` → the home page's `#contact`,
+  `/projects/` and `/portfolio/` → `/work/`, `/sitemap.xml` → `/sitemap-index.xml`, `/resume` → `/cv/`, `/cv.pdf` and
   `/ar/cv.pdf` → the PDFs, `/security.txt` → `/.well-known/security.txt`, and `/en`, `/en/*` → the unprefixed English
   page (the one dynamic rule; Workers allow 100). `check-dist.mjs` fails if a target isn't in the build.
 - **404s:** unknown paths get the nearest `404.html` with status 404. The 404 pages' own URLs (`/404`, `/ar/404`) run
@@ -285,10 +286,27 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
 - **Without JavaScript:** everything reads, and the contact form still posts; the Worker answers that post with an
   HTML page (nothing is sent without Turnstile) that offers email and WhatsApp links prefilled with the visitor's text.
   Controls that only work with JavaScript carry `data-js-only` and are hidden by a `<noscript>` rule in `Head.astro`.
-- **Secrets:** the analytics token (public by design) is read from `../.env` at build time. Only that one key is read
-  (`src/lib/env.ts`). `scripts/check-dist.mjs` fails if anything secret-looking ends up in `../dist`.
+- **Analytics token:** Cloudflare Web Analytics' token for this site is a constant (`src/lib/analytics.ts`): it is public
+  in every page, so nothing needs to be configured. The build stops when `CF_WEB_ANALYTICS_TOKEN` in the shell or in
+  `../.env` is another site's, `check-dist.mjs` compares every built page with the exact value, `npm run deploy:worker`
+  runs that check first, and `npm run verify:live` (repo root, read-only) compares it on the live site after a deploy.
+  `MH_DISABLE_ANALYTICS=1` builds without the tag (never for a deploy).
+- **Secrets:** builds need none. Use only this repository's own `.env`, never another project's. `scripts/check-dist.mjs`
+  fails if anything secret-looking ends up in `../dist`.
 - **Turnstile site key:** `0x4AAAAAAFSgKXNi27pxPG5n` in production builds, and Cloudflare's test key in `astro dev`.
   `PUBLIC_TURNSTILE_SITE_KEY` overrides both.
+
+## Counting enquiries (`scripts/track.ts`)
+
+One anonymous request per contact action (a WhatsApp or email click, the form started, sent or failed, the brief, the
+chat opened and its first question) to `POST /api/event`, which adds one to a daily total. Nothing is sent for loading or
+scrolling a page, and nothing identifies a visitor: see worker/README.md for the fields, the limits and the report
+(`npm run leads`).
+- Label a link or button with `data-track="<action>" data-at="<place>"`; from a script, `track(action, place)`. The
+  allowed values are in `worker/src/event/names.ts`.
+- A WhatsApp, email, LinkedIn, CV or contact-card link without a label still counts, with the place `other`.
+- `mh:prefill` (fired on `document`, bubbles) with `{ topic, message }` hands a project summary to the contact form: from the
+  chat, and from the project brief.
 
 ## Search engines
 
@@ -306,7 +324,7 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
   ```
 
   It refuses until the live key file and the live sitemap match the build (deploy first). On success it writes
-  `scripts/indexnow-state.json`: commit it. The first run sends all 22 URLs; a `202` (key validation pending) is normal
+  `scripts/indexnow-state.json`: commit it. The first run sends every URL; a `202` (key validation pending) is normal
   the first time. Leave Cloudflare's Crawler Hints off: it pings IndexNow on cache misses, which only adds noise.
 - **One-time verification (the owner, in the dashboards; free):**
   1. Google Search Console → Add property → **Domain** → `mohamedhatem.dev` → Start verification. Cloudflare
@@ -378,7 +396,10 @@ Preloads:
   element on phones, and the page shifted.
 - **Arabic case-study pages:** Space Grotesk and Inter as well. Latin names in the H1 and summary otherwise re-wrapped
   when the fonts swapped in.
-- **The Arabic CV:** Inter as well (the sheet's Latin runs: names and tools; its summary shifted when Inter swapped in).
+- **The CV in both languages:** Inter with `font-display: optional` (`steadySans` in `Head.astro`): used when it is there
+  for the first paint, otherwise that visit keeps the size-matched Arial. Its lines fit so tightly that one skills line
+  wrapped differently until Inter came in (December 2026, each font held back in turn: CLS 0.066 at 1440 px and 0.110 at
+  1100 px for Inter, 0 for JetBrains Mono, so preloading the mono face would not have helped).
 
 Round 6 (audit PERF-07) measured whether the Arabic preloads could be trimmed. Method: cold cache, 4x CPU, Slow 4G and
 Slow 3G, HTTP/1.1 and HTTP/2, widths from 360 to 1920 px, 3–7 runs per cell. Scripts and data are kept outside the
@@ -427,7 +448,7 @@ beacon's report, which logs a console error the live site doesn't have.
 ## Tests
 
 **Unit (`npm run test:unit`, Vitest):**
-- **Postbuild:** the `_redirects` rules (every page, the /work/ parents, no loops), the early-hints `Link` header,
+- **Postbuild:** the `_redirects` rules (every page, the guessed URLs, no loops), the early-hints `Link` header,
   and the page dates.
 - **IndexNow (`indexnow.test.ts`):** only new, re-dated and removed sitemap URLs are submitted; the request body; the
   key is the one public key file.
@@ -466,8 +487,8 @@ beacon's report, which logs a console error the live site doesn't have.
     and never printed.
   - **Honesty:** the unnamed client (hashed check against `worker/src/chat/confidential-hashes.json`, the repository's one
     list) and "holds an M.Sc." wording.
-  - **Redirects, headers, sitemap:** a 301 for every page's slash-less and `index.html` URL, for `/work/` and for
-    the guessed URLs, every target in the build, ≤ 100 dynamic rules; UTF-8 text files; a `<lastmod>` on every
+  - **Redirects, headers, sitemap:** a 301 for every page's slash-less and `index.html` URL and for the
+    guessed URLs, every target in the build, ≤ 100 dynamic rules; UTF-8 text files; a `<lastmod>` on every
     sitemap URL; CSP violation reporting and CORP in `_headers`.
   - **security.txt and IndexNow:** a contact on the site's domain and an `Expires` 30–366 days away; exactly one
     IndexNow key file, holding its own name.
@@ -575,6 +596,9 @@ running server such as `wrangler dev`.
   files, sitemap `<lastmod>`, the home H1 (name and role, then the tagline), per-page `og:image:alt`, `article:*`
   dates on case studies. It also passes against `wrangler dev` (`E2E_BASE_URL=http://127.0.0.1:8790`), where the 404
   status comes from the Worker.
+- **Counting enquiries (`enquiries.spec.ts`):** reading pages sends nothing; a click is one request with the page, its
+  language and the kind of site he was found on; a failed request changes nothing for the visitor; the chat's project
+  summary is handed to the contact form once.
 - **CSP (`csp.spec.ts`):** see "Security".
 - **Phones (`mobile.spec.ts`, iPhone SE, iPhone 15, Pixel 7; EN and AR, dark and light where the theme matters):**
   the first screen holds the ask bar, both buttons and "Open to new roles" (the ask bar inside Safari's 548 px on an
