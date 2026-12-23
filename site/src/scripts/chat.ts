@@ -80,7 +80,7 @@ function prefillForm(): void {
     const message = sessionStorage.getItem("mh-chat:prefill");
     if (!message) return;
     sessionStorage.removeItem("mh-chat:prefill");
-    const hand = () => dispatchEvent(new CustomEvent("mh:prefill", { detail: { topic: "project", message } }));
+    const hand = () => document.dispatchEvent(new CustomEvent("mh:prefill", { bubbles: true, detail: { topic: "project", message } }));
     document.readyState === "complete" ? hand() : addEventListener("load", hand, { once: true });
   } catch {
     /* storage blocked: the visitor is at the form, without the text */

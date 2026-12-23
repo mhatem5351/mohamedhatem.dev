@@ -185,7 +185,7 @@ export function createPanel(ctx: PanelContext): PanelApi {
       save();
     };
     const toForm = (message: string, home: boolean) =>
-      home ? dispatchEvent(new CustomEvent("mh:prefill", { detail: { topic: "project", message } })) : setPrefill(key, message);
+      home ? document.dispatchEvent(new CustomEvent("mh:prefill", { bubbles: true, detail: { topic: "project", message } })) : setPrefill(key, message);
     void import("./brief")
       .then((m) => m.briefCard({ h, icon }, brief, lang, dirOf(Object.values(brief).join(" ")), contact.whatsapp, e.draft, edit, toForm))
       .catch(() => contactCard(contact, t, announce))

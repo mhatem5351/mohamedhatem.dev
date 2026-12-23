@@ -23,10 +23,10 @@ test.describe("URLs @desktop-only", () => {
     ["/work/gov-bilingual-assistant/index.html", "/work/gov-bilingual-assistant/"],
     ["/index.html", "/"],
     ["/cv/index.html", "/cv/"],
-    ["/work", "/#work"],
-    ["/work/", "/#work"],
-    ["/ar/work", "/ar/#work"],
-    ["/ar/work/", "/ar/#work"],
+    // Until December 2026 these went to the home page's work section; now they are the page with all his work.
+    ["/work", "/work/"],
+    ["/ar/work", "/ar/work/"],
+    ["/services/ai-chatbots", "/services/ai-chatbots/"],
     // URLs people and tools guess (postbuild/redirects.mjs → ALIASES).
     ["/sitemap.xml", "/sitemap-index.xml"],
     ["/resume", "/cv/"],
@@ -34,6 +34,10 @@ test.describe("URLs @desktop-only", () => {
     ["/cv.pdf", "/cv/Mohamed-Hatem-CV.pdf"],
     ["/ar/cv.pdf", "/cv/Mohamed-Hatem-CV-ar.pdf"],
     ["/security.txt", "/.well-known/security.txt"],
+    ["/contact", "/#contact"],
+    ["/ar/contact/", "/ar/#contact"],
+    ["/projects/", "/work/"],
+    ["/ar/portfolio", "/ar/work/"],
     ["/en", "/"],
     ["/en/", "/"],
     ["/en/cv/", "/cv/"],
@@ -49,7 +53,7 @@ test.describe("URLs @desktop-only", () => {
   test("the query string survives a redirect, and the targets answer 200 (no loop)", async ({ request }) => {
     const res = await request.get("/cv?ref=linkedin", { maxRedirects: 0 });
     expect(res.headers()["location"]).toMatch(/^\/cv\/\?ref=linkedin$/);
-    for (const to of ["/cv/", "/ar/", "/work/arabsstock-assistant/", "/"]) expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200);
+    for (const to of ["/cv/", "/ar/", "/work/", "/ar/work/", "/work/arabsstock-assistant/", "/"]) expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200);
   });
 
   test("every case study answers 200 at its own URL in both languages, as listed in the sitemap", async ({ request }) => {
@@ -106,9 +110,8 @@ test.describe("URLs @desktop-only", () => {
   test("every sitemap URL has a <lastmod>", async ({ request }) => {
     const xml = await (await request.get("/sitemap-0.xml")).text();
     const urls = xml.match(/<url>[\s\S]*?<\/url>/g) ?? [];
-    // Every page in both languages (home, each case study, CV, privacy), and nothing else.
-    expect(urls.length).toBe(PAGES.length);
-    expect(PAGES.length).toBe(2 * (3 + profile.caseStudies.length));
+    // Every page of the list in both languages, and nothing else.
+    expect(urls.map((u) => u.match(/<loc>https:\/\/mohamedhatem\.dev([^<]*)<\/loc>/)?.[1]).sort()).toEqual([...PAGES].sort());
     for (const u of urls) expect(u).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}/);
   });
 });
