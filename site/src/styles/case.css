@@ -155,17 +155,7 @@ a.co { text-decoration: none; }
 .stack-list dd { margin: 0; display: flex; flex-wrap: wrap; gap: .375rem; }
 .stack-list .chip { font-size: var(--text-xs); min-height: 1.75rem; padding-inline: .5625rem; }
 
-
-
 /* ================================================================== build additions ================ */
-
-/* Reading progress: CSS scroll timeline where supported; src/components/case/ReadingProgress.astro sets --p otherwise.
-   Longhands only, and the timeline in a rule of its own: the build's minifier folded `animation` + `animation-timeline`
-   into one `animation` shorthand, which can't carry a timeline, so the browser dropped it and the bar never grew
-   (audit C-01; e2e case.spec.ts checks the built page). */
-@supports (animation-timeline: scroll()) {
-  @keyframes read-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-}
 
 /* Figures: the wide drawing (1120 units) only where its canvas is at least 64.25rem, so it renders at scale 0.917 or
    more and its 12-unit labels at 11 px or more (audit C-08); the compact vertical drawing below that. */
@@ -321,7 +311,6 @@ a.co { text-decoration: none; }
 
 /* --- Arabic has no 500 weight (Plex Arabic ships 400/600/700, so 500 falls to 400): --fw-medium (tokens.css) is 600 on
    Arabic pages, so the current page, section, TOC entry and the meta card's values keep their weight (A-09). */
-
 
 /* --- Figures: designed diagrams (C-08, C-29). From 48rem until the wide drawing fits at a legible scale (73.5rem), the
    figure sets its compact drawing beside its caption and callouts instead of floating it in an empty panel; the caption
@@ -485,9 +474,11 @@ a.co { text-decoration: none; }
 /* ---------- Print (R7-CASE-02, R7-RES-03): a case study on paper is the article, not the screen. site.css hides the
    site chrome (header, launcher, dock, footer). Unlayered, so it outranks the screen rules it undoes. */
 @media print {
-  .back-btn, .fig-panel__zoom, .fig-panel__more, .mo-btn, .zoom { display: none !important; }
-  /* The first figure whole (it is cut on screen below 73.5rem), with its callouts; the wide drawing, which fits A4's
-     width, instead of the tall phone one. */
+  .back-btn, .fig-panel__zoom, .mo-btn, .zoom, .cs-next, .shot__hint, .hood__toc { display: none !important; }
+  /* Plain blocks: a grid breaks badly across pages (a tall figure ran over the section after it). */
+  .hood__in, .cs-article, .cs-sec, .cs-prose, .cs-figs, .case-how, .case-got { display: block !important; }
+  :is(.cs-sec, .cs-prose, .cs-figs, .case-how, .case-got) > * + * { margin-block-start: 1.125rem; }
+  /* The wide drawing, which fits A4's width, instead of the tall phone one, its callouts under it. */
   .fig--dg { display: block !important; }
   .fig--dg > .fig__caption { position: static !important; margin-block-start: .75rem !important; }
   .dg-variant--wide { display: block !important; }
@@ -496,10 +487,8 @@ a.co { text-decoration: none; }
   .fig-panel__canvas { padding: .5rem !important; }
   /* Colours that carry meaning (callout discs, stack chips, category dots, ticks) print as on screen. */
   .fig-panel, .co, .chip, .arch-list dt i, .stack-list dt i, .ticks .tick, .decision { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  /* The CTA band: a light, bordered box (ink on paper) keeping its question and the email address. */
-  .cs-next { padding-block: 1.5rem !important; background: none !important; border: 0 !important; }
   /* Nothing splits across pages that reads as one unit. */
-  .fig, .decision, .arch-list__row, .stack-list__row, .ticks > li { break-inside: avoid; }
+  .fig:not(:has(.cv)), .decision, .arch-list__row, .stack-list__row, .ticks > li, .cv-node { break-inside: avoid; }
   .cs-sec__title { break-after: avoid; }
   .cs-sec + .cs-sec { margin-block-start: 2.25rem; }
 }

@@ -18,6 +18,9 @@ const PAGES = [
   ["ar", `/ar/work/${SLUG}/`, ar],
 ] as const;
 
+/** Text as read: soft joins and no-break spaces are typography, not content. */
+const plain = (t: string) => t.replace(/[\u200e\u200f\u2060-\u2069]/g, "").replace(/\s+/g, " ").trim();
+
 /** Scrolls the gallery into view so its lazy images load, then waits for them. */
 async function loadScreens(page: Page) {
   const shots = page.locator(".screens .shot__img");
@@ -30,16 +33,18 @@ test.describe("STA case study", () => {
   for (const [locale, path, m] of PAGES) {
     test(`${path}: title, light facts and the one approved figure`, async ({ page }) => {
       await page.goto(path);
-      await expect(page.locator("h1")).toHaveText(cs.title[locale]);
-      const values = await page.locator(".cs-facts .metric__value").allInnerTexts();
-      expect(values.map((v) => v.replace(/\s+/g, " ").trim())).toEqual(cs.figures.map((f) => [f.value[locale], f.unit?.[locale]].filter(Boolean).join(" ")));
+      expect(plain(await page.locator("h1").innerText())).toBe(plain(cs.title[locale]));
+      const values = await page.locator(".case-nums dd").allInnerTexts();
+      expect(values.map(plain)).toEqual(cs.figures.map((f) => plain([f.value[locale], f.unit?.[locale]].filter(Boolean).join(" "))));
       const main = await page.locator("main").innerText();
       // One agent, never multi-agent; accepted in UAT, never "in production" or launched.
       expect(main).not.toMatch(locale === "en" ? /multi-agent|in production|launched/i : /متعدد(ة)? الوكلاء|بيئة الإنتاج/);
-      for (const id of ["problem", "approach", "screens", "components", "outcome", "stack"]) await expect(page.locator(`section#${id} h2`)).toBeVisible();
-      await expect(page.locator("section#screens")).toContainText(m.work.page.screensCredit);
+      for (const id of ["outcome", "screens"]) await expect(page.locator(`section#${id} h2`)).toBeVisible();
+      // Whose screens these are: said once, under the first picture or over the gallery.
+      await expect(page.locator("main")).toContainText(cs.screensNote ? cs.screensNote[locale] : m.work.page.screensCredit);
       // The company is the employer (Globant), and the client is named in the context.
-      await expect(page.locator(".cs-hero")).toContainText("Globant");
+      await expect(page.locator(".case-top")).toContainText("Globant");
+      await expect(page.locator(".case-facts")).toContainText(cs.client!.name[locale]);
     });
 
     test(`${path}: the screens gallery, grouped, captioned, lazy and responsive; every image loads`, async ({ page }) => {
@@ -67,7 +72,7 @@ test.describe("STA case study", () => {
       await page.goto(`/work/${SLUG}/`);
       await loadScreens(page);
       const shots = await page.locator(".screens .shot__img").evaluateAll((imgs) =>
-        imgs.map((i) => ({ shown: i.getBoundingClientRect().width, natural: (i as HTMLImageElement).naturalWidth, src: (i as HTMLImageElement).currentSrc })),
+        imgs.map((i) => ({ shown: i.getBoundingClientRect().width, natural: Number(i.getAttribute("width")), src: (i as HTMLImageElement).currentSrc })),
       );
       for (const [i, s] of cs.screens!.entries()) {
         const shot = shots[i]!;
@@ -191,22 +196,15 @@ test.describe("STA case study", () => {
   });
 });
 
-test.describe("home and trace", () => {
-  for (const [locale, prefix] of [["en", ""], ["ar", "/ar"]] as const)
-    test(`${prefix || "/"}: the STA case study is the feature card with the Globant tile; Al Majed Oud's assistant leads the grid, then ArabsStock`, async ({ page }) => {
+test.describe("where it shows", () => {
+  for (const [locale, prefix, m] of [["en", "", en], ["ar", "/ar", ar]] as const)
+    test(`${prefix || "/"}: one of the four products on the home page, marked as work at Globant; linked from the Globant role on About`, async ({ page }) => {
       await page.goto(`${prefix}/`);
-      const feature = page.locator(".work-list > .work").first();
-      await expect(feature).toHaveClass(/work--feature/);
-      await expect(feature.locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/${SLUG}/`);
-      await expect(feature.locator(".work__logo")).toHaveAttribute("src", /globant/);
-      await expect(feature.locator(".work__meta .eyebrow")).toContainText("Globant");
-      const second = page.locator(".work-list > .work").nth(1);
-      await expect(second.locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/almajed-sales-assistant/`);
-      await expect(second.locator(".work__logo")).toHaveAttribute("src", /almajed/);
-      await expect(page.locator(".work-list > .work").nth(2).locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/arabsstock-assistant/`);
-      // The Globant role in the experience trace links to the case study.
+      const row = page.locator("#work .wrow", { has: page.locator(`a[href="${prefix}/work/${SLUG}/"]`) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator(".wrow__by")).toContainText(m.home.work.atGlobant);
+      await page.goto(`${prefix}/about/`);
       await expect(page.locator(`#experience a[href="${prefix}/work/${SLUG}/"]`)).toHaveCount(1);
-      // About mentions the work for the Saudi Tourism Authority.
-      await expect(page.locator("#about")).toContainText(locale === "en" ? "Saudi Tourism Authority" : "الهيئة السعودية للسياحة");
+      await expect(page.locator("main")).toContainText(locale === "en" ? "Saudi Tourism Authority" : "الهيئة السعودية للسياحة");
     });
 });

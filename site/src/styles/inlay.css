@@ -188,3 +188,30 @@ main:has(> .band:last-child) + .footer, body:has(main > .band:last-child) .foote
 .phead .act { margin-block-start: .5rem; width: 100%; }
 .phead > .container > * + * { margin-block-start: clamp(2rem, 1.25rem + 2vw, 3rem); }
 .phead .crumbs + .phead__copy, .phead .crumbs + * { margin-block-start: 1.25rem; }
+
+/* Touch: a pressed state within a frame, never a hover that sticks after a tap (site.ts turns :active on in iOS). */
+@media (hover: none) {
+  .btn--go:active { background: var(--color-accent-solid-hover); }
+  .btn--line:active { background: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+  .cell:not(.lapis):active { background-color: var(--color-surface-2); }
+  .cell.lapis:active { background-color: color-mix(in srgb, var(--color-lapis) 90%, var(--color-gold)); }
+  .wrow:active .wrow__pic { border-color: var(--color-accent); }
+  :is(.go-link, .try__q, .who__rows a, .glist h3 a, .reach a):active { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+}
+
+/* Paper: the lapis becomes ink on white with a rule round it (printers drop backgrounds, and light ink with them). */
+@media print {
+  .lapis, .plate__in {
+    --color-lapis: transparent; --color-on-lapis: #131D36; --color-on-lapis-2: #323D55; --color-gold-text: #2B51AA;
+    --color-gold: #2B51AA; --color-lapis-line: #BDB8AE; --color-on-gold: #131D36;
+  }
+  .fan { background-image: none; }
+  .plate { background: none; }
+  .band.lapis { border-block-start: 1px solid #BDB8AE; padding-block: 1.5rem; }
+  .btn--go, .btn--line { background: none; color: #131D36; border: 1px solid #6E7482; }
+  .cell, .wrow, .thread__step, .faq > *, .case-facts, .case-nums, .plate-fig, .shot, .rows > div { break-inside: avoid; }
+  .try__qs, .contact-card, .hero__hiring, .jump { display: none !important; }
+  /* One column of plain blocks: grids break badly across pages (a tall figure ran over the next section). */
+  .two, .svc-top, .proofs__lead, .txt, .txt__sec, .gd-layout, .case-top__copy { display: block; }
+  :is(.two, .svc-top, .proofs__lead, .txt, .txt__sec) > * + * { margin-block-start: 1.125rem; }
+}

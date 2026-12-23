@@ -247,7 +247,7 @@ const ogAlt = format(m.meta.ogImageAltCase, {
                     </dl>
                   )}
                   {/* The connections restate the figure's arrows: one click away instead of a long list (C-22). Opened for
-                      print (script below). */}
+                      print (site.ts). */}
                   {mainDiagram && edges.length > 0 && (
                     <details class="fig__desc arch-more wide" data-print-open>
                       <summary>
@@ -333,17 +333,3 @@ const ogAlt = format(m.meta.ogImageAltCase, {
     </div>
   </section>
 </Base>
-
-<script>
-  // Paper has no disclosures: the ones marked data-print-open print open, and close again after.
-  const printOpen = [...document.querySelectorAll<HTMLDetailsElement>("details[data-print-open]")];
-  let reopen: HTMLDetailsElement[] = [];
-  addEventListener("beforeprint", () => {
-    reopen = printOpen.filter((d) => !d.open);
-    for (const d of reopen) d.open = true;
-  });
-  addEventListener("afterprint", () => {
-    for (const d of reopen) d.open = false;
-    reopen = [];
-  });
-</script>

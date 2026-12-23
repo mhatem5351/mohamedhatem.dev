@@ -29,7 +29,7 @@ const shot = coverOf(cs, locale, n);
 /** Work done in the Globant role says so where the client's name would stand. */
 const by = cs.roleId === "globant" ? m.home.work.atGlobant : companyOf(cs, locale);
 const H = `h${level}` as "h3" | "h4";
-const sizes = large ? "(min-width: 80rem) 46rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)" : "(min-width: 80rem) 36rem, (min-width: 64rem) 46vw, calc(100vw - 2.5rem)";
+const sizes = large ? "(min-width: 80rem) 46rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)" : "(min-width: 80rem) 44rem, (min-width: 64rem) 53vw, calc(100vw - 2.5rem)";
 ---
 <article class:list={["wrow", large && "wrow--large", !shot && "wrow--text"]} id={id}>
   {

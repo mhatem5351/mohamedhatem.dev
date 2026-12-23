@@ -522,6 +522,17 @@ if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
   }
 }
 
+/* Paper has no disclosures: answers to questions and the parts marked data-print-open print open, and close after. */
+let closeAfterPrint: HTMLDetailsElement[] = [];
+addEventListener("beforeprint", () => {
+  closeAfterPrint = [...document.querySelectorAll<HTMLDetailsElement>(".faq details:not([open]), details[data-print-open]:not([open])")];
+  for (const d of closeAfterPrint) d.open = true;
+});
+addEventListener("afterprint", () => {
+  for (const d of closeAfterPrint) d.open = false;
+  closeAfterPrint = [];
+});
+
 /* Reveal on scroll: ./reveal.ts (imported first). */
 
 /* ------------------------------------------------------------------ PDFs on touch screens */

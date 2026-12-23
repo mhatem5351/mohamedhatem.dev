@@ -47,13 +47,16 @@ const phoneCrop = (s: Screen): ImageMetadata | undefined => (s.frame === "deskto
 const widthsOf = (s: Screen, img: ImageMetadata): number[] =>
   s.density === 1 ? [img.width] : [...new Set([480, 640, 960, 1280, img.width].filter((w) => w <= img.width))];
 /**
- * Slot widths, measured in the article column: the lead ≈ 56rem from 80rem (892 px at 1440), the wide column ≈ 36rem
- * (578 px), less beside the TOC rail from 64rem, the whole column below 48rem (the gutters off the viewport).
+ * Slot widths, measured: the lead fills the container (78rem, 93 % of a smaller screen), the wide column two thirds of
+ * it (51rem), a phone's bezel 17rem beside it and 12.5rem on a phone; below 48rem one column between the gutters.
  */
-const sizesOf = (slot: ScreenSlot, img: ImageMetadata): string => {
-  if (slot.screen.density === 1) return `(min-width: 48rem) min(${img.width}px, 17.5rem), min(${img.width}px, calc(100vw - 2.75rem))`;
-  if (slot.place === "lead") return "(min-width: 80rem) 56rem, (min-width: 64rem) 64vw, (min-width: 48rem) 92vw, calc(100vw - 2.75rem)";
-  return "(min-width: 80rem) 36rem, (min-width: 64rem) 42vw, (min-width: 48rem) 59vw, calc(100vw - 2.75rem)";
+const sizesOf = (slot: ScreenSlot): string => {
+  const { frame } = slot.screen;
+  if (frame === "phone") return "(min-width: 64rem) 17rem, (min-width: 48rem) 28vw, 12.5rem";
+  if (frame === "panel") return "(min-width: 80rem) 23rem, (min-width: 48rem) 26vw, calc(100vw - 4.5rem)";
+  if (slot.place === "lead") return "(min-width: 83rem) 78rem, (min-width: 48rem) 93vw, calc(100vw - 2.75rem)";
+  if (slot.place === "side") return "(min-width: 83rem) 25rem, (min-width: 48rem) 30vw, calc(100vw - 2.75rem)";
+  return "(min-width: 83rem) 51rem, (min-width: 48rem) 60vw, calc(100vw - 2.75rem)";
 };
 const groups = screenGroups(cs);
 const id = (i: number) => `screens-${i + 1}`;
@@ -96,7 +99,7 @@ const id = (i: number) => `screens-${i + 1}`;
                         <img
                           src={img.src}
                           srcset={`${img.src} ${img.width}w`}
-                          sizes={sizesOf(slot, img)}
+                          sizes={sizesOf(slot)}
                           width={img.width}
                           height={img.height}
                           alt={alt}
@@ -105,12 +108,12 @@ const id = (i: number) => `screens-${i + 1}`;
                           class="shot__img"
                         />
                       ) : phoneCrop(s) ? (
-                        <ArtPicture img={img} phone={phoneCrop(s)} widths={widthsOf(s, img)} sizes={sizesOf(slot, img)} alt={alt} quality={80} />
+                        <ArtPicture img={img} phone={phoneCrop(s)} widths={widthsOf(s, img)} sizes={sizesOf(slot)} alt={alt} quality={80} />
                       ) : (
                         <Image
                           src={img}
                           widths={widthsOf(s, img)}
-                          sizes={sizesOf(slot, img)}
+                          sizes={sizesOf(slot)}
                           format="webp"
                           quality={80}
                           alt={alt}

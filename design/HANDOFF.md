@@ -1,5 +1,9 @@
 # HANDOFF: design → build (Astro 7 + Tailwind 4)
 
+> **History.** This is the hand-off for versions 1.x (October 2026). Since version 2.0 (December 2026) the pages, the case
+> study, the home page and the contact section are built differently: the current component list and rules are in
+> `DESIGN.md` (sections 10.0, 12 and 13) and in `site/src`. The token, diagram, asset and accessibility parts still hold.
+
 Read `DESIGN.md` for the why. This file is the what and how: setup, the component map, assets, motion specs and the
 acceptance criteria the build is checked against. Copy (all words) comes from `content/` (`profile.ts`, `i18n/*.ts`,
 `chat/*`); the prototypes use the same strings where content exists, so lengths are realistic.

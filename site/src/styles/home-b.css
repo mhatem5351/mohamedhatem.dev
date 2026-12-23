@@ -98,9 +98,8 @@
   .mh-orbit .n-sage .n-ring { stroke: var(--color-sage-fill); } .mh-orbit .n-sage .n-dot { fill: var(--color-sage-fill); }
 
   /* ---------- 10 Contact ---------- */
-  .channel { position: relative; }
-  a.channel { color: inherit; }
-  a.channel:focus-visible { border-radius: var(--radius-md); }
+  
+  
   .channel__copy .i-check { display: none; color: var(--color-success); }
   .channel__copy[data-state="copied"] .i-copy { display: none; }
   .channel__copy[data-state="copied"] .i-check { display: block; }

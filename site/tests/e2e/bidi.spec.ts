@@ -73,8 +73,8 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
     expect(order[0]!).toBeGreaterThan(order[1]!);
   });
 
-  test("/ar/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
-    await page.goto("/ar/");
+  test("/ar/about/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
+    await page.goto("/ar/about/");
     expect(await page.locator("#skills [dir=auto]").count()).toBe(0);
     expect(await page.locator("#skills bdi:not([dir])").count()).toBe(0);
     const labels = await audit(page);
@@ -88,8 +88,8 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 });
 
 test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
-  test("/ar/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
-    await page.goto("/ar/");
+  test("/ar/about/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
+    await page.goto("/ar/about/");
     const pairs = await page.evaluate(() => {
       const out: { text: string; ok: boolean }[] = [];
       for (const root of document.querySelectorAll("#experience, #education")) {
@@ -118,47 +118,21 @@ test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
     expect(pairs.length).toBeGreaterThan(2);
     for (const p of pairs) expect(p.ok, p.text).toBe(true);
   });
-
-  test("/ar/ case study: the TOC numbers keep a gap from their labels @desktop-only", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/ar/work/sta-tourism-assistants/");
-    const gaps = await page.locator(".toc-rail .toc__list a").evaluateAll((links) =>
-      links.map((a) => {
-        const num = a.querySelector(".toc__num")!;
-        const label = a.querySelector(".toc__num + span")!;
-        const range = (el: Element) => {
-          const r = document.createRange();
-          r.selectNodeContents(el);
-          return r.getBoundingClientRect();
-        };
-        // right to left: the number at the right, its label to the left of it
-        return range(num).left - range(label).right;
-      }),
-    );
-    expect(gaps.length).toBeGreaterThan(3);
-    for (const g of gaps) expect(g).toBeGreaterThanOrEqual(8);
-  });
 });
 
-test.describe("Work card eyebrows on Arabic pages (U 1)", () => {
-  test("no company name is cut by its row, and each separator leads its part from the right", async ({ page }) => {
-    await page.goto("/ar/");
-    const parts = await page.locator(".work .sep-list__in").evaluateAll((rows) =>
-      rows.flatMap((row) => {
-        const box = row.parentElement!.getBoundingClientRect();
-        return [...row.children].map((c) => {
-          const name = c.querySelector(".latin") ?? c;
-          const range = document.createRange();
-          range.selectNodeContents(name);
-          const r = range.getBoundingClientRect();
-          return { text: name.textContent!.trim(), dir: getComputedStyle(c).direction, cut: Math.max(box.left - r.left, r.right - box.right) };
-        });
-      }),
-    );
-    expect(parts.length).toBeGreaterThan(5);
-    for (const p of parts) {
-      expect(p.dir, `${p.text}: direction of the row's part`).toBe("rtl");
-      expect(p.cut, `${p.text}: pixels outside the row`).toBeLessThanOrEqual(0.5);
+test.describe("work rows on Arabic pages (U 1)", () => {
+  test("the line over each title: the name first from the right, then its years, nothing cut", async ({ page }) => {
+    for (const path of ["/ar/", "/ar/work/"]) {
+      await page.goto(path);
+      const lines = await page.locator(".wrow__by").evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect();
+          const years = el.querySelector("bdi, [dir=ltr]")!.getBoundingClientRect();
+          return { text: el.textContent!.trim(), dir: getComputedStyle(el).direction, cut: el.scrollWidth - el.clientWidth, yearsLeft: years.left < box.right - years.width };
+        }),
+      );
+      expect(lines.length).toBeGreaterThanOrEqual(4);
+      for (const l of lines) expect(l, l.text).toMatchObject({ dir: "rtl", cut: 0, yearsLeft: true });
     }
   });
 });

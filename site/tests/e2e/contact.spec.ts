@@ -103,8 +103,11 @@ test.describe("contact form", () => {
       await expect(alert).not.toContainText(en.contact.errors.rateLimited);
       const links = alert.locator("[data-status-links] a");
       await expect(links).toHaveCount(2);
-      await expect(links.nth(0)).toHaveAttribute("href", /^mailto:hatem@mohamedhatem\.dev/);
-      await expect(links.nth(1)).toHaveAttribute("href", /^https:\/\/wa\.me\/201142070946/);
+      // Both carry what the visitor already wrote, and the form still holds it.
+      const text = encodeURIComponent("A project I would like to discuss with you.");
+      await expect(links.nth(0)).toHaveAttribute("href", new RegExp(`^https://wa\\.me/201142070946\\?text=.*${text.replace(/\./g, "\\.")}`));
+      await expect(links.nth(1)).toHaveAttribute("href", new RegExp(`^mailto:hatem@mohamedhatem\\.dev.*${text.replace(/\./g, "\\.")}`));
+      await expect(page.locator("#cf-message")).toHaveValue("A project I would like to discuss with you.");
     }
   });
 

@@ -18,11 +18,12 @@ interface Props {
   /** The first picture of the page: loads at once, and the plate plays its one entrance. */
   first?: boolean;
   caption?: string;
-  /** Rendered width of the plate on a desktop, for `sizes`. */
+  /** Rendered width of the large screen on a wide desktop, and as a share of a smaller one: for `sizes`. */
   width?: string;
+  share?: string;
   class?: string;
 }
-const { cs, locale, n = 0, first = false, caption, width = "40rem", class: className } = Astro.props;
+const { cs, locale, n = 0, first = false, caption, width = "38rem", share = "46vw", class: className } = Astro.props;
 const desk = coverOf(cs, locale, n);
 const phone = phoneOf(cs, locale);
 const loading = first ? "eager" : "lazy";
@@ -34,11 +35,11 @@ const loading = first ? "eager" : "lazy";
         <div class:list={["plate__in fan", !phone && "plate__in--one"]}>
           <div class="plate__shots" dir="ltr">
             <div class="plate__desk">
-              <ArtPicture img={desk.img} phone={phone ? undefined : desk.phone} widths={[480, 640, 960, 1280]} sizes={`(min-width: 64rem) ${width}, 90vw`} alt={desk.alt} loading={loading} />
+              <ArtPicture img={desk.img} phone={phone ? undefined : desk.phone} widths={[480, 640, 960, 1280]} sizes={`(min-width: 80rem) ${width}, (min-width: 64rem) ${share}, 80vw`} alt={desk.alt} loading={loading} />
             </div>
             {phone && (
               <div class="plate__phone">
-                <Picture src={phone.img} formats={["avif", "webp"]} widths={[180, 320, 390].filter((w) => w <= phone.img.width)} sizes="(min-width: 64rem) 12rem, 30vw" quality={72} alt="" loading={loading} decoding="async" />
+                <Picture src={phone.img} formats={["avif", "webp"]} widths={[180, 320, 390].filter((w) => w <= phone.img.width)} sizes="(min-width: 80rem) 16rem, (min-width: 64rem) 17vw, 30vw" quality={72} alt="" loading={loading} decoding="async" />
               </div>
             )}
           </div>

@@ -276,9 +276,7 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .ask-bar__kbd { display: none; }
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .ask-bar__kbd { display: inline-grid; } }
 .suggests { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 36rem; }
-.suggest { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: .3125rem .75rem; border-radius: var(--radius-full); border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-surface) 70%, transparent); font-size: var(--text-xs); font-weight: var(--fw-medium); color: var(--color-ink-2); transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast); }
-@media (hover: hover) { .suggest:hover { border-color: var(--color-accent-tint-line); color: var(--color-accent); background: var(--color-accent-tint); } }
-.suggest [lang="ar"] { font-size: 1.05em; }
+
 .hero__art { position: relative; justify-self: center; width: 100%; max-width: 36rem; }
 @media (min-width: 64rem) { .hero__art { margin-inline-end: calc(var(--space-gutter) * -0.5); } }
 .hero__caption { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-block-start: .25rem; font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--color-muted); letter-spacing: .02em; }
@@ -292,11 +290,11 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 @media (min-width: 48rem) { .metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); } .metric { padding: 1.5rem 1.25rem 1.625rem; } .metric:first-child { padding-inline-start: 0; } }
 /* Tablets: the home strip sets 3 + 2 (five columns left one label six lines tall under its number; R7-HOME-07). */
 @media (min-width: 48rem) and (max-width: 63.99rem) {
-  .metrics:not(.cs-facts) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .metrics:not(.cs-facts) > .metric { grid-column: span 2; }
-  .metrics:not(.cs-facts) > .metric:nth-child(n + 4) { grid-column: span 3; border-block-start: 1px solid var(--color-line); }
-  .metrics:not(.cs-facts) > .metric:nth-child(4) { border-inline-start: 0; padding-inline-start: 0; }
-  .metrics:not(.cs-facts) .metric__label { max-width: 24ch; }
+  .metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .metrics > .metric { grid-column: span 2; }
+  .metrics > .metric:nth-child(n + 4) { grid-column: span 3; border-block-start: 1px solid var(--color-line); }
+  .metrics > .metric:nth-child(4) { border-inline-start: 0; padding-inline-start: 0; }
+  .metrics .metric__label { max-width: 24ch; }
 }
 .metric__value { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); line-height: 1; letter-spacing: var(--text-2xl--letter-spacing); color: var(--color-ink); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: .25rem; }
 .metric__value small { font-size: .5em; font-weight: var(--fw-medium); color: var(--color-muted); letter-spacing: 0; }
@@ -361,39 +359,19 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .feature-art > svg { width: 100%; max-width: 30rem; height: auto; max-height: 100%; padding: 1.25rem; }
 
 /* ---------- 12. Case-study cards ---------- */
-.work-list { display: grid; gap: var(--grid-gap); }
-@media (min-width: 48rem) { .work-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .work--feature { grid-column: 1 / -1; } }
-@media (min-width: 64rem) { .work-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 48rem) and (max-width: 63.99rem) { .work-list > .work:last-child:nth-child(even) { grid-column: 1 / -1; } }
-.work { display: grid; overflow: hidden; }
-.work::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 3px; background: var(--work-accent, var(--color-teal-fill)); border-radius: var(--radius-lg) var(--radius-lg) 0 0; z-index: 3; }
+
 /* A card's media keeps its 16:10 box and the body takes any extra height (a taller neighbour must not stretch the
    media and push this card's text down). */
-.work { grid-template-rows: auto 1fr; }
-.work--compact { grid-template-rows: 1fr; }
+
 /* Cards in a row line up: eyebrows, titles, summaries and the "Read" cue share the row's tracks (subgrid), so
    ragged copy never staggers the baselines (audit VUX-05). Feature / wide cards and the tablet's full-width odd
    card keep their own layout. */
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 48rem) {
-    .work-list > .work:not(.work--feature):not(.work--span-md) { grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
-  }
-  @media (min-width: 64rem) {
-    .work-list > .work.work--span-md { grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
-  }
-}
 /* 64-80rem: three cards share a narrow row; one step smaller keeps a domain ("logic-controls.com:") on one line. The
    wide card (media first) shares its row evenly there and steps down too, so its domain title never splits at the
-   hyphen (audit H-02; CaseCard.astro). */
-@media (min-width: 64rem) {
-  .work--feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-}
-.work--compact { grid-template-columns: 1fr; }
+   hyphen (audit H-02; lib/nobreak.ts). */
+
 /* 64-80rem: the feature card shares its row evenly, so the title sets in fewer lines, and its drawing fills more of
    the media column (it filled 40 % of it, between bands of empty grid; audit R7-HOME-06). */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .work-list > .work--feature:not(.work--reverse) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
 
 /* ---------- 13. Experience: trace view ---------- */
 .trace { overflow: hidden; }
@@ -615,14 +593,11 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .cert-feature { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; padding: 1.125rem; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-saffron-tint), transparent 70%); border: 1px solid var(--color-saffron-tint-line); margin-block-end: 1.25rem; }
 
 /* ---------- 18. Contact ---------- */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 1rem + 3vw, 4rem); }
-.contact > * { min-width: 0; }
-@media (min-width: 64rem) { .contact { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
 .channels { display: grid; gap: .625rem; }
-.channel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .875rem; align-items: center; padding: .875rem 1rem; border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-line); transition: border-color var(--duration-fast), box-shadow var(--duration-base); }
-@media (hover: hover) { .channel:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-md); } }
+
 .channel__copy { position: relative; z-index: 2; }
-@media (max-width: 29.99rem) { .channel { padding: .75rem .875rem; gap: .75rem; } }
+
 .portrait { position: relative; width: 6.5rem; aspect-ratio: 1; flex: none; }
 .portrait img { position: absolute; inset: 14%; width: 72%; height: 72%; border-radius: 50%; object-fit: cover; background: var(--color-surface-2); }
 .portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -778,9 +753,9 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
 /* 21c. Touch feedback: a pressed state within a frame, never a hover that sticks after a tap (hover rules above are
    behind @media (hover: hover)). site.ts adds a passive touchstart listener so iOS applies :active. */
 @media (hover: none) {
-  .card--link:active, .channel:active, .chat-preview:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); }
+  .card--link:active, .chat-preview:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); }
   .menu-sheet__links a:active, .span > summary:active, .fig__desc > summary:active { background-color: color-mix(in srgb, var(--color-accent-fill) 9%, transparent); }
-  .nav__icon-btn:active, .lang-switch:active, .segmented button:active, .mo-btn:active, .btn--ghost:active, .btn--secondary:active, .suggest:active, .footer a:not(.brand):active, .footer__link-btn:active, .crumbs a:active { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+  .nav__icon-btn:active, .lang-switch:active, .segmented button:active, .mo-btn:active, .btn--ghost:active, .btn--secondary:active, .footer a:not(.brand):active, .footer__link-btn:active, .crumbs a:active { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
   .btn--accent:active { background: var(--color-accent-solid-hover); }
   .btn--primary:active { background: color-mix(in srgb, var(--color-surface-inverse) 82%, var(--color-accent-fill)); }
   .ask-bar__go:active { background: var(--color-accent-solid-hover); }
@@ -878,16 +853,13 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 @media (max-width: 47.99rem) { .span__dur { display: inline; } }
 
 /* 21k. Narrow headers, text zoom and page zoom (audits ERGO-04, R7-HOME-01, A11Y-07): the header grows with the text,
-   and it gives way in whole units, measured on the header's own width (rem: the steps follow text zoom). First the
-   "Ask AI" label goes (a 44 px icon button that keeps "Ask AI" as its name), then the name (the monogram link keeps it
-   as its accessible name, WCAG 2.4.4). The name never ellipsizes mid-word: if user text spacing (WCAG 1.4.12) still
-   makes it too wide, it wraps at its space. English: the label goes below a 21.75rem header (360-375 px phones), the
-   name below 17.75rem (320 px). Arabic: the name is short and the label long, so the label goes below 19rem and the
-   name stays. */
+   and it gives way in whole units, measured on the header's own width (rem: the steps follow text zoom). WhatsApp keeps
+   its word to the end: first its glyph goes, then the name is set a little smaller, then the monogram goes, so the name
+   stays whole and on one line on every phone from 320 px. It never ellipsizes mid-word: if user text spacing
+   (WCAG 1.4.12) still makes it too wide, it wraps at its space; the link keeps it as its accessible name (WCAG 2.4.4).
+   On the 404 page the header has "Ask AI" instead: there the label goes first (a 44 px icon button with the same name). */
 .brand { min-width: 0; }
-/* The WhatsApp button keeps its label to the end: at 320 px the monogram and the glyph give way first. */
 @container (max-width: 21.74rem) { .nav__wa .icon { display: none; } }
-@container (max-width: 17.99rem) { .brand__mark:has(~ span) { display: none; } }
 .brand > span:not(.brand__mark) { min-width: 0; overflow: hidden; white-space: normal; line-height: 1.15; }
 .nav__inner { container-type: inline-size; }
 @container (max-width: 21.74rem) {
@@ -915,7 +887,7 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 .disclose__toggle { display: none; justify-self: start; }
 .disclose__chev { transition: transform var(--duration-base) var(--ease-out); }
 .disclose[data-open] .disclose__chev { transform: rotate(180deg); }
-@media (max-width: 39.99rem) {
+@media screen and (max-width: 39.99rem) {
   .js .disclose__toggle { display: inline-flex; }
   /* !important: some bodies get their display from a component's (unlayered) scoped style. */
   .js .disclose:not([data-open]) > .disclose__body { display: none !important; }
@@ -944,13 +916,16 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
     radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-ink) 14%, transparent), transparent) right center / .875rem 100% no-repeat scroll;
 }
 
-/* 21o. The header on a phone keeps the full name: tighter gaps and a slimmer "Ask AI" (still 44 px tall on touch). */
+/* 21o. The header on a phone keeps the full name: tighter gaps and slimmer buttons (still 44 px tall on touch). */
 @media (max-width: 29.99rem) {
-  .nav__inner { gap: .5rem; }
+  .nav__inner { gap: .375rem; }
   .nav__actions { gap: .25rem; }
-  .nav__ask, .nav__wa { gap: .375rem; padding-inline: .75rem; }
+  .nav__ask, .nav__wa { gap: .375rem; padding-inline: .625rem; }
   .nav .brand { gap: .5rem; font-size: 1rem; }
 }
+/* The narrowest headers (21k), after the rule above so they win. */
+@container (max-width: 20.99rem) { .nav .brand { font-size: .9375rem; } }
+@container (max-width: 19.7rem) { .brand__mark:has(~ span) { display: none; } }
 
 /* 21p. Text zoom and strong page zoom (audit ERGO-04): long words and labels wrap instead of pushing the page sideways.
    Nothing changes at normal sizes, where every word fits its line. */
@@ -961,7 +936,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   .edu__when { white-space: normal; }
   .chip { white-space: normal; }
   .chat-preview-wrap > .chat-preview { min-width: 0; }
-  .repos, .work-list, .edu { grid-template-columns: minmax(0, 1fr); }
+  .repos, .edu { grid-template-columns: minmax(0, 1fr); }
   .repo__head > div { min-width: 0; }
   .repo__owner { overflow-wrap: anywhere; }
   .chat-preview span, .chat-preview b { min-width: 0; overflow-wrap: anywhere; }
