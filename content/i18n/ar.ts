@@ -448,7 +448,7 @@ export const ar: Messages = {
         etl: "ETL وSQL",
         cloud: "الحوسبة السحابية (AWS وAzure وCloudflare)",
       },
-      earlierNote: "العمل الحر والأدوار السابقة: Logic Controls (واجهات)، وAestheticsPro، وMisria Digital Payments.",
+      earlierNote: "العمل الحر والأدوار السابقة: الماجد للعود (بعقد)، وLogic Controls وBloom Store (ويب)، وAestheticsPro، وMisria Digital Payments.",
       allTitle: "الأدوات كاملة",
       allToggle: "عرض جميع الأدوات ({count})",
     },

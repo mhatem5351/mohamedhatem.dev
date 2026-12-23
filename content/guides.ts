@@ -942,10 +942,10 @@ export const guidesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = {
     {
       type: "list",
       items: [
-        "**You are asking for quotes.** Read [what sets the price of a chatbot](/guides/ai-chatbot-cost/) first: it ends with ten questions to put to anyone who offers to build one, me included.",
+        "**You are asking for quotes.** Read [what sets the price of a chatbot](/guides/ai-chatbot-cost/) first: published prices, the six things behind them, and six questions to ask about any quote.",
         "**Your customers write on WhatsApp.** [The WhatsApp guide](/guides/whatsapp-ai-chatbot-cost/) has Meta's rates by country and a worked month.",
         "**Your staff need answers from files or a database.** [RAG or SQL](/guides/rag-or-text-to-sql/) helps you tell which of the two you need.",
-        "**You already have a chatbot, or an offer for one.** [The Arabic test sheet](/guides/test-arabic-chatbot/) has 30 questions to try on it this week.",
+        "**You already have a chatbot, or an offer for one.** [The Arabic test sheet](/guides/test-arabic-chatbot/) has 30 questions to try on it this week, and ten to ask whoever builds it, me included.",
       ],
     },
     { type: "p", text: "Figures from other companies are linked to their source, with the day I read them. If none of these is your question, [describe your project](/start/) and ask it there." },
@@ -955,10 +955,10 @@ export const guidesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = {
     {
       type: "list",
       items: [
-        "**تطلب عروض أسعار.** ابدأ بدليل [ما الذي يحدد تكلفة الشات بوت](/guides/ai-chatbot-cost/)، ففي آخره عشرة أسئلة تطرحها على كل من يعرض أن يبنيه لك، وأنا منهم.",
+        "**تطلب عروض أسعار.** ابدأ بدليل [ما الذي يحدد تكلفة الشات بوت](/guides/ai-chatbot-cost/): أسعار منشورة، والعوامل الستة وراءها، وستة أسئلة تطرحها عن أي عرض.",
         "**عملاؤك يراسلونك على واتساب.** في [دليل واتساب](/guides/whatsapp-ai-chatbot-cost/) أسعار Meta لكل دولة وحساب شهر كامل.",
         "**موظفوك يحتاجون إلى إجابات من ملفات أو قاعدة بيانات.** يساعدك دليل [RAG أم SQL](/guides/rag-or-text-to-sql/) على معرفة أيهما تحتاج.",
-        "**لديك شات بوت، أو عرض لبنائه.** في [ورقة الاختبار العربية](/guides/test-arabic-chatbot/) 30 سؤالًا تجرّبها عليه هذا الأسبوع.",
+        "**لديك شات بوت، أو عرض لبنائه.** في [ورقة الاختبار العربية](/guides/test-arabic-chatbot/) 30 سؤالًا تجرّبها عليه هذا الأسبوع، وعشرة تطرحها على من يبنيه، وأنا منهم.",
       ],
     },
     { type: "p", text: "كل رقم من جهة أخرى مرتبط بمصدره وباليوم الذي قرأته فيه. وإن لم تجد سؤالك هنا، فاطرحه عليّ من صفحة [صِف مشروعك](/start/)." },

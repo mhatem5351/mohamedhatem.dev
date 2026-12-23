@@ -469,7 +469,7 @@ export const en = {
         etl: "ETL and SQL",
         cloud: "Cloud (AWS, Azure, Cloudflare)",
       },
-      earlierNote: "Freelance & earlier: Logic Controls (front end), AestheticsPro, Misria Digital Payments.",
+      earlierNote: "Freelance & earlier: Al Majed Oud (contract), Logic Controls and Bloom Store (web), AestheticsPro, Misria Digital Payments.",
       allTitle: "The full toolbox",
       /** Phones: the toolbox sits behind this disclosure. */
       allToggle: "Show all {count} tools",

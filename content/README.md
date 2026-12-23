@@ -6,6 +6,10 @@ nothing user-facing is hard-coded elsewhere.
 ```
 content/
 ├── profile.ts              typed profile: facts + their Arabic, every fact tagged with its source
+├── services.ts             the five service pages, the services hub, the home page's questions
+├── guides.ts               the guides, their hub and Meta's WhatsApp rates
+├── brief.ts                the project brief (/start/): options, what each need takes, what moves its cost
+├── routes.ts               the one list of the site's pages (titles, descriptions, dates, share images)
 ├── i18n/
 │   ├── en.ts               English UI and section copy (source of truth for keys; defines `Messages`)
 │   ├── ar.ts               Arabic UI and section copy (typed as `Messages`, so keys can't drift)
@@ -15,9 +19,10 @@ content/
 │   ├── system-prompt.md    the assistant's instructions (not to be recited; contains a canary)
 │   ├── knowledge.md        the assistant's knowledge base (public facts only, third person)
 │   ├── suggestions.json    suggested questions, 8 per locale
-│   └── eval-set.json       79 test conversations with expected facts and behaviour
+│   └── eval-set.json       test conversations with expected facts and behaviour
 ├── scripts/
-│   └── check-content.mjs   content QA (lengths, digits, banned words, cross-refs, JSON, secrets)
+│   ├── check-content.mjs   content QA (lengths, digits, banned words, cross-refs, JSON, secrets)
+│   └── check-pages.mjs     the rules of the client pages, used by check-content.mjs and the unit tests
 └── tsconfig.json           strict type-check for this folder only
 ```
 
@@ -26,6 +31,8 @@ content/
 | File | Used by | How |
 | --- | --- | --- |
 | `profile.ts` | Astro pages, JSON-LD, OG images | `import { profile, t } from "../content/profile"`; `t(profile.basics.tagline, locale)`. Hero headline = `basics.tagline`, hero lead = `basics.intro`, About = `basics.bio`. |
+| `services.ts`, `guides.ts`, `brief.ts` | Service, guide, hub and `/start/` pages, home page, llms files | See "Client pages" below. |
+| `routes.ts` | Pages, sitemap, share images, build checks, the assistant's links | A page that isn't listed fails the build checks. |
 | `i18n/*` | Every component, the chat widget, Worker error messages | `const m = getMessages(locale)`; `format(m.contact.success.body, { name, email })`; `pluralize(m.skills.endorsements, 17, locale)`. |
 | `chat/system-prompt.md` + `chat/knowledge.md` | Worker `POST /api/chat` | `worker/src/chat/prompt.ts` builds the system instruction as `system-prompt.md` + the Worker's security rules (with its own canary) + UI directive + `# KNOWLEDGE` + `knowledge.md`, then a per-request tail with the server date and reply language. The prompt relies on that: it refers to "the KNOWLEDGE section" and to "the server date given at the end". Keep the prefix byte-identical across requests so Gemini's implicit prefix caching can apply. Never send either file to the browser (they are public in the repo, which the prompt acknowledges). |
 | `chat/suggestions.json` | Chat widget | Chips: show `label`, send `prompt`. Show the first 4 on small screens. `id`s match across locales. |
@@ -63,7 +70,7 @@ categories; English ones carry `one` / `other`.
 - **English.** British spelling (specialised, optimise, visualisation). Short sentences, outcome first. No hype
   words; the QA script rejects "passionate", "cutting-edge", "seamless", "leverage", "unlock" and similar.
 - **Arabic.** Modern Standard Arabic for a Gulf / Egyptian professional reader, written, not translated. Technical
-  terms, product and company names stay in Latin script. Western digits only. Character-limit messages avoid a
+  terms, product and company names stay in Latin script, except «واتساب». Western digits only. Character-limit messages avoid a
   counted noun ("عدد الأحرف ... {max}") so they stay grammatical for any number.
 - **Dates.** ISO (`YYYY-MM`, or `YYYY` when the sources give no month). Count role durations inclusively
   (end month − start month + 1) so they match LinkedIn (Wakeb "1 yr 8 mos", ArabsStock "1 yr 9 mos"). The three Wakeb
@@ -86,6 +93,35 @@ categories; English ones carry `one` / `other`.
 - **Meta.** Titles <= 60 characters, descriptions <= 155 in both locales. Case-study pages use
   `meta.caseStudy.title` with the case study's `shortTitle`, and its `summary` as the description (both
   length-checked).
+
+## Client pages
+
+Services, guides, the brief and the cases' `needed` / `got` / `delivery` fields speak to someone who may hire him. Both
+languages of a page sit side by side; the Arabic is written for an Arabic reader and only has to have the same sections.
+
+- **Evidence.** A service's `proofs` and a case's `got` and `delivery` carry a source, like every other fact. A stage
+  without evidence stays out of `delivery` and shows as an empty cell. A figure from another company is on the page
+  with its link and the day it was read (a `sources` block), and is named as theirs ("a vendor", "Meta's estimate").
+- **Never written, because he hasn't said it:** prices or a minimum, hours, a start date, a reply time, support terms,
+  who owns the code, dialects "tested", a WhatsApp chatbot "delivered" (the WhatsApp evidence is a message classifier).
+- **Legal points** in `private-arabic-ai` are questions for the client's lawyer, never "compliant".
+- **Whose work it is.** The team of 7 is Globant's; client projects are his own. The Saudi Tourism Authority case says
+  only what was approved: one agent, 96 tools, 27 for visitors.
+- **Text format.** Only `**bold**` and `[text](/english/path/)`; the page adds `/ar` in Arabic. Links to other sites
+  belong in a `sources` block.
+- **Lengths** (checked): title 60, description 155, name 40, card 140 characters; `answer` 60 words; a question's answer
+  40 to 80 words.
+- **Arabic amounts.** Write «0.0036 دولار» in a sentence: "$0.0036" shows its sign on the wrong side there. Figures
+  alone in a table cell keep the "$".
+- **This site's own assistant** is described with the real size of `chat/eval-set.json`; adding a case means changing
+  the number in `services.ts` and in `assistant.howItWorks` (both checked).
+
+### Rates
+
+`WHATSAPP_RATES` in `guides.ts` holds Meta's dollar rates once: both languages' tables and the calculator read it. Meta can
+change its rates on the first day of a quarter (1 January, 1 April, 1 July, 1 October). Read the rate card linked on the
+page, update the figures, the worked example and `CHECKED`. `check:content` warns when a guide's `ratesChecked` is more
+than 100 days old. Google's model prices in the same guides are checked at the same time.
 
 ## Sources and honesty
 
@@ -333,5 +369,4 @@ Approximate, counted on the human-language strings.
 | `i18n/ar.ts` | about 1,100 |
 | `chat/knowledge.md` | about 5,000 |
 | `chat/system-prompt.md` | about 1,900 |
-| `chat/eval-set.json` | 79 cases |
 | `chat/suggestions.json` | 8 + 8 questions |
