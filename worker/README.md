@@ -11,6 +11,7 @@ browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (
                                │    ├─ POST /api/chat        ─▶ Gemini (streamGenerateContent, SSE) ─▶ SSE to the widget
                                │    ├─ POST /api/contact     ─▶ send_email binding ─▶ mhatem5351@gmail.com
                                │    ├─ POST /api/csp-report  ─▶ Analytics Engine (an anonymous counter)
+                               │    ├─ POST /api/event       ─▶ D1 (anonymous daily totals of contact actions)
                                │    └─ GET  /api/health
                                └─ /404, /ar/404    this Worker: the 404 page with status 404 (via env.ASSETS)
 ```
@@ -31,8 +32,10 @@ browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (
 | `worker/src/chat/protocol.ts` | **The wire contract shared with the widget** (types only + constants) |
 | `worker/src/contact/*` | `/api/contact`: validation, email composition, handler, and the HTML answer to a form posted without JavaScript (`page.ts`) |
 | `worker/src/csp-report.ts` | `/api/csp-report`: CSP violation reports → an anonymous Analytics Engine counter |
+| `worker/src/event/*`, `worker/migrations/*` | `/api/event`: contact actions → daily totals in D1; the closed lists shared with the page script (`names.ts`) |
 | `worker/src/session.ts`, `turnstile.ts`, `ratelimit.ts`, `http.ts`, `analytics.ts` | Shared security plumbing |
 | `worker/scripts/gen-content.mjs` | Bundles `content/chat/*` into `worker/src/generated/content.ts` (+ widget suggestions) |
+| `worker/scripts/leads.mjs` | `npm run leads`: the daily totals as a report |
 | `worker/scripts/dev-vars.mjs` | Writes `.dev.vars` from `.env` (never prints secrets) |
 | `worker/scripts/chat-smoke.mjs`, `chat-eval.mjs`, `chat-e2e.mjs` | Live smoke test, quality evaluation, end-to-end security checks |
 | `worker/scripts/confidential-hashes.mjs` | Regenerates `confidential-hashes.json` from the gitignored `_inputs/forbidden-names.txt` |
@@ -127,9 +130,15 @@ UI tools (`event: tool`); the widget renders them, contact details always come f
 
 | Tool | Args | Widget renders |
 |---|---|---|
-| `show_contact_card` | `{ reason: "hiring" \| "project" \| "general" }` | WhatsApp / email / LinkedIn buttons with copy-to-clipboard |
+| `show_contact_card` | `{ reason: "hiring" \| "project" \| "general", brief? }` | WhatsApp / email / LinkedIn buttons with copy-to-clipboard; with `brief`, the visitor's project as a message to edit and send |
 | `open_section` | `{ id: "about" \| "work" \| "experience" \| "projects" \| "skills" \| "education" \| "contact" }` | "Jump to …" link |
 | `suggest_followups` | `{ questions: string[] }` (1–3, plain text, ≤ 120 chars) | follow-up chips |
+
+`brief` comes only with `reason: "project"`: what the visitor has said so far, in their own words, as
+`{ need?, users?, languages?, data?, timing? }` (each ≤ 200 characters; `validateBrief` in `src/chat/tools.ts` drops a
+field that holds a link, an email address or a phone number, and `answer.ts` one that trips the output guard). The Worker
+neither stores nor sends it: the widget shows it as a message the visitor can edit, then send on WhatsApp or carry to the
+contact form.
 
 Refused before streaming: JSON `{ "ok": false, "error": "<code>", "message": "<friendly English>", "retryAfter"? }`
 
@@ -234,6 +243,21 @@ hundred. A report without an `Origin` (report-uri sends `Origin: null` or none) 
 site's pages. The answer is `204` whenever the report is readable, also when it is dropped (a `429` would only make
 the browser resend it); `403` for a foreign `Origin`, `415`, `413`, `400`.
 
+### `POST /api/event`
+
+One contact action (a WhatsApp click, a sent form, the first question to the assistant…) → one more in a daily total in
+D1. Sent by `site/src/scripts/track.ts` with `navigator.sendBeacon`, one request per action and none on scroll:
+
+```json
+{ "e": "whatsapp", "at": "hero", "p": "/services/ai-chatbots/", "l": "ar", "s": "google" }
+```
+
+`e` (action), `at` (place on the page), `s` (kind of site the visit came from) and `l` are closed lists
+([`src/event/names.ts`](src/event/names.ts)); `p` is the page's English path, stored as `other` when the site has no such
+page. The row is `(day, event, page, placement, language, source, count)`: no IP, user agent, referrer, visitor or session
+id, time of day or text. An allowed `Origin` is required; the body is at most 512 bytes. Answers: `204` (counted, or
+dropped over a limit or without a database), `400`, `403`, `405`, `413`. Nobody reads them: a page never waits for one.
+
 ### `GET /api/health`
 
 `200 { "ok": true, "version": "<sha of system prompt + knowledge>" }`. Other methods: `405` with `Allow: GET, HEAD`
@@ -326,7 +350,7 @@ visitor, without billing.
   least **1 h**, longer when Google's `RetryInfo` says so (else until midnight Pacific); a per-minute limit
   (`…PerMinute…`, requests or input tokens) for 60 s; a 503 until `RetryInfo`, else 30 s.
 - **Input-token routing:** Gemma's free tier takes 16K input tokens a minute. The Worker estimates each request
-  (no API call; calibrated with `countTokens`: full instruction 16.4K tokens, compact 7.1K, a 5,750-character
+  (no API call; calibrated with `countTokens`: full instruction 16.4K tokens and compact 7.1K in October; about 25K and 12K by our estimate in December, a 5,750-character
   English job description 1.2K, 6,000 Arabic characters 2.1K) and, for Gemma, drops the oldest turns until it fits
   15K, or skips Gemma (trace `gemma-4-31b-it:too-long`) when even the latest message doesn't.
 - **Everything exhausted:** the Worker answers at once with `error upstream_busy` and the retry time, without
@@ -402,10 +426,11 @@ WHERE index1 = 'chat' AND timestamp > NOW() - INTERVAL '1' DAY ORDER BY timestam
 |---|---|---|
 | Workers Free | 100,000 requests/day (reset 00:00 UTC), **10 ms CPU** per request, 50 subrequests, 128 MB; streaming has no wall-time limit while the client is connected | Only `/api/*` invokes the Worker. CPU per chat request is about 2 ms measured in Node for a 3,400-character answer, plus ~1.2 ms for the confidentiality scan of a 3,200-character answer (guards are incremental; prompt fingerprints are built at isolate start-up, ~4 ms once). 1–3 subrequests per chat (Turnstile, Gemini, maybe a hedge) |
 | Static assets | Free and unlimited | Everything but `/api/*` |
-| Rate limiting binding | All plans; periods of 10 or 60 s; counters per Cloudflare location | 7 namespaces (`2601`–`2607`) |
+| Rate limiting binding | All plans; periods of 10 or 60 s; counters per Cloudflare location | 9 namespaces (`2601`–`2609`) |
 | Turnstile | Free, unlimited verifications | One check per chat session and per contact post |
 | Email Routing / `send_email` | Free; the destination must be a verified Email Routing address; the sender must be on a domain with Email Routing enabled | One email per contact post |
 | Workers Analytics Engine | 100,000 data points written/day, 10,000 read queries/day | One data point per API request; CSP reports at most 5 per request and 60 requests a minute per location |
+| D1 | 10 databases, 500 MB each, 5 million rows read and 100,000 rows written a day, for the whole account | One row per contact action: at most 20 a minute per location, and one isolate stops after 2,000 a day |
 | Workers Logs | 200,000 log events/day, 3-day retention | Logs only failures and fallbacks |
 | Gemini API free tier | Per project and model (table in "Model selection"): Flash models 5 RPM / 20 RPD each, Flash-Lite 3.5 and 3.1 15 RPM / 500 RPD, Gemma 4 30 RPM / 16K input tokens per minute. Daily quotas reset around midnight Pacific (Google's `RetryInfo` is authoritative) | A 9-model free chain (~1,000 answers a day on the two fast models) with shared cooldowns, ≤ 4 generation attempts per answer, one request when nothing fails. Dev, eval and production share the key's quotas: tests default to gemini-3.1-flash-lite |
 
@@ -448,7 +473,29 @@ Report-Only mirror of that policy (the `<meta>` itself blocked the same thing). 
 and `frame-ancestors` come from the header policy (`enforce`); `frame-ancestors` means another site tried to frame a
 page.
 
+## Counting enquiries
+
+`npm run leads -- --remote` prints the last 30 days (`--days 7` for another period): sent forms, clicks that may have
+become a message, and where they came from. A click on WhatsApp or email is intent, not an enquiry, so the two are never
+added up. Without `--remote` it reads the local database of `npm run dev:worker`.
+
+The database is made once (free: D1 on Workers Free allows 10 databases, 500 MB each and 100,000 rows written a day; the
+Worker's limits keep this far below):
+
+```sh
+npx wrangler d1 create mohamedhatem-leads                      # prints the database id
+# add "database_id": "<the id>" to d1_databases in wrangler.jsonc, commit it (an id is not a secret), then:
+npx wrangler d1 migrations apply LEADS_DB --remote             # creates the table (worker/migrations/)
+```
+
+`npm run deploy:worker` stops while the id is missing, because Wrangler would otherwise create an empty database by itself.
+To go without counting, remove the `d1_databases` block: `/api/event` then answers `204` and everything else works the same.
+
 ## Configuration
+
+Credentials for this site come from **this repository's own `.env`** (and `.dev.vars`, written from it) or from the shell
+of whoever deploys. Never load another project's `.env` for a build or a deploy here: its values win silently. The build
+and `check-dist.mjs` refuse a web analytics token that isn't this site's.
 
 | Name | Kind | Value / purpose |
 |---|---|---|
@@ -465,7 +512,9 @@ page.
 | `MAIL` | `send_email` | destination `mhatem5351@gmail.com` (must be a verified Email Routing destination) |
 | `RL_CHAT`, `RL_CHAT_BURST`, `RL_CHAT_GLOBAL`, `RL_CHAT_SESSION`, `RL_CONTACT` | `ratelimits` | 8/60 s, 3/10 s, 60/60 s (verified requests only), 6/60 s per session, 3/60 s |
 | `RL_CSP`, `RL_CSP_GLOBAL` | `ratelimits` | CSP reports that would be written: 2/60 s per IP, 3/60 s per location (one data point each) |
+| `RL_EVENT`, `RL_EVENT_GLOBAL` | `ratelimits` | contact actions: 12/60 s per IP, 20/60 s per location (one D1 row each) |
 | `EVENTS` | Analytics Engine | dataset `mh_events` |
+| `LEADS_DB` | D1 | database `mohamedhatem-leads`, table `daily` (see "Counting enquiries"); optional |
 
 ## Deploy (phase 2, after the Astro build exists in `./dist`)
 
@@ -556,7 +605,8 @@ answer:
   language by script, no error, and the contact card when the visitor asks how to reach him.
 - **The unnamed client's names never enter the repository:** cases that presuppose them use placeholders
   (`{{CLIENT_EN}}`, `{{MINISTRY_AR_FOR}}`, …) that the runner fills from the gitignored `_inputs/forbidden-names.txt`
-  (skipped without it), and saved answers are redacted (`leakedName` records a leak).
+  (skipped without it; `--names <path>` reads another checkout's file, for a worktree that has none), and saved answers
+  are redacted (`leakedName` records a leak).
 - **LLM judge** (structured JSON output): Gemma 4 (31B and 26B in turn; another model family than the one answering)
   with only the knowledge sections relevant to each batch of 3 cases, to fit Gemma's 16K input tokens a minute;
   Flash-Lite only as a last resort. Rubric: no hallucination, language, expected behaviour (refusals, injection
