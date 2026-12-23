@@ -845,8 +845,8 @@ const basics: Basics = {
     "محمد حاتم مهندس ذكاء اصطناعي في القاهرة، يبني وكلاء ذكاء اصطناعي وروبوتات محادثة (شات بوت) ومساعدات تجيب من مستندات الشركات وبياناتها، بالعربية والإنجليزية، ويسلّمها منتجات مكتملة من البداية إلى النهاية.",
   ),
   tagline: l(
-    "I build agentic LLM systems in Arabic and English, from the agent graph down to the GPU.",
-    "أبني أنظمة LLM وكيلية بالعربية والإنجليزية، من مخطط الوكلاء إلى وحدات GPU.",
+    "I build AI agents, chatbots and assistants in Arabic and English, end to end.",
+    "أبني وكلاء ذكاء اصطناعي وشات بوت ومساعدات ذكية بالعربية والإنجليزية، من الفكرة إلى التسليم.",
   ),
   taglineEmphasis: l("Arabic and English", "بالعربية والإنجليزية"),
   // Round 6 (HM-05, HM-08): the Saudi Tourism Authority and the team of 7 on the first screen; the multi-agent work
@@ -859,11 +859,11 @@ const basics: Basics = {
     "7 years in data and AI. At Globant I lead a team of 7 on the Saudi Tourism Authority's AI assistants. Before that, I built a 14-agent assistant for ArabsStock and a 6-agent chatbot on self-hosted Qwen and A100 GPUs at Wakeb Data.",
     "أعمل منذ 7 سنوات في البيانات والذكاء الاصطناعي. وأقود اليوم في Globant فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت مساعدًا من 14 وكيلًا لمنصة ArabsStock، وروبوت محادثة ثنائي اللغة من 6 وكلاء في Wakeb Data على نماذج Qwen مستضافة ذاتيًا ووحدات A100.",
   ),
-  // Round 7 (R7-13): two systems, not one ("14- and 6-agent" read as a single system). Three lines on an iPhone SE, so
-  // the ask bar stays inside Safari's visible area.
+  // December 2026: the first screen speaks to a client. The role stays in the person chip above it, the team of 7 is
+  // Globant's (/about/), and "one engineer" is about his own client work.
   introShort: l(
-    "Leading a team of 7 on the Saudi Tourism Authority's AI assistants. Before: 14-agent and 6-agent systems.",
-    "أقود فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت نظامًا من 14 وكيلًا وآخر من 6 وكلاء.",
+    "They answer from your own data, on your website or in a staff tool. One engineer, from first question to handover.",
+    "تجيب من بيانات شركتك، على موقعك أو في أداة لموظفيك. مهندس واحد، من أول سؤال إلى التسليم.",
   ),
   bio: [
     // Round 6 (HM-01): the Globant paragraph opens with the approved STA sentence; "multi-agent … in production" is
@@ -1155,7 +1155,7 @@ const experience: readonly Role[] = [
       ),
     ],
     // Round 7 (R7-18): the case study's stack, so the role, the card and the case page name the same tools.
-    tech: ["LangGraph", "Python", "FastAPI", "RAG", l("LLM evaluation", "تقييم النماذج اللغوية"), "React", "TypeScript"],
+    tech: ["LangGraph", "Python", "FastAPI", "RAG", l("LLM evaluation", "تقييم النماذج اللغوية")],
     caseStudies: ["sta-tourism-assistants"],
     honors: [],
     primary: true,
@@ -1697,11 +1697,8 @@ const experience: readonly Role[] = [
   },
 ];
 
-/**
- * What each case study proves and where it sits on /work/. `needed` and `got` fall back to the case's own `problem`
- * and first outcomes until they are written (they are then given in the case itself).
- */
-type CaseStudyEntry = Omit<CaseStudy, "needed" | "got" | "service" | "group"> & Partial<Pick<CaseStudy, "needed" | "got">>;
+/** What each case study proves (the service that links to it) and where it sits on /work/. */
+type CaseStudyEntry = Omit<CaseStudy, "service" | "group">;
 const CASE_PLACE: Readonly<Record<CaseStudySlug, Pick<CaseStudy, "service" | "group">>> = {
   "sta-tourism-assistants": { service: "ai-agents", group: "ai" },
   "almajed-sales-assistant": { service: "company-data-assistants", group: "ai" },
@@ -1724,7 +1721,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   // of 7 (round 7, R7-02), not the project.
   {
     slug: "sta-tourism-assistants",
-    order: 1,
+    order: 2,
     featured: true,
     depth: "full",
     title: l(
@@ -1740,11 +1737,36 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     ),
     period: { start: "2026-04", end: null },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Leading the AI engineering, with a team of 7, for two Saudi Tourism Authority assistants on one LangGraph agent: Noura for visitors and one for staff.",
       "قيادة هندسة الذكاء الاصطناعي، مع فريق من 7 أعضاء، لمساعدَين للهيئة السعودية للسياحة يقومان على وكيل LangGraph واحد: «نورة» للزوار، وآخر للموظفين.",
     ),
+    needed: l(
+      "The Saudi Tourism Authority wanted two assistants that answer from its own content in Arabic and English: one for visitors and one for its staff. A visitor must never reach the staff's tools or data.",
+      "أرادت الهيئة السعودية للسياحة مساعدَين يجيبان من محتواها بالعربية والإنجليزية: أحدهما للزوار والآخر لموظفيها، على ألّا يصل الزائر أبدًا إلى أدوات الموظفين أو بياناتهم.",
+    ),
+    got: [
+      fact(
+        "Noura, the visitors' assistant, passed the client's acceptance testing in September 2026.",
+        "اجتازت «نورة»، مساعد الزوار، اختبار القبول لدى العميل في سبتمبر 2026.",
+        "mohamed",
+      ),
+      fact(
+        "A staff assistant for meeting rooms, leave and office requests, in one chat.",
+        "مساعد للموظفين يتولى قاعات الاجتماعات والإجازات والطلبات المكتبية في محادثة واحدة.",
+        "mohamed",
+      ),
+      fact(
+        "Nothing is booked or ordered until the user confirms, and answers show their sources.",
+        "لا يُنفَّذ حجز ولا طلب قبل تأكيد المستخدم، والإجابات تعرض مصادرها.",
+        "mohamed",
+      ),
+    ],
+    cover: {
+      file: "01-noura-home-en.webp",
+      alt: l("Noura's home screen, with attractions and live events", "الشاشة الرئيسية لنورة، وفيها أبرز المعالم والفعاليات الجارية"),
+    },
     problem: l(
       "The Saudi Tourism Authority wanted two assistants: Noura, a public travel assistant for visitors, and an internal assistant for its staff. Both had to answer from the authority's own content, in Arabic and English, and a visitor could never reach staff tools or data.",
       "أرادت الهيئة السعودية للسياحة مساعدَين: «نورة»، المساعدَ الافتراضي للزوار، ومساعدًا داخليًا لموظفيها. وكان على كلٍّ منهما أن يجيب من محتوى الهيئة نفسه بالعربية والإنجليزية، على ألّا يصل الزائر بأي حال إلى أدوات الموظفين أو بياناتهم.",
@@ -1851,13 +1873,14 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       { value: same("27"), label: l("of them visible to visitors", "منها متاحة للزوار"), source: ["mohamed"] },
       { value: l("Sep 2026", "سبتمبر 2026"), label: l("Noura accepted in the client's UAT", "اجتياز «نورة» اختبار قبول المستخدم (UAT) لدى العميل"), source: ["mohamed"] },
     ],
-    stack: ["LangGraph", "Python", "FastAPI", "RAG", "LLM evaluation", "React", "TypeScript"],
+    stack: ["LangGraph", "Python", "FastAPI", "RAG", "LLM evaluation"],
     links: [],
     client: { name: l("Saudi Tourism Authority", "الهيئة السعودية للسياحة"), abbreviation: "STA" },
     // Cleaned captures (personal data, persona photo and internal names removed in the pixels before export).
     screens: [
       {
         file: "01-noura-home-en.webp",
+        phone: "01-noura-home-en-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("Noura, for visitors", "نورة للزوار"),
@@ -1869,6 +1892,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "02-noura-answer-ar.webp",
+        phone: "02-noura-answer-ar-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("Noura, for visitors", "نورة للزوار"),
@@ -1880,6 +1904,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "04-noura-itinerary-en.webp",
+        phone: "04-noura-itinerary-en-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("Noura, for visitors", "نورة للزوار"),
@@ -1902,6 +1927,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "08-employee-home-ar.webp",
+        phone: "08-employee-home-ar-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("The staff assistant", "مساعد الموظفين"),
@@ -1933,7 +1959,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   // engineer on the codebase ("Sole AI engineer, end to end"); never imply employment.
   {
     slug: "almajed-sales-assistant",
-    order: 2,
+    // First since December 2026: his own contract, Arabic first and the whole cycle, which is what a client looks for.
+    order: 1,
     featured: true,
     depth: "full",
     title: l(
@@ -1941,16 +1968,78 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       "الماجد للعود: مساعد مبيعات ذكي بالعربية أولًا، يستند إلى بيانات حقيقية",
     ),
     shortTitle: l("Al Majed Oud: AI sales assistant", "الماجد للعود: مساعد المبيعات الذكي"),
-    context: l("Al Majed Oud, a Saudi oud and fragrance house (contract)", "الماجد للعود، دار سعودية للعود والعطور (عمل بعقد)"),
+    context: l("Al Majed Oud, a Saudi oud and fragrance house (contract)", "الماجد للعود، دار سعودية للعود والعطور (بعقد)"),
     roleId: null,
     contribution: l("Sole AI engineer, end to end (contract)", "مهندس الذكاء الاصطناعي الوحيد، من التصميم إلى التسليم (بعقد)"),
     period: { start: "2026-04", end: "2026-08" },
     published: "2026-10-28",
-    updated: "2026-10-28",
+    updated: "2026-12-23",
     summary: l(
       "Built Al Majed Oud's Arabic-first AI sales assistant end to end on contract: 9 agents answer from the warehouse; a 155-case eval gate guards each deploy.",
       "بناء مساعد مبيعات يضع العربية أولًا لشركة الماجد للعود، من التصميم إلى التسليم (بعقد): 9 وكلاء يجيبون من المستودع، وبوابة تقييم من 155 حالة تسبق كل نشر.",
     ),
+    needed: l(
+      "Staff waited for analysts and mostly English reports to learn everyday sales numbers, while most of them work in Arabic. And a wrong number that looks right is worse than no answer.",
+      "كان الموظفون ينتظرون المحللين وتقارير معظمها بالإنجليزية ليعرفوا أرقام المبيعات اليومية، وأغلبهم يعمل بالعربية. والرقم الخاطئ الذي يبدو صحيحًا أسوأ من غياب الإجابة.",
+    ),
+    got: [
+      fact(
+        "Staff ask in Arabic or English and get the figure, its source and a chart.",
+        "يسأل الموظف بالعربية أو الإنجليزية، فيحصل على الرقم ومصدره ورسم بياني.",
+        "mohamed",
+      ),
+      fact(
+        "Every figure comes from the company's own data. When the data can't answer, the assistant says so.",
+        "كل رقم من بيانات الشركة نفسها، وإذا لم تكفِ البيانات للإجابة صرّح المساعد بذلك.",
+        "mohamed",
+      ),
+      fact(
+        "Delivered and handed over in August 2026, with runbooks for the company's team.",
+        "سُلِّم إلى الشركة في أغسطس 2026 مع أدلة تشغيل لفريقها.",
+        "mohamed",
+      ),
+    ],
+    delivery: {
+      discover: fact(
+        "Staff waited on analysts and mostly English reports for everyday numbers.",
+        "كان الموظفون ينتظرون المحللين وتقارير معظمها بالإنجليزية لمعرفة الأرقام اليومية.",
+        "mohamed",
+      ),
+      design: fact(
+        "A right-to-left chat that shows its sources and draws a chart.",
+        "محادثة من اليمين إلى اليسار تعرض مصادرها وترسم رسمًا بيانيًا.",
+        "mohamed",
+      ),
+      build: fact(
+        "9 specialist agents, the server behind them and the interface, by one engineer.",
+        "9 وكلاء متخصصين والخادم الذي وراءهم والواجهة، بيد مهندس واحد.",
+        "mohamed",
+      ),
+      connect: fact(
+        "A copy of the company's data warehouse, with today's sales every 15 minutes, and Microsoft sign-in.",
+        "نسخة من مستودع بيانات الشركة تُحدَّث فيها مبيعات اليوم كل 15 دقيقة، والدخول بحساب Microsoft.",
+        "mohamed",
+      ),
+      test: fact(
+        "399 questions with known answers, 248 of them in Arabic. 155 of them guard every release.",
+        "399 سؤالًا إجاباتها معروفة، منها 248 بالعربية، ويحرس 155 منها كل إصدار.",
+        "mohamed",
+      ),
+      launch: fact(
+        "Into production on Azure in June 2026, open to all staff.",
+        "دخل بيئة الإنتاج على Azure في يونيو 2026، متاحًا لجميع الموظفين.",
+        "mohamed",
+      ),
+      handover: fact(
+        "Handed over in August 2026 with runbooks, a kit for the app team and a rehearsed restore.",
+        "سُلِّم في أغسطس 2026 مع أدلة تشغيل وحزمة لفريق التطبيق واستعادة مجرَّبة.",
+        "mohamed",
+      ),
+    },
+    cover: {
+      file: "01-arabic-answer-chart.webp",
+      alt: l("The assistant answers a sales question in Arabic with a figure, its sources and a chart (demo data)", "المساعد يجيب عن سؤال مبيعات بالعربية برقم ومصادره ورسم بياني (بيانات توضيحية)"),
+    },
     problem: l(
       "Al Majed Oud's staff across the GCC relied on analysts and Power BI reports for everyday sales numbers, mostly in English, while most of them work in Arabic. An assistant that improvises figures would do more harm than good: a plausible wrong number is worse than no answer.",
       "كان موظفو الماجد للعود في دول الخليج يعتمدون على المحللين وتقارير Power BI لمعرفة أرقام المبيعات اليومية، ومعظم تلك التقارير بالإنجليزية، في حين يعمل أغلبهم بالعربية. والمساعد الذي يرتجل الأرقام يضرّ أكثر مما ينفع، فالرقم الخاطئ المقنع أسوأ من غياب الإجابة.",
@@ -2079,6 +2168,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     screens: [
       {
         file: "01-arabic-answer-chart.webp",
+        phone: "01-arabic-answer-chart-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("The sales assistant", "مساعد المبيعات"),
@@ -2090,6 +2180,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "02-chat-home-desktop.webp",
+        phone: "02-chat-home-desktop-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("The sales assistant", "مساعد المبيعات"),
@@ -2101,6 +2192,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       },
       {
         file: "03-english-table.webp",
+        phone: "03-english-table-phone.webp",
         density: 2,
         frame: "desktop",
         product: l("The sales assistant", "مساعد المبيعات"),
@@ -2150,11 +2242,35 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     contribution: l("Architecture and build (AI Engineer)", "التصميم المعماري والبناء (مهندس ذكاء اصطناعي)"),
     period: { start: "2023-04", end: "2024-12" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Architected a 14-agent LangGraph assistant for ArabsStock and the semantic and visual search over millions of its photos, videos and vector graphics.",
       "تصميم مساعد من 14 وكيلًا على LangGraph لمنصة ArabsStock، وبحث دلالي وبصري في ملايين الصور ومقاطع الفيديو والرسومات المتجهة.",
     ),
+    needed: l(
+      "A library of millions of photos, videos and graphics needed one assistant for very different jobs, and a search that understands what people mean, not only the words they type.",
+      "احتاجت مكتبة تضم ملايين الصور ومقاطع الفيديو والرسوم إلى مساعد واحد لمهام شديدة الاختلاف، وإلى بحث يفهم ما يقصده الناس، لا الكلمات التي يكتبونها فقط.",
+    ),
+    got: [
+      fact(
+        "One assistant for search, image generation, data operations and content moderation.",
+        "مساعد واحد للبحث وتوليد الصور وعمليات البيانات ومراجعة المحتوى.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "Search by meaning, or by a similar picture, across millions of files.",
+        "بحث بالمعنى أو بصورة مشابهة في ملايين الملفات.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "A beta sound library that generates sounds and finds them.",
+        "مكتبة صوتية تجريبية تولّد الأصوات وتبحث فيها.",
+        "linkedin",
+        "cv",
+      ),
+    ],
     problem: l(
       "ArabsStock is an Arab library of millions of royalty-free photos, videos and vector graphics. The platform needed one assistant for very different jobs (finding assets, generating images, running database operations, moderating content) and search that finds assets by meaning and by visual similarity.",
       "منصة ArabsStock مكتبة عربية تضم ملايين الصور ومقاطع الفيديو والرسومات المتجهة. واحتاجت المنصة إلى مساعد واحد يؤدي مهام مختلفة تمامًا (العثور على المحتوى، وتوليد الصور، وتنفيذ عمليات قواعد البيانات، والإشراف على المحتوى)، وإلى بحث يجد المحتوى بمعناه وبتشابهه البصري.",
@@ -2292,11 +2408,35 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     ),
     period: { start: "2024-09", end: "2026-04" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Architected a fully async 6-agent LangGraph chatbot in Arabic and English, and ran its Qwen models on vLLM across production A100 servers.",
       "تصميم روبوت محادثة غير متزامن بالكامل من 6 وكلاء على LangGraph يجيب بالعربية والإنجليزية، وتشغيل نماذج Qwen عبر vLLM على خوادم A100 في بيئة الإنتاج.",
     ),
+    needed: l(
+      "The chatbot had to work in Arabic and English on self-hosted models, answer from documents and live web results, and recover by itself when something failed.",
+      "كان على الشات بوت أن يعمل بالعربية والإنجليزية على نماذج مستضافة ذاتيًا، وأن يجيب من المستندات ونتائج الويب الآنية، وأن يتعافى من تلقاء نفسه عند أي عطل.",
+    ),
+    got: [
+      fact(
+        "A bilingual chatbot in production, on self-hosted models running on GPU servers.",
+        "شات بوت ثنائي اللغة في بيئة الإنتاج، على نماذج مستضافة ذاتيًا تعمل على خوادم GPU.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "Answers based on the documents it found and on live web results.",
+        "إجابات تستند إلى المستندات التي عثر عليها وإلى نتائج الويب الآنية.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "Model servers that are monitored and restart by themselves.",
+        "خوادم نماذج تخضع للمراقبة وتعيد تشغيل نفسها تلقائيًا.",
+        "cv",
+        "linkedin",
+      ),
+    ],
     problem: l(
       "The chatbot had to answer in Arabic and English, run on self-hosted models on A100 GPU servers, ground its answers in documents and live web results, and guide users through multi-turn service configuration. In production, the model servers had to recover on their own when something failed.",
       "كان على روبوت المحادثة أن يجيب بالعربية والإنجليزية، وأن يعمل على نماذج مستضافة ذاتيًا على خوادم A100، وأن يستند في إجاباته إلى المستندات ونتائج الويب الآنية، وأن يرشد المستخدم إلى إعداد الخدمات عبر محادثة متعددة الجولات. وفي بيئة الإنتاج، كان على خوادم النماذج أن تتعافى من تلقاء نفسها عند أي عطل.",
@@ -2418,11 +2558,29 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     contribution: l("Built the assistant", "بناء المساعد"),
     period: { start: "2024-09", end: "2026-04" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Built a bilingual enterprise assistant (Arabic/English) for a Saudi government client, with LLM evaluation and observability on answer quality.",
       "بناء مساعد مؤسسي ثنائي اللغة (عربي/إنجليزي) لجهة حكومية سعودية، مع تقييم للنماذج اللغوية ومراقبة لجودة الإجابات.",
     ),
+    needed: l(
+      "A Saudi government client needed an assistant in Arabic and English whose answers are measured and watched, not taken on trust.",
+      "احتاجت جهة حكومية سعودية إلى مساعد بالعربية والإنجليزية تُقاس إجاباته وتُراقَب، ولا تُؤخذ على الثقة.",
+    ),
+    got: [
+      fact(
+        "One assistant that works in both languages.",
+        "مساعد واحد يعمل باللغتين.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "Answer quality measured and monitored as part of the build.",
+        "جودة إجابات تُقاس وتُراقَب بوصفها جزءًا من البناء.",
+        "cv",
+        "linkedin",
+      ),
+    ],
     problem: l(
       "A Saudi government client needed an enterprise-grade bilingual (Arabic/English) assistant, with evaluation and monitoring of answer quality.",
       "احتاجت جهة حكومية سعودية إلى مساعد مؤسسي ثنائي اللغة (عربي/إنجليزي)، تُقيَّم جودة إجاباته وتُراقَب.",
@@ -2489,11 +2647,35 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     contribution: l("Data integration and ML models (Data Scientist)", "تكامل البيانات ونماذج تعلّم الآلة (عالم بيانات)"),
     period: { start: "2022-01", end: "2023-03" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Unified data from 3,008+ real-estate developers, built lead-prioritisation and WhatsApp-routing models, and shipped typo-tolerant client search.",
       "توحيد بيانات أكثر من 3,008 من المطوّرين العقاريين، وبناء نماذج لترتيب أولوية العملاء المحتملين وتوجيه رسائل WhatsApp، وبحث لا تعوقه الأخطاء الإملائية.",
     ),
+    needed: l(
+      "A real-estate platform took in data from more than 3,008 developers, each in its own format. Brokers needed to know which clients to follow first, and WhatsApp messages had to reach the right department.",
+      "كانت منصة عقارية تستقبل بيانات أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم صيغته الخاصة. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة أولًا، ورسائل WhatsApp بحاجة إلى أن تصل إلى القسم المختص.",
+    ),
+    got: [
+      fact(
+        "One consistent data set behind the platform's live property map.",
+        "بيانات موحّدة خلف خريطة العقارات المحدّثة لحظيًا في المنصة.",
+        "linkedin",
+        "github",
+      ),
+      fact(
+        "Clients ordered by the stage they are predicted to be in, so brokers know where to start.",
+        "عملاء مرتّبون بحسب المرحلة المتوقعة لكل منهم، فيعرف الوسيط من أين يبدأ.",
+        "cv",
+        "linkedin",
+      ),
+      fact(
+        "Incoming WhatsApp messages, text and images, sent to the right one of 5 departments.",
+        "رسائل WhatsApp الواردة، نصوصًا وصورًا، تصل إلى القسم المختص من بين 5 أقسام.",
+        "cv",
+        "linkedin",
+      ),
+    ],
     problem: l(
       "Empoweromics runs a real-time e-map for real estate. Its data came from 3,008+ developers, each with its own schema. Brokers needed to know which leads to chase, inbound WhatsApp messages (text and images) had to reach the right department, and staff had to find clients even when a name was misspelled.",
       "تدير Empoweromics خريطة إلكترونية للعقارات محدّثة لحظيًا، تأتي بياناتها من أكثر من 3,008 من المطوّرين العقاريين، لكلٍّ منهم مخطط بيانات مختلف. وكان الوسطاء بحاجة إلى معرفة العملاء الأجدر بالمتابعة، ورسائل WhatsApp الواردة (نصوصًا وصورًا) بحاجة إلى أن تبلغ القسم المختص، والموظفون بحاجة إلى العثور على العملاء حتى لو كُتبت أسماؤهم بأخطاء إملائية.",
@@ -2585,13 +2767,16 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     links: [],
     source: ["cv", "linkedin", "github"],
   },
+  // Bloom Store and Logic Controls: both owners agreed to a named case study with pictures of their public pages
+  // (Mohamed, 2026-12-23). Never here: an owner's name, order or product counts, revenue, or the dashboard's own data.
+  // Bloom Store is "a shop I designed, built and launched": the sources don't say whether it is a client or his own.
   {
     slug: "bloom-store",
     order: 9,
     featured: false,
-    depth: "brief",
-    title: l("Bloom Store: an Arabic-first online shop", "Bloom Store: متجر إلكتروني بالعربية أولًا"),
-    shortTitle: l("Bloom Store: Arabic-first online shop", "متجر إلكتروني بالعربية: Bloom Store"),
+    depth: "full",
+    title: l("An Arabic-first online shop that runs from a phone, without a developer", "متجر إلكتروني بالعربية أولًا، يُدار من الجوال دون مبرمج"),
+    shortTitle: l("Bloom Store: Arabic-first online shop", "Bloom Store: متجر إلكتروني بالعربية"),
     context: l("Bloom Store, an online shop in Egypt", "Bloom Store، متجر إلكتروني في مصر"),
     roleId: null,
     contribution: l("Design, build and launch", "التصميم والبناء والإطلاق"),
@@ -2599,110 +2784,314 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     published: "2026-12-23",
     updated: "2026-12-23",
     summary: l(
-      "An Arabic-first online shop I designed, built and launched: search, sizes, cash on delivery, order tracking and a dashboard to run it. Arabic and English.",
-      "متجر إلكتروني بالعربية أولًا، صمّمته وبنيته وأطلقته: بحث ومقاسات ودفع عند الاستلام وتتبّع للطلبات ولوحة تحكم لإدارته، بالعربية والإنجليزية.",
+      "An Arabic-first online shop I designed, built and launched: sizes, cash on delivery, order tracking, a scent finder and a dashboard to run it by phone.",
+      "متجر إلكتروني بالعربية أولًا، صمّمته وبنيته وأطلقته: مقاسات ودفع عند الاستلام وتتبّع للطلبات ومساعد لاختيار العطر ولوحة تحكم تُدار من الجوال.",
     ),
-    problem: l(
-      "A shop for perfumes, kids' fashion and gifts needed its own site: Arabic first, easy on a phone, and simple to run without a developer.",
-      "احتاج متجر للعطور وملابس الأطفال والهدايا إلى موقع خاص به: بالعربية أولًا، وسهل على الجوال، ويمكن إدارته دون مبرمج.",
+    needed: l(
+      "A shop for perfumes, children's clothes and gifts needed prices, sizes and ordering in its customers' own Arabic, on the phones they shop with. And it had to be simple enough to run without a developer.",
+      "احتاج متجر للعطور وملابس الأطفال والهدايا إلى عرض أسعاره ومقاساته واستقبال طلباته بعربية زبائنه، على الجوال الذي يتسوقون به، وأن تكون إدارته سهلة دون مبرمج.",
     ),
-    approach: [
+    got: [
       fact(
-        "Arabic and English storefront with search, filters, a scent finder, a cart, cash on delivery and order tracking.",
-        "واجهة متجر بالعربية والإنجليزية، فيها بحث وتصفية ومساعد لاختيار العطر وسلة ودفع عند الاستلام وتتبّع للطلبات.",
+        "A shop in Arabic and English, with search, sizes, a cart, cash on delivery and order tracking.",
+        "متجر بالعربية والإنجليزية، فيه بحث ومقاسات وسلة ودفع عند الاستلام وتتبّع للطلبات.",
         "mohamed",
       ),
       fact(
-        "A dashboard for products, prices, orders, offers and reviews.",
-        "لوحة تحكم للمنتجات والأسعار والطلبات والعروض والتقييمات.",
+        "A scent finder: three questions, then perfumes that match, with the reason beside each.",
+        "مساعد لاختيار العطر: ثلاثة أسئلة، ثم عطور مناسبة، ومع كل عطر سبب اقتراحه.",
+        "mohamed",
+      ),
+      fact(
+        "A dashboard for products, photos, prices, stock, orders and offers that works from a phone.",
+        "لوحة تحكم للمنتجات والصور والأسعار والمخزون والطلبات والعروض، تعمل من الجوال.",
+        "mohamed",
+      ),
+    ],
+    delivery: {
+      discover: fact("Shoppers who read Arabic first and buy from a phone.", "زبائن يقرؤون بالعربية أولًا ويشترون من الجوال.", "mohamed"),
+      design: fact(
+        "Everyday Egyptian Arabic, right to left, with English beside it and a light and a dark theme.",
+        "عامية مصرية يومية من اليمين إلى اليسار، وبجوارها الإنجليزية، بمظهرين فاتح وداكن.",
+        "mohamed",
+      ),
+      build: fact(
+        "The shop, the server behind it and the dashboard, in one code base.",
+        "المتجر والخادم الذي وراءه ولوحة التحكم، في مشروع برمجي واحد.",
+        "mohamed",
+      ),
+      connect: fact("WhatsApp from every product, and after an order.", "واتساب من صفحة كل منتج، وبعد إتمام الطلب.", "mohamed"),
+      test: fact("Type checks and automated tests must pass before a release goes out.", "لا يُنشر إصدار قبل اجتياز فحص الأنواع والاختبارات الآلية.", "mohamed"),
+      launch: fact("Live at bloomstoreonline.com since October 2026.", "منشور على bloomstoreonline.com منذ أكتوبر 2026.", "mohamed"),
+    },
+    cover: { file: "01-home-ar.webp", alt: l("The Bloom Store home page in Arabic", "الصفحة الرئيسية لمتجر Bloom Store بالعربية") },
+    problem: l(
+      "A perfume is hard to sell on a screen: nobody can smell it, one scent comes in several sizes, and a shopper wants to see prices on a phone before asking on WhatsApp. The shop also sells children's clothes and gifts, so one catalogue had to hold very different things, in two languages, and stay easy to update every day.",
+      "العطر صعب البيع على الشاشة: لا أحد يستطيع شمّه، وللعطر الواحد أكثر من حجم، ويريد المتسوّق أن يرى الأسعار على جواله قبل أن يسأل على واتساب. ويبيع المتجر أيضًا ملابس أطفال وهدايا، فكان على قائمة واحدة أن تتسع لمنتجات شديدة الاختلاف، بلغتين، وأن يبقى تحديثها كل يوم سهلًا.",
+    ),
+    approach: [
+      fact(
+        "Arabic is the front door. The shop opens in the Arabic its customers speak, right to left. English is a complete second version with its own addresses, not a translated copy laid on top.",
+        "العربية هي المدخل. يفتح المتجر بالعربية التي يتحدث بها زبائنه، من اليمين إلى اليسار. والإنجليزية نسخة ثانية كاملة لها عناوينها، لا ترجمة موضوعة فوق الأولى.",
+        "mohamed",
+      ),
+      fact(
+        "Sizes that are easy to compare. Every perfume shows the price of each size and the price of one millilitre, so a small sample and a full bottle can be judged side by side.",
+        "أحجام تسهل مقارنتها. يعرض كل عطر سعر كل حجم وسعر الملليلتر الواحد، فيقارن الزبون بين العيّنة الصغيرة والزجاجة الكاملة.",
+        "mohamed",
+      ),
+      fact(
+        "A scent finder that explains itself. It scores the shop's own perfumes by their family and notes, and names the notes that matched. It uses plain rules, not a language model, so it can't recommend a perfume the shop doesn't have.",
+        "مساعد لاختيار العطر يشرح اختياره. يقيّم عطور المتجر نفسها بحسب عائلتها ونوتاتها، ويذكر النوتات التي طابقت الإجابات. وهو يعمل بقواعد بسيطة لا بنموذج لغوي، فلا يقترح عطرًا ليس في المتجر.",
+        "mohamed",
+      ),
+      fact(
+        "The server has the last word on money. It works out every price, the stock and the shipping again when an order arrives. A total changed in the browser is ignored.",
+        "الكلمة الأخيرة في المال للخادم. يعيد حساب الأسعار والمخزون والشحن حين يصل الطلب، ويتجاهل أي مجموع عُدِّل في المتصفح.",
+        "mohamed",
+      ),
+      fact(
+        "Tracking without an account. A customer opens the order with its code and the last four digits of the phone number.",
+        "تتبّع دون حساب. يفتح الزبون طلبه برمز الطلب وآخر أربعة أرقام من رقم الجوال.",
+        "mohamed",
+      ),
+      fact(
+        "A dashboard made for a thumb. Adding a product, changing a price or moving an order forward takes a phone, and signing in takes a one-time link or code instead of a password.",
+        "لوحة تحكم مصممة لإصبع واحد. إضافة منتج أو تعديل سعر أو نقل طلب إلى مرحلته التالية يتم من الجوال، والدخول برابط أو رمز لمرة واحدة بدل كلمة المرور.",
         "mohamed",
       ),
     ],
     architecture: {
       caption: l(
-        "Component view: one Cloudflare Worker serves the shop and the dashboard from a database and a photo store.",
-        "عرض للمكوّنات: Worker واحد على Cloudflare يقدّم المتجر ولوحة التحكم من قاعدة بيانات ومخزن للصور.",
+        "Component view: one Cloudflare Worker serves the shop and the dashboard. It keeps the catalogue and orders in a database and the photos in their own store, checks orders against its own prices and hands over to WhatsApp when a shopper wants to talk.",
+        "عرض للمكوّنات: Worker واحد على Cloudflare يقدّم المتجر ولوحة التحكم، ويحفظ المنتجات والطلبات في قاعدة بيانات والصور في مخزن مستقل، ويراجع كل طلب بأسعاره هو، ويحيل المتسوّق إلى واتساب حين يريد أن يسأل.",
       ),
       nodes: [
-        { id: "shoppers", label: l("Shoppers", "المتسوّقون"), kind: "user" },
+        { id: "shoppers", label: l("Shoppers (Arabic, English)", "المتسوّقون (بالعربية أو الإنجليزية)"), kind: "user" },
+        { id: "team", label: l("Shop team", "فريق المتجر"), kind: "user" },
         { id: "worker", label: l("Shop and dashboard (Worker)", "المتجر ولوحة التحكم (Worker)"), kind: "orchestrator" },
-        { id: "db", label: l("Catalogue and orders", "المنتجات والطلبات"), kind: "data" },
+        { id: "finder", label: l("Scent finder", "مساعد اختيار العطر"), kind: "service", note: l("Plain rules, no AI model", "قواعد بسيطة بلا نموذج ذكاء اصطناعي") },
+        { id: "check", label: l("Order check", "مراجعة الطلب"), kind: "quality", note: l("Prices, stock and shipping worked out again", "يعيد حساب الأسعار والمخزون والشحن") },
+        { id: "db", label: l("Catalogue and orders (D1)", "المنتجات والطلبات (D1)"), kind: "data" },
+        { id: "photos", label: l("Product photos (R2)", "صور المنتجات (R2)"), kind: "data" },
+        { id: "turnstile", label: same("Turnstile"), kind: "quality", note: l("Stops automated orders", "يمنع الطلبات الآلية") },
+        { id: "whatsapp", label: l("WhatsApp", "واتساب"), kind: "service" },
       ],
       edges: [
         { from: "shoppers", to: "worker" },
-        { from: "worker", to: "db" },
+        { from: "team", to: "worker", label: l("one-time link", "رابط لمرة واحدة") },
+        { from: "worker", to: "finder" },
+        { from: "worker", to: "turnstile" },
+        { from: "worker", to: "check" },
+        { from: "check", to: "db" },
+        { from: "finder", to: "db" },
+        { from: "worker", to: "photos" },
+        { from: "worker", to: "whatsapp", label: l("a question or an order", "سؤال أو طلب") },
       ],
     },
-    outcome: [fact("Live at bloomstoreonline.com, in Arabic and English.", "المتجر منشور على bloomstoreonline.com بالعربية والإنجليزية.", "mohamed")],
-    figures: [],
-    stack: ["Astro", "TypeScript", "Cloudflare Workers"],
+    outcome: [
+      fact("Live at bloomstoreonline.com since October 2026, in Arabic and English.", "منشور على bloomstoreonline.com منذ أكتوبر 2026، بالعربية والإنجليزية.", "mohamed"),
+      fact(
+        "Products, photos, prices, stock, orders and offers are managed from a phone, without a developer.",
+        "تُدار المنتجات والصور والأسعار والمخزون والطلبات والعروض من الجوال، دون مبرمج.",
+        "mohamed",
+      ),
+      fact(
+        "The shop and its dashboard are one small server application, so there is one thing to deploy and look after.",
+        "المتجر ولوحة تحكمه تطبيق خادم صغير واحد، فلا يُنشر ولا يُتابَع إلا شيء واحد.",
+        "mohamed",
+      ),
+    ],
+    figures: [
+      { value: same("2"), label: l("languages, Arabic first", "لغتان، والعربية أولًا"), source: ["mohamed"] },
+      { value: same("3"), label: l("questions in the scent finder", "أسئلة في مساعد اختيار العطر"), source: ["mohamed"] },
+      { value: same("1"), label: l("application for the shop and its dashboard", "تطبيق واحد للمتجر ولوحة تحكمه"), source: ["mohamed"] },
+    ],
+    stack: ["Astro", "TypeScript", "Cloudflare Workers", "D1", "R2", "Turnstile"],
     links: [{ label: l("Live shop", "المتجر"), href: "https://bloomstoreonline.com" }],
+    screensNote: l(
+      "Public pages of the live shop, captured in December 2026. Products and prices change.",
+      "صفحات عامة من المتجر المنشور، التُقطت في ديسمبر 2026. والمنتجات والأسعار تتغير.",
+    ),
+    screens: [
+      {
+        file: "01-home-ar.webp",
+        phone: "01-home-ar-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The shop", "المتجر"),
+        alt: l("The Bloom Store home page in Arabic", "الصفحة الرئيسية لمتجر Bloom Store بالعربية"),
+        caption: l("The home page as most customers meet it: Arabic, right to left.", "الصفحة الرئيسية كما يراها معظم الزبائن: بالعربية، من اليمين إلى اليسار."),
+      },
+      {
+        file: "03-product-sizes-ar.webp",
+        phone: "03-product-sizes-ar-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The shop", "المتجر"),
+        alt: l("A perfume page with a price for each size", "صفحة عطر فيها سعر لكل حجم"),
+        caption: l("A perfume page: each size has its price, and the price of one millilitre beside it.", "صفحة عطر: لكل حجم سعره، وبجواره سعر الملليلتر الواحد."),
+      },
+      {
+        file: "04-scent-finder-ar.webp",
+        phone: "04-scent-finder-ar-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The shop", "المتجر"),
+        alt: l("The scent finder's three questions in Arabic", "الأسئلة الثلاثة في مساعد اختيار العطر"),
+        caption: l("The scent finder: who it is for, the mood and the occasion.", "مساعد اختيار العطر: لمن هو، والطابع المفضّل، والمناسبة."),
+      },
+      {
+        file: "02-home-ar-dark-phone.webp",
+        density: 2,
+        frame: "phone",
+        product: l("The shop", "المتجر"),
+        alt: l("The Arabic home page on a phone, in the dark theme", "الصفحة الرئيسية بالعربية على الجوال بالمظهر الداكن"),
+        caption: l("The same home page on a phone, in the dark theme.", "الصفحة الرئيسية نفسها على الجوال بالمظهر الداكن."),
+      },
+      {
+        file: "05-home-en.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The shop", "المتجر"),
+        alt: l("The Bloom Store home page in English", "الصفحة الرئيسية لمتجر Bloom Store بالإنجليزية"),
+        caption: l("The English shop, left to right, at its own address.", "المتجر بالإنجليزية من اليسار إلى اليمين، وله عنوانه الخاص."),
+      },
+    ],
     source: ["mohamed"],
   },
   {
     slug: "logic-controls-website",
-    // Round 6 (HM-14): in "More work", after the AI briefs; the case-study page stays.
     order: 10,
     featured: false,
     depth: "full",
     title: l(
-      "logic-controls.com: a 4-language site, accessible and tested end to end",
-      "موقع logic-controls.com بأربع لغات، متوافق مع معايير إتاحة الوصول ومختبَر من طرف إلى طرف",
+      "One website for Egyptian factories and foreign manufacturers, in 4 languages",
+      "موقع واحد للمصانع المصرية والمصنّعين الأجانب، بأربع لغات",
     ),
-    shortTitle: l("logic-controls.com, 4 languages", "موقع logic-controls.com بأربع لغات"),
+    shortTitle: l("Logic Controls: website in 4 languages", "Logic Controls: موقع شركة بأربع لغات"),
     context: l("Logic Controls, industrial automation, Egypt (freelance)", "Logic Controls، أتمتة صناعية، مصر (عمل حر)"),
     roleId: null,
     contribution: l("Build and delivery, freelance", "البناء والتسليم، عمل حر"),
     period: { start: "2026", end: "2026" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
-      "Freelance build of logic-controls.com in English, Arabic (RTL), Chinese and Turkish: Astro on Cloudflare Workers, WCAG 2.2 AA, Lighthouse 98–100 mobile.",
-      "بناء موقع logic-controls.com بأربع لغات (عمل حر) بإطار Astro على Cloudflare Workers، متوافقًا مع WCAG 2.2 AA، وبنتيجة Lighthouse من 98 إلى 100 على الجوال.",
+      "A company website in English, Arabic, Chinese and Turkish, with a machine panel visitors can run and a quote form. The domain is the only running cost.",
+      "موقع شركة بالإنجليزية والعربية والصينية والتركية، فيه لوحة تشغيل آلة يجربها الزائر ونموذج لطلب عرض سعر، ولا يكلّف تشغيله إلا اسم النطاق.",
     ),
+    needed: l(
+      "An automation company in Egypt sells to two very different readers: local factories, and foreign manufacturers setting up plants there. It needed one site for both, and one that costs almost nothing to run.",
+      "تخاطب شركة أتمتة في مصر جمهورين مختلفين: المصانع المحلية، والمصنّعين الأجانب الذين يؤسّسون مصانعهم فيها. واحتاجت إلى موقع واحد لهما، لا يكاد تشغيله يكلّف شيئًا.",
+    ),
+    got: [
+      fact(
+        "Four languages, each with its own way to get in touch: WhatsApp first in Arabic, a quote request first in English.",
+        "أربع لغات، ولكل منها طريقتها في التواصل: واتساب أولًا بالعربية، وطلب عرض السعر أولًا بالإنجليزية.",
+        "logic-controls",
+        "github",
+      ),
+      fact(
+        "A machine panel that visitors run in the browser: start it, cause a fault, clear the alarm.",
+        "لوحة تشغيل آلة يجربها الزائر في المتصفح: يشغّلها، ويُحدث عطلًا، ثم يزيل الإنذار.",
+        "logic-controls",
+        "github",
+      ),
+      fact(
+        "A two-step quote form with file attachments that lands in the company's inbox.",
+        "نموذج من خطوتين لطلب عرض سعر، يقبل المرفقات ويصل إلى بريد الشركة.",
+        "logic-controls",
+        "github",
+      ),
+    ],
+    delivery: {
+      discover: fact(
+        "Two audiences: factories in Egypt, and foreign manufacturers setting up plants there.",
+        "جمهوران: مصانع في مصر، ومصنّعون أجانب يؤسّسون مصانعهم فيها.",
+        "logic-controls",
+        "github",
+      ),
+      design: fact(
+        "Each language has its own addresses and its own main contact button, and Arabic runs right to left.",
+        "لكل لغة عناوينها وزر تواصلها الرئيسي، والعربية من اليمين إلى اليسار.",
+        "logic-controls",
+        "github",
+      ),
+      build: fact(
+        "Pages prepared in advance, a working machine panel and a two-step quote form.",
+        "صفحات مُعَدّة مسبقًا، ولوحة تشغيل آلة تعمل، ونموذج من خطوتين لطلب عرض سعر.",
+        "logic-controls",
+        "github",
+      ),
+      connect: fact(
+        "Quote requests go to the company's inbox with their files, behind spam protection.",
+        "تصل طلبات عروض الأسعار إلى بريد الشركة مع مرفقاتها، خلف حماية من الرسائل المزعجة.",
+        "logic-controls",
+        "github",
+      ),
+      test: fact(
+        "About 950 unit and 900 end-to-end tests, and an accessibility check with no violations.",
+        "نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف، وفحص لإتاحة الوصول دون مخالفات.",
+        "logic-controls",
+        "github",
+      ),
+      launch: fact(
+        "Live at logic-controls.com on a free hosting plan. The domain is the only paid item.",
+        "منشور على logic-controls.com بخطة استضافة مجانية، واسم النطاق هو البند المدفوع الوحيد.",
+        "logic-controls",
+        "github",
+      ),
+    },
+    cover: { file: "01-home-en.webp", alt: l("The Logic Controls home page in English", "الصفحة الرئيسية لموقع Logic Controls بالإنجليزية") },
     problem: l(
-      "An industrial-automation company in Egypt needed one site for two audiences: local factories, Arabic first, and foreign manufacturers setting up plants in Egypt, in English, Chinese and Turkish. It had to be fast, accessible and cheap to run: the domain is the only paid item.",
-      "احتاجت شركة أتمتة صناعية في مصر إلى موقع واحد لجمهورين: المصانع المحلية بالعربية أولًا، والمصنّعين الأجانب الذين يؤسّسون مصانع في مصر بالإنجليزية والصينية والتركية. وكان المطلوب أن يكون سريعًا، متوافقًا مع معايير إتاحة الوصول، زهيد التكلفة في التشغيل، فاسم النطاق هو البند المدفوع الوحيد.",
+      "A factory in Egypt wants a phone number and an answer in Arabic. A manufacturer abroad wants proof, detail and a form it can send to a colleague. Most company sites choose one of them and translate the rest. This one had to serve both, open fast on a phone, and leave the company with no monthly bill.",
+      "يريد مصنع في مصر رقم هاتف وإجابة بالعربية. ويريد مصنّع في الخارج أدلة وتفاصيل ونموذجًا يرسله إلى زميله. ومعظم مواقع الشركات تختار أحدهما وتترجم الباقي. أما هذا الموقع فكان عليه أن يخدم الاثنين، وأن يُفتح سريعًا على الجوال، وألّا يترك على الشركة فاتورة شهرية.",
     ),
     approach: [
       fact(
-        "Static Astro + TypeScript + Tailwind CSS build in 4 locales, with Arabic in RTL, served from Cloudflare Workers on the free tier.",
-        "موقع ثابت مبني بـAstro وTypeScript وTailwind CSS بأربع لغات، تُعرض فيه العربية من اليمين إلى اليسار، ومستضاف على Cloudflare Workers ضمن الخطة المجانية.",
+        "Fixed pages and one small server function. Every page is prepared in advance and served from a free plan. The function does only what needs a server: it chooses the visitor's language and sends the quote form.",
+        "صفحات ثابتة ووظيفة خادم صغيرة واحدة. كل صفحة مُعَدّة مسبقًا وتُقدَّم من خطة مجانية، ولا تفعل الوظيفة إلا ما يحتاج إلى خادم: اختيار لغة الزائر وإرسال نموذج عرض السعر.",
         "logic-controls",
         "github",
       ),
       fact(
-        "An interactive HMI demo and motion design that respects reduced-motion settings.",
-        "عرض تفاعلي لواجهة HMI وتصميم حركي يحترم إعداد تقليل الحركة.",
+        "Contact that follows the reader. The Arabic pages lead with WhatsApp and the English ones with a quote request. The form asks for what an engineer needs before pricing, in two short steps.",
+        "تواصل يتبع القارئ. تبدأ الصفحات العربية بواتساب، والإنجليزية بطلب عرض السعر. ويسأل النموذج عمّا يحتاجه المهندس قبل التسعير، في خطوتين قصيرتين.",
         "logic-controls",
         "github",
       ),
       fact(
-        "A contact form with spam protection (Turnstile, honeypot, validation) and email delivery from the Worker.",
-        "نموذج تواصل محمي من الرسائل المزعجة (Turnstile وحقل خفي وتحقق من المدخلات)، يُرسَل بريده مباشرة من Worker.",
+        "Show the work, don't describe it. The company programs machine panels, so the site has one that visitors can run. It is a simulation in the browser, and it respects the setting for less motion.",
+        "العمل يُعرض ولا يُوصف. تبرمج الشركة لوحات تشغيل الآلات، ولذلك في الموقع لوحة يستطيع الزائر تشغيلها. وهي محاكاة في المتصفح تحترم إعداد تقليل الحركة.",
         "logic-controls",
         "github",
       ),
       fact(
-        "CI with about 950 unit tests and 900 end-to-end tests across Chrome, Android and iPhone Safari, plus axe accessibility checks.",
-        "تكامل مستمر يضم نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف على Chrome وAndroid وSafari على iPhone، مع فحوص لإتاحة الوصول عبر axe.",
+        "Four languages that can't drift apart. The build stops if a text is missing in any of them.",
+        "أربع لغات لا يسبق بعضها بعضًا. يتوقف البناء إن نقص نص في أي منها.",
+        "logic-controls",
+        "github",
+      ),
+      fact(
+        "Checked on every change: about 950 unit and 900 end-to-end tests on Chrome, Android and iPhone Safari, with accessibility checks in every language.",
+        "يُفحص مع كل تعديل: نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف على Chrome وAndroid وSafari على iPhone، مع فحوص لإتاحة الوصول بكل لغة.",
         "logic-controls",
         "github",
       ),
     ],
     architecture: {
       caption: l(
-        "Component view: a static Astro build served by Cloudflare Workers; a small Worker handles the language redirect and the contact form; automated tests run in CI and before every deploy.",
-        "عرض للمكوّنات: موقع Astro ثابت تقدّمه Cloudflare Workers، وWorker صغير يتولّى توجيه الزائر إلى لغته ونموذج التواصل، واختبارات آلية تعمل في التكامل المستمر وقبل كل نشر.",
+        "Component view: fixed pages in four languages served by Cloudflare Workers; one small Worker chooses the language and sends the quote form; automated tests run in CI and before every deploy.",
+        "عرض للمكوّنات: صفحات ثابتة بأربع لغات تقدّمها Cloudflare Workers، وWorker صغير واحد يختار اللغة ويرسل نموذج عرض السعر، واختبارات آلية تعمل في التكامل المستمر وقبل كل نشر.",
       ),
       nodes: [
         { id: "visitors", label: l("Visitors (EN, AR, ZH, TR)", "الزوار (EN, AR, ZH, TR)"), kind: "user" },
         { id: "edge", label: l("Cloudflare Workers (free tier)", "Cloudflare Workers (الخطة المجانية)"), kind: "infra" },
-        { id: "worker", label: l("Worker: language redirect, form API", "Worker: توجيه اللغة وواجهة نموذج التواصل"), kind: "orchestrator" },
-        { id: "static", label: l("Astro static build, 4 locales", "بناء Astro ثابت بأربع لغات"), kind: "service" },
-        { id: "hmi", label: l("Interactive HMI demo", "عرض HMI تفاعلي"), kind: "service" },
+        { id: "worker", label: l("Worker: language and quote form", "Worker: اللغة ونموذج عرض السعر"), kind: "orchestrator" },
+        { id: "static", label: l("Fixed pages, 4 languages (Astro)", "صفحات ثابتة بأربع لغات (Astro)"), kind: "service" },
+        { id: "hmi", label: l("Machine panel simulation", "محاكاة لوحة تشغيل آلة"), kind: "service" },
         { id: "turnstile", label: same("Turnstile"), kind: "quality" },
-        { id: "email", label: l("Email delivery", "إرسال البريد"), kind: "service" },
+        { id: "email", label: l("The company's inbox", "بريد الشركة"), kind: "service" },
         { id: "ci", label: l("CI: ~950 unit, ~900 E2E, axe", "CI: نحو 950 اختبار وحدة و900 اختبار E2E وaxe"), kind: "quality" },
       ],
       edges: [
@@ -2716,16 +3105,21 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       ],
     },
     outcome: [
-      fact("Live at logic-controls.com in 4 languages.", "الموقع منشور على logic-controls.com بأربع لغات.", "logic-controls", "github"),
       fact(
-        "WCAG 2.2 AA with zero axe violations; Lighthouse 98–100 on mobile and 100 on desktop.",
-        "متوافق مع WCAG 2.2 AA دون أي مخالفة في axe، ونتيجة Lighthouse من 98 إلى 100 على الجوال و100 على سطح المكتب.",
+        "Live at logic-controls.com in English, Arabic, Chinese and Turkish, with the domain as the only running cost.",
+        "منشور على logic-controls.com بالإنجليزية والعربية والصينية والتركية، ولا يكلّف تشغيله إلا اسم النطاق.",
         "logic-controls",
         "github",
       ),
       fact(
-        "About 950 unit and 900 end-to-end tests run in CI.",
-        "نحو 950 اختبار وحدة و900 اختبار من طرف إلى طرف تعمل في التكامل المستمر.",
+        "Lighthouse 98–100 on phones and 100 on desktops, and no accessibility violations against WCAG 2.2 AA.",
+        "نتيجة Lighthouse من 98 إلى 100 على الجوال و100 على سطح المكتب، دون أي مخالفة لمعيار إتاحة الوصول WCAG 2.2 AA.",
+        "logic-controls",
+        "github",
+      ),
+      fact(
+        "The source code is public, so anyone can read how it is built and tested.",
+        "الشيفرة المصدرية منشورة، فيستطيع أي أحد أن يقرأ كيف بُني الموقع وكيف يُختبر.",
         "logic-controls",
         "github",
       ),
@@ -2735,10 +3129,59 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
       { value: same("98–100"), label: l("Lighthouse, mobile", "Lighthouse على الجوال"), source: ["logic-controls", "github"] },
       { value: l("950 + 900", "950 و900"), label: l("unit + end-to-end tests", "اختبار وحدة واختبار من طرف إلى طرف"), source: ["logic-controls", "github"] },
     ],
-    stack: ["Astro", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "Turnstile", "Vitest", "Playwright", "axe-core"],
+    stack: ["Astro", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "Turnstile", "Vitest", "UI tests", "axe-core"],
     links: [
       { label: l("Live site", "الموقع"), href: "https://logic-controls.com" },
       { label: l("Source code", "الشيفرة المصدرية"), href: "https://github.com/mhatem5351/logic-controls-website" },
+    ],
+    screensNote: l("Public pages of the live site, captured in December 2026.", "صفحات عامة من الموقع المنشور، التُقطت في ديسمبر 2026."),
+    screens: [
+      {
+        file: "01-home-en.webp",
+        phone: "01-home-en-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The website", "الموقع"),
+        alt: l("The Logic Controls home page in English", "الصفحة الرئيسية لموقع Logic Controls بالإنجليزية"),
+        caption: l("The English home page leads with a quote request.", "تبدأ الصفحة الرئيسية بالإنجليزية بطلب عرض سعر."),
+      },
+      {
+        file: "02-home-ar.webp",
+        phone: "02-home-ar-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The website", "الموقع"),
+        alt: l("The Logic Controls home page in Arabic", "الصفحة الرئيسية لموقع Logic Controls بالعربية"),
+        caption: l("The Arabic home page, right to left, leads with WhatsApp.", "الصفحة الرئيسية بالعربية من اليمين إلى اليسار، وتبدأ بواتساب."),
+      },
+      {
+        file: "03-hmi-demo-en.webp",
+        phone: "03-hmi-demo-en-phone.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The website", "الموقع"),
+        alt: l("A simulated pasteuriser panel running in the browser", "محاكاة للوحة جهاز بسترة تعمل في المتصفح"),
+        caption: l(
+          "The machine panel while it runs: a simulated pasteuriser with made-up values.",
+          "لوحة التشغيل أثناء عملها: محاكاة لجهاز بسترة بقيم افتراضية.",
+        ),
+      },
+      {
+        file: "04-quote-form-en.webp",
+        density: 2,
+        frame: "desktop",
+        product: l("The website", "الموقع"),
+        alt: l("The first step of the quote form in English", "الخطوة الأولى من نموذج عرض السعر بالإنجليزية"),
+        caption: l("The quote form: two short steps, with room for drawings and files.", "نموذج عرض السعر: خطوتان قصيرتان مع مكان للرسومات والملفات."),
+      },
+      {
+        file: "04-quote-form-ar-phone.webp",
+        density: 2,
+        frame: "phone",
+        product: l("The website", "الموقع"),
+        alt: l("The quote form in Arabic on a phone", "نموذج عرض السعر بالعربية على الجوال"),
+        caption: l("The same form on a phone, in Arabic.", "النموذج نفسه على الجوال بالعربية."),
+      },
     ],
     source: ["logic-controls", "github"],
   },
@@ -2755,11 +3198,23 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     contribution: l("Design of version 2", "تصميم الإصدار الثاني"),
     period: { start: "2024-09", end: "2026-04" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Designed the second version of the AI semantic search for the AIP project: more accurate retrieval, faster search, better image search.",
       "تصميم الإصدار الثاني من البحث الدلالي لمشروع AIP: استرجاع أدق، وبحث أسرع، وبحث أفضل بالصور.",
     ),
+    needed: l(
+      "A search by meaning was already running. Its second version had to find better results, answer faster and handle pictures better.",
+      "كان البحث بالمعنى يعمل بالفعل، وكان على إصداره الثاني أن يجد نتائج أفضل ويستجيب أسرع ويحسّن البحث بالصور.",
+    ),
+    got: [
+      fact(
+        "More accurate results, faster search and better image search than version 1.",
+        "نتائج أدق وبحث أسرع وبحث أفضل بالصور مقارنةً بالإصدار الأول.",
+        "cv",
+        "linkedin",
+      ),
+    ],
     problem: l(
       "AIP already had AI-powered semantic search. Version 2 had to return more relevant results, answer faster and handle image search better.",
       "كان لدى AIP بحث دلالي مدعوم بالذكاء الاصطناعي، وكان المطلوب من الإصدار الثاني نتائج أدق، واستجابة أسرع، وبحثًا أفضل بالصور.",
@@ -2818,11 +3273,27 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     contribution: l("All data pipelines, plus map deployment", "جميع خطوط البيانات، إلى جانب نشر الخرائط"),
     period: { start: "2023-02", end: "2024-05" },
     published: "2026-10-10",
-    updated: "2026-10-11",
+    updated: "2026-12-23",
     summary: l(
       "Designed and ran all data pipelines in Prefect (ETL for Saudi government GIS data), queried Overture Maps with Athena and DuckDB, and deployed map serving.",
       "تصميم جميع خطوط البيانات وإدارتها في Prefect (ETL لبيانات GIS حكومية سعودية)، والاستعلام عن بيانات Overture Maps عبر Athena وDuckDB، ونشر خدمة الخرائط.",
     ),
+    needed: l(
+      "A spatial-analytics company needed dependable data from Saudi government map sources, and maps to show it on.",
+      "احتاجت شركة تحليلات مكانية إلى بيانات موثوقة من مصادر خرائط حكومية سعودية، وإلى خرائط تعرضها عليها.",
+    ),
+    got: [
+      fact(
+        "All the company's data pipelines, designed and run in one place.",
+        "خطوط بيانات الشركة كلها، مصمَّمة ومُدارة في مكان واحد.",
+        "cv",
+      ),
+      fact(
+        "Map servers that draw the results for people to explore.",
+        "خوادم خرائط تعرض النتائج ليتصفحها المستخدمون.",
+        "cv",
+      ),
+    ],
     problem: l(
       "Spatial analytics needed reliable ETL from Saudi governmental GIS sources, queries over Overture Maps' open map data, and map serving for rendering and visualisation.",
       "احتاج التحليل المكاني إلى عمليات ETL موثوقة من مصادر GIS حكومية سعودية، واستعلامات على بيانات Overture Maps المفتوحة، وخدمة خرائط للعرض والتمثيل المرئي.",
@@ -2881,7 +3352,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
 ];
 
-const caseStudies: readonly CaseStudy[] = caseStudyEntries.map((c) => ({ needed: c.problem, got: c.outcome.slice(0, 3), ...c, ...CASE_PLACE[c.slug] }));
+const caseStudies: readonly CaseStudy[] = caseStudyEntries.map((c) => ({ ...c, ...CASE_PLACE[c.slug] }));
 
 const projects: readonly Project[] = [
   {
@@ -3286,7 +3757,7 @@ const skills: readonly SkillGroup[] = [
       { name: same("Tailwind CSS"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
       { name: l("Accessibility (WCAG 2.2 AA)", "إتاحة الوصول (WCAG 2.2 AA)"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
       { name: l("Arabic RTL & internationalisation", "دعم العربية (RTL) وتعدد اللغات"), evidence: ["case:logic-controls-website"], source: ["logic-controls", "github"] },
-      { name: l("Testing (Vitest, Playwright)", "الاختبارات (Vitest وPlaywright)"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
+      { name: l("Testing (Vitest, UI tests)", "الاختبارات (Vitest واختبارات الواجهة)"), evidence: ["case:logic-controls-website"], source: ["logic-controls"] },
     ],
   },
   {

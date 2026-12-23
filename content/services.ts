@@ -1074,7 +1074,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "ai-where-it-helps", text: "AI where it helps, and not elsewhere" },
         { type: "p", text: "Bloom Store's scent finder asks three questions and suggests perfumes by their notes. It uses plain rules, because rules are instant, free and never invent a perfume. A model earns its place when people ask in their own words, as in the [assistant for Al Majed Oud](/work/almajed-sales-assistant/)." },
         { type: "h2", id: "running-cost", text: "What it costs to keep online" },
-        { type: "p", text: "It depends on the build. [Logic Controls](/work/logic-controls-website/) is made of fixed pages with one small server function, so it fits a free hosting plan and the domain is the only thing the company pays for. A shop with a database, a site with heavy traffic or a hosted AI model will cost more, and I say how much more before you choose." },
+        { type: "p", text: "It depends on the build. [Logic Controls](/work/logic-controls-website/) is made of fixed pages with one small server function, so it fits a free hosting plan and the domain is the only thing the company pays for. Heavy traffic, large files or a hosted AI model cost more, and I say how much before you choose." },
       ],
       ar: [
         { type: "h2", id: "ledger", text: "كل مرحلة ومعها دليلها" },
@@ -1093,7 +1093,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "ai-where-it-helps", text: "الذكاء الاصطناعي حيث يفيد فقط" },
         { type: "p", text: "يطرح مساعد اختيار العطر في Bloom Store ثلاثة أسئلة، ثم يقترح عطورًا بحسب نوتاتها. وهو يعمل بقواعد بسيطة، لأن القواعد فورية ومجانية ولا تخترع عطرًا غير موجود. أما النموذج اللغوي فيستحق مكانه حين يسأل الناس بكلماتهم، كما في [مساعد الماجد للعود](/work/almajed-sales-assistant/)." },
         { type: "h2", id: "running-cost", text: "كم يكلّف بقاؤه على الإنترنت؟" },
-        { type: "p", text: "يتوقف ذلك على طريقة البناء. فموقع [Logic Controls](/work/logic-controls-website/) صفحات ثابتة مع وظيفة خادم صغيرة واحدة، ولذلك تكفيه خطة استضافة مجانية، ولا تدفع الشركة إلا ثمن اسم النطاق. أما المتجر الذي له قاعدة بيانات، أو الموقع كثير الزيارات، أو نموذج الذكاء الاصطناعي المستضاف، فتكلفته أعلى، وأوضح لك مقدارها قبل أن تختار." },
+        { type: "p", text: "يتوقف ذلك على طريقة البناء. فموقع [Logic Controls](/work/logic-controls-website/) صفحات ثابتة مع وظيفة خادم صغيرة واحدة، ولذلك تكفيه خطة استضافة مجانية، ولا تدفع الشركة إلا ثمن اسم النطاق. أما الزيارات الكثيرة والملفات الكبيرة ونماذج الذكاء الاصطناعي المستضافة فتكلفتها أعلى، وأوضح لك مقدارها قبل أن تختار." },
       ],
     },
     faqs: [

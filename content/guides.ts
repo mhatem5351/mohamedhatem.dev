@@ -657,7 +657,7 @@ export const guides: readonly Guide[] = [
     body: {
       en: [
         { type: "h2", id: "test-sheet", text: "Thirty questions to start from" },
-        { type: "p", text: "The sheet is written for an online shop. Keep the kinds of question and replace the subject with yours. For a dialect, let someone who speaks it write the lines in their own words." },
+        { type: "p", text: "The sheet is written for an online shop. Keep the kinds of question and replace the subject with yours. I speak Egyptian Arabic, not a Gulf dialect, so have a Gulf speaker check those three lines before you use them." },
         {
           type: "table",
           caption: "Writing: people don't type like a schoolbook",
@@ -778,7 +778,7 @@ export const guides: readonly Guide[] = [
       ],
       ar: [
         { type: "h2", id: "test-sheet", text: "ثلاثون سؤالًا تبدأ بها" },
-        { type: "p", text: "كُتبت هذه القائمة لمتجر إلكتروني. احتفظ بأنواع الأسئلة، وغيّر الموضوع إلى ما يناسب عملك. وفي أسئلة اللهجات، اطلب من أحد المتحدثين بها أن يكتبها بكلماته." },
+        { type: "p", text: "كُتبت هذه القائمة لمتجر إلكتروني. احتفظ بأنواع الأسئلة، وغيّر الموضوع إلى ما يناسب عملك. ولهجتي مصرية لا خليجية، فاطلب من متحدث خليجي أن يراجع الأسئلة الخليجية الثلاثة قبل استخدامها." },
         {
           type: "table",
           caption: "الكتابة: الناس لا يكتبون كما في الكتب",
