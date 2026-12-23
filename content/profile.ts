@@ -14,6 +14,8 @@
  *   (`en-US` and `ar-EG-u-nu-latn`, which keeps Western digits).
  */
 
+import type { ServiceSlug, StageId } from "./services.ts";
+
 /* ------------------------------------------------------------------------------------------------------------ */
 /* Core types                                                                                                   */
 /* ------------------------------------------------------------------------------------------------------------ */
@@ -145,6 +147,7 @@ export type CaseStudySlug =
   | "gov-bilingual-assistant"
   | "empoweromics-ml"
   | "tabaqat-gis"
+  | "bloom-store"
   | "logic-controls-website";
 
 /** Stable id of a project (open source, client or coursework). */
@@ -219,8 +222,15 @@ export interface Basics {
   readonly employerUrl: string;
   /** "<title> at <employer>", for bylines and meta. */
   readonly headline: L10n;
+  /**
+   * Who he is in one sentence, word for word the same in the Person JSON-LD, llms.txt, /about/ and his profiles
+   * elsewhere (search engines and assistants quote it).
+   */
+  readonly entity: L10n;
   /** Hero headline: one line, outcome first. */
   readonly tagline: L10n;
+  /** The words of `tagline` set in colour (verbatim in both locales). */
+  readonly taglineEmphasis: L10n;
   /** Hero lead: two sentences with the scale facts. */
   readonly intro: L10n;
   /**
@@ -441,6 +451,8 @@ export interface Screen {
   readonly alt: L10n;
   /** Caption under the screen. */
   readonly caption: L10n;
+  /** Optional: a real crop for phones (same folder), readable at 350 px, with "Enlarge" for the whole screen. */
+  readonly phone?: string;
 }
 
 /** The client a case study was built for, where the client approved being named (JSON-LD `about`). */
@@ -486,8 +498,22 @@ export interface CaseStudy {
   readonly published: IsoDate;
   /** Last content change of the case-study page (JSON-LD `dateModified`, sitemap `<lastmod>`). */
   readonly updated: IsoDate;
+  /** The Arabic page's own last change, when it isn't `updated`. */
+  readonly updatedAr?: IsoDate;
   /** One sentence (<= 155 characters in each locale, so it doubles as the meta description). */
   readonly summary: L10n;
+  /** What the client needed, in one or two plain sentences (the first thing a buyer reads). */
+  readonly needed: L10n;
+  /** What they got: capabilities in plain words, each sourced. */
+  readonly got: readonly Fact[];
+  /** The service this work is the proof of ("Need something like this?"). */
+  readonly service: ServiceSlug;
+  /** Group on /work/: AI assistants, search and data, web products. */
+  readonly group: "ai" | "data" | "web";
+  /** How it was delivered, stage by stage (the delivery ledger). A stage without evidence stays out. */
+  readonly delivery?: Partial<Record<StageId, Fact>>;
+  /** Card image in `site/src/assets/showcase/` (or the case's screens folder), when there is one. */
+  readonly cover?: { readonly file: string; readonly alt: L10n };
   /** What had to be solved. */
   readonly problem: L10n;
   /** How he solved it, step by step. */
@@ -814,10 +840,15 @@ const basics: Basics = {
   employer: "Globant",
   employerUrl: "https://www.globant.com",
   headline: l("AI Team Lead at Globant", "قائد فريق ذكاء اصطناعي في Globant"),
+  entity: l(
+    "Mohamed Hatem is an AI engineer in Cairo, Egypt, who builds AI agents, chatbots and RAG assistants in Arabic and English and delivers them end to end as finished products.",
+    "محمد حاتم مهندس ذكاء اصطناعي في القاهرة، يبني وكلاء ذكاء اصطناعي وروبوتات محادثة (شات بوت) ومساعدات تجيب من مستندات الشركات وبياناتها، بالعربية والإنجليزية، ويسلّمها منتجات مكتملة من البداية إلى النهاية.",
+  ),
   tagline: l(
     "I build agentic LLM systems in Arabic and English, from the agent graph down to the GPU.",
     "أبني أنظمة LLM وكيلية بالعربية والإنجليزية، من مخطط الوكلاء إلى وحدات GPU.",
   ),
+  taglineEmphasis: l("Arabic and English", "بالعربية والإنجليزية"),
   // Round 6 (HM-05, HM-08): the Saudi Tourism Authority and the team of 7 on the first screen; the multi-agent work
   // comes after "Before that", so it never reads as the Globant work.
   // The person chip right above the headline states the role, so the lede starts with the experience. Round 7
@@ -1666,7 +1697,25 @@ const experience: readonly Role[] = [
   },
 ];
 
-const caseStudies: readonly CaseStudy[] = [
+/**
+ * What each case study proves and where it sits on /work/. `needed` and `got` fall back to the case's own `problem`
+ * and first outcomes until they are written (they are then given in the case itself).
+ */
+type CaseStudyEntry = Omit<CaseStudy, "needed" | "got" | "service" | "group"> & Partial<Pick<CaseStudy, "needed" | "got">>;
+const CASE_PLACE: Readonly<Record<CaseStudySlug, Pick<CaseStudy, "service" | "group">>> = {
+  "sta-tourism-assistants": { service: "ai-agents", group: "ai" },
+  "almajed-sales-assistant": { service: "company-data-assistants", group: "ai" },
+  "arabsstock-assistant": { service: "ai-agents", group: "ai" },
+  "wakeb-bilingual-chatbot": { service: "private-arabic-ai", group: "ai" },
+  "gov-bilingual-assistant": { service: "ai-chatbots", group: "ai" },
+  "empoweromics-ml": { service: "company-data-assistants", group: "data" },
+  "aip-semantic-search": { service: "company-data-assistants", group: "data" },
+  "tabaqat-gis": { service: "company-data-assistants", group: "data" },
+  "bloom-store": { service: "web-products", group: "web" },
+  "logic-controls-website": { service: "web-products", group: "web" },
+};
+
+const caseStudyEntries: readonly CaseStudyEntry[] = [
   // Saudi Tourism Authority (STA), through Globant. Named with written approval from Globant and STA (relayed
   // 2026-10-10), as are the products: Noura (the public visitor assistant) and the internal staff assistant. Kept
   // deliberately light at Mohamed's request: the only figure is "96 tools, 27 visible to visitors" behind one agent;
@@ -2537,9 +2586,63 @@ const caseStudies: readonly CaseStudy[] = [
     source: ["cv", "linkedin", "github"],
   },
   {
+    slug: "bloom-store",
+    order: 9,
+    featured: false,
+    depth: "brief",
+    title: l("Bloom Store: an Arabic-first online shop", "Bloom Store: متجر إلكتروني بالعربية أولًا"),
+    shortTitle: l("Bloom Store: Arabic-first online shop", "متجر إلكتروني بالعربية: Bloom Store"),
+    context: l("Bloom Store, an online shop in Egypt", "Bloom Store، متجر إلكتروني في مصر"),
+    roleId: null,
+    contribution: l("Design, build and launch", "التصميم والبناء والإطلاق"),
+    period: { start: "2026", end: "2026" },
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    summary: l(
+      "An Arabic-first online shop I designed, built and launched: search, sizes, cash on delivery, order tracking and a dashboard to run it. Arabic and English.",
+      "متجر إلكتروني بالعربية أولًا، صمّمته وبنيته وأطلقته: بحث ومقاسات ودفع عند الاستلام وتتبّع للطلبات ولوحة تحكم لإدارته، بالعربية والإنجليزية.",
+    ),
+    problem: l(
+      "A shop for perfumes, kids' fashion and gifts needed its own site: Arabic first, easy on a phone, and simple to run without a developer.",
+      "احتاج متجر للعطور وملابس الأطفال والهدايا إلى موقع خاص به: بالعربية أولًا، وسهل على الجوال، ويمكن إدارته دون مبرمج.",
+    ),
+    approach: [
+      fact(
+        "Arabic and English storefront with search, filters, a scent finder, a cart, cash on delivery and order tracking.",
+        "واجهة متجر بالعربية والإنجليزية، فيها بحث وتصفية ومساعد لاختيار العطر وسلة ودفع عند الاستلام وتتبّع للطلبات.",
+        "mohamed",
+      ),
+      fact(
+        "A dashboard for products, prices, orders, offers and reviews.",
+        "لوحة تحكم للمنتجات والأسعار والطلبات والعروض والتقييمات.",
+        "mohamed",
+      ),
+    ],
+    architecture: {
+      caption: l(
+        "Component view: one Cloudflare Worker serves the shop and the dashboard from a database and a photo store.",
+        "عرض للمكوّنات: Worker واحد على Cloudflare يقدّم المتجر ولوحة التحكم من قاعدة بيانات ومخزن للصور.",
+      ),
+      nodes: [
+        { id: "shoppers", label: l("Shoppers", "المتسوّقون"), kind: "user" },
+        { id: "worker", label: l("Shop and dashboard (Worker)", "المتجر ولوحة التحكم (Worker)"), kind: "orchestrator" },
+        { id: "db", label: l("Catalogue and orders", "المنتجات والطلبات"), kind: "data" },
+      ],
+      edges: [
+        { from: "shoppers", to: "worker" },
+        { from: "worker", to: "db" },
+      ],
+    },
+    outcome: [fact("Live at bloomstoreonline.com, in Arabic and English.", "المتجر منشور على bloomstoreonline.com بالعربية والإنجليزية.", "mohamed")],
+    figures: [],
+    stack: ["Astro", "TypeScript", "Cloudflare Workers"],
+    links: [{ label: l("Live shop", "المتجر"), href: "https://bloomstoreonline.com" }],
+    source: ["mohamed"],
+  },
+  {
     slug: "logic-controls-website",
     // Round 6 (HM-14): in "More work", after the AI briefs; the case-study page stays.
-    order: 9,
+    order: 10,
     featured: false,
     depth: "full",
     title: l(
@@ -2777,6 +2880,8 @@ const caseStudies: readonly CaseStudy[] = [
     source: ["cv"],
   },
 ];
+
+const caseStudies: readonly CaseStudy[] = caseStudyEntries.map((c) => ({ needed: c.problem, got: c.outcome.slice(0, 3), ...c, ...CASE_PLACE[c.slug] }));
 
 const projects: readonly Project[] = [
   {

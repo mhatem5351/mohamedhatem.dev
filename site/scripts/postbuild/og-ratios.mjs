@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 4:3 and 1:1 versions of each case study's sharing card, for the Article JSON-LD (audit SEO-05). Google asks for an
+ * 4:3 and 1:1 versions of each case study's and guide's sharing card, for the Article JSON-LD (audit SEO-05). Google asks for an
  * Article's image in 16:9, 4:3 and 1:1 and otherwise crops the 1.9:1 card itself, which can cut the title in Discover
  * and on phones. Each version is the whole card, unchanged and at full width (1200 px), on a canvas grown upward and
  * downward with the card's own edge rows (softened so the dot grid doesn't streak): nothing is added, cropped or
@@ -26,7 +26,8 @@ export const RATIOS = /** @type {const} */ ([
   ["4x3", 900],
   ["1x1", 1200],
 ]);
-const CARD = /^work-[a-z0-9-]+-(?:en|ar)\.png$/;
+/** The cards of the pages with an Article: case studies and guides. */
+const CARD = /^(?:work|guide)-[a-z0-9-]+-(?:en|ar)\.png$/;
 
 /**
  * One version of a card: the card centred on a canvas `height` tall, grown with its own (softened) edge rows.

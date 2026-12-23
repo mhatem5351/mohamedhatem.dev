@@ -161,10 +161,6 @@ if (fileSet.has("_redirects")) {
     need(`${page}index.html`, page);
   }
   need("/index.html", "/");
-  need("/work", "/#work");
-  need("/work/", "/#work");
-  need("/ar/work", "/ar/#work");
-  need("/ar/work/", "/ar/#work");
   // URLs people and tools guess (postbuild/redirects.mjs → ALIASES).
   need("/sitemap.xml", "/sitemap-index.xml");
   need("/resume", "/cv/");

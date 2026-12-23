@@ -3,7 +3,9 @@
  * Every page's shell: <head> (components/Head.astro), skip link, nav, <main>, footer, the phone action dock
  * (components/nav/ActionDock.astro), the live region and the chat mount.
  *
- * `path` is the page's English path ("/", "/cv/", "/work/<slug>/"); the Arabic twin is the same path under /ar/.
+ * `path` is the page's English path ("/", "/cv/", "/work/<slug>/"); the Arabic twin is the same path under /ar/. For a
+ * page in content/routes.ts that and `locale` are enough: title, description, sharing card, article dates and JSON-LD
+ * come from the list (~/lib/page-meta.ts). A prop passed explicitly wins.
  */
 import "~/styles/global.css";
 import Nav from "~/components/nav/Nav.astro";
@@ -12,18 +14,20 @@ import ActionDock from "~/components/nav/ActionDock.astro";
 import ChatMount from "~/components/chat/ChatMount.astro";
 import Head from "~/components/Head.astro";
 import { dirOf, messages, type Locale } from "~/lib/i18n";
+import { pageMeta } from "~/lib/page-meta";
 
 interface Props {
   locale: Locale;
-  title: string;
-  description: string;
+  /** Title, description and the rest of the head: from the page list unless passed. */
+  title?: string;
+  description?: string;
   /** English path of this page (with trailing slash). */
   path: string;
   /** Path of the page in the other locale; null when there is no twin (the switch then goes to that locale's home). */
   alternatePath?: string | null;
   /** hreflang alternates + canonical (false for the 404 page). */
   indexable?: boolean;
-  /** OG image key ("home", "cv", "privacy", "work-<slug>"). */
+  /** Share-image key (content/routes.ts). */
   ogKey?: string;
   /** Description of this page's sharing card (Head.astro). */
   ogImageAlt?: string;
@@ -37,23 +41,25 @@ interface Props {
   preload?: readonly { href: string; as: "image"; type?: string; imagesrcset?: string; imagesizes?: string }[];
 }
 
+const { locale, path, indexable = true } = Astro.props;
+// The 404 pages aren't in the list (they pass everything themselves, with the home page's path for the menu).
+const listed = indexable ? pageMeta(path, locale) : undefined;
 const {
-  locale,
-  title,
-  description,
-  path,
+  title = listed?.title,
+  description = listed?.description,
   alternatePath,
-  indexable = true,
-  ogKey = "home",
-  ogImageAlt,
-  ogType = "website",
-  article,
-  jsonLd = [],
+  ogKey = listed?.ogKey ?? "home",
+  ogImageAlt = listed?.ogImageAlt,
+  ogType = listed?.ogType ?? "website",
+  jsonLd = listed?.jsonLd ?? [],
   bodyClass,
   variant = "full",
   preload = [],
 } = Astro.props;
+// Dates have one source: a listed page's win over the prop (the Arabic page may have its own).
+const article = listed?.article ?? Astro.props.article;
 
+if (!title || !description) throw new Error(`Base: ${path} is not in content/routes.ts and passes no title or description`);
 const m = messages(locale);
 const dir = dirOf(locale);
 ---
@@ -81,7 +87,7 @@ const dir = dirOf(locale);
       <slot />
     </main>
     <Footer locale={locale} path={path} alternatePath={alternatePath} variant={variant} />
-    {variant === "full" && <ActionDock locale={locale} />}
+    {variant === "full" && <ActionDock locale={locale} path={path} />}
     <p id="live" class="sr-only" aria-live="polite"></p>
     {/* The 404 offers the assistant in its own actions: no launcher in its corner, no greeting (audit L-05, HM-12). */}
     <ChatMount locale={locale} greet={variant !== "minimal"} launcher={variant !== "minimal"} />

@@ -1,17 +1,9 @@
-/** The site's pages for the sweeps (kept in sync with content/profile.ts by tests/unit/pages.test.ts). */
-export const CASE_SLUGS = [
-  "sta-tourism-assistants",
-  "almajed-sales-assistant",
-  "arabsstock-assistant",
-  "wakeb-bilingual-chatbot",
-  "aip-semantic-search",
-  "gov-bilingual-assistant",
-  "empoweromics-ml",
-  "tabaqat-gis",
-  "logic-controls-website",
-] as const;
+/** The site's pages for the sweeps: the page list the site is built from (content/routes.ts), both languages. */
+import { sitePages } from "../../../content/routes.ts";
 
-const EN = ["/", ...CASE_SLUGS.map((s) => `/work/${s}/`), "/cv/", "/privacy/"];
+export const CASE_SLUGS: readonly string[] = sitePages.filter((p) => p.kind === "case").map((p) => p.slug!);
+
+const EN = sitePages.map((p) => p.path);
 export const PAGES = [...EN, ...EN.map((p) => (p === "/" ? "/ar/" : `/ar${p}`))];
 export const NOT_FOUND = ["/does-not-exist/", "/ar/does-not-exist/"];
 /** A representative subset for the slower checks (axe in two themes, overflow sweep). */

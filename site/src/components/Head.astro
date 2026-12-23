@@ -21,7 +21,7 @@ export interface HeadProps {
   path: string;
   /** Canonical + hreflang alternates (false: noindex, e.g. the 404 pages). */
   indexable?: boolean;
-  /** OG image key ("home", "cv", "privacy", "work-<slug>"). */
+  /** Share-image key (content/routes.ts). */
   ogKey?: string;
   /** og:image:alt / twitter:image:alt: a description of this page's sharing card (default: the home card's). */
   ogImageAlt?: string;
@@ -160,4 +160,8 @@ const alternates = indexable
 <meta name="author" content={m.meta.siteName} />
 <meta name="format-detection" content="telephone=no" />
 {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />)}
+<script>
+  import { startTracking } from "~/scripts/track";
+  startTracking();
+</script>
 {token && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })} />}

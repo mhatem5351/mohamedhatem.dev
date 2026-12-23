@@ -2,7 +2,8 @@
  * Site-wide constants and links derived from ../../content/profile.ts.
  */
 import { profile, type CaseStudy, type CaseStudySlug, type ContactChannel, type ProfileLink } from "@content/profile.ts";
-import { localePath, messages, type Locale } from "./i18n";
+import type { GuideSlug, NeedId, ServiceSlug } from "@content/services.ts";
+import { format, localePath, messages, type Locale } from "./i18n";
 
 export { profile };
 
@@ -31,7 +32,16 @@ export const PATHS = {
   home: "/",
   cv: "/cv/",
   privacy: "/privacy/",
+  about: "/about/",
+  services: "/services/",
+  service: (slug: ServiceSlug) => `/services/${slug}/`,
+  guides: "/guides/",
+  guide: (slug: GuideSlug) => `/guides/${slug}/`,
+  /** The list of all work; one case study is `work(slug)`. */
+  workIndex: "/work/",
   work: (slug: CaseStudySlug | string) => `/work/${slug}/`,
+  /** The project brief, with the first question answered when the page it is linked from knows the need. */
+  start: (need?: NeedId) => (need ? `/start/?need=${need}` : "/start/"),
 } as const;
 
 /** File names of the generated CV PDFs (scripts/build-pdf.mjs writes them to public/cv/ and dist/cv/). */
@@ -40,7 +50,7 @@ export const CV_PDF = {
   ar: "/cv/Mohamed-Hatem-CV-ar.pdf",
 } as const;
 
-/** OG image for a page key ("home", "cv", "privacy", "work-<slug>") in a locale (scripts/og.mjs renders them). */
+/** Share image for a page's `ogKey` (content/routes.ts) in a locale (scripts/og.mjs renders them). */
 export const ogImage = (key: string, locale: Locale): string => `/og/${key}-${locale}.png`;
 
 /** Case studies in display order. */
@@ -57,14 +67,16 @@ export function nextCaseStudy(slug: string): CaseStudy {
 export const contact = (id: ContactChannel["id"]): ContactChannel => profile.basics.contacts.find((c) => c.id === id)!;
 export const link = (id: ProfileLink["id"]): ProfileLink => profile.basics.links.find((l) => l.id === id)!;
 
-/** wa.me link with the locale's prefilled message. */
-export function whatsappHref(locale: Locale): string {
-  return `${contact("whatsapp").href}?text=${encodeURIComponent(messages(locale).contact.whatsappPrefill)}`;
+/** wa.me link with a prefilled message: about a page or project when `about` names it, else the general one. */
+export function whatsappHref(locale: Locale, about?: string): string {
+  const c = messages(locale).contact;
+  return `${contact("whatsapp").href}?text=${encodeURIComponent(about ? format(c.whatsappAbout, { about }) : c.whatsappPrefill)}`;
 }
 
-/** mailto: with the locale's default subject. */
-export function mailtoHref(locale: Locale, address: ContactChannel["id"] = "email"): string {
-  return `${contact(address).href}?subject=${encodeURIComponent(messages(locale).contact.emailSubject)}`;
+/** mailto: with a subject: about a page or project when `about` names it, else the general one. */
+export function mailtoHref(locale: Locale, address: ContactChannel["id"] = "email", about?: string): string {
+  const c = messages(locale).contact;
+  return `${contact(address).href}?subject=${encodeURIComponent(about ? format(c.emailAbout, { about }) : c.emailSubject)}`;
 }
 
 /** Home-page anchor in a locale: on the home page itself just "#id", elsewhere "/#id" or "/ar/#id". */

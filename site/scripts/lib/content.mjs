@@ -1,7 +1,7 @@
 /**
- * Loads ../content (TypeScript: profile.ts + i18n) from plain Node scripts, through tsx's loader API
- * (tsx is a devDependency of site/). Usage:
- *   const { profile, messages, format } = await loadContent();
+ * Loads ../content (TypeScript: profile.ts, routes.ts, services.ts, guides.ts, i18n) from plain Node scripts, through
+ * tsx's loader API (tsx is a devDependency of site/). Usage:
+ *   const { profile, sitePages, messages, format } = await loadContent();
  */
 import { register } from "tsx/esm/api";
 
@@ -13,7 +13,16 @@ export async function loadContent() {
   try {
     const p = await import(new URL("../../../content/profile.ts", import.meta.url).href);
     const i = await import(new URL("../../../content/i18n/index.ts", import.meta.url).href);
-    cached = { profile: p.profile, messages: i.getMessages, format: i.format, pluralize: i.pluralize };
+    const r = await import(new URL("../../../content/routes.ts", import.meta.url).href);
+    cached = {
+      profile: p.profile,
+      messages: i.getMessages,
+      format: i.format,
+      pluralize: i.pluralize,
+      sitePages: r.sitePages,
+      services: r.publishedServices,
+      guides: r.publishedGuides,
+    };
     return cached;
   } finally {
     await unregister();
