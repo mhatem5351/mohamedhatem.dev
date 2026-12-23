@@ -419,14 +419,22 @@ for (const wrap of document.querySelectorAll<HTMLElement>("[data-scroll-region]"
 /* ------------------------------------------------------------------ phone disclosures (toolbox, more work, coursework) */
 // Below 40rem a few long lists sit behind a "Show …" button (home-b.css / components.css hide them while .js is set,
 // so there is no shift on load); the button only toggles them. Without JS the lists are always shown.
-for (const box of document.querySelectorAll<HTMLElement>("[data-toolbox], [data-disclose]")) {
-  const btn = box.querySelector<HTMLButtonElement>("[data-toolbox-toggle], [data-disclose-toggle]");
-  btn?.addEventListener("click", () => {
-    const open = !box.hasAttribute("data-open");
-    box.toggleAttribute("data-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-  });
-}
+const setOpen = (box: HTMLElement, open: boolean) => {
+  box.toggleAttribute("data-open", open);
+  box.querySelector("[data-toolbox-toggle], [data-disclose-toggle]")?.setAttribute("aria-expanded", String(open));
+};
+for (const box of document.querySelectorAll<HTMLElement>("[data-toolbox], [data-disclose]"))
+  box.querySelector("[data-toolbox-toggle], [data-disclose-toggle]")?.addEventListener("click", () => setOpen(box, !box.hasAttribute("data-open")));
+// A link to something inside a folded part (an old "/work/…/#stack") opens it, then goes there.
+const openTarget = () => {
+  const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const box = target && target.closest<HTMLElement>("[data-disclose]");
+  if (!target || !box || box === target || box.hasAttribute("data-open")) return;
+  setOpen(box, true);
+  target.scrollIntoView();
+};
+addEventListener("hashchange", openTarget);
+openTarget();
 
 /* ------------------------------------------------------------------ chat bubble: never over the page's own CTAs */
 // The floating "Ask my AI" bubble (chat-widget, fixed in the bottom inline-end corner) steps aside while it would
@@ -512,32 +520,6 @@ if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
     });
     mo.observe(document.body, { childList: true });
   }
-}
-
-/* ------------------------------------------------------------------ home: section scroll-spy */
-// Every section counts: one without a link of its own (What I build, About, the assistant, Skills, Education) keeps
-// the link of the last linked section before it, so the header always says where the reader is (audit H-32).
-const spyLinks = [...document.querySelectorAll<HTMLAnchorElement>(".nav__links a[data-section]")].filter((a) => a.getAttribute("href")?.startsWith("#"));
-if (spyLinks.length && "IntersectionObserver" in window) {
-  const byId = new Map(spyLinks.map((a) => [a.dataset.section!, a]));
-  const sections = [...document.querySelectorAll<HTMLElement>("main > section[id]")];
-  /** Each section's link: its own, else the previous linked section's (none before the first, e.g. the hero). */
-  const linkOf = new Map<string, HTMLAnchorElement | undefined>();
-  let last: HTMLAnchorElement | undefined;
-  for (const sec of sections) {
-    last = byId.get(sec.id) ?? last;
-    linkOf.set(sec.id, last);
-  }
-  const visible = new Set<string>();
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const en of entries) en.isIntersecting ? visible.add(en.target.id) : visible.delete(en.target.id);
-      const current = linkOf.get(sections.find((sec) => visible.has(sec.id))?.id ?? "");
-      for (const a of byId.values()) a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
-    },
-    { rootMargin: "-45% 0px -50% 0px" },
-  );
-  for (const sec of sections) io.observe(sec);
 }
 
 /* Reveal on scroll: ./reveal.ts (imported first). */

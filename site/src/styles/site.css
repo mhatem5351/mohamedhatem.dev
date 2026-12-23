@@ -2,7 +2,7 @@
  * Build-only additions to the ported prototype CSS.
  * The prototypes set per-element custom properties with style="" (accent colours, logo masks, stagger index).
  * The site runs a hash-only style-src CSP, which blocks style attributes, so each of those becomes a class here.
- * Per-element geometry that can't be a class (trace bar positions) is written into one hashed <style> per page.
+ * Per-element geometry that can't be a class (trace bar positions) is written into one hashed \3c style> per page.
  */
 
 /* ---------- category accent classes (cards, bars, dots) ---------- */
@@ -26,20 +26,6 @@
 [data-reveal-i="5"] { --i: 5; }
 
 /* ---------- logo row: single-colour marks (sizes from design/assets/logos/logos.json, 28 px row) ---------- */
-.mask--globant { --src: url("/logos/mono/globant.svg"); width: 2.094rem; height: 1.375rem; }
-.mask--wakeb { --src: url("/logos/mono/wakeb.svg"); width: 4.375rem; height: 1rem; }
-.mask--arabsstock { --src: url("/logos/mono/arabsstock.svg"); width: 2.375rem; height: 1.188rem; }
-.mask--empoweromics { --src: url("/logos/mono/empoweromics.svg"); width: 1.344rem; height: 1.406rem; }
-.mask--mdp { --src: url("/logos/mono/mdp.svg"); width: 1.406rem; height: 1.656rem; }
-.mask--aws { --src: url("/logos/mono/aws.svg"); width: 2.281rem; height: 1.375rem; }
-.mask--iti { --src: url("/logos/mono/iti.svg"); width: 1.062rem; height: 1.75rem; }
-.mask--aestheticspro { --src: url("/logos/mono/aestheticspro.svg"); width: 1.656rem; height: 1.438rem; }
-.mask--buid { --src: url("/logos/mono/buid.svg"); width: 1.562rem; height: 1.75rem; }
-.mask--cairo-university { --src: url("/logos/mono/cairo-university.svg"); width: 1.812rem; height: 1.125rem; }
-.mask--tanta-university { --src: url("/logos/mono/tanta-university.svg"); width: 1.844rem; height: 1.156rem; }
-.mask--mtc { --src: url("/logos/mono/mtc.svg"); width: 2.594rem; height: 0.9688rem; }
-.mask--tabaqat { --src: url("/logos/mono/tabaqat.svg"); width: 3.844rem; height: 0.9375rem; }
-.mask--uqu { --src: url("/logos/mono/uqu.svg"); width: 2.375rem; height: 1.125rem; }
 
 /* ---------- small layout helpers that the prototypes wrote inline ---------- */
 .gap-tight { --cluster-gap: .375rem; }
@@ -51,15 +37,11 @@
    sits 3rem higher, so the numbers show whole above it (audit R7-LEAD-03). Shorter windows keep it below the fold
    (only the rule may peek), taller ones show it whole anyway. */
 @media (min-width: 64rem) and (min-height: 56rem) and (max-height: 59rem) { .metrics-wrap { margin-block-start: 1.5rem; } }
-.portrait__ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Inlined diagram SVGs fill their media box (the prototypes set this inline on the <img>); a work card's drawing is
    laid out in its media's content box (components.css 12). */
 .feature-art > svg { width: 100%; height: 100%; }
 .feature-art > svg { padding: 1rem; }
-
-/* Visually hidden until focused (e.g. "skip to graph description"). */
-.sr-only-focusable:not(:focus):not(:focus-within) { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* Live region for "Copied" and similar announcements. */
 #live { position: absolute; }
@@ -68,7 +50,7 @@
 :root { --chat-clearance: 5rem; }
 
 /* Bidi isolation for numbers, dates, emails and URLs in Arabic text. */
-bdi.ltr, .ltr-iso { direction: ltr; unicode-bidi: isolate; }
+bdi.ltr { direction: ltr; unicode-bidi: isolate; }
 /* A unit that never breaks across lines: a number range ("2021–2022", components/ui/BidiText.astro). */
 .nb { white-space: nowrap; }
 

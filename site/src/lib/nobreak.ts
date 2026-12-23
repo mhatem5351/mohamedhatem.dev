@@ -10,7 +10,7 @@
  * (a long domain in a large heading on a 320 px phone, or user text spacing, WCAG 1.4.12) still wraps inside.
  * Domains are isolated left-to-right as well, so they read right inside Arabic titles.
  *
- * The same rule as the home cards' titles (components/work/CaseCard.astro), shared here so every title uses one helper.
+ * Shared by every title and summary that can hold a compound or a domain (work rows, case studies).
  */
 const esc = (t: string): string => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

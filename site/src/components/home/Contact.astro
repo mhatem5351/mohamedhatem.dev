@@ -42,6 +42,7 @@ const [emailUser, emailDomain] = email.display.split("@") as [string, string];
       <h2 id="contact-title">{title ?? m.contact.title}</h2>
       <p class="lead">{lead ?? m.contact.lead}</p>
       <CtaPair locale={locale} about={about} need={need} at={at} solo={solo} />
+      <slot />
       <ul class="reach" role="list">
         <li class="reach__mail">
           <a href={mailtoHref(locale, "email", about)} data-track="email" data-at={at}>

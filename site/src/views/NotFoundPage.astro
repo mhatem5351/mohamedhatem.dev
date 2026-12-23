@@ -10,7 +10,7 @@ import Icon from "~/components/ui/Icon.astro";
 import LostGraph from "~/components/notfound/LostGraph.astro";
 import "~/styles/notfound.css";
 import { localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
-import { homeAnchor } from "~/lib/site";
+import { PATHS } from "~/lib/site";
 
 interface Props {
   locale: Locale;
@@ -51,7 +51,7 @@ const n = m.notFound;
               <Icon name="arrow-left" />
               {n.home}
             </a>
-            <a class="btn btn--secondary" href={homeAnchor("work", locale, false)}>{m.work.eyebrow}</a>
+            <a class="btn btn--secondary" href={localePath(PATHS.workIndex, locale)}>{m.work.allWork}</a>
           </div>
           <div class="nf__links">
             <button class="btn btn--ghost" type="button" data-open-chat aria-haspopup="dialog" data-js-only>

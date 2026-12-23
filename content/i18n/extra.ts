@@ -77,6 +77,11 @@ export const extra = {
     en: "I read it myself and reply to you directly. We agree the scope, the timing and the terms together before any work starts.",
     ar: "أقرأ رسالتك بنفسي وأرد عليك مباشرة، ونتفق على نطاق العمل والمدة والشروط قبل أن نبدأ أي عمل.",
   },
+  caseGot: { en: "What they got", ar: "ما الذي حصلوا عليه" },
+  caseDelivered: { en: "How it was delivered and checked", ar: "كيف سُلِّم وكيف اختُبر" },
+  caseBuilt: { en: "How it was built", ar: "كيف بُني" },
+  caseHood: { en: "Under the hood", ar: "التفاصيل التقنية" },
+  caseLike: { en: "Need something like this?", ar: "هل تحتاج إلى شيء مشابه؟" },
   enlarge: { en: "Enlarge", ar: "تكبير" },
   relatedServices: { en: "Related services", ar: "خدمات ذات صلة" },
 } as const satisfies Readonly<Record<string, L10n>>;

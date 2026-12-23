@@ -76,11 +76,12 @@ describe("case-study helpers", () => {
     expect(datedByRole(profile.caseStudies.find((c) => c.slug === "logic-controls-website")!)).toBe(false);
   });
 
-  it("lists the screens section in the TOC only where a case study has screens, after the approach", () => {
+  it("lists the approach among the technical sections only where a delivery ledger tells the story instead", () => {
     for (const cs of profile.caseStudies.filter((c) => c.depth === "full")) {
       const ids = tocOf(cs, "en").map((t) => t.id);
-      expect(ids.includes("screens"), cs.slug).toBe(!!cs.screens?.length);
-      if (cs.screens?.length) expect(ids.indexOf("screens")).toBe(ids.indexOf("approach") + 1);
+      expect(ids.includes("approach"), cs.slug).toBe(!!cs.delivery);
+      expect(ids[0]).toBe("problem");
+      expect(ids.at(-1)).toBe("sources");
     }
   });
 });

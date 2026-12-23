@@ -5,7 +5,6 @@
 import type { ArchNode, ArchNodeKind, CaseStudy, Fact, L10n, Locale, Role, Screen, Source } from "@content/profile.ts";
 import { format, formatDuration, formatPeriod, formatYears, joinList, messages, monthsInclusive, tr } from "./i18n";
 import { CASE_DIAGRAMS, diagram, type DiagramId } from "./diagrams";
-import { CASE_ACCENT } from "./home-work";
 import { profile } from "./site";
 
 /** Category colours of the design system (DESIGN.md 3.2). */
@@ -25,9 +24,6 @@ export function contextDetail(cs: CaseStudy, locale: Locale): string | undefined
   const parts = tr(cs.context, locale).split(/[،,]\s*/);
   return parts.length > 1 ? parts.slice(1).join(locale === "ar" ? "، " : ", ") : undefined;
 }
-
-/** Card / bar accent per case study: the home page's own map, so a study keeps its colour from card to page. */
-export const accentOf = (cs: CaseStudy): Accent => CASE_ACCENT[cs.slug] ?? "teal";
 
 /**
  * The organisation tile beside a case study's eyebrow (hero and work card): the employer's for work done in a role
@@ -118,19 +114,18 @@ export interface TocEntry {
   label: string;
 }
 
+/** The technical part ("Under the hood") of a full case study; the story above it needs no list. */
 export function tocOf(cs: CaseStudy, locale: Locale): TocEntry[] {
   const m = messages(locale);
   const l = m.work.labels;
-  const out: TocEntry[] = [
+  return [
     { id: "problem", label: l.problem },
-    { id: "approach", label: l.approach },
-    ...(cs.screens?.length ? [{ id: "screens", label: l.screens }] : []),
+    // Without a delivery ledger the approach is told in the story itself.
+    ...(cs.delivery ? [{ id: "approach", label: l.approach }] : []),
     { id: "components", label: l.architecture },
-    { id: "outcome", label: l.outcome },
     { id: "stack", label: l.stack },
+    { id: "sources", label: m.work.page.sourcesTitle },
   ];
-  if (cs.links.length) out.push({ id: "links", label: m.work.page.links });
-  return out;
 }
 
 /* ------------------------------------------------------------------------------------------------------------ */
