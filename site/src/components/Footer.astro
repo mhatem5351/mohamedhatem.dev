@@ -46,7 +46,7 @@ const otherHref = alternatePath ?? localePath(path, other);
               <nav aria-labelledby="footer-guides">
                 <h2 id="footer-guides"><a href={localePath(PATHS.guides, locale)}>{m.nav.guides}</a></h2>
                 <ul>
-                  {publishedGuides.map((g) => <li><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></li>)}
+                  {publishedGuides.map((g) => <li><a href={localePath(PATHS.guide(g.slug), locale)}><span><BidiText text={g.name[locale]} locale={locale} /></span></a></li>)}
                 </ul>
               </nav>
             )

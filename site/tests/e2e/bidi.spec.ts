@@ -151,7 +151,7 @@ test.describe("work rows on Arabic pages (U 1)", () => {
 
 test.describe("a Latin word keeps the spaces around it", () => {
   test("no row lays out bare text beside an isolated word: the space between them would vanish", async ({ page }) => {
-    for (const path of ["/ar/", "/ar/services/", "/ar/services/ai-chatbots/", "/ar/guides/whatsapp-ai-chatbot-cost/", "/ar/guides/rag-or-text-to-sql/", "/ar/guides/test-arabic-chatbot/", "/ar/work/"]) {
+    for (const path of ["/ar/", "/ar/services/", "/ar/services/ai-chatbots/", "/ar/guides/whatsapp-ai-chatbot-cost/", "/ar/guides/rag-or-text-to-sql/", "/ar/guides/test-arabic-chatbot/", "/ar/work/", "/ar/about/"]) {
       await page.goto(path);
       const glued = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("body :has(> bdi)")]
