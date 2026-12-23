@@ -29,7 +29,7 @@ if (box && data) {
 
   function sentence(r: Result): string {
     if (r.status === "asked") return t.demoPeriod!;
-    if (r.status === "declined") return t.demoMissing!;
+    if (r.status === "declined") return r.kind === "product" ? t.demoNoProduct! : r.kind === "rule" ? t.demoNoRule! : t.demoMissing!;
     const row = r.rows[0]!;
     const names = list.format(r.rows.map((x) => x.name[lang]));
     const said =

@@ -60,24 +60,27 @@ export function distance(a: string, b: string, max = 2): number {
   return prev[b.length]!;
 }
 
-/** Arabic words arrive with a joined "ال", "لل" or "و": compared without it too. */
-const stems = (w: string): string[] => [w, w.replace(/^(?:وال|بال|لل|ال)/, "")].filter((x, i, all) => x.length > 1 && all.indexOf(x) === i);
+/** Arabic words arrive with a joined "ال", "لل" or "و", English ones with a plural "s": compared without it too. */
+const stems = (w: string): string[] => [w, w.replace(/^(?:وال|بال|لل|ال)/, ""), w.replace(/^([a-z]{3,})s$/, "$1")].filter((x, i, all) => x.length > 1 && all.indexOf(x) === i);
 
 const sameWord = (a: string, b: string): boolean => stems(a).some((x) => stems(b).some((y) => distance(x, y, 2) <= (Math.min(x.length, y.length) >= 6 ? 2 : Math.min(x.length, y.length) >= 4 ? 1 : 0)));
 
 export interface Match {
   row: Row;
-  /** The visitor's spelling differs from the table's (after the usual Arabic variants are levelled). */
+  /** The visitor's words differ from the table's (after the usual variants are levelled): the answer says what it read. */
   corrected: boolean;
 }
 
-/** The product a question names: every word of the product's name has a close word in the question. */
+/**
+ * The product a question names: every word of the product's name has a close word in the question, or, failing that, the
+ * thing itself is named without its material ("the towels" for "Linen towel"; the first word in Arabic).
+ */
 export function findRow(question: string, rows: readonly Row[], lang: Lang): Match | undefined {
   const words = normalize(question).split(" ");
-  for (const row of rows) {
-    const name = normalize(row.name[lang]).split(" ");
+  const names = rows.map((row) => ({ row, name: normalize(row.name[lang]).split(" ") }));
+  for (const { row, name } of names)
     if (name.every((n) => words.some((w) => sameWord(w, n)))) return { row, corrected: !name.every((n) => words.some((w) => stems(w).some((x) => stems(n).includes(x)))) };
-  }
+  for (const { row, name } of names) if (words.some((w) => sameWord(w, lang === "ar" ? name[0]! : name.at(-1)!))) return { row, corrected: true };
   return undefined;
 }
 
@@ -85,7 +88,9 @@ export type Result =
   | { status: "answered"; kind: "price" | "stock"; rows: readonly Row[]; figures: readonly number[]; corrected: boolean }
   | { status: "answered"; kind: "lowest" | "value"; rows: readonly Row[]; figures: readonly number[]; corrected: false }
   | { status: "asked"; kind: "period"; rows: readonly []; figures: readonly [] }
-  | { status: "declined"; kind: "missing"; rows: readonly []; figures: readonly [] };
+  /** missing: nothing in the table is about this. product: a price is asked for, but the table has no such product.
+   *  rule: the table may hold the answer, and this demo has no rule for the question. */
+  | { status: "declined"; kind: "missing" | "product" | "rule"; rows: readonly []; figures: readonly [] };
 
 const has = (q: string, words: readonly string[]) => words.some((w) => q.includes(normalize(w)));
 
@@ -102,9 +107,13 @@ export function answer(question: string, rows: readonly Row[], lang: Lang): Resu
     return { status: "answered", kind: "lowest", rows: rows.filter((r) => r.stock === least), figures: [least], corrected: false };
   }
   const match = findRow(question, rows, lang);
-  if (match && has(q, ["how much is", "price", "cost", "سعر", "بكم", "بكام"])) return { status: "answered", kind: "price", rows: [match.row], figures: [match.row.price], corrected: match.corrected };
+  if (match && has(q, ["how much is", "how much are", "price", "cost", "سعر", "بكم", "بكام"])) return { status: "answered", kind: "price", rows: [match.row], figures: [match.row.price], corrected: match.corrected };
   if (match && has(q, ["how many", "stock", "left", "كم بقي", "مخزون", "متوفر", "كم"])) return { status: "answered", kind: "stock", rows: [match.row], figures: [match.row.stock], corrected: match.corrected };
-  return { status: "declined", kind: "missing", rows: [], figures: [] };
+  const declined = (kind: "missing" | "product" | "rule"): Result => ({ status: "declined", kind, rows: [], figures: [] });
+  // "The table can't answer that" would be untrue here: the demo is what falls short, and it says so.
+  if (has(q, ["cheap", "expensive", "highest", "lowest", "average", "total", "products", "أرخص", "أغلى", "أعلى", "أقل", "متوسط", "مجموع", "إجمالي", "المنتجات", "منتجات"])) return declined("rule");
+  if (has(q, ["how much is", "how much are", "price", "cost", "سعر", "بكم", "بكام"])) return declined("product");
+  return declined("missing");
 }
 
 /**

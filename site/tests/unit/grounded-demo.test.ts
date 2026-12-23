@@ -25,6 +25,24 @@ describe("the change-the-data demo", () => {
     for (const [q, l] of [["Who is our best customer?", "en"], ["من أفضل عميل لدينا؟", "ar"], ["How much is the silver ring?", "en"]] as const) expect(answer(q, DEMO_ROWS, l).status, q).toBe("declined");
   });
 
+  it("a refusal is never untrue: no such product, no rule for it, or nothing in the table about it", () => {
+    const kind = (q: string, l: "en" | "ar" = "en") => answer(q, DEMO_ROWS, l).kind;
+    for (const q of ["How much is the silver ring?", "price of candles"]) expect(kind(q), q).toBe("product");
+    expect(kind("بكم الخاتم الفضي؟", "ar")).toBe("product");
+    for (const q of ["Which is the cheapest?", "How many products do we have?"]) expect(kind(q), q).toBe("rule");
+    expect(kind("ما الأرخص؟", "ar")).toBe("rule");
+    for (const q of ["What is the weather?", "Who is our best customer?"]) expect(kind(q), q).toBe("missing");
+  });
+
+  it("knows a product by its short name or its plural, and says which one it read", () => {
+    expect(answer("How many towels do we have?", DEMO_ROWS, "en")).toMatchObject({ kind: "stock", figures: [18], corrected: true });
+    expect(answer("price of soap", DEMO_ROWS, "en")).toMatchObject({ kind: "price", figures: [45], corrected: true });
+    expect(answer("How much are the clay mugs?", DEMO_ROWS, "en")).toMatchObject({ status: "answered", figures: [120], corrected: false });
+    expect(answer("بكام المصباح؟", DEMO_ROWS, "ar")).toMatchObject({ kind: "price", figures: [950], corrected: true });
+    // A shared material is not a product.
+    expect(answer("How much is the brass bowl?", DEMO_ROWS, "en")).toMatchObject({ status: "declined", kind: "product" });
+  });
+
   it("adds up and compares from the rows as they are now", () => {
     expect(answer("What is our stock worth?", DEMO_ROWS, "en")).toMatchObject({ kind: "value", figures: [120 * 34 + 45 * 210 + 260 * 18 + 950 * 6] });
     expect(answer("Which product is running low?", edit("basket", { stock: 40 }), "en")).toMatchObject({ kind: "lowest", rows: [{ id: "lamp" }], figures: [6] });

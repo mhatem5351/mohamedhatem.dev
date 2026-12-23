@@ -60,6 +60,8 @@ export const extra = {
   demoCorrected: { en: "I read your question as \u201c{name}\u201d.", ar: "فهمتُ أنك تقصد «{name}»." },
   demoPeriod: { en: "Which period do you mean: today, this month or this year? I won't guess.", ar: "أي فترة تقصد: اليوم أم هذا الشهر أم هذه السنة؟ لن أخمّن." },
   demoMissing: { en: "The table can't answer that. It only has products, prices and stock.", ar: "لا تكفي البيانات للإجابة عن هذا السؤال، ففي الجدول منتجات وأسعار ومخزون فقط." },
+  demoNoProduct: { en: "I can't find that product in the table, so I won't guess.", ar: "لم أجد هذا المنتج في الجدول، ولن أخمّن." },
+  demoNoRule: { en: "This small demo has only a few rules, and none fits that question. Try a product's price or stock.", ar: "قواعد هذا العرض الصغير قليلة، ولا تشمل هذا السؤال. اسأله عن سعر منتج أو مخزونه." },
   demoChecked: { en: "Every figure checked against the rows", ar: "كل رقم مطابق للجدول" },
   demoSource: { en: "From: {names}", ar: "المصدر: {names}" },
   demoAnswered: { en: "Answered", ar: "أجاب" },
