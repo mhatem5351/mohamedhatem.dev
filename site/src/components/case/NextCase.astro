@@ -16,8 +16,8 @@ import { diagramSvg } from "~/lib/diagrams";
 import { localePath, messages, tr, type Locale } from "~/lib/i18n";
 import { noBreakHtml } from "~/lib/nobreak";
 import { bidiUnits } from "~/lib/bidi";
-import { PATHS, caseStudies, profile } from "~/lib/site";
-import { accentOf, diagramsOf, eyebrowParts, stackLabel } from "~/lib/case";
+import { PATHS, caseStudies } from "~/lib/site";
+import { accentOf, caseLogo, diagramsOf, eyebrowParts, stackLabel } from "~/lib/case";
 import lcDesktopEn from "~/assets/showcase/lc-desktop-en-960.webp";
 import lcDesktopAr from "~/assets/showcase/lc-desktop-ar-960.webp";
 
@@ -32,8 +32,8 @@ const thumb = diagramsOf(cs)[0];
 const svg = thumb ? diagramSvg(thumb, "thumb", { locale, decorative: true, idSuffix: "next" }) : undefined;
 const shot = cs.slug === "logic-controls-website" ? (locale === "ar" ? lcDesktopAr : lcDesktopEn) : undefined;
 const isLatin = (s: string) => !/[؀-ۿ]/.test(s);
-const role = cs.roleId ? profile.experience.find((r) => r.id === cs.roleId) : undefined;
-const logo = role ? { file: role.logo.file ?? role.id, monogram: role.logo.monogram } : { file: "logic-controls", monogram: "LC" };
+/** The same tile as the work cards and the page's own hero: one helper, so a client never shows another client's logo. */
+const logo = caseLogo(cs);
 /** Its place in the series ("3 / 8", C-49): numbers only, so no copy is needed; decorative (the card is the link). */
 const pos = caseStudies.findIndex((c) => c.slug === cs.slug) + 1;
 /** A short Latin name in an Arabic title or summary never splits at its space (A-20). */
@@ -42,7 +42,7 @@ const glue = (t: string) => bidiUnits(t, locale).map((u) => u.text).join("");
 <article class:list={["card card--link work next-case", `accent-${accentOf(cs)}`, !(svg || shot) && "next-case--plain"]}>
   {
     (svg || shot) && (
-      <div class="work__media" dir="ltr" data-motion={svg ? "dg-play" : undefined}>
+      <div class:list={["work__media", svg && "work__media--diagram"]} dir="ltr" data-motion={svg ? "dg-play" : undefined}>
         {svg ? (
           <>
             <Fragment set:html={svg} />

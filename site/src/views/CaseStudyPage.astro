@@ -31,7 +31,7 @@ import type { CaseStudy } from "@content/profile.ts";
 import { dirOf, format, formatYears, messages, tr, type Locale } from "~/lib/i18n";
 import { PATHS, byLocale, homeAnchor, nextCaseStudy } from "~/lib/site";
 import { caseStudyJsonLd } from "~/lib/jsonld";
-import { KIND_ACCENT, askQuestion, companyOf, decisionOf, diagramsOf, edgesOf, nodesByKind, roleOf, sourcesText, stackGroups, stackLabel, techAccent, tocOf } from "~/lib/case";
+import { KIND_ACCENT, architectureText, askQuestion, companyOf, decisionOf, diagramsOf, edgesOf, nodesByKind, roleOf, sourcesText, stackGroups, stackLabel, techAccent, tocOf } from "~/lib/case";
 
 interface Props {
   locale: Locale;
@@ -53,6 +53,7 @@ const question = askQuestion(cs, locale);
 const briefFigure = brief && cs.architecture.nodes.length > 5;
 /** logic-controls.com: the live site is figure 1 and the component view moves into the architecture section. */
 const siteShots = !mainDiagram && cs.slug === "logic-controls-website";
+const archText = architectureText(cs, locale);
 /** A diagram of parts the client approved for publication gets its own note under it (HM-19, C7's key when present). */
 const approved = cs.source.includes("mohamed");
 const accent = (a: string) => (a === "neutral" ? undefined : `accent-${a}`);
@@ -211,7 +212,7 @@ const ogAlt = format(m.meta.ogImageAltCase, {
                 <ComponentView locale={locale} cs={cs} n={2} anchor="architecture" class="wide" />
               ) : (
                 <p>
-                  <BidiText text={tr(cs.architecture.caption, locale)} locale={locale} />{" "}
+                  {archText && <><BidiText text={archText} locale={locale} />{" "}</>}
                   <a href="#architecture">{format(m.work.page.figure, { n: 1 })}</a>
                 </p>
               )}

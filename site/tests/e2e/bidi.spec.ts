@@ -139,3 +139,26 @@ test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
     for (const g of gaps) expect(g).toBeGreaterThanOrEqual(8);
   });
 });
+
+test.describe("Work card eyebrows on Arabic pages (U 1)", () => {
+  test("no company name is cut by its row, and each separator leads its part from the right", async ({ page }) => {
+    await page.goto("/ar/");
+    const parts = await page.locator(".work .sep-list__in").evaluateAll((rows) =>
+      rows.flatMap((row) => {
+        const box = row.parentElement!.getBoundingClientRect();
+        return [...row.children].map((c) => {
+          const name = c.querySelector(".latin") ?? c;
+          const range = document.createRange();
+          range.selectNodeContents(name);
+          const r = range.getBoundingClientRect();
+          return { text: name.textContent!.trim(), dir: getComputedStyle(c).direction, cut: Math.max(box.left - r.left, r.right - box.right) };
+        });
+      }),
+    );
+    expect(parts.length).toBeGreaterThan(5);
+    for (const p of parts) {
+      expect(p.dir, `${p.text}: direction of the row's part`).toBe("rtl");
+      expect(p.cut, `${p.text}: pixels outside the row`).toBeLessThanOrEqual(0.5);
+    }
+  });
+});

@@ -663,9 +663,9 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 :lang(ar) .facts dt { font-family: var(--font-arabic); font-size: var(--text-xs); letter-spacing: 0; }
 .facts dd { margin: 0; font-size: var(--text-sm); color: var(--color-ink); font-weight: var(--fw-medium); line-height: 1.45; }
 .facts .wide { grid-column: 1 / -1; }
-select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525A6C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right .75rem center; background-size: 1rem; background-repeat: no-repeat; padding-inline-end: 2.5rem; }
+select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23485164' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right .75rem center; background-size: 1rem; background-repeat: no-repeat; padding-inline-end: 2.5rem; }
 /* the chevron is drawn in --color-muted (a data URI can't read tokens): the dark theme's value */
-:root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A9BC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+:root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ADB6C9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 [dir="rtl"] select.input { background-position: left .75rem center; }
 
 /* ---------- 15. Device frames (logic-controls.com, case-study figure 1) ---------- */
@@ -994,7 +994,8 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 /* 21i. A shorter home page on phones (audit READ-03, READ-05), nothing removed from the DOM:
    - "What I build": the six cards become one swipeable row with the next card peeking; no stack lines or diagram
      (the stack is in each case study, the diagram in the work cards);
-   - work thumbnails: a shorter box, and no labels (they render under 9 px on a phone; the shapes carry the picture). */
+   - diagram thumbnails: gone. Their labels would render under 9 px, and the shapes alone say nothing (U 1); product
+     screens stay, in a shorter box. */
 @media (max-width: 39.99rem) {
   .bento { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(84%, 20rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-gutter); scrollbar-width: none;
     margin-inline: calc(-1 * max(var(--space-gutter), env(safe-area-inset-left))) calc(-1 * max(var(--space-gutter), env(safe-area-inset-right)));
@@ -1005,7 +1006,7 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
   .bento__feature { grid-template-rows: auto; }
   .bento__feature .feature-art, .cap__stack { display: none; }
   .work__media { --media-pad: .875rem; aspect-ratio: 16 / 8; }
-  .work__media svg text { display: none; }
+  .work__media--diagram { display: none; }
 }
 
 /* 21j. Experience on phones (audit READ-04): the unlabelled lane gives way to the role's dates and duration in the

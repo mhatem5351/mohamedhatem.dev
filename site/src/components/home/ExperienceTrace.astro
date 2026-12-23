@@ -44,8 +44,12 @@ const techItems = (r: Role) =>
     const text = typeof x === "string" ? x : x[locale];
     return { text, latin: isLatin(text) };
   });
-/** "1 yr 8 mos": shown on phones beside the dates, where the timeline lane has no axis (audit READ-04). */
-const durationOf = (period: Role["period"]): string | undefined => (/-/.test(period.start) ? formatDuration(monthsInclusive(period, now), locale) : undefined);
+/**
+ * "1 yr 8 mos": shown on phones beside the dates, where the timeline lane has no axis (audit READ-04). Finished roles
+ * only: the current one reads "Apr 2026 – Present", since a count made at build time goes stale within a month.
+ */
+const durationOf = (period: Role["period"]): string | undefined =>
+  /-/.test(period.start) && period.end !== null ? formatDuration(monthsInclusive(period, now), locale) : undefined;
 function view(row: TraceRow): { title: string; org: string; dates: string; duration?: string | undefined; logo: { file: string | null; monogram: string }; srType: string | null; honors: typeof profile.honors[number][]; attrs: Attr[]; cases: NonNullable<ReturnType<typeof caseStudyBySlug>>[]; bullets: { text: string; strong?: string }[] } {
   if (row.role) {
     const r = row.role;

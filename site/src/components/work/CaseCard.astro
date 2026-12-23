@@ -98,7 +98,7 @@ const isLatin = (t: string) => !/[\u0600-\u06FF]/.test(t);
 >
   {
     variant !== "compact" && (
-      <div class:list={["work__media", !diagramId && (cs.slug === "logic-controls-website" || screenImg) && "work__media--shot"]} dir="ltr" data-motion={diagramId ? "dg-play" : undefined}>
+      <div class:list={["work__media", diagramId && "work__media--diagram", !diagramId && (cs.slug === "logic-controls-website" || screenImg) && "work__media--shot"]} dir="ltr" data-motion={diagramId ? "dg-play" : undefined}>
         {diagramId ? (
           <>
             <Fragment set:html={diagramSvg(diagramId, "thumb", { locale, decorative: true, idSuffix: `card-${cs.slug}` })} />
@@ -135,9 +135,11 @@ const isLatin = (t: string) => !/[\u0600-\u06FF]/.test(t);
       <span class="eyebrow sep-list sep-list--slash">
         <span class="sep-list__in">
           {/* Every Latin part is set the same way (lang + .latin), "Freelance" included, so a freelance card's eyebrow has
-              its neighbours' line box and the row's eyebrows line up to the pixel. */}
-          {[org ?? m.work.freelance].map((t) => (isLatin(t) ? <span lang="en" class="latin">{t}</span> : <span>{t}</span>))}
-          {big && (role ? <span>{role.title[locale]}</span> : cs.client ? <span>{m.work.freelance}</span> : client && (isLatin(client) ? <span lang="en" class="latin">{client}</span> : <span>{client}</span>))}
+              its neighbours' line box and the row's eyebrows line up to the pixel. The left-to-right span sits inside a plain
+              one: the row's child carries the separator and its padding on the page's own start side, and a child that
+              turned left-to-right put them on the wrong side and was cut by the row's edge ("ArabsSto / /"). */}
+          {[org ?? m.work.freelance].map((t) => (isLatin(t) ? <span><span lang="en" class="latin">{t}</span></span> : <span>{t}</span>))}
+          {big && (role ? <span>{role.title[locale]}</span> : cs.client ? <span>{m.work.freelance}</span> : client && (isLatin(client) ? <span><span lang="en" class="latin">{client}</span></span> : <span>{client}</span>))}
           <span>{yearsParts.map((part) => (part === "{years}" ? <Ltr>{years}</Ltr> : part))}</span>
         </span>
       </span>
