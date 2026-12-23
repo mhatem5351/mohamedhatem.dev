@@ -4,6 +4,7 @@
  *   base.css             element defaults, focus ring, skip link, icons (design/prototypes/proto.css §1)
  *   components.css       every shared component (proto.css §2–20b), class names as in the prototypes
  *   diagram.css          architecture-diagram grammar (inlined SVGs use it instead of their own <style>)
+ *   inlay.css            the inlay: lapis plate, gold-wire cells, the seven-stage thread, the contact band
  *   site.css             build-only additions: classes that replace the prototypes' inline style="" (strict CSP)
  * Component-specific styles for the case-study, CV, privacy and 404 pages live next to those pages.
  */
@@ -13,6 +14,7 @@
 @import "./components.css" layer(components);
 @import "./diagram.css" layer(components);
 @import "./site.css" layer(components);
+@import "./inlay.css" layer(components);
 
 /* Dark is the default theme: html[data-theme="light"] is the only light state (tokens.tailwind.css). */
 @custom-variant dark (&:where(:root:not([data-theme=light]), :root:not([data-theme=light]) *));
