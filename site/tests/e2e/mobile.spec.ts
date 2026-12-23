@@ -8,6 +8,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test, useTheme } from "./fixtures";
+import { openHood } from "./helpers";
 
 const LOCALES = [
   ["en", "/"],
@@ -33,15 +34,6 @@ async function scrollToEl(page: Page, selector: string, block: ScrollLogicalPosi
     [selector, block],
   );
   await page.waitForTimeout(350);
-}
-
-/** Unfolds a case study's technical part, if a link hasn't already. */
-async function openHood(page: Page) {
-  const toggle = page.locator("#technical [data-disclose-toggle]");
-  if ((await toggle.getAttribute("aria-expanded")) === "true") return;
-  await scrollToEl(page, "#technical", "center");
-  await toggle.tap();
-  await expect(page.locator("#hood-body")).toBeVisible();
 }
 
 /**
@@ -109,7 +101,8 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (details && !details.open && !(el.matches("summary") && el.parentElement === details)) continue;
       if (!el.getClientRects().length || getComputedStyle(el).visibility !== "visible") continue;
       if (el.matches("a") && inProse(el)) continue;
-      const target = el.matches(".stretched") ? (el.closest(".card, .channel") as HTMLElement) ?? el : el;
+      // A stretched link's target is the whole box its ::after covers (the nearest positioned ancestor).
+      const target = el.matches(".stretched") ? ((el.offsetParent as HTMLElement | null) ?? el) : el;
       let r = target.getBoundingClientRect();
       if (r.width >= 43.5 && r.height >= 43.5) continue;
       el.scrollIntoView({ block: "center", inline: "nearest" });
@@ -512,7 +505,7 @@ test.describe("phones: the CV (CV-01..03)", () => {
     await load(page, "/cv/");
     await expect(page.locator('.cv-bar a[href="/mohamed-hatem.vcf"]')).toBeVisible();
     await load(page, "/");
-    await expect(page.locator('.channels a[href="/mohamed-hatem.vcf"]')).toHaveCount(1);
+    await expect(page.locator('.reach a[href="/mohamed-hatem.vcf"]')).toHaveCount(1);
   });
 
   for (const [locale, path] of [["en", "/cv/"], ["ar", "/ar/cv/"]] as const)
@@ -711,7 +704,7 @@ test.describe("phones: case studies (CASE-01, CASE-02)", () => {
       const before = await page.evaluate(() => document.body.scrollHeight);
       await openHood(page);
       expect(await page.evaluate(() => document.body.scrollHeight)).toBeGreaterThan(before + 2 * h);
-      await expect(page.locator("#architecture .callouts")).toBeVisible();
+      await expect(page.locator("#architecture .fig-panel").first()).toBeVisible();
     }
   });
 

@@ -7,6 +7,7 @@
  */
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { openHood } from "./helpers";
 
 const CASES = ["/ar/work/wakeb-bilingual-chatbot/", "/ar/work/empoweromics-ml/", "/ar/work/logic-controls-website/", "/ar/work/tabaqat-gis/", "/ar/work/sta-tourism-assistants/"];
 /** Localized labels of the architecture lists, the component views and the skills section. */
@@ -51,6 +52,7 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
   for (const path of CASES)
     test(`${path}: no label is auto-directed, and no Latin run reads backwards`, async ({ page }) => {
       await page.goto(path);
+      await openHood(page);
       expect(await page.locator("main [dir=auto]").count(), "dir=auto in main").toBe(0);
       expect(await page.locator("main bdi:not([dir])").count(), "bare <bdi> in main").toBe(0);
       const labels = await audit(page);
@@ -64,6 +66,7 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 
   test("Wakeb: in the model row, the first Latin name (in reading order) is the rightmost", async ({ page }) => {
     await page.goto("/ar/work/wakeb-bilingual-chatbot/");
+    await openHood(page);
     const row = page.locator(".arch-list__items > li", { hasText: "Qwen" }).filter({ hasText: "vLLM" }).first();
     const order = await row.evaluate((li) => {
       const runs = [...li.querySelectorAll<HTMLElement>('bdi[dir="ltr"]')].filter((b) => /Qwen|vLLM/.test(b.textContent ?? ""));

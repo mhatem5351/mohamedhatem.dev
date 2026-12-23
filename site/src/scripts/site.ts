@@ -439,8 +439,9 @@ openTarget();
 /* ------------------------------------------------------------------ chat bubble: never over the page's own CTAs */
 // The floating "Ask my AI" bubble (chat-widget, fixed in the bottom inline-end corner) steps aside while it would
 // cover an element marked [data-chat-avoid] (the hero ask bar, the case-study "Ask my AI about this project" buttons,
-// the contact form's Send and copy actions), and on phones it waits until the hero's ask bar ([data-chat-after]) has
-// scrolled past: the hero already offers the assistant, and the header's "Ask AI" button is always there.
+// the contact form's Send and copy actions), and on phones it waits until the page's first actions ([data-chat-after], or
+// [data-dock-after], the same mark the action dock waits for) have scrolled past: the first screen belongs to them, and
+// the launcher and the dock then arrive together as one bar.
 // Stepping aside is `data-dodge` on the widget's host (site.css): it fades out, then leaves the tab order and the
 // accessibility tree (visibility: hidden). Never while the chat is open or the bubble has keyboard focus.
 // The avatar's comic speech bubble (chat-avatar.ts) sits above the launcher: while it would cover a marked element,
@@ -450,7 +451,7 @@ openTarget();
 // its corner altogether until the chat is open (audit L-05).
 const avoidEls = [...document.querySelectorAll<HTMLElement>("[data-chat-avoid]")];
 const hushEls = [...document.querySelectorAll<HTMLElement>("[data-chat-hush]")];
-const afterEl = document.querySelector<HTMLElement>("[data-chat-after]");
+const afterEl = document.querySelector<HTMLElement>("[data-chat-after], [data-dock-after]");
 const launcherOff = document.getElementById("mh-chat-config")?.dataset.launcher === "off";
 if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
   const phone = matchMedia("(max-width: 39.99rem)");

@@ -44,7 +44,7 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
     <header class="phead">
       <div class="container">
         <Breadcrumbs locale={locale} parent="guides" current={about} />
-        <div class="phead__copy">
+        <div class="phead__copy" data-dock-after>
           <h1 class="phead__title" id="page-title"><BidiText text={g.h1[locale]} locale={locale} /></h1>
           <p class="lead" set:html={inlineHtml(g.answer[locale], locale)} />
           <p class="gmeta">
@@ -54,7 +54,7 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
         </div>
       </div>
     </header>
-    <div class="container gd-layout" data-dock-after>
+    <div class="container gd-layout">
       {
         toc && (
           <nav class="gtoc" aria-label={p.contents}>

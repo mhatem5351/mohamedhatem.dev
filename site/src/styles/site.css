@@ -142,7 +142,7 @@ bdi.ltr { direction: ltr; unicode-bidi: isolate; }
 
 /*
  * The chat bubble steps aside while it would cover one of the page's own CTAs ([data-chat-avoid]), and on phones until
- * the hero's ask bar has scrolled past ([data-chat-after]); src/scripts/site.ts sets data-dodge on the widget's host.
+ * the page's first actions have scrolled past ([data-chat-after], [data-dock-after]); src/scripts/site.ts sets data-dodge on the widget's host.
  * The host is the widget's light-DOM element; visibility and opacity reach the bubble in its shadow root.
  */
 [data-mh-chat] { transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s; }
