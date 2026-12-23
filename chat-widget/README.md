@@ -182,8 +182,8 @@ npm run test:widget:unit   # Vitest: markdown (links, isolation), SSE, language,
 npm run widget:size        # gzip budget
 ```
 
-Size today (gzip, fflate): loader 2.61 KB (budget 3 KB), total 20.97 KB (budget 21 KB), of which the project
-summary's own file, fetched only when an answer has one, is 1.07 KB. The budget was 18.5 KB,
+Size today (gzip, fflate): loader 2.61 KB (budget 3 KB), total 20.78 KB (budget 21 KB), of which the project
+summary's own file, fetched only when an answer has one, is 1.03 KB. The budget was 18.5 KB,
 met to the byte after the launcher hook and the `avatar` option (+22 B). It rose by 20 B with the Lapis palette
 (2026-10-10): the token fallbacks in `VARS` and the default launcher's bubble and glyph carry the Lapis colours (lapis
 ink, alabaster, turquoise, gold, carnelian, lapis), +17 B gzip. The fallbacks only apply on a page without the design

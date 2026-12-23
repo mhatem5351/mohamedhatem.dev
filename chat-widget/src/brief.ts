@@ -3,10 +3,11 @@
  * message about it that they can edit and send themselves, on WhatsApp or through the contact form. Loaded on demand
  * (panel.ts), only for an answer that has one (`show_contact_card` with `brief`; worker/src/chat/protocol.ts).
  * Nothing is sent or stored by the Worker: the text stays in this tab until the visitor presses send.
+ * No run-time imports: the panel passes its DOM helpers in, so the two files share no third one (which everyone who opens
+ * the chat would have to fetch).
  */
 import type { ChatBrief, Lang } from "../../worker/src/chat/protocol";
-import { h, icon } from "./dom";
-import { detectLang } from "./lang";
+import type * as Dom from "./dom";
 
 const UI = {
   en: {
@@ -23,7 +24,7 @@ const UI = {
   },
 } as const;
 
-/** The message's own words, in the language of the summary (which may differ from the page's). */
+/** The message's own words. */
 const MESSAGE = {
   en: {
     hello: "Hi Hatem, I'd like to talk about a project. (from mohamedhatem.dev)",
@@ -45,26 +46,27 @@ const MESSAGE = {
 const FIELDS = ["need", "users", "languages", "data", "timing"] as const;
 
 /** The summary as a message: a greeting, then one line per thing the visitor has said. */
-export function briefMessage(brief: ChatBrief, pageLang: Lang): string {
-  const said = FIELDS.filter((f) => brief[f]);
-  const m = MESSAGE[detectLang(said.map((f) => brief[f]).join(" "), pageLang)];
-  return [m.hello, "", ...said.map((f) => `${m[f]}: ${brief[f]}`)].join("\n");
+export function briefMessage(brief: ChatBrief, lang: Lang): string {
+  const m = MESSAGE[lang];
+  return [m.hello, "", ...FIELDS.filter((f) => brief[f]).map((f) => `${m[f]}: ${brief[f]}`)].join("\n");
 }
 
 /**
- * The card. `draft`: what the visitor had already changed (the card is drawn again when the conversation moves on),
+ * The card, in the page's language (`lang`), around a message in the visitor's (`said`). `draft`: what the visitor had already changed (the card is drawn again when the conversation moves on),
  * kept through `onEdit`. `onForm`: "Use in the contact form" was pressed; `home`: the form is on this very page.
  */
 export function briefCard(
+  { h, icon }: Pick<typeof Dom, "h" | "icon">,
   brief: ChatBrief,
   lang: Lang,
+  said: Lang,
   whatsapp: string,
   draft: string | undefined,
   onEdit: (text: string) => void,
   onForm: (text: string, home: boolean) => void,
 ): HTMLElement {
   const t = UI[lang];
-  const text = h("textarea", { class: "br", maxlength: "1500", dir: "auto", "aria-label": t.title }, draft ?? briefMessage(brief, lang));
+  const text = h("textarea", { class: "br", maxlength: "1500", dir: "auto", "aria-label": t.title }, draft ?? briefMessage(brief, said));
   const wa = h("a", { class: "btn pri", target: "_blank", rel: "noopener noreferrer", "data-track": "brief_send", "data-at": "chat" }, icon("chat"), t.whatsapp);
   // A plain link to the form's section: the panel closes and scrolls there, or goes to the home page (panel.ts).
   const form = h("a", { class: "btn", href: `${lang === "ar" ? "/ar/" : "/"}#contact` }, icon("arrow", "fl"), t.form);
