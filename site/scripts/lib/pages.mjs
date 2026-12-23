@@ -1,16 +1,21 @@
-/** Page lists shared by the scripts (screenshots, PDF, budgets, Lighthouse). Reads slugs from content/profile.ts. */
-import { readFileSync } from "node:fs";
+/** Page lists shared by the scripts (screenshots, budgets, the build checks): content/routes.ts, both languages. */
+import { loadContent } from "./content.mjs";
 
-/** Case-study slugs in profile.ts order (parsed from the type union, so plain Node can run the scripts). */
+/** The Arabic path of an English one. */
+export const arabic = (path) => (path === "/" ? "/ar/" : `/ar${path}`);
+
+/** The published pages, as content/routes.ts lists them (English paths). */
+export async function sitePages() {
+  return (await loadContent()).sitePages;
+}
+
+/** Case-study slugs in display order. */
 export async function caseSlugs() {
-  const src = readFileSync(new URL("../../../content/profile.ts", import.meta.url), "utf8");
-  const union = src.match(/export type CaseStudySlug =([\s\S]*?);/)?.[1] ?? "";
-  return [...union.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+  return (await sitePages()).filter((p) => p.kind === "case").map((p) => p.slug);
 }
 
 /** Every built HTML page, EN and AR. */
 export async function allPages() {
-  const slugs = await caseSlugs();
-  const en = ["/", ...slugs.map((s) => `/work/${s}/`), "/cv/", "/privacy/"];
-  return [...en, ...en.map((p) => (p === "/" ? "/ar/" : `/ar${p}`))];
+  const en = (await sitePages()).map((p) => p.path);
+  return [...en, ...en.map(arabic)];
 }

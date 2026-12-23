@@ -6,11 +6,11 @@
  *   format(m.contact.success.body, { name, email });
  *   pluralize(m.skills.endorsements, 17, "ar");
  */
-import { en, type Messages } from "./en";
-import { ar } from "./ar";
+import { en, type Messages } from "./en.ts";
+import { ar } from "./ar.ts";
 
-export type { Messages } from "./en";
-export { format, plural, pluralize, type Plural } from "./types";
+export type { Messages } from "./en.ts";
+export { format, plural, pluralize, type Plural } from "./types.ts";
 
 /** Site locales, default first. */
 export type Locale = "en" | "ar";

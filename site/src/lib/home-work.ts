@@ -18,6 +18,7 @@ export const CASE_ACCENT: Record<CaseStudySlug, Accent> = {
   "wakeb-bilingual-chatbot": "saffron",
   "gov-bilingual-assistant": "sage",
   "empoweromics-ml": "sky",
+  "bloom-store": "teal",
   "logic-controls-website": "teal",
   "aip-semantic-search": "slate",
   "tabaqat-gis": "slate",
