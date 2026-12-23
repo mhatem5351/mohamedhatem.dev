@@ -186,12 +186,16 @@ same field names), ≤ 32 KB.
 | `subject` | `hiring` \| `project` \| `other` |
 | `message` | 10–5,000 chars |
 | `turnstileToken` | Turnstile token, widget action `"contact"` (`cf-turnstile-response` also accepted) |
-| `mh_hp` | **honeypot**: hide it from people (off-screen, `tabindex="-1"`, `autocomplete="off"`); must stay empty. Neutral name on purpose: fields called website/url/company get autofilled and would silently drop real messages |
+| `mh_hp` | **honeypot**: hide it from people (off-screen, `tabindex="-1"`, `autocomplete="off"`); must stay empty. Neutral name on purpose: fields called website/url/company get autofilled |
 | `lang` | `en` \| `ar` (shown in the email) |
 
 Responses: `200 { "ok": true, "ref": "MH-261009-7K3QX" }` · `422 { ok:false, error:"invalid", fields:[…] }` ·
 `403 turnstile_failed | forbidden` · `429 rate_limited` (3/min per IP, `Retry-After`) · `413` · `415` ·
-`502 send_failed` (show the email/WhatsApp fallback). A filled honeypot gets a fake `200` and nothing is sent.
+`502 send_failed` (the email could not be sent: keep what the visitor typed and show the email and WhatsApp links).
+
+A filled honeypot **without** a Turnstile token gets a fake `200` and nothing is sent. **With** a token it goes through the
+same checks as any message, and when they pass it is delivered with `[check]` in the subject and a line saying why:
+some browser extensions fill every field, and a client's message must not disappear behind a success message.
 
 The email goes from `website@mohamedhatem.dev` ("mohamedhatem.dev") to `mhatem5351@gmail.com` with **Reply-To set to
 the visitor**, a subject like `[mohamedhatem.dev] Hiring / job opportunity: Sara Recruiter (Acme AI) · MH-261009-7K3QX`,

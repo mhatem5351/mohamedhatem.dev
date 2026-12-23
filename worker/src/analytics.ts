@@ -4,7 +4,7 @@
  * Schema (positional, keep stable; query with the SQL API, see worker/README.md):
  *   index1  kind               "chat" | "contact"
  *   blob1   kind
- *   blob2   outcome            "ok" | "redacted" | an ErrorCode | "honeypot" | "invalid" | "send_failed"
+ *   blob2   outcome            "ok" | "redacted" | an ErrorCode | "ok_check" | "honeypot" | "invalid" | "send_failed"
  *   blob3   lang               "en" | "ar" | ""
  *   blob4   model              model that answered, as Google names it (modelVersion; "" when none)
  *   blob5   finish             "stop" | "length" | "tools" | ""
