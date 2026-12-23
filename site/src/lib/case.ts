@@ -244,7 +244,6 @@ const TECH_KIND: Record<string, ArchNodeKind> = {
   Turnstile: "quality",
   Vitest: "quality",
   "UI tests": "quality",
-  Playwright: "quality",
   "axe-core": "quality",
 };
 

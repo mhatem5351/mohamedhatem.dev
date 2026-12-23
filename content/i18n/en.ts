@@ -145,24 +145,12 @@ export const en = {
     greeting: "Hi, I'm",
     availability: "Open to new roles",
     /**
-     * Phones: the chip above the headline, on its own, with the roles (≤ 40 characters, one line on an iPhone SE; round
-     * 7, HM-13). Hero.astro shows `availability · arrangementsShort` there until it uses this.
-     */
-    availabilityShort: "Open to AI Team Lead / Senior LLM roles",
-    /**
      * After the availability in the desktop hero meta line (one line at 1440 px): the roles, then where (round 7,
      * HM-13: the roles on the first screen). Links to the About facts, which add hybrid in Cairo.
      */
     arrangements: "AI Team Lead / Senior LLM Engineer · remote or relocation (Gulf, Europe)",
-    /** Phones: the availability line above the headline ("Open to new roles · remote or relocation"). */
-    arrangementsShort: "remote or relocation",
     localTime: "{time} in Cairo",
     ctaAsk: "Ask my AI assistant",
-    ctaContact: "Get in touch",
-    ctaWork: "See my work",
-    ctaCv: "Download CV",
-    /** Touch screens: the CV button opens the CV page (readable on a phone) instead of downloading the A4 PDF. */
-    ctaCvView: "View my CV",
     scrollCue: "Scroll for more",
     /** The "Ask my AI" input in the hero: it opens the assistant with the typed question. */
     ask: {
@@ -236,14 +224,12 @@ export const en = {
 
   /** The logic-controls.com screenshots (figure 1 of its case study; the home page no longer has a showcase section). */
   showcase: {
-    devicesLabel: "logic-controls.com on a laptop and a phone",
   },
 
   work: {
     eyebrow: "Selected work",
     title: "Systems I've built and led",
     lead: "Work since 2020, from agentic assistants to data pipelines. Client details stay at the level each employer allows.",
-    moreTitle: "More work",
     /** Phones: "More work" sits behind this disclosure. */
     moreToggle: "Show more work ({count})",
     labels: {
@@ -260,8 +246,6 @@ export const en = {
       screens: "Screens",
     },
     readCase: "Read the case study",
-    /** CTA of a brief case study (implementation details not public). */
-    readBrief: "Read the brief",
     allWork: "All work",
     nextCase: "Next case study",
     prevCase: "Previous case study",
@@ -291,9 +275,7 @@ export const en = {
       ask: "Ask my AI about this project",
       /** Sent to the assistant from the case-study page. */
       askQuestion: "Tell me about “{title}”: what was built, and what was Hatem's part?",
-      seeArchitecture: "See the architecture",
       backToWork: "Back to all work",
-      keepReading: "Keep reading",
       decision: "Decision",
       decisionSource: "Source: {sources}",
       capabilityView: "Capability view",
@@ -318,19 +300,7 @@ export const en = {
         "logic-controls": "the live site",
         mohamed: "project details approved for publication",
       },
-      ctaEyebrow: "Questions about this build?",
-      ctaTitle: "Ask my AI about “{title}”.",
-      ctaBody: "It answers from my CV and public profile, in English or Arabic.",
-      ctaContact: "Contact me",
-      /** A link to the CV PDF beside "Contact me" at the end of a case study (round 7, R7-25). */
-      ctaCv: "Download my CV (PDF)",
-      ctaWrite: "or write to",
       duringRole: "During the {company} role",
-      /**
-       * Card eyebrow years of work dated only by its role (several case studies from one role), in the cards' one
-       * "Company / years" pattern: "Wakeb Data / 2024–2026" (round 7, R7-20: no "during").
-       */
-      atRole: "{years}",
       /** Brief case studies: a tag next to the eyebrow and the note card beside the text. */
       briefTag: "Brief",
       briefTitle: "A brief case study",
@@ -660,7 +630,7 @@ export const en = {
     emailSubject: "Hello from mohamedhatem.dev",
     form: {
       title: "Or send a message",
-      lead: "It goes straight to my inbox. I reply to the address you give here, from {email}.",
+      lead: "It goes straight to my inbox. I reply to the address you give here.",
       required: "Required",
       optional: "Optional",
       name: { label: "Your name", placeholder: "" },
@@ -898,6 +868,7 @@ export const en = {
           "There are no tracking or advertising cookies. The site sets one cookie, and only if you use the assistant: after the spam check, a short-lived session token (it lasts 30 minutes, an hour at most, and is sent only to the chat endpoint) so you aren't checked again for every question.",
           "That cookie holds a keyed hash of your network prefix and your browser, never your IP address itself: it ties the session to this browser, and it expires within an hour.",
           "Your browser also remembers your theme, whether you paused the animation, and whether you've seen the assistant's label, in local storage on your device.",
+          "Until you close the tab, it also remembers the kind of site you came from, such as a search engine, for the daily count described below.",
         ],
       },
       analytics: {
@@ -927,10 +898,6 @@ export const en = {
 
   /** Sharing images (site/scripts/og.mjs) and machine-readable summaries (llms.txt). */
   seo: {
-    /** Focus areas on the home sharing image, shown as "A · B · C". */
-    ogFocus: ["AI agents", "Chatbots", "RAG assistants"],
-    /** The home sharing card's small client line (for the OG generator; round 6, HM-33). */
-    ogClient: "Saudi Tourism Authority assistants",
     /** The CV's sharing card (the meta description reads as a page summary, not as text on an image). */
     ogCvSummary: "7\u00a0years in data and AI: agentic LLM systems, RAG and self-hosted LLM serving.",
   },

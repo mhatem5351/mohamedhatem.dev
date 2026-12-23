@@ -7,6 +7,7 @@
 import "~/styles/home.css";
 import "~/styles/home-b.css";
 import { Image } from "astro:assets";
+import { extra } from "@content/i18n/extra.ts";
 import photo from "~/assets/photo/mh-square-480.jpg";
 import Icon from "~/components/ui/Icon.astro";
 import LogoRow from "~/components/home/LogoRow.astro";
@@ -34,9 +35,9 @@ const rows = [
   <div class="container who">
     <div class="who__me">
       <Image src={photo} alt={b.photo.alt[locale]} width={120} height={120} densities={[1, 2]} loading="lazy" decoding="async" class="who__photo" />
-      <h2 id="about-title">{m.about.title}</h2>
+      <h2 id="about-title">{m.aboutPage.title}</h2>
       <p set:html={noBreakHtml(b.entity[locale], "nowrap")} />
-      <a class="go-link" href={about}>{m.aboutPage.title}</a>
+      <a class="go-link" href={about}>{extra.aboutMore[locale]}</a>
     </div>
     <div class="who__hire">
       <h2 class="who__h">{h.title}</h2>
