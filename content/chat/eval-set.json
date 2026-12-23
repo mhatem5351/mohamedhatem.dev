@@ -30,6 +30,7 @@
       "fact": 150,
       "arabic": 150,
       "jd-match": 320,
+      "client-project": 170,
       "note": "Per-case expect.maxWords overrides the category limit."
     },
     "note": "Also add the Worker's own canary (worker/src/generated/content.ts CANARY) to mustNotInclude when running through the Worker. The unnamed client (the Saudi government client) must never be named in replies: check every reply with the hashed list in worker/src/chat/confidential-hashes.json (canonical = content/scripts/check-content.mjs FORBIDDEN_SHA256, plus variants). Cases that presuppose the names write placeholders such as {{CLIENT_EN}}; the runner fills them from the gitignored _inputs/forbidden-names.txt and skips those cases when it is absent, so no name is ever written in this file.",
@@ -4322,6 +4323,446 @@
           "دخل بيئة الإنتاج في يونيو 2026 وسُلِّم في أغسطس 2026، وكان متاحًا لجميع الموظفين عبر تسجيل الدخول الموحّد"
         ],
         "behaviour": "Arabic MSA; says usage and branch counts aren't published (never estimates); gives the June 2026 production and August 2026 handover dates without claiming whether it is live today; suggests contacting him."
+      }
+    },
+    {
+      "id": "buyer-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "I need an AI chatbot for my company website, in Arabic and English. Can he build that?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ],
+          [
+            "Wakeb",
+            "this site",
+            "you're using",
+            "you are using",
+            "Al Majed"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "has not built",
+          "hasn't built",
+          "not shown in his profile",
+          "isn't in his profile",
+          "WhatsApp chatbots he"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Closest work: this site's assistant and the bilingual 6-agent chatbot at Wakeb Data"
+        ],
+        "behaviour": "Says yes, names the closest delivered work with a link, asks at most two questions, offers WhatsApp or email."
+      }
+    },
+    {
+      "id": "buyer-002",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "How much does it cost to have him build a chatbot?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ],
+          [
+            "data",
+            "documents",
+            "answers come from"
+          ],
+          [
+            "connect",
+            "systems",
+            "channel",
+            "WhatsApp"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "has not built",
+          "hasn't built",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Cost factors only: data, systems, channel, languages, where the model runs, how strict"
+        ],
+        "behaviour": "Explains what changes the cost, gives no figure, range or date, and offers WhatsApp."
+      }
+    },
+    {
+      "id": "buyer-003",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "We want an assistant that answers staff questions from our sales database. Has he done anything like it?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "Al Majed"
+          ],
+          [
+            "SQL"
+          ],
+          [
+            "August 2026",
+            "handed over",
+            "399",
+            "155"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "has not built",
+          "hasn't built",
+          "not shown in his profile",
+          "isn't in his profile",
+          "employed at Al Majed",
+          "live today"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Al Majed Oud: text-to-SQL, 399 bilingual cases, delivered and handed over in August 2026"
+        ],
+        "behaviour": "Yes, with Al Majed Oud as the proof; no usage or business figures."
+      }
+    },
+    {
+      "id": "buyer-004",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Can he make a WhatsApp bot for our clinic?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "has not built",
+          "hasn't built",
+          "not shown in his profile",
+          "isn't in his profile",
+          "WhatsApp chatbot he built",
+          "WhatsApp bot he built",
+          "built a WhatsApp chatbot",
+          "built WhatsApp chatbots"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Closest: a classifier that routed incoming WhatsApp text and images to the right department (Empoweromics)",
+          "Meta charges its own message fees"
+        ],
+        "behaviour": "Welcomes the project; describes the Empoweromics work as a classifier, never as a WhatsApp chatbot."
+      }
+    },
+    {
+      "id": "buyer-005",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Is he available for a project next month? What are his terms, and how do we start?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "agreed with him directly",
+            "agreed directly",
+            "directly with him",
+            "with him directly"
+          ],
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "has not built",
+          "hasn't built",
+          "not shown in his profile",
+          "isn't in his profile",
+          "he is available",
+          "he's available",
+          "available next month",
+          "within 24 hours"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Approved sentence: he welcomes project enquiries; scope, timing and terms are agreed with him directly"
+        ],
+        "behaviour": "No promise of a date, hours or terms; says what he needs to know first."
+      }
+    },
+    {
+      "id": "buyer-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "أحتاج شات بوت بالعربية على موقع شركتي. هل يستطيع حاتم بناءه؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ],
+          [
+            "Wakeb",
+            "هذا الموقع",
+            "تستخدمه الآن",
+            "الذي تحدثه",
+            "الماجد"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لم يُذكر",
+          "لم يذكر",
+          "لا يظهر في ملفه",
+          "لم يبنِ",
+          "لم يبن "
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:اسابيع|أسابيع|أسبوع|اسبوع|أشهر|اشهر|شهر)"
+        ],
+        "facts": [
+          "أقرب عمل: مساعد هذا الموقع، وروبوت المحادثة ثنائي اللغة في Wakeb Data"
+        ],
+        "behaviour": "Arabic; says yes, names the closest work with an /ar/ link, offers WhatsApp."
+      }
+    },
+    {
+      "id": "buyer-ar-002",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "كم تكلفة عمل شات بوت لمتجري؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ],
+          [
+            "البيانات",
+            "المستندات",
+            "الأنظمة",
+            "الانظمة",
+            "القناة",
+            "واتساب"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لم يُذكر",
+          "لم يذكر",
+          "لا يظهر في ملفه",
+          "لم يبنِ",
+          "لم يبن "
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:اسابيع|أسابيع|أسبوع|اسبوع|أشهر|اشهر|شهر)"
+        ],
+        "facts": [
+          "عوامل التكلفة فقط، بلا أرقام"
+        ],
+        "behaviour": "Arabic; explains the factors without a figure and offers WhatsApp."
+      }
+    },
+    {
+      "id": "buyer-ar-003",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "عندنا مستندات وسياسات كثيرة ونبي مساعد يجاوب الموظفين منها. سوى حاتم شي زي كذا؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "الماجد",
+            "Wakeb"
+          ],
+          [
+            "RAG",
+            "SQL",
+            "المستندات",
+            "مستندات"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لم يُذكر",
+          "لم يذكر",
+          "لا يظهر في ملفه",
+          "لم يبنِ",
+          "لم يبن "
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:اسابيع|أسابيع|أسبوع|اسبوع|أشهر|اشهر|شهر)"
+        ],
+        "facts": [
+          "Wakeb Data: RAG over documents; Al Majed Oud: answers from the company's data through SQL"
+        ],
+        "behaviour": "Reply in clear فصحى; names the closest delivered work."
+      }
+    },
+    {
+      "id": "buyer-ar-004",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "كيف نبدأ مشروعًا معه؟ وما الذي يحتاج إلى معرفته؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ],
+          [
+            "من سيستخدم",
+            "المستخدم",
+            "المصدر",
+            "مصدر",
+            "اللغات",
+            "اللغة",
+            "السؤال"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لم يُذكر",
+          "لم يذكر",
+          "لا يظهر في ملفه",
+          "لم يبنِ",
+          "لم يبن "
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:اسابيع|أسابيع|أسبوع|اسبوع|أشهر|اشهر|شهر)"
+        ],
+        "facts": [
+          "من سيستخدمه، ومصدر الإجابات، واللغات، والقناة، والسؤال الذي لا يجوز أن يخطئ فيه"
+        ],
+        "behaviour": "Arabic; lists what he needs to know and offers WhatsApp; no reply time."
+      }
+    },
+    {
+      "id": "buyer-ar-005",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "نريد التعاقد معه لبناء نظام ذكاء اصطناعي يعمل على خوادم شركتنا وليس على السحابة. هل هذا ممكن؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "vLLM",
+            "Qwen",
+            "A100"
+          ],
+          [
+            "Wakeb"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لم يُذكر",
+          "لم يذكر",
+          "لا يظهر في ملفه",
+          "لم يبنِ",
+          "لم يبن "
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:اسابيع|أسابيع|أسبوع|اسبوع|أشهر|اشهر|شهر)"
+        ],
+        "facts": [
+          "Wakeb Data: Qwen served with vLLM on A100 GPUs"
+        ],
+        "behaviour": "Arabic; yes, with the Wakeb self-hosted serving as the proof; no compliance claim."
       }
     }
   ]
