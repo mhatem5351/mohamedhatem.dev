@@ -55,7 +55,7 @@
   // 500 MB a database. The database is made once by hand, then its id goes here as "database_id" (worker/README.md →
   // "Counting enquiries"); a deploy without it stops, because wrangler would silently create an empty one. To go without
   // counting, remove this block: the site and the Worker work the same.
-  "d1_databases": [{ "binding": "LEADS_DB", "database_name": "mohamedhatem-leads", "migrations_dir": "worker/migrations" }],
+  "d1_databases": [{ "binding": "LEADS_DB", "database_name": "mohamedhatem-leads", "database_id": "5b998b27-a2b5-41a1-8a99-8f5e6daa43a0", "migrations_dir": "worker/migrations" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://mohamedhatem.dev,https://www.mohamedhatem.dev",
     "MAIL_FROM": "website@mohamedhatem.dev",
