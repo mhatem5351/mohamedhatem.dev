@@ -44,7 +44,9 @@ for (const [name, engine] of [["chromium", chromium], ["webkit", webkit]]) {
       const u = new URL(q.url());
       if (!u.href.startsWith(BASE) && u.protocol.startsWith("http")) thirdParty.add(u.hostname);
     });
-    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    // Not "networkidle": a career video that runs keeps the network busy.
+    await page.goto(`${BASE}${path}`, { waitUntil: "load" });
+    await page.waitForTimeout(1000);
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
         scrollTo(0, y);

@@ -9,6 +9,8 @@ import { story } from "../../../content/story.ts";
 import { reach } from "../../../content/i18n/reach.ts";
 import { expect, test } from "./fixtures";
 
+test.use({ film: true });
+
 const film = (page: Page) => page.locator("[data-film]");
 const state = (page: Page, name: string) => expect(film(page)).toHaveAttribute("data-state", name, { timeout: 15_000 });
 const at = (page: Page) => page.locator("[data-film] video").evaluate((v: HTMLVideoElement) => v.currentTime);

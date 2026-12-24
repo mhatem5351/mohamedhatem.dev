@@ -4,6 +4,8 @@
  *    render() calls back with a test token), so tests are hermetic and deterministic;
  *  - /api/event answered with 204 (contact actions; enquiries.spec.ts reads the requests);
  *  - /api/chat answered with 503 "unavailable" unless a test routes it (the widget then shows its offline state);
+ *  - the career video at rest, as for a visitor who saves data: a film that loads keeps the network busy for as long as
+ *    it plays, and a page would never count as loaded. `test.use({ film: true })` lets it run (story.spec.ts);
  *  - a console/pageerror collector (`errors`), asserted empty by the page sweep.
  */
 import { test as base, expect, type Page } from "@playwright/test";
@@ -55,10 +57,17 @@ const IGNORED = [/status of 503/, /status of 404 \(Not Found\)/, /Failed to load
  */
 const WEBKIT_IGNORED = [/^Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive/, /^Button failed to load, iconName = /];
 
-export const test = base.extend<{ errors: string[] }>({
+/** Answers "yes" to prefers-reduced-data, which only the career video asks for (scripts/film.ts). */
+function restFilms(): void {
+  const real = window.matchMedia.bind(window);
+  window.matchMedia = (query) => real(query === "(prefers-reduced-data: reduce)" ? "all" : query);
+}
+
+export const test = base.extend<{ errors: string[]; film: boolean }>({
+  film: [false, { option: true }],
   // auto: every test gets the stubs and the collector, even when it doesn't read `errors`.
   errors: [
-    async ({ page, browserName }, use) => {
+    async ({ page, browserName, film }, use) => {
     const errors: string[] = [];
     const ignored = browserName === "webkit" ? [...IGNORED, ...WEBKIT_IGNORED] : IGNORED;
     page.on("console", (msg) => {
@@ -68,6 +77,7 @@ export const test = base.extend<{ errors: string[] }>({
     });
     page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
     await stubThirdParties(page);
+    if (!film) await page.addInitScript(restFilms);
     await use(errors);
     },
     { auto: true },

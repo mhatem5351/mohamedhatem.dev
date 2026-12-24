@@ -6,15 +6,11 @@ import type { Page } from "@playwright/test";
 import { EVENT_MAX_BODY, EVENT_NAMES, PLACEMENTS, SOURCES } from "../../../worker/src/event/names.ts";
 import { expect, markVisible, test } from "./fixtures";
 
-/**
- * The bodies sent to /api/event so far, without "the career video began to run": the film starts by itself where a page
- * shows it (story.spec.ts). Contact links are kept from leaving the page.
- */
+/** The bodies sent to /api/event so far. Contact links are kept from leaving the page. */
 async function record(page: Page): Promise<string[]> {
   const sent: string[] = [];
   page.on("request", (r) => {
-    const body = r.postData() ?? "";
-    if (new URL(r.url()).pathname === "/api/event" && !body.includes('"video_play"')) sent.push(body);
+    if (new URL(r.url()).pathname === "/api/event") sent.push(r.postData() ?? "");
   });
   await page.addInitScript(() => addEventListener("click", (e) => (e.target as Element).closest?.("a[href^='https://wa.me'],a[href^='mailto:']") && e.preventDefault()));
   return sent;
