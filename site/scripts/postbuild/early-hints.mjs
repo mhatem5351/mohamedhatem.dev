@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Appends one header rule per page to dist/_headers, both values taken from the built HTML (so hashed file names and
+ * Appends one header rule per page, or per section of alike pages, to dist/_headers, both values taken from the built HTML (so hashed file names and
  * CSP hashes are always the current ones):
  *
  * 1. `Link`: the page's stylesheets and the fonts it preloads. Workers static assets don't turn <link rel="preload">
@@ -19,8 +19,12 @@
  *    a <meta> ignores; and style attributes are not reported (a WebKit quirk, see MIRROR_ONLY). ~0.7 KB of response
  *    header per page view.
  *
- * One rule per page path ("/", "/ar/cv/", …: exact matches; Workers allow 100 header rules and 2,000 characters a
- * line). Neither header appears in another rule, so nothing is joined to them. The 404 pages are served for any path,
+ * Workers allow 100 header rules and 2,000 characters a line, and the site has about as many pages, so the services,
+ * guides and case studies of a language share one rule: "/services/:slug/" (":slug" is any text without a slash, so the
+ * hub "/services/" keeps its own). These pages come from one view each and load the same files. Where they differ (a
+ * guide with a calculator), the rule preloads what all of them use and allows the hashes of any of them: a report can
+ * then only miss a script of a sister page, and the <meta> of the page itself still blocks it. Every other page has a
+ * rule of its own ("/", "/ar/cv/", …: exact matches). Neither header appears in another rule, so nothing is joined to them. The 404 pages are served for any path,
  * so they get no rule: their <meta> still enforces, silently.
  *
  *   default export async ({ dist })   used by scripts/postbuild.mjs
@@ -81,27 +85,51 @@ export function reportOnlyPolicy(html) {
   return [...kept, MIRROR_ONLY, REPORT_DIRECTIVES].join("; ");
 }
 
+/** "/ar/guides/x/" → "/ar/guides/:slug/": the rule a page's headers are in. */
+export const headerPattern = (page) => page.replace(/^((?:\/ar)?\/(?:services|guides|work)\/)[^/]+\/$/, "$1:slug/");
+
+/** Several pages' Link headers as one: what all of them preload, in the first one's order. */
+export function commonLinks(links) {
+  const lists = links.map((l) => l.split(/, (?=<)/));
+  return lists[0].filter((x) => lists.every((l) => l.includes(x))).join(", ");
+}
+
+/** Several pages' Report-Only policies as one: each directive with the sources of all of them. */
+export function unitePolicies(policies) {
+  const out = new Map();
+  for (const policy of policies)
+    for (const d of policy.split("; ")) {
+      const [name, ...sources] = d.split(" ");
+      out.set(name, new Set([...(out.get(name) ?? []), ...sources]));
+    }
+  return [...out].map(([name, sources]) => [name, ...sources].join(" ")).join("; ");
+}
+
 export default async function earlyHints({ dist }) {
   const file = join(dist, "_headers");
   if (!existsSync(file)) throw new Error("early-hints: dist/_headers is missing");
   if (readFileSync(file, "utf8").includes(MARK)) return; // already appended (re-run on the same build)
-  const blocks = [];
-  let mirrored = 0;
+  const groups = new Map();
   for (const page of pagePaths(dist)) {
     const html = readFileSync(join(dist, page.slice(1), "index.html"), "utf8");
+    const pattern = headerPattern(page);
+    groups.set(pattern, [...(groups.get(pattern) ?? []), { link: linkHeader(html), csp: reportOnlyPolicy(html) }]);
+  }
+  const blocks = [];
+  let mirrored = 0;
+  for (const [page, pages] of groups) {
     const lines = [];
-    const link = linkHeader(html);
+    const link = commonLinks(pages.map((p) => p.link));
     if (link) lines.push(`  Link: ${link}`);
-    const csp = reportOnlyPolicy(html);
-    if (csp) {
-      lines.push(`  Content-Security-Policy-Report-Only: ${csp}`);
-      mirrored++;
+    if (pages.every((p) => p.csp)) {
+      lines.push(`  Content-Security-Policy-Report-Only: ${unitePolicies(pages.map((p) => p.csp))}`);
+      mirrored += pages.length;
     }
     for (const l of lines) if (l.length > HEADER_LINE_LIMIT) throw new Error(`early-hints: a header line for ${page} is ${l.length} characters (limit ${HEADER_LINE_LIMIT})`);
     if (lines.length) blocks.push(`${page}\n${lines.join("\n")}`);
   }
   appendFileSync(file, `\n${MARK}\n${blocks.join("\n")}\n`);
-  console.log(`early-hints: ${blocks.length} page rules in dist/_headers (${mirrored} with the CSP Report-Only mirror)`);
+  console.log(`early-hints: ${blocks.length} rules in dist/_headers for ${[...groups.values()].flat().length} pages (${mirrored} with the CSP Report-Only mirror)`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

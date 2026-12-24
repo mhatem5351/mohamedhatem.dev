@@ -128,16 +128,41 @@
 @media (min-width: 48rem) { .svc-box { padding: 1.75rem; } }
 
 /* ---------- lists on the hubs ---------- */
+.groupnav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.groupnav a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--color-line-strong); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); }
+@media (hover: hover) { .groupnav a:hover { border-color: var(--color-accent); color: var(--color-accent); } }
+.groupnav__n { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.hubgroups { display: grid; gap: clamp(2.25rem, 1.75rem + 2vw, 3.75rem); }
+.hubgroup { display: grid; gap: 1.25rem 3rem; scroll-margin-block-start: 1.5rem; }
+.hubgroup > * { min-width: 0; }
+.hubgroup__head { display: grid; gap: .5rem; align-content: start; }
+.hubgroup__head h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); letter-spacing: var(--text-xl--letter-spacing); text-wrap: balance; }
+.hubgroup__head p { color: var(--color-ink-2); max-width: 30rem; text-wrap: pretty; }
+@media (min-width: 64rem) { .hubgroup { grid-template-columns: minmax(0, 7fr) minmax(0, 17fr); } .hubgroup + .hubgroup { border-block-start: 1px solid var(--color-line); padding-block-start: clamp(2.25rem, 1.75rem + 2vw, 3.75rem); } }
 .hublist { list-style: none; padding: 0; border-block-start: 1px solid var(--color-wire); }
-.hublist li { position: relative; display: grid; gap: .5rem; padding-block: 1.625rem; border-block-end: 1px solid var(--color-wire); }
-.hublist h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
-.hublist h2 a { color: var(--color-ink); }
-.hublist h2 a::after { content: ""; position: absolute; inset: 0; }
+.hublist li { position: relative; display: grid; gap: .375rem; padding-block: 1.25rem; border-block-end: 1px solid var(--color-line); }
+.hublist h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.hublist h3 a { color: var(--color-ink); }
+.hublist h3 a::after { content: ""; position: absolute; inset: 0; }
 .hublist li:has(a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .hublist li a:focus-visible { outline: none; }
-@media (hover: hover) { .hublist li:hover h2 a { color: var(--color-accent); } }
-.hublist p { color: var(--color-ink-2); max-width: 42rem; }
-@media (min-width: 64rem) { .hublist li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: baseline; } }
+@media (hover: hover) { .hublist li:hover h3 a { color: var(--color-accent); } }
+.hublist p { color: var(--color-ink-2); max-width: 44rem; text-wrap: pretty; }
+/* Related pages under a service, a guide or a case: services in cells, then guides and work as lists side by side. */
+.near { display: grid; gap: 2rem 2.5rem; }
+.near__col { min-width: 0; }
+.near__col > h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); margin-block-end: .75rem; }
+@media (min-width: 48rem) { .near--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nlist { list-style: none; padding: 0; display: grid; border-block-start: 1px solid var(--color-line); }
+.nlist li { position: relative; display: grid; align-content: start; gap: .25rem; padding-block: .9375rem; border-block-end: 1px solid var(--color-line); }
+.nlist h4 { font-size: var(--text-md); line-height: 1.4; }
+.nlist h4 a { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--color-line-strong); text-underline-offset: .25em; }
+.nlist h4 a::after { content: ""; position: absolute; inset: 0; }
+@media (hover: hover) { .nlist li:hover h4 a { color: var(--color-accent); text-decoration-color: currentColor; } }
+@media (hover: none) { .nlist li:active { background-color: color-mix(in srgb, var(--color-ink) 5%, transparent); } }
+.nlist p { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--color-ink-2); }
+@media (min-width: 48rem) { .nlist--row:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; } }
+.cells + .near { margin-block-start: 2rem; }
 .cells-pair { display: grid; gap: 1rem; }
 @media (min-width: 48rem) { .cells-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .glist--row { margin-block: 1.5rem 0; }

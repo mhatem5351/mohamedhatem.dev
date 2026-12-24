@@ -1,12 +1,13 @@
 ---
 /**
- * Site footer (DESIGN.md 12.18): brand and summary, then every service and guide by name (each page is one tap from any
- * other), the site, how to reach him, copyright and colophon.
+ * Site footer (DESIGN.md 12.18): brand and summary, every service by group, the main guides, the site, how to reach him,
+ * copyright and colophon. Every service is one tap from any page.
  */
 import Monogram from "~/components/brand/Monogram.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import { format, localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
-import { publishedGuides, publishedServices } from "@content/routes.ts";
+import { reach } from "@content/i18n/reach.ts";
+import { guideGroups, pageByPath, publishedGuides, serviceGroups } from "@content/routes.ts";
 import { aboutOf } from "~/lib/cta";
 import { PATHS, link, mailtoHref, profile, whatsappHref } from "~/lib/site";
 
@@ -20,6 +21,10 @@ const { locale, path, alternatePath, variant = "full" } = Astro.props;
 const m = messages(locale);
 const other = otherLocale(locale);
 const about = aboutOf(path, locale);
+/** The main guides: the first two of each group, then all of them on the hub. */
+const guides = publishedGuides.length <= 7 ? guideGroups.flatMap((g) => g.items) : guideGroups.flatMap((g) => g.items.slice(0, 2));
+/** Pages listed once they exist (content/routes.ts). */
+const extraPages = ([[PATHS.story, reach.nameStory], [PATHS.glossary, reach.nameGlossary], [PATHS.hire, reach.nameHire]] as const).filter(([p]) => pageByPath(p));
 const year = new Date().getFullYear();
 const otherHref = alternatePath ?? localePath(path, other);
 ---
@@ -35,27 +40,36 @@ const otherHref = alternatePath ?? localePath(path, other);
             </a>
             <p class="muted t-sm footer__summary">{m.footer.summary}</p>
           </div>
-          <nav aria-labelledby="footer-services">
+          <nav class="footer__services" aria-labelledby="footer-services">
             <h2 id="footer-services"><a href={localePath(PATHS.services, locale)}>{m.nav.services}</a></h2>
-            <ul>
-              {publishedServices.map((s) => <li><a href={localePath(PATHS.service(s.slug), locale)}>{s.name[locale]}</a></li>)}
-            </ul>
+            <div class="footer__groups">
+              {serviceGroups.map((g) => (
+                <div>
+                  <h3>{g.name[locale]}</h3>
+                  <ul>
+                    {g.items.map((s) => <li><a href={localePath(PATHS.service(s.slug), locale)}>{s.name[locale]}</a></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </nav>
           {
-            publishedGuides.length > 0 && (
-              <nav aria-labelledby="footer-guides">
+            guides.length > 0 && (
+              <nav class="footer__guides" aria-labelledby="footer-guides">
                 <h2 id="footer-guides"><a href={localePath(PATHS.guides, locale)}>{m.nav.guides}</a></h2>
                 <ul>
-                  {publishedGuides.map((g) => <li><a href={localePath(PATHS.guide(g.slug), locale)}><span><BidiText text={g.name[locale]} locale={locale} /></span></a></li>)}
+                  {guides.map((g) => <li><a href={localePath(PATHS.guide(g.slug), locale)}><span><BidiText text={g.name[locale]} locale={locale} /></span></a></li>)}
+                  {guides.length < publishedGuides.length && <li><a href={localePath(PATHS.guides, locale)}>{reach.allGuides[locale]}</a></li>}
                 </ul>
               </nav>
             )
           }
-          <nav aria-labelledby="footer-site">
+          <nav class="footer__site" aria-labelledby="footer-site">
             <h2 id="footer-site">{m.footer.columns.site}</h2>
             <ul>
               <li><a href={localePath(PATHS.workIndex, locale)}>{m.nav.work}</a></li>
               <li><a href={localePath(PATHS.about, locale)}>{m.nav.about}</a></li>
+              {extraPages.map(([path, name]) => <li><a href={localePath(path, locale)}>{name[locale]}</a></li>)}
               <li><a href={localePath(PATHS.cv, locale)}>{m.nav.cv}</a></li>
               <li><a href={localePath(PATHS.start(), locale)}>{m.cta.describe}</a></li>
               <li><a href={localePath(PATHS.privacy, locale)}>{m.footer.privacy}</a></li>

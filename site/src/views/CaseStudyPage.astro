@@ -22,6 +22,8 @@ import ZoomDialog from "~/components/case/ZoomDialog.astro";
 import Decision from "~/components/case/Decision.astro";
 import GroundedDemo from "~/components/demo/GroundedDemo.astro";
 import Contact from "~/components/home/Contact.astro";
+import GuideList from "~/components/page/GuideList.astro";
+import ServiceCells from "~/components/page/ServiceCells.astro";
 import WorkRow from "~/components/work/WorkRow.astro";
 import Icon from "~/components/ui/Icon.astro";
 import Ltr from "~/components/ui/Ltr.astro";
@@ -30,9 +32,11 @@ import type { CaseStudy } from "@content/profile.ts";
 import { STAGES } from "@content/services.ts";
 import { publishedServices } from "@content/routes.ts";
 import { extra } from "@content/i18n/extra.ts";
+import { reach } from "@content/i18n/reach.ts";
 import { dirOf, format, formatYears, localePath, messages, tr, type Locale } from "~/lib/i18n";
 import { PATHS, nextCaseStudy } from "~/lib/site";
 import { caseStudyJsonLd } from "~/lib/jsonld";
+import { guidesOfCase, servicesOfCase } from "~/lib/related";
 import { inlineHtml } from "~/lib/inline";
 import { KIND_ACCENT, architectureText, companyOf, decisionOf, diagramsOf, edgesOf, nodesByKind, roleOf, sourcesText, stackGroups, stackLabel, techAccent, tocOf } from "~/lib/case";
 
@@ -51,6 +55,9 @@ const steps = cs.approach.filter((_, i) => i !== decision?.index);
 const stages = STAGES.flatMap((id) => (cs.delivery?.[id] ? [{ id, text: cs.delivery[id].text }] : []));
 const figures = cs.figures.length >= 2 ? cs.figures.slice(0, 4) : [];
 const toc = tocOf(cs, locale);
+/** What this work shows, for someone who arrived here first: its services, and the guides that explain them. */
+const shows = servicesOfCase(cs.slug).slice(0, 4);
+const guides = guidesOfCase(cs.slug, 4);
 const groups = nodesByKind(cs);
 const edges = edgesOf(cs, locale);
 const service = publishedServices.find((s) => s.slug === cs.service);
@@ -319,9 +326,19 @@ const ogAlt = format(m.meta.ogImageAltCase, {
   {/* The enlarge view for this page's figures and screens (one dialog, shared). */}
   {(diagrams.length > 0 || (cs.screens?.length ?? 0) > 0) && <ZoomDialog locale={locale} />}
 
-  <Contact locale={locale} about={tr(cs.shortTitle, locale)} need={service?.need} at="case" title={extra.caseLike[locale]} lead={extra.whatNextText[locale]}>
-    {service && <a class="go-link" href={localePath(PATHS.service(service.slug), locale)}>{service.name[locale]}<Icon name="arrow-right" /></a>}
-  </Contact>
+  {
+    shows.length > 0 && (
+      <section class="section section--tight" id="related" aria-labelledby="related-title">
+        <div class="container">
+          <div class="head"><h2 id="related-title">{reach.caseServices[locale]}</h2></div>
+          <ServiceCells locale={locale} services={shows} layout="row" />
+          {guides.length > 0 && <div class="near"><GuideList locale={locale} guides={guides} title={reach.caseGuides[locale]} row /></div>}
+        </div>
+      </section>
+    )
+  }
+
+  <Contact locale={locale} about={tr(cs.shortTitle, locale)} need={service?.need} at="case" title={extra.caseLike[locale]} lead={extra.whatNextText[locale]} />
 
   <section class="section cs-next" aria-labelledby="next-title">
     <div class="container">

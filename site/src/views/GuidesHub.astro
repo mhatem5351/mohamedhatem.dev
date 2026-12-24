@@ -1,11 +1,15 @@
 ---
-/** All guides, one line each, then contact. */
+/** All guides by the question behind them (content/routes.ts → guideGroups), where to start, then contact. */
 import Base from "~/layouts/Base.astro";
 import "~/styles/page.css";
+import { reach } from "@content/i18n/reach.ts";
+import { extra } from "@content/i18n/extra.ts";
+import { guideGroups } from "@content/routes.ts";
+import Blocks from "~/components/page/Blocks.astro";
+import GroupNav from "~/components/page/GroupNav.astro";
 import Contact from "~/components/home/Contact.astro";
 import BidiText from "~/components/ui/BidiText.astro";
-import { extra } from "@content/i18n/extra.ts";
-import { publishedGuides } from "@content/routes.ts";
+import { guidesHubBody } from "~/lib/copy";
 import { localePath, messages, type Locale } from "~/lib/i18n";
 import { PATHS } from "~/lib/site";
 
@@ -14,25 +18,38 @@ interface Props {
 }
 const { locale } = Astro.props;
 const m = messages(locale);
+const body = guidesHubBody[locale];
 ---
-<Base locale={locale} path={PATHS.guides}>
+<Base locale={locale} path={PATHS.guides} bodyClass="page-tight">
   <section class="phead" aria-labelledby="page-title">
     <div class="container">
       <div class="phead__copy" data-dock-after>
         <h1 class="phead__title" id="page-title">{m.guidesHub.title}</h1>
         <p class="lead">{m.guidesHub.lead}</p>
       </div>
-      <ul class="hublist" role="list">
+      <GroupNav locale={locale} groups={guideGroups} label={reach.hubGuideGroups[locale]} />
+      <div class="hubgroups">
         {
-          publishedGuides.map((g) => (
-            <li>
-              <h2><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h2>
-              <p><BidiText text={g.card[locale]} locale={locale} /></p>
-            </li>
+          guideGroups.map((g) => (
+            <section class="hubgroup" id={g.id} aria-labelledby={`${g.id}-title`}>
+              <div class="hubgroup__head">
+                <h2 id={`${g.id}-title`}>{g.name[locale]}</h2>
+                <p>{g.lead[locale]}</p>
+              </div>
+              <ul class="hublist" role="list">
+                {g.items.map((x) => (
+                  <li>
+                    <h3><a href={localePath(PATHS.guide(x.slug), locale)}><BidiText text={x.name[locale]} locale={locale} /></a></h3>
+                    <p><BidiText text={x.card[locale]} locale={locale} /></p>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))
         }
-      </ul>
+      </div>
     </div>
   </section>
+  {body.length > 0 && <section class="section section--band"><div class="container"><Blocks locale={locale} blocks={body} split /></div></section>}
   <Contact locale={locale} at="guide" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
 </Base>

@@ -1,13 +1,20 @@
 ---
-/** All services: from the visitor's problem to what to build, then when he is not the right answer. */
+/**
+ * All services, grouped by what the visitor needs (content/routes.ts → serviceGroups): each group is a heading with the
+ * situation it answers, and its services in gold-wired cells beside it. Any number of groups and services lays out
+ * without gaps. Then: from the problem to what to build, and when he is not the right answer.
+ */
 import Base from "~/layouts/Base.astro";
 import "~/styles/page.css";
+import { reach } from "@content/i18n/reach.ts";
+import { extra } from "@content/i18n/extra.ts";
+import { serviceGroups } from "@content/routes.ts";
 import Blocks from "~/components/page/Blocks.astro";
+import GroupNav from "~/components/page/GroupNav.astro";
 import ServiceCells from "~/components/page/ServiceCells.astro";
 import Contact from "~/components/home/Contact.astro";
 import CtaPair from "~/components/ui/CtaPair.astro";
 import FaqList from "~/components/ui/FaqList.astro";
-import { extra } from "@content/i18n/extra.ts";
 import { servicesHubBody, servicesHubFaqs } from "~/lib/copy";
 import { messages, type Locale } from "~/lib/i18n";
 import { PATHS } from "~/lib/site";
@@ -27,7 +34,20 @@ const body = servicesHubBody[locale];
         <p class="lead">{m.servicesHub.lead}</p>
         <CtaPair locale={locale} at="service" dockAfter />
       </div>
-      <ServiceCells locale={locale} level={2} />
+      <GroupNav locale={locale} groups={serviceGroups} label={reach.hubGroups[locale]} />
+      <div class="hubgroups">
+        {
+          serviceGroups.map((g, i) => (
+            <section class="hubgroup" id={g.id} aria-labelledby={`${g.id}-title`}>
+              <div class="hubgroup__head">
+                <h2 id={`${g.id}-title`}>{g.name[locale]}</h2>
+                <p>{g.lead[locale]}</p>
+              </div>
+              <ServiceCells locale={locale} services={g.items} layout="group" first={i === 0} />
+            </section>
+          ))
+        }
+      </div>
     </div>
   </section>
   {body.length > 0 && <section class="section section--band"><div class="container"><Blocks locale={locale} blocks={body} split /></div></section>}
