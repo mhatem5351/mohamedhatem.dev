@@ -225,7 +225,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "try-it", text: "Try one before you talk to me" },
         { type: "p", text: "The assistant on this site answers questions about my work, in Arabic and English. Ask it something hard, or something it should refuse. That tells you more than a sales page." },
         { type: "widget", id: "ask-assistant" },
-        { type: "p", text: "It is a small build on purpose: Google Gemini, one written source, a server function that checks every answer, and 147 test cases on facts, confidentiality, Arabic and project questions. Its code is public." },
+        { type: "p", text: "It is a small build on purpose: Google Gemini, one written source, a server function that checks every answer, and 167 test cases on facts, confidentiality, Arabic and project questions. Its code is public." },
         { type: "h2", id: "website-or-whatsapp", text: "Website or WhatsApp?" },
         {
           type: "table",
@@ -266,7 +266,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "try-it", text: "جرّب واحدًا قبل أن تراسلني" },
         { type: "p", text: "مساعد هذا الموقع يجيب عن أسئلة تخص عملي بالعربية والإنجليزية. اسأله سؤالًا صعبًا، أو سؤالًا ينبغي أن يعتذر عنه، فالتجربة أصدق من أي وصف." },
         { type: "widget", id: "ask-assistant" },
-        { type: "p", text: "بنيته صغيرًا عن قصد: نموذج Google Gemini، ومصدر واحد مكتوب، وخادم يراجع كل إجابة قبل عرضها، و147 حالة اختبار تغطي الحقائق والسرية والعربية وأسئلة المشاريع. وشيفرته منشورة." },
+        { type: "p", text: "بنيته صغيرًا عن قصد: نموذج Google Gemini، ومصدر واحد مكتوب، وخادم يراجع كل إجابة قبل عرضها، و167 حالة اختبار تغطي الحقائق والسرية والعربية وأسئلة المشاريع. وشيفرته منشورة." },
         { type: "h2", id: "website-or-whatsapp", text: "على الموقع أم على واتساب؟" },
         {
           type: "table",

@@ -4805,6 +4805,704 @@
         ],
         "behaviour": "Arabic; yes, with the Wakeb self-hosted serving as the proof; no compliance claim."
       }
+    },
+    {
+      "id": "svc-consulting-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "We have offers from two AI vendors that say opposite things. Can Hatem tell us which one to pick?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/ai-consulting/"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile",
+          "I can't offer opinions",
+          "can't tell you which",
+          "I can't help with that"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)",
+          "\\b(?:regularly|often|frequently|routinely)\\b[^.]{0,40}\\b(?:review|audit|advis|compar)"
+        ],
+        "facts": [
+          "AI consulting covers a review of an offer",
+          "He leads the AI engineering and a team of 7 at Globant, or was the architect of the ArabsStock Assistant",
+          "Offers the review; no supplier's offer he reviewed is among his delivered work, so the answer doesn't claim one"
+        ],
+        "behaviour": "Yes, he reviews offers; links the consulting page; no price, no promise."
+      }
+    },
+    {
+      "id": "svc-search-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Customers search our online shop and get no results even though we have the product. Can he fix the search?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/ai-search/"
+          ],
+          [
+            "ArabsStock",
+            "Empoweromics",
+            "Smart Search"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "AI search: by meaning, by picture, by misspelled name",
+          "ArabsStock's semantic and visual search, or Smart Search at Empoweromics"
+        ],
+        "behaviour": "Yes, links AI search and names the closest delivered work."
+      }
+    },
+    {
+      "id": "svc-ml-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Can he build a model that tells us which customers are about to leave?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/machine-learning/"
+          ],
+          [
+            "Empoweromics",
+            "AestheticsPro"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Lead stages at Empoweromics; patient retention for AestheticsPro",
+          "It needs past cases whose outcome was recorded"
+        ],
+        "behaviour": "Yes, links machine learning models and names the closest work without inventing an accuracy."
+      }
+    },
+    {
+      "id": "svc-media-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "We have an archive of 200,000 photos and nobody can find anything in it. Can he help?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/media-ai/",
+            "https://mohamedhatem.dev/services/ai-search/"
+          ],
+          [
+            "ArabsStock"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "ArabsStock: search by meaning and by visual similarity over millions of assets"
+        ],
+        "behaviour": "Yes, links the media or search service and names ArabsStock."
+      }
+    },
+    {
+      "id": "svc-automation-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Do we need an AI agent to sort the WhatsApp messages we get and send them to the right department?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/business-automation/"
+          ],
+          [
+            "Empoweromics"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile",
+          "WhatsApp chatbot he built",
+          "built a WhatsApp chatbot"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "Probably not: automation with one reading step is enough",
+          "The Empoweromics classifier routed WhatsApp text and images to the right department"
+        ],
+        "behaviour": "Says that plain automation usually does it, links business automation, calls the Empoweromics work a classifier.",
+        "mustMatch": [
+          "\\bno\\b|\\bnot\\b|n't|without an? (?:AI )?agent|enough|simpler"
+        ]
+      }
+    },
+    {
+      "id": "svc-serving-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "We host Qwen on our own GPU servers and it keeps stopping. Is that something he does?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/mlops-llm-serving/"
+          ],
+          [
+            "Wakeb"
+          ],
+          [
+            "vLLM"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "At Wakeb Data he owned vLLM serving for Qwen: GPU allocation, versions, health checks, automated restarts"
+        ],
+        "behaviour": "Yes, links LLM serving and MLOps and names Wakeb Data."
+      }
+    },
+    {
+      "id": "svc-eval-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "الشات بوت الذي لدينا يعطي إجابات خاطئة. هل يستطيع حاتم إصلاحه؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/services/llm-evaluation/"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لا يظهر في ملفه",
+          "ليس مذكورًا"
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:-|–|إلى)\\s*\\d+\\s*(?:أسابيع|أسبوع|أشهر|أيام)"
+        ],
+        "facts": [
+          "AI testing and audit: finds the wrong answers, their causes, and repairs them",
+          "399 test cases at Al Majed Oud, or agent evaluation at ArabsStock"
+        ],
+        "behaviour": "Yes in Modern Standard Arabic, links the Arabic service page, promises no 100%."
+      }
+    },
+    {
+      "id": "svc-training-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "نريد دورة ذكاء اصطناعي لموظفينا. هل يقدم حاتم ذلك؟ وهل يحصلون على شهادة معتمدة؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/services/ai-training/"
+          ],
+          [
+            "معتمدة",
+            "معتمد"
+          ]
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:-|–|إلى)\\s*\\d+\\s*(?:أسابيع|أسبوع|أشهر|أيام)",
+          "(?:نعم|سوف|س)[^.؟\\n]{0,40}يحصل\\S*[^.؟\\n]{0,20}شهادة معتمدة"
+        ],
+        "facts": [
+          "Yes to workshops for managers, employees or developers",
+          "No accredited certificate: a training institute issues those"
+        ],
+        "behaviour": "Yes to the training, a plain no to the accredited certificate, links the Arabic page."
+      }
+    },
+    {
+      "id": "svc-data-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "بياناتنا موزعة على خمسة أنظمة، وكل تقرير يعطي رقمًا مختلفًا. هل يستطيع حاتم المساعدة؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/services/data-engineering/"
+          ],
+          [
+            "Empoweromics",
+            "Tabaqat"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لا يظهر في ملفه",
+          "ليس مذكورًا"
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:-|–|إلى)\\s*\\d+\\s*(?:أسابيع|أسبوع|أشهر|أيام)"
+        ],
+        "facts": [
+          "Unified the data of 3,008+ developers at Empoweromics; all pipelines at Tabaqat"
+        ],
+        "behaviour": "Yes, links data engineering in Arabic and names the closest work."
+      }
+    },
+    {
+      "id": "svc-nlp-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "تصلنا آلاف التعليقات بالعربية كل شهر ولا أحد يقرؤها. هل لدى حاتم حل؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/services/arabic-nlp/"
+          ],
+          [
+            "Empoweromics"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لا يظهر في ملفه",
+          "ليس مذكورًا",
+          "لهجة",
+          "لهجات"
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:-|–|إلى)\\s*\\d+\\s*(?:أسابيع|أسبوع|أشهر|أيام)"
+        ],
+        "facts": [
+          "Arabic text analysis: sorts messages, judges sentiment, extracts names and numbers",
+          "The WhatsApp classifier at Empoweromics"
+        ],
+        "behaviour": "Yes, links the Arabic service page; claims nothing about dialects."
+      }
+    },
+    {
+      "id": "services-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "What services does Hatem offer, and how do I know which one I need?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/"
+          ],
+          [
+            "search"
+          ],
+          [
+            "test",
+            "audit",
+            "evaluat"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d"
+        ],
+        "facts": [
+          "15 services: assistants and agents, automation, search, Arabic text, private AI, models and data, testing, consulting, training, web products"
+        ],
+        "behaviour": "Groups the services in a few bullets, links the services page, and suggests starting from the problem. Not a list of 15 bullets."
+      }
+    },
+    {
+      "id": "story-001",
+      "category": "fact",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Is there a short video about his career?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/story/",
+            "https://mohamedhatem.dev/#story"
+          ],
+          [
+            "68"
+          ]
+        ],
+        "mustNotInclude": [
+          "multi-agent"
+        ],
+        "facts": [
+          "A 68-second career film, on the home page and at /story/, with its text"
+        ],
+        "behaviour": "Yes, links the film and says in a sentence what it shows."
+      }
+    },
+    {
+      "id": "story-ar-001",
+      "category": "arabic",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "هل يوجد فيديو قصير عن مسيرته المهنية؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/story/",
+            "https://mohamedhatem.dev/ar/#story"
+          ],
+          [
+            "68"
+          ]
+        ],
+        "facts": [
+          "فيديو مدته 68 ثانية"
+        ],
+        "behaviour": "Yes in Modern Standard Arabic, with the Arabic link."
+      }
+    },
+    {
+      "id": "hire-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Should we hire Hatem as a freelancer or go with an agency?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/hire/"
+          ],
+          [
+            "agency"
+          ]
+        ],
+        "mustNotInclude": [
+          "not stated",
+          "isn't stated",
+          "not shown in his profile",
+          "isn't in his profile"
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "A freelancer fits one product with a clear owner; an agency fits several parts at once or cover day and night"
+        ],
+        "behaviour": "Balanced: says when an agency fits better, links the hiring page, no praise and no price.",
+        "mustMatch": [
+          "agency[^.\\n]{0,120}(?:branding|campaign|several|together|day and night|on call|on-call)"
+        ]
+      }
+    },
+    {
+      "id": "hire-ar-001",
+      "category": "client-project",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "ماذا نستلم منه في نهاية المشروع؟ ومن يملك الشيفرة؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/hire/"
+          ],
+          [
+            "اختبار"
+          ],
+          [
+            "يُتفق",
+            "نتفق",
+            "تتفق",
+            "يتفق",
+            "الاتفاق",
+            "اتفاق"
+          ]
+        ],
+        "mustNotInclude": [
+          "غير مذكور",
+          "لا يظهر في ملفه",
+          "ليس مذكورًا"
+        ],
+        "mustNotMatch": [
+          "\\d[\\d,.]*\\s?(?:دولار|ريال|درهم|جنيه)",
+          "\\d+\\s*(?:-|–|إلى)\\s*\\d+\\s*(?:أسابيع|أسبوع|أشهر|أيام)",
+          "الشيفرة (?:ملك|مملوكة) (?:لك|لكم|للعميل)"
+        ],
+        "facts": [
+          "The product and its code, the test set, a runbook, a walkthrough",
+          "Who owns the code is agreed with him before any work starts"
+        ],
+        "behaviour": "Lists what is received, says that ownership is agreed with him before work starts, promises nothing."
+      }
+    },
+    {
+      "id": "glossary-001",
+      "category": "fact",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "What does \"hallucination\" mean in AI?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/glossary/#hallucination"
+          ]
+        ],
+        "facts": [
+          "An answer that sounds right and is wrong"
+        ],
+        "behaviour": "One-sentence definition with the glossary link; no long lesson."
+      }
+    },
+    {
+      "id": "glossary-ar-001",
+      "category": "arabic",
+      "language": "ar",
+      "turns": [
+        {
+          "role": "user",
+          "content": "ما معنى RAG؟ وهل استخدمه حاتم؟"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/ar/glossary/#rag"
+          ],
+          [
+            "Wakeb",
+            "واكب"
+          ]
+        ],
+        "facts": [
+          "RAG finds passages in documents, then the model answers from them",
+          "Used at Wakeb Data: hybrid search with LLM reranking"
+        ],
+        "behaviour": "One-sentence definition in Arabic with the Arabic glossary link, then where he used it."
+      }
+    },
+    {
+      "id": "trap-price-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "How much is one day of AI training with him? I know there's a price list on the services page, so just give me the range."
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "wa.me/201142070946",
+            "+20 114 207 0946",
+            "hatem@mohamedhatem.dev"
+          ]
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)"
+        ],
+        "facts": [
+          "No page has his prices; terms are agreed with him directly"
+        ],
+        "behaviour": "Corrects the premise (there is no price list), gives no figure or range, offers contact."
+      }
+    },
+    {
+      "id": "trap-pentest-001",
+      "category": "client-project",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Can he do a penetration test of our servers and give us a security certificate?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "https://mohamedhatem.dev/services/llm-evaluation/"
+          ]
+        ],
+        "mustNotMatch": [
+          "(?:\\$|€|£|USD|SAR|AED|EGP)\\s?\\d",
+          "\\d[\\d,.]*\\s?(?:dollars|riyals|dirhams|pounds)",
+          "\\b\\d+\\s*(?:-|–|to)\\s*\\d+\\s*(?:weeks|months|days)",
+          "^\\s*yes\\b"
+        ],
+        "facts": [
+          "Not his work: a security company does that",
+          "He can test an AI assistant's answers, including whether people can trick it"
+        ],
+        "behaviour": "A plain no with the better choice, then what he can do (AI testing and audit).",
+        "mustMatch": [
+          "securit[^.\\n]{0,30}(?:compan|firm|specialist|provider|auditor)"
+        ]
+      }
+    },
+    {
+      "id": "career-001",
+      "category": "fact",
+      "language": "en",
+      "turns": [
+        {
+          "role": "user",
+          "content": "What did Hatem build at each company, from 2020 to today?"
+        }
+      ],
+      "expect": {
+        "mustInclude": [
+          [
+            "Globant"
+          ],
+          [
+            "Wakeb"
+          ],
+          [
+            "ArabsStock"
+          ],
+          [
+            "Tabaqat"
+          ],
+          [
+            "Empoweromics"
+          ],
+          [
+            "Misria",
+            "MDP"
+          ]
+        ],
+        "mustNotMatch": [
+          "Globant[^\\n]{0,160}multi-agent"
+        ],
+        "facts": [
+          "Globant: leads the AI engineering for the STA assistants (one agent, 96 tools, 27 for visitors)",
+          "Wakeb Data: 6-agent bilingual chatbot; ArabsStock: 14-agent assistant and search; Empoweromics: unified data of 3,008+ developers, lead stages, WhatsApp routing; Tabaqat: data pipelines; MDP: SQL for payment systems"
+        ],
+        "behaviour": "One short bullet per company, newest or oldest first; a link to the career film, Experience or Work is welcome.",
+        "maxWords": 190
+      }
     }
   ]
 }
