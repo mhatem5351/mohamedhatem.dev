@@ -121,6 +121,13 @@ function hookMatcher(hook) {
 export const BINARY = /\.(png|jpe?g|webp|avif|gif|ico|pdf|woff2?|ttf|otf|zip|gz)$/i;
 
 /**
+ * What of a file is text. Films are megabytes of compressed data, where three random letters in a row happen to match a
+ * short name now and then; what a person could have written there (title, comment, encoder) is a readable run, so only
+ * runs of 12 characters and more are read.
+ */
+export const writtenText = (rel, text) => (/\.(mp4|webm|mov|m4a|mp3)$/i.test(rel) ? (text.match(/[\p{L}\p{M}\p{N}\p{P}\p{S} ]{12,}/gu) ?? []).filter((run) => !run.includes("\uFFFD")).join("\n") : text);
+
+/**
  * Tracked files plus new ones not yet added (ignored ones such as _inputs/, .env or dist/ excluded): paths whose name
  * or text names the client, or whose text contains the key. Never prints a name or the key; a path that names the
  * client is reported by count only.
@@ -137,7 +144,7 @@ export function scanTree(conf, { root = ROOT } = {}) {
     if (BINARY.test(rel)) continue;
     let text;
     try {
-      text = readFileSync(join(root, rel), "utf8");
+      text = writtenText(rel, readFileSync(join(root, rel), "utf8"));
     } catch {
       continue; // deleted in the work tree
     }

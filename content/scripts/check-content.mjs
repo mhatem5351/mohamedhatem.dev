@@ -20,7 +20,7 @@ import { guides, guidesHubBody } from "../guides.ts";
 import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings } from "../brief.ts";
 import { sitePages } from "../routes.ts";
 import { checkPages } from "./check-pages.mjs";
-import { KEY_ENV, loadConfidential } from "../../worker/src/chat/confidential-node.mjs";
+import { KEY_ENV, loadConfidential, writtenText } from "../../worker/src/chat/confidential-node.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -278,7 +278,7 @@ const shown = (rel) => (mentionsUnnamedClient(rel.replace(/[/_.-]+/g, " ")) ? "(
 for (const rel of tracked) {
   if (BINARY.test(rel) || rel.startsWith("content/")) continue;
   let text;
-  try { text = readFileSync(join(repo, rel), "utf8"); } catch { continue; } // deleted in the work tree
+  try { text = writtenText(rel, readFileSync(join(repo, rel), "utf8")); } catch { continue; } // deleted in the work tree
   const m = text.match(REPO_SECRET);
   if (m) fail(`possible secret in ${rel}: ${m[0].slice(0, 4)}…`);
   if (mentionsUnnamedClient(text)) fail(`${shown(rel)} names the unnamed client`);
@@ -291,7 +291,7 @@ const staged = execFileSync("git", ["diff", "--cached", "--name-only", "--diff-f
 for (const rel of staged) {
   if (BINARY.test(rel)) continue;
   let text;
-  try { text = execFileSync("git", ["show", `:${rel}`], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 }); } catch { continue; }
+  try { text = writtenText(rel, execFileSync("git", ["show", `:${rel}`], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 })); } catch { continue; }
   const m = text.match(rel.startsWith("content/") ? SECRET : REPO_SECRET);
   if (m) fail(`possible secret in the staged ${shown(rel)}: ${m[0].slice(0, 4)}…`);
   if (mentionsUnnamedClient(text)) fail(`the staged ${shown(rel)} names the unnamed client`);
