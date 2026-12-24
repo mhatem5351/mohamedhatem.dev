@@ -58,7 +58,7 @@ const [before, after] = m.hero.localTime.split("{time}");
       <p class="hero__lede hero__lede--short" set:html={introHtml(b.introShort[locale], locale, b.yearsOfExperience)} />
       <AskBar locale={locale} />
       <div class="hero__actions" data-dock-after data-chat-avoid>
-        <a class="btn btn--accent hero__story" href="#story">
+        <a class="btn btn--accent hero__story" href="#story" data-film-part="0">
           <Icon name="play" />
           {m.hero.ctaStory}
         </a>

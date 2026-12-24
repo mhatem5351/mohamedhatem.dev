@@ -379,7 +379,7 @@ export const services: readonly Service[] = [
     ],
     doesNotFit: [
       l("One report, read by three people, answers it. Improve the report.", "تقرير واحد يقرؤه ثلاثة أشخاص يكفي. حسّن التقرير."),
-      l("The data itself is disputed. Agree on the numbers first; an assistant would only repeat the dispute faster.", "الأرقام نفسها محل خلاف. اتفقوا عليها أولًا، فالمساعد سيكرر الخلاف أسرع فقط."),
+      l("The data itself is disputed. Agree on the numbers first ([data engineering](/services/data-engineering/) can help); an assistant would only repeat the dispute faster.", "الأرقام نفسها محل خلاف. اتفقوا عليها أولًا ([هندسة البيانات](/services/data-engineering/) تساعد في ذلك)، فالمساعد سيكرر الخلاف أسرع فقط."),
     ],
     deliverables: [
       {
@@ -475,7 +475,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "arabic-data", text: "Arabic names and dates" },
         { type: "p", text: "This is where imported tools break. One Arabic name has several correct spellings, and the same person may appear in Latin letters in another system. At Al Majed Oud names are found by meaning and by letters together, in both scripts. Hijri dates are understood, so \"Ramadan 2026\" or \"last Eid\" needs no conversion, and the week follows the local weekend." },
         { type: "h2", id: "catalogue-search", text: "When people search instead of asking" },
-        { type: "p", text: "Sometimes the right product is better search, not a chat: a catalogue, an archive or a photo library where people describe what they want in their own words. That is the ArabsStock work: [search by meaning and by picture](/work/arabsstock-assistant/) over millions of files." },
+        { type: "p", text: "Sometimes the right product is better search, not a chat: a catalogue, an archive or a photo library where people describe what they want in their own words. That is the ArabsStock work: [search by meaning and by picture](/work/arabsstock-assistant/) over millions of files. Finding items has [a page of its own](/services/ai-search/)." },
       ],
       ar: [
         { type: "h2", id: "two-kinds", text: "نوعان من الأسئلة، وطريقتان للإجابة" },
@@ -509,7 +509,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "arabic-data", text: "الأسماء العربية والتواريخ الهجرية" },
         { type: "p", text: "هنا تتعثر الأدوات الجاهزة. فللاسم العربي الواحد أكثر من كتابة صحيحة، وقد يظهر صاحبه بحروف لاتينية في نظام آخر. وفي مساعد الماجد للعود يُبحث عن الاسم بالمعنى وبالحروف معًا، وبالكتابتين. وهو يفهم التاريخ الهجري، فلا يحتاج سؤال عن «رمضان 2026» أو «العيد الماضي» إلى تحويل، ويراعي عطلة نهاية الأسبوع المحلية." },
         { type: "h2", id: "catalogue-search", text: "حين يبحث الناس ولا يسألون" },
-        { type: "p", text: "قد يكون الحل بحثًا أفضل لا محادثة: قائمة منتجات أو أرشيفًا أو مكتبة صور يصف فيها المستخدم ما يريده بكلماته. وهذا ما بنيته في ArabsStock: [بحث بالمعنى وبالصورة](/work/arabsstock-assistant/) في ملايين الملفات." },
+        { type: "p", text: "قد يكون الحل بحثًا أفضل لا محادثة: قائمة منتجات أو أرشيفًا أو مكتبة صور يصف فيها المستخدم ما يريده بكلماته. وهذا ما بنيته في ArabsStock: [بحث بالمعنى وبالصورة](/work/arabsstock-assistant/) في ملايين الملفات. وللبحث [صفحة مستقلة](/services/ai-search/)." },
       ],
     },
     faqs: [
@@ -656,7 +656,7 @@ export const services: readonly Service[] = [
           rows: [
             ["Read a supplier's email, find the order, draft the reply", "An agent", "The text is different every time"],
             ["Answer \"where is my order?\"", "An agent or a chatbot", "One lookup, no change to any record"],
-            ["Send an invoice on the first of the month", "Plain automation", "The steps never change"],
+            ["Send an invoice on the first of the month", "[Plain automation](/services/business-automation/)", "The steps never change"],
             ["Approve a refund above your limit", "A person", "The judgement is the job. The agent can prepare the file"],
           ],
         },
@@ -688,7 +688,7 @@ export const services: readonly Service[] = [
             "Keep the cases as a gate, so the same failure can't come back.",
           ],
         },
-        { type: "p", text: "I published a small tool for the judging step: [staged-llm-evaluator](/about/#projects) grades answers in stages, and plain code, not the model, computes the verdict." },
+        { type: "p", text: "I published a small tool for the judging step: [staged-llm-evaluator](/#projects) grades answers in stages, and plain code, not the model, computes the verdict. If your agent is already in use, start with [an audit](/services/llm-evaluation/)." },
       ],
       ar: [
         { type: "h2", id: "good-job", text: "عمل يناسب الوكيل، وعمل لا يناسبه" },
@@ -699,7 +699,7 @@ export const services: readonly Service[] = [
           rows: [
             ["قراءة رسالة مورّد والعثور على الطلب وصياغة الرد", "وكيل", "النص يختلف كل مرة"],
             ["الإجابة عن «أين طلبي؟»", "وكيل أو شات بوت", "بحث واحد لا يغيّر أي سجل"],
-            ["إرسال فاتورة في أول كل شهر", "أتمتة عادية", "الخطوات ثابتة"],
+            ["إرسال فاتورة في أول كل شهر", "[أتمتة عادية](/services/business-automation/)", "الخطوات ثابتة"],
             ["الموافقة على استرداد يتجاوز الحد المسموح", "إنسان", "القرار هو العمل نفسه، وللوكيل أن يجهّز الملف"],
           ],
         },
@@ -731,7 +731,7 @@ export const services: readonly Service[] = [
             "نُبقي هذه الحالات بوابةً قبل كل إصدار، فلا يعود الخلل نفسه.",
           ],
         },
-        { type: "p", text: "ونشرتُ أداة صغيرة لخطوة الحكم على الإجابات: [staged-llm-evaluator](/about/#projects)، تقيّم الإجابات على مراحل، ثم تحسب شيفرة عادية الحكم النهائي، لا النموذج." },
+        { type: "p", text: "ونشرتُ أداة صغيرة لخطوة الحكم على الإجابات: [staged-llm-evaluator](/#projects)، تقيّم الإجابات على مراحل، ثم تحسب شيفرة عادية الحكم النهائي، لا النموذج. وإن كان وكيلك يعمل اليوم، فابدأ [باختباره وإصلاحه](/services/llm-evaluation/)." },
       ],
     },
     faqs: [
@@ -889,7 +889,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "choose-model", text: "Choosing an open model for Arabic" },
         { type: "p", text: "Public rankings are mostly about English and exam questions. Your work is contracts, complaints and product names. So the choice is a small test: the same hundred questions from your content, asked in Arabic and English, and scored by someone who knows the answers. The smallest model that passes wins, because you pay for its size every hour." },
         { type: "h2", id: "keep-running", text: "What it takes to keep it running" },
-        { type: "p", text: "The first answer is the easy part. A self-hosted model needs a plan for the night the server restarts, the week a new version is better in English and worse in Arabic, and the morning everyone logs in at nine. At [Wakeb Data](/work/wakeb-bilingual-chatbot/) that meant health checks, automated restarts, versioned models and GPU shares per service. The same list goes into your runbook." },
+        { type: "p", text: "The first answer is the easy part. A self-hosted model needs a plan for the night the server restarts, the week a new version is better in English and worse in Arabic, and the morning everyone logs in at nine. At [Wakeb Data](/work/wakeb-bilingual-chatbot/) that meant health checks, automated restarts, versioned models and GPU shares per service. The same list goes into your runbook. Already running models? See [LLM serving and MLOps](/services/mlops-llm-serving/)." },
         { type: "h2", id: "legal-questions", text: "Questions to take to your lawyer" },
         { type: "p", text: "I am an engineer, not a lawyer, and I don't call any setup compliant. These are the questions whose answers change the design:" },
         {
@@ -938,7 +938,7 @@ export const services: readonly Service[] = [
         { type: "h2", id: "choose-model", text: "كيف تختار نموذجًا مفتوحًا يجيد العربية؟" },
         { type: "p", text: "معظم التصنيفات المنشورة عن الإنجليزية وأسئلة الامتحانات، أما عملك فعقود وشكاوى وأسماء منتجات. ولذلك يكون الاختيار باختبار صغير: مئة سؤال من محتواك، بالعربية والإنجليزية، يحكم على إجاباتها شخص يعرف الصواب. ويفوز أصغر نموذج يجتاز الاختبار، لأنك تدفع ثمن حجمه في كل ساعة." },
         { type: "h2", id: "keep-running", text: "ما الذي يحتاجه ليبقى يعمل؟" },
-        { type: "p", text: "الإجابة الأولى هي الجزء السهل. أما النموذج الذي تستضيفه فيحتاج إلى خطة لليلة يُعاد فيها تشغيل الخادم، ولأسبوع يصدر فيه إصدار أفضل بالإنجليزية وأضعف بالعربية، ولصباح يدخل فيه الجميع في التاسعة. وفي [Wakeb Data](/work/wakeb-bilingual-chatbot/) كان ذلك يعني فحوص سلامة، وإعادة تشغيل آلية، وإصدارات مضبوطة للنماذج، وحصة من GPU لكل خدمة. والقائمة نفسها تدخل في دليل التشغيل الذي تستلمه." },
+        { type: "p", text: "الإجابة الأولى هي الجزء السهل. أما النموذج الذي تستضيفه فيحتاج إلى خطة لليلة يُعاد فيها تشغيل الخادم، ولأسبوع يصدر فيه إصدار أفضل بالإنجليزية وأضعف بالعربية، ولصباح يدخل فيه الجميع في التاسعة. وفي [Wakeb Data](/work/wakeb-bilingual-chatbot/) كان ذلك يعني فحوص سلامة، وإعادة تشغيل آلية، وإصدارات مضبوطة للنماذج، وحصة من GPU لكل خدمة. والقائمة نفسها تدخل في دليل التشغيل الذي تستلمه. وإن كانت لديك نماذج تعمل، فانظر [تشغيل النماذج اللغوية](/services/mlops-llm-serving/)." },
         { type: "h2", id: "legal-questions", text: "أسئلة تطرحها على محاميك" },
         { type: "p", text: "أنا مهندس ولست محاميًا، ولا أصف أي نظام بأنه «متوافق مع القانون». لكن إجابات هذه الأسئلة تغيّر التصميم:" },
         {
@@ -1225,6 +1225,7 @@ export const servicesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = 
         ["Fits best", "One product with a clear owner", "A large programme with many owners"],
       ],
     },
+    { type: "p", text: "[How I work, and when I am the wrong choice](/hire/#fit)." },
   ],
   ar: [
     { type: "h2", id: "problem", text: "ابدأ من المشكلة" },
@@ -1283,6 +1284,7 @@ export const servicesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = 
         ["الأنسب لـ", "منتج واحد له مسؤول واضح", "برنامج كبير تتعدد فيه الأطراف"],
       ],
     },
+    { type: "p", text: "[كيف أعمل، ومتى لا أكون الخيار المناسب](/hire/#fit)." },
   ],
 };
 
@@ -1312,10 +1314,6 @@ export const servicesHubFaqs: readonly Faq[] = [
       "وهذا ما أنصح به. اختر نوعًا واحدًا من الأسئلة أو مهمة واحدة، ومجموعة صغيرة من المستخدمين، ومجموعة اختبار نتفق عليها. فترى إجابات حقيقية على بياناتك قبل أن تقرر البقية. كما تكشف البداية الصغيرة الحالة الفعلية للمحتوى أو البيانات، وهي أكثر ما يغيّر الخطط.",
     ),
   },
-];
-
-/** The five questions on the home page. The long answers live on the service pages and guides they link to. */
-export const homeFaqs: readonly Faq[] = [
   {
     id: "cost",
     q: l("How much does an AI chatbot or assistant cost?", "كم تكلفة شات بوت أو مساعد ذكي؟"),
@@ -1328,8 +1326,8 @@ export const homeFaqs: readonly Faq[] = [
     id: "arabic",
     q: l("How well will it work in Arabic?", "ما مدى إتقانه للعربية؟"),
     a: l(
-      "Arabic is where I start, not a translation at the end. The interface is built right to left, names are found in their different spellings, and the tests are written in Arabic: 248 of the 399 cases for Al Majed Oud's assistant. If your customers write in a dialect, we test with their own messages before launch and you see the results.",
-      "أبدأ بالعربية، ولا أتركها ترجمةً في آخر المشروع. الواجهة مبنية من اليمين إلى اليسار، والأسماء يُعثر عليها بكتاباتها المختلفة، والاختبارات مكتوبة بالعربية: 248 حالة من أصل 399 في مساعد الماجد للعود. وإن كان عملاؤك يكتبون بلهجة محلية، نختبره برسائلهم قبل الإطلاق وترى النتائج بنفسك.",
+      "Arabic is where I start, not a translation at the end. The interface is built right to left, names are found in their different spellings, and the tests are written in Arabic: 248 of the 399 cases for Al Majed Oud's assistant. Before launch we test with your own customers' messages, and you see the results.",
+      "أبدأ بالعربية، ولا أتركها ترجمةً في آخر المشروع. الواجهة مبنية من اليمين إلى اليسار، والأسماء يُعثر عليها بكتاباتها المختلفة، والاختبارات مكتوبة بالعربية: 248 حالة من أصل 399 في مساعد الماجد للعود. وقبل الإطلاق نختبره برسائل عملائك أنت، وترى النتائج بنفسك.",
     ),
   },
   {
@@ -1346,14 +1344,6 @@ export const homeFaqs: readonly Faq[] = [
     a: l(
       "Where your policy allows. The model can be an outside service, run in your own cloud account, or run on your own servers so that nothing leaves your network. I have built with hosted models and with models we hosted ourselves. We settle this first, because it changes the rest of the design. The three options are compared under [private AI](/services/private-arabic-ai/).",
       "إلى حيث تسمح سياسة شركتك. فقد يكون النموذج خدمة خارجية، أو يعمل في حسابك السحابي، أو على خوادمك فلا يغادر شيء شبكتك. وقد عملتُ بنماذج مستضافة لدى مزوّديها، وبنماذج استضفناها بأنفسنا. ونحسم هذا الأمر أولًا لأنه يغيّر بقية التصميم. وتجد مقارنة بين الخيارات الثلاثة في صفحة [الذكاء الاصطناعي على خوادمك](/services/private-arabic-ai/).",
-    ),
-  },
-  {
-    id: "start",
-    q: l("How do we start?", "كيف نبدأ؟"),
-    a: l(
-      "Send two lines on WhatsApp, or answer [five short questions](/start/) and send the brief they write. The most useful line you can give is the one question it must never get wrong. From that I can tell you what to build first, what I would need from you and what would change the cost. Scope, timing and terms are then agreed with me directly.",
-      "أرسل سطرين على واتساب، أو أجب عن [خمسة أسئلة قصيرة](/start/) ثم أرسل الملخص الذي تكتبه لك. وأنفع ما تخبرني به هو السؤال الذي لا يجوز أن يخطئ فيه. ومنه أستطيع أن أقول لك ما الذي نبنيه أولًا، وما أحتاجه منك، وما الذي يغيّر التكلفة. ثم نتفق مباشرة على النطاق والمواعيد والشروط.",
     ),
   },
 ];

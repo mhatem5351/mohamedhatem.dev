@@ -41,7 +41,7 @@ export const CLIENT_PAGES_PUBLISHED = "2026-12-23";
 /** Day the privacy page's facts were last checked against the Worker, the widget and wrangler.jsonc. */
 export const PRIVACY_UPDATED = "2026-12-24";
 /** Last content change of the pages whose words live in ./i18n. */
-const ABOUT_UPDATED = "2026-12-23";
+const ABOUT_UPDATED = "2026-12-24";
 const START_UPDATED = "2026-12-23";
 const HUBS_UPDATED = "2026-12-24";
 

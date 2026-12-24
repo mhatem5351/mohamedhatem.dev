@@ -431,9 +431,9 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "The second row matters most. If you write the right answer after reading the assistant's, you will be kinder to it than your customers are." },
         { type: "h2", id: "misleading-scores", text: "Scores that mislead" },
-        { type: "p", text: "**A low score can hide a good assistant.** I published a small tool, [prompt-reliability-harness](/about/#projects), that asks a model one question in many forms: reworded, misspelled, with noise around it. In the saved run every answer was correct, and the consistency score was still 0.49 out of 1, mostly because the model worded the same answer differently each time. Someone looking only at that number would repair a thing that isn't broken." },
+        { type: "p", text: "**A low score can hide a good assistant.** I published a small tool, [prompt-reliability-harness](/#projects), that asks a model one question in many forms: reworded, misspelled, with noise around it. In the saved run every answer was correct, and the consistency score was still 0.49 out of 1, mostly because the model worded the same answer differently each time. Someone looking only at that number would repair a thing that isn't broken." },
         { type: "p", text: "**A high score can hide a bad one.** Getting 154 out of 155 sounds excellent, until you read the one that failed and it is an invented refund rule. So serious subjects are counted apart from the rest, and one failure there is enough to stop a release." },
-        { type: "p", text: "**And the judge can be wrong as well.** When a model marks another model's answers, it has to prove its remarks. In [staged-llm-evaluator](/about/#projects) it must quote the answer word for word. A quote that can't be found doesn't count, and ordinary code, not the model, decides between pass, review and fail." },
+        { type: "p", text: "**And the judge can be wrong as well.** When a model marks another model's answers, it has to prove its remarks. In [staged-llm-evaluator](/#projects) it must quote the answer word for word. A quote that can't be found doesn't count, and ordinary code, not the model, decides between pass, review and fail." },
         { type: "h2", id: "repair-or-replace", text: "Repair it, narrow it or start again?" },
         {
           type: "table",
@@ -481,9 +481,9 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "والصف الثاني أهمها. فمن يكتب الإجابة الصحيحة بعد أن يقرأ إجابة المساعد يكون أكثر تسامحًا معه من عملائه." },
         { type: "h2", id: "misleading-scores", text: "نتائج قد تخدعك" },
-        { type: "p", text: "**نتيجة منخفضة تخفي مساعدًا جيدًا.** نشرتُ أداة صغيرة اسمها [prompt-reliability-harness](/about/#projects) تطرح على النموذج السؤال الواحد بأشكال كثيرة: بصياغة أخرى، وبأخطاء إملائية، ووسط كلام زائد. وفي التشغيل المحفوظ كانت الإجابات كلها صحيحة، ومع ذلك بلغ مقياس الثبات 0.49 من 1، وأكثر ذلك لأن النموذج صاغ الإجابة نفسها بكلمات مختلفة. ومن ينظر إلى هذا الرقم وحده سيصلح ما ليس معطلًا." },
+        { type: "p", text: "**نتيجة منخفضة تخفي مساعدًا جيدًا.** نشرتُ أداة صغيرة اسمها [prompt-reliability-harness](/#projects) تطرح على النموذج السؤال الواحد بأشكال كثيرة: بصياغة أخرى، وبأخطاء إملائية، ووسط كلام زائد. وفي التشغيل المحفوظ كانت الإجابات كلها صحيحة، ومع ذلك بلغ مقياس الثبات 0.49 من 1، وأكثر ذلك لأن النموذج صاغ الإجابة نفسها بكلمات مختلفة. ومن ينظر إلى هذا الرقم وحده سيصلح ما ليس معطلًا." },
         { type: "p", text: "**ونتيجة مرتفعة تخفي مساعدًا سيئًا.** تبدو 154 من 155 ممتازة، إلى أن تقرأ الإجابة الوحيدة الخاطئة فتجدها سياسة استرجاع اختلقها المساعد. فالموضوعات الحساسة تُحسب وحدها، ويكفي خطأ واحد فيها لإيقاف الإصدار." },
-        { type: "p", text: "**والحَكَم نفسه قد يخطئ.** حين يقيّم نموذجٌ إجابات نموذج آخر، يجب أن يثبت ما يقوله. وفي أداتي [staged-llm-evaluator](/about/#projects) عليه أن يقتبس من الإجابة حرفيًا، فإن لم يوجد الاقتباس لم تُحسب ملاحظته، ثم يصدر الحكم من شيفرة عادية، لا من النموذج: نجاح أو مراجعة أو رسوب." },
+        { type: "p", text: "**والحَكَم نفسه قد يخطئ.** حين يقيّم نموذجٌ إجابات نموذج آخر، يجب أن يثبت ما يقوله. وفي أداتي [staged-llm-evaluator](/#projects) عليه أن يقتبس من الإجابة حرفيًا، فإن لم يوجد الاقتباس لم تُحسب ملاحظته، ثم يصدر الحكم من شيفرة عادية، لا من النموذج: نجاح أو مراجعة أو رسوب." },
         { type: "h2", id: "repair-or-replace", text: "إصلاح أم تضييق للنطاق أم بداية جديدة؟" },
         {
           type: "table",

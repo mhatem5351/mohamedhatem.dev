@@ -12,8 +12,8 @@ import orbitRaw from "~/assets/photo/orbit-ring.svg?raw";
 import Icon from "~/components/ui/Icon.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
 import Ltr from "~/components/ui/Ltr.astro";
-import { cairoTime, joinList, messages, type Locale } from "~/lib/i18n";
-import { profile } from "~/lib/site";
+import { cairoTime, joinList, localePath, messages, type Locale } from "~/lib/i18n";
+import { PATHS, profile } from "~/lib/site";
 
 interface Props {
   locale: Locale;
@@ -102,6 +102,7 @@ const roles = joinList(
             </dd>
           </div>
         </dl>
+        <p><a class="go-link" href={localePath(PATHS.hire, locale)}>{m.about.howToHire}</a></p>
       </div>
     </div>
   </div>

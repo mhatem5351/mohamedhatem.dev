@@ -777,7 +777,7 @@ export const guides: readonly Guide[] = [
             "Who helps us after launch, and on what terms?",
           ],
         },
-        { type: "p", text: "Ask me the same ten." },
+        { type: "p", text: "Ask me the same ten: [my answers are already written down](/hire/#ten)." },
       ],
       ar: [
         { type: "h2", id: "test-sheet", text: "ثلاثون سؤالًا تبدأ بها" },
@@ -898,7 +898,7 @@ export const guides: readonly Guide[] = [
             "من يساعدنا بعد الإطلاق؟ وبأي شروط؟",
           ],
         },
-        { type: "p", text: "واطرح عليّ الأسئلة العشرة نفسها." },
+        { type: "p", text: "واطرح عليّ الأسئلة العشرة نفسها: [إجاباتي مكتوبة هنا](/hire/#ten)." },
       ],
     },
     faqs: [
@@ -914,8 +914,8 @@ export const guides: readonly Guide[] = [
         id: "ai-judge",
         q: l("Can another AI check the answers for us?", "هل يستطيع نموذج آخر أن يراجع الإجابات بدلًا منا؟"),
         a: l(
-          "For part of the work. A number, a date or a policy should be compared by plain code with the answer you wrote down, because that check is never in a good mood. A model can help judge tone and completeness, if a person reviews a sample of its marks. My open-source [staged-llm-evaluator](/about/#projects) works that way: the model comments, the code decides.",
-          "في جزء من العمل. فالرقم والتاريخ والسياسة تقارنها شيفرة عادية بالإجابة التي كتبتها أنت، لأنها لا تجامل أحدًا. ويمكن أن يساعد نموذج في الحكم على الأسلوب والاكتمال، بشرط أن يراجع إنسان عينة من أحكامه. وهكذا تعمل أداتي مفتوحة المصدر [staged-llm-evaluator](/about/#projects): النموذج يعلّق، والشيفرة تقرر.",
+          "For part of the work. A number, a date or a policy should be compared by plain code with the answer you wrote down, because that check is never in a good mood. A model can help judge tone and completeness, if a person reviews a sample of its marks. My open-source [staged-llm-evaluator](/#projects) works that way: the model comments, the code decides.",
+          "في جزء من العمل. فالرقم والتاريخ والسياسة تقارنها شيفرة عادية بالإجابة التي كتبتها أنت، لأنها لا تجامل أحدًا. ويمكن أن يساعد نموذج في الحكم على الأسلوب والاكتمال، بشرط أن يراجع إنسان عينة من أحكامه. وهكذا تعمل أداتي مفتوحة المصدر [staged-llm-evaluator](/#projects): النموذج يعلّق، والشيفرة تقرر.",
         ),
       },
       {

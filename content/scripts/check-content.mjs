@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { profile } from "../profile.ts";
 import { en } from "../i18n/en.ts";
 import { ar } from "../i18n/ar.ts";
-import { STAGES, homeFaqs, services, servicesHubBody, servicesHubFaqs } from "../services.ts";
+import { STAGES, services, servicesHubBody, servicesHubFaqs } from "../services.ts";
 import { glossary, glossaryDoubles, glossaryGroups, glossarySources, glossaryTerms } from "../glossary.ts";
 import { guides, guidesHubBody } from "../guides.ts";
 import { hire } from "../hire.ts";
@@ -210,7 +210,7 @@ for (const rx of evalSet.globalChecks?.mustNotMatch ?? [])
 const pages = checkPages({
   services,
   guides,
-  faqSets: { homeFaqs, servicesHubFaqs, hireFaqs: hire.faqs },
+  faqSets: { servicesHubFaqs, hireFaqs: hire.faqs },
   bodies: { servicesHubBody, guidesHubBody },
   copies: { hire, glossary, glossaryGroups, glossaryTerms, glossaryDoubles, glossarySources },
   brief: { needs: briefNeeds, channels: briefChannels, sources: briefSources, languages: briefLanguages, timings: briefTimings },

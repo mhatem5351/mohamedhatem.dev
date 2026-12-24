@@ -154,8 +154,8 @@ export const ar: Messages = {
       submit: "اسأل",
       otherLanguage: "Ask in English",
     },
-    graphCaption: "النمط الذي تقوم عليه أنظمة الوكلاء التي أبنيها. اختر عقدةً لعرض تفاصيلها.",
-    graphCaptionLogos: "كل وظيفة أضافت عقدة. اختر شركة لترى ما أضافته.",
+    graphCaption: "النمط الذي تقوم عليه أنظمة الوكلاء التي أبنيها. اختر جزءًا لعرض تفاصيله.",
+    graphCaptionLogos: "كل محطة أضافت قطعة. اختر شركة لترى ما أضافته.",
     graphLogos: { group: "أظهر ما عملتُ عليه في كل شركة على مخطط الوكلاء", project: "اطّلع على المشروع", role: "اطّلع على الوظيفة" },
     graph: {
       orchestrator: "منسّق",
@@ -174,7 +174,7 @@ export const ar: Messages = {
 
   story: {
     title: "قصتي في دقيقة",
-    lead: "من كتابة SQL في شركة مدفوعات إلى قيادة هندسة الذكاء الاصطناعي في Globant. كل وظيفة أضافت عقدة إلى المخطط.",
+    lead: "من كتابة SQL في شركة مدفوعات إلى قيادة هندسة الذكاء الاصطناعي في Globant. وكل محطة أضافت قطعة إلى المخطط.",
   },
 
   metrics: {
@@ -478,6 +478,7 @@ export const ar: Messages = {
     timeZone: "المنطقة الزمنية",
     openTo: "الأدوار المستهدفة",
     workArrangements: "أنماط العمل",
+    howToHire: "كيف نعمل معًا",
     noticePeriod: "فترة الإشعار",
     languages: "اللغات",
   },

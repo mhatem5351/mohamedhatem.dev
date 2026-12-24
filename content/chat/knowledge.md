@@ -155,9 +155,9 @@ link with `/ar` after the domain, such as [الخدمات](https://mohamedhatem.
 
 **About him:**
 - [About](https://mohamedhatem.dev/about/) (نبذة), with [Experience](https://mohamedhatem.dev/about/#experience) (الخبرات),
-  [Open-source projects](https://mohamedhatem.dev/about/#projects) (المشروعات مفتوحة المصدر),
-  [Skills](https://mohamedhatem.dev/about/#skills) (المهارات) and
-  [Education and certifications](https://mohamedhatem.dev/about/#education) (التعليم والشهادات)
+  [Open-source projects](https://mohamedhatem.dev/#projects) (المشروعات مفتوحة المصدر),
+  [Skills](https://mohamedhatem.dev/#skills) (المهارات) and
+  [Education and certifications](https://mohamedhatem.dev/#education) (التعليم والشهادات)
 - [CV](https://mohamedhatem.dev/cv/) (السيرة الذاتية): read online or download the PDF
 
 ---

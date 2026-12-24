@@ -494,6 +494,7 @@ export const en = {
     timeZone: "Time zone",
     openTo: "Open to",
     workArrangements: "Work arrangements",
+    howToHire: "How to work with me",
     /** Beside "Open to" (round 7): its value is profile.basics.openTo.noticePeriod. */
     noticePeriod: "Notice period",
     languages: "Languages",

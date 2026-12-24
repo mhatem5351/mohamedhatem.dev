@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { profile } from "@content/profile.ts";
 import { en } from "@content/i18n/en.ts";
 import { ar } from "@content/i18n/ar.ts";
-import { STAGES, homeFaqs, services, servicesHubBody, servicesHubFaqs } from "@content/services.ts";
+import { STAGES, services, servicesHubBody, servicesHubFaqs } from "@content/services.ts";
 import { guides, guidesHubBody } from "@content/guides.ts";
 import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings } from "@content/brief.ts";
 import { glossary, glossaryTerms } from "@content/glossary.ts";
@@ -28,7 +28,7 @@ const evalSet = JSON.parse(readFileSync(fileURLToPath(new URL("../../../content/
 const real = () => ({
   services: structuredClone(services) as any[],
   guides: structuredClone(guides) as any[],
-  faqSets: { homeFaqs: structuredClone(homeFaqs) as any[], servicesHubFaqs: structuredClone(servicesHubFaqs) as any[], hireFaqs: structuredClone(hire.faqs) as any[] },
+  faqSets: { servicesHubFaqs: structuredClone(servicesHubFaqs) as any[], hireFaqs: structuredClone(hire.faqs) as any[] },
   bodies: { servicesHubBody: structuredClone(servicesHubBody) as any, guidesHubBody: structuredClone(guidesHubBody) as any },
   copies: { hire: structuredClone(hire) as any, glossary: structuredClone(glossary) as any, glossaryTerms: structuredClone(glossaryTerms) as any },
   brief: { needs: structuredClone(briefNeeds) as any[], channels: [...briefChannels], sources: [...briefSources], languages: [...briefLanguages], timings: [...briefTimings] },
@@ -57,7 +57,7 @@ describe("facts the copy states about this repository", () => {
     const chat = (file: string) => readFileSync(fileURLToPath(new URL(`../../../content/chat/${file}`, import.meta.url)), "utf8");
     const knowledge = chat("knowledge.md");
     const instructions = chat("system-prompt.md");
-    for (const text of [JSON.stringify([profile, services, guides, homeFaqs, servicesHubFaqs, en, ar]), knowledge, instructions]) expect(text).not.toMatch(/github\.com\/mhatem5351\/logic-controls/i);
+    for (const text of [JSON.stringify([profile, services, guides, servicesHubFaqs, en, ar]), knowledge, instructions]) expect(text).not.toMatch(/github\.com\/mhatem5351\/logic-controls/i);
     expect(profile.projects.map((p) => p.name).join()).not.toMatch(/logic-controls/);
     expect(profile.caseStudies.find((c) => c.slug === "logic-controls-website")!.links.map((x) => x.href)).toEqual(["https://logic-controls.com"]);
     expect(knowledge).toMatch(/\*\*Code:\*\* private, because it belongs to a client's site/);
@@ -91,7 +91,7 @@ describe("facts the copy states about this repository", () => {
       if (typeof v === "string") arabic.push(v);
       else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (k !== "en") walk(x);
     };
-    [ar, services, guides, briefNeeds, homeFaqs, profile.caseStudies].forEach(walk);
+    [ar, services, guides, briefNeeds, servicesHubFaqs, profile.caseStudies].forEach(walk);
     expect(arabic.filter((s) => /[\u0600-\u06ff]/.test(s) && s.includes("WhatsApp"))).toEqual([]);
     expect(ar.cv.contractWork).toBe("بعقد");
     expect(profile.caseStudies.find((c) => c.slug === "almajed-sales-assistant")!.context.ar).toContain("بعقد");
@@ -112,7 +112,7 @@ describe("the client pages' rules (content/scripts/check-pages.mjs)", () => {
     expect(problems((d) => (d.services[1].card.en = "See [Meta](https://example.com/).")).errors.join()).toMatch(/belongs in a sources block/);
     expect(problems((d) => (d.services[2].proofs[0].case = "nobody")).errors.join()).toMatch(/unknown case study nobody/);
     expect(problems((d) => (d.services[2].card.ar = "أكثر من ٣ خطوات")).errors.join()).toMatch(/Eastern Arabic digits/);
-    expect(problems((d) => (d.faqSets.homeFaqs[0].a.en = "Yes.")).errors.join()).toMatch(/the answer has 1 words/);
+    expect(problems((d) => (d.faqSets.servicesHubFaqs[0].a.en = "Yes.")).errors.join()).toMatch(/the answer has 1 words/);
     expect(problems((d) => (d.cases[0].got = [])).errors.join()).toMatch(/needed and got/);
     expect(problems((d) => (d.guides[1].body.ar = d.guides[1].body.ar.slice(2))).errors.join()).toMatch(/different sections/);
   });
