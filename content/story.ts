@@ -56,8 +56,8 @@ export const story = {
       start: 5,
       title: { en: "MDP, 2020: data", ar: "MDP، 2020: البيانات" },
       text: {
-        en: "It started with data. As a SQL Developer at MDP, SQL behind live payment systems. The first part of the drawing lands: data.",
-        ar: "البداية كانت البيانات. مطوّر SQL في MDP، واستعلامات SQL وراء أنظمة مدفوعات فعلية. وهنا تصل القطعة الأولى في الرسم: البيانات.",
+        en: "It started with data. As a SQL Developer at MDP, I wrote the SQL behind live payment systems. The first part of the drawing lands: data.",
+        ar: "البداية كانت البيانات. عملتُ مطوّر SQL في MDP، وكتبتُ الاستعلامات وراء أنظمة مدفوعات فعلية. وهنا تصل القطعة الأولى في الرسم: البيانات.",
       },
     },
     {
