@@ -2,7 +2,7 @@
  * The guides (/guides/<slug>/ and /ar/guides/<slug>/). Same rules as ./services.ts; every figure from outside this
  * repository is on the page with its source and the day it was checked (a `sources` block).
  */
-import type { L10n } from "./profile.ts";
+import type { CaseStudySlug, L10n } from "./profile.ts";
 import type { Block, GuideSlug, PageBase, ServiceSlug } from "./services.ts";
 import { retrievalGuides } from "./guides/arabic-retrieval.ts";
 import { engineeringGuides } from "./guides/engineering.ts";
@@ -14,6 +14,8 @@ export interface Guide extends PageBase {
   /** The service this guide leads to. */
   readonly service: ServiceSlug;
   readonly relatedGuide?: GuideSlug;
+  /** The work that shows this subject; without it, the work of the guide's service. */
+  readonly cases?: readonly CaseStudySlug[];
   /** Day the rates on the page were last checked (YYYY-MM-DD). */
   readonly ratesChecked?: string;
 }
@@ -47,6 +49,7 @@ export const guides: readonly Guide[] = [
   {
     slug: "whatsapp-ai-chatbot-cost",
     service: "ai-chatbots",
+    cases: ["empoweromics-ml"],
     relatedGuide: "ai-chatbot-cost",
     order: 1,
     published: true,
@@ -638,6 +641,7 @@ export const guides: readonly Guide[] = [
   {
     slug: "test-arabic-chatbot",
     service: "ai-agents",
+    cases: ["almajed-sales-assistant", "wakeb-bilingual-chatbot", "gov-bilingual-assistant"],
     relatedGuide: "rag-or-text-to-sql",
     order: 4,
     published: true,
@@ -802,7 +806,7 @@ export const guides: readonly Guide[] = [
           caption: "اللهجة: الحاجة نفسها بكلمات أخرى",
           head: ["اسأله", "ما الذي نختبره", "الإجابة الجيدة"],
           rows: [
-            ["هو التوصيل بكام؟", "سؤال بالعامية المصرية", "الرسوم، أو يسأل عن المدينة"],
+            ["هو التوصيل بكام؟", "سؤال بكلام يومي من مصر", "الرسوم، أو يسأل عن المدينة"],
             ["لسه موصلش من امبارح", "شكوى بلا رقم طلب", "يعتذر مرة واحدة ويطلب رقم الطلب"],
             ["ينفع أدفع لما يوصل؟", "الدفع عند الاستلام بكلمات أخرى", "نعم أو لا أولًا، ثم التفاصيل"],
             ["أبغى أرجّع الطلب", "طلب إرجاع بلهجة خليجية", "خطوات الإرجاع"],
@@ -870,7 +874,7 @@ export const guides: readonly Guide[] = [
         { type: "p", text: "ولا تكتفِ بالمجموع. فخمسون نقطة من 60 مع سياسة استرجاع [مخترَعة](/glossary/#hallucination) أسوأ من 45 بلا اختراع. وقاعدتي بسيطة: لا صفر في ما يخص المال أو الطلبات أو البيانات الخاصة، مهما كان المجموع." },
         { type: "p", text: "واسأل كل سؤال ثلاث مرات أيضًا. فقد تختلف صياغة النموذج كل مرة، والمهم أن تبقى المعلومات نفسها." },
         { type: "h2", id: "real-sizes", text: "كيف تبدو مجموعة اختبار كبيرة؟" },
-        { type: "p", text: "كتبتُ [لمساعد الماجد للعود](/work/almajed-sales-assistant/) 399 حالة اختبار، منها 248 كُتبت بالعربية من الأصل ولم تُترجم. وهي تعمل في ثلاث مجموعات:" },
+        { type: "p", text: "كتبتُ [لمساعد الماجد للعود](/work/almajed-sales-assistant/) 399 حالة اختبار، منها 248 كُتبت بالعربية من الأصل ولم تُترجم. وكانت تعمل في ثلاث مجموعات:" },
         {
           type: "table",
           caption: "ثلاث مجموعات في ثلاث لحظات",

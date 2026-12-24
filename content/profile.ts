@@ -2037,8 +2037,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     published: "2026-10-28",
     updated: "2026-12-23",
     summary: l(
-      "Built Al Majed Oud's Arabic-first AI sales assistant end to end on contract: 9 agents answer from the warehouse; a 155-case eval gate guards each deploy.",
-      "بناء مساعد مبيعات يضع العربية أولًا لشركة الماجد للعود، من التصميم إلى التسليم (بعقد): 9 وكلاء يجيبون من المستودع، وبوابة تقييم من 155 حالة تسبق كل نشر.",
+      "Built Al Majed Oud's Arabic-first AI sales assistant end to end on contract: 9 agents answer from the warehouse; a 155-case eval gate guarded each deploy.",
+      "بناء مساعد مبيعات يضع العربية أولًا لشركة الماجد للعود، من التصميم إلى التسليم (بعقد): 9 وكلاء يجيبون من المستودع، وبوابة من 155 حالة سبقت كل نشر.",
     ),
     needed: l(
       "Staff waited for analysts and mostly English reports to learn everyday sales numbers, while most of them work in Arabic. And a wrong number that looks right is worse than no answer.",
@@ -2083,8 +2083,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "mohamed",
       ),
       test: fact(
-        "399 questions with known answers, 248 of them in Arabic. 155 of them guard every release.",
-        "399 سؤالًا إجاباتها معروفة، منها 248 بالعربية، ويحرس 155 منها كل إصدار.",
+        "399 questions with known answers, 248 of them in Arabic. 155 of them guarded every release.",
+        "399 سؤالًا إجاباتها معروفة، منها 248 بالعربية، وكان 155 منها يحرس كل إصدار.",
         "mohamed",
       ),
       launch: fact(
@@ -2143,8 +2143,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
         "mohamed",
       ),
       fact(
-        "Eval-gated CI/CD and tracing: a bilingual test suite runs against each new build in the production environment and blocks any deploy that regresses; Langfuse traces every request, and an admin dashboard shows latency, quality scores and negative feedback.",
-        "تكامل ونشر مستمران (CI/CD) مشروطان باجتياز التقييمات، مع تتبّع كامل: مجموعة اختبارات ثنائية اللغة تعمل على كل بناء جديد داخل بيئة الإنتاج وتوقف أي نشر يتراجع فيه الأداء، ويتتبّع Langfuse كل طلب، وتعرض لوحة الإدارة زمن الاستجابة ودرجات الجودة والتقييمات السلبية.",
+        "Eval-gated CI/CD and tracing: a bilingual test suite ran against each new build in the production environment and blocked any deploy that did worse; Langfuse traced every request, and an admin dashboard showed latency, quality scores and negative feedback.",
+        "تكامل ونشر مستمران (CI/CD) مشروطان باجتياز التقييمات، مع تتبّع كامل: كانت مجموعة اختبارات ثنائية اللغة تعمل على كل نسخة جديدة داخل بيئة الإنتاج وتوقف أي نشر يتراجع فيه الأداء، وكان Langfuse يتتبّع كل طلب، ولوحة الإدارة تعرض زمن الاستجابة ودرجات الجودة والتقييمات السلبية.",
         "mohamed",
       ),
     ],
@@ -2868,8 +2868,8 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     delivery: {
       discover: fact("Shoppers who read Arabic first and buy from a phone.", "زبائن يقرؤون بالعربية أولًا ويشترون من الجوال.", "mohamed"),
       design: fact(
-        "Everyday Egyptian Arabic, right to left, with English beside it and a light and a dark theme.",
-        "عامية مصرية يومية من اليمين إلى اليسار، وبجوارها الإنجليزية، بمظهرين فاتح وداكن.",
+        "Everyday Arabic, right to left, with English beside it and a light and a dark theme.",
+        "عربية بسيطة قريبة من الزبائن، من اليمين إلى اليسار، وبجوارها الإنجليزية، بمظهرين فاتح وداكن.",
         "mohamed",
       ),
       build: fact(
@@ -3483,7 +3483,7 @@ const projects: readonly Project[] = [
       ),
       fact(
         "A denylist guardrail blocks prompt injection, SQL/XSS probes and oversized queries before any API call.",
-        "حاجز حماية بقائمة حظر يوقف حقن الموجّهات ومحاولات استكشاف ثغرات SQL وXSS والاستعلامات المفرطة في الطول قبل أي استدعاء للواجهة البرمجية.",
+        "حاجز حماية بقائمة حظر يوقف حقن الأوامر ومحاولات استكشاف ثغرات SQL وXSS والاستعلامات المفرطة في الطول قبل أي استدعاء للواجهة البرمجية.",
         "github",
       ),
       fact(

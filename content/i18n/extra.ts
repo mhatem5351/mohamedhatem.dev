@@ -81,10 +81,10 @@ export const extra = {
   /* ---- page furniture ---- */
   whatNext: { en: "What happens next", ar: "ما الخطوة التالية؟" },
   whatNextText: {
-    en: "I read it myself and reply to you directly. We agree the scope, the timing and the terms together before any work starts.",
-    ar: "أقرأ رسالتك بنفسي وأرد عليك مباشرة، ونتفق على نطاق العمل والمدة والشروط قبل أن نبدأ أي عمل.",
+    en: "I read every message and answer it myself. We agree the scope, the timing and the terms together before any work starts.",
+    ar: "أقرأ رسالتك وأرد عليها بنفسي، ونتفق على نطاق العمل والمدة والشروط قبل أن نبدأ أي عمل.",
   },
-  caseGot: { en: "What they got", ar: "ما الذي حصلوا عليه" },
+  caseGot: { en: "What they got", ar: "ما الذي حصل عليه العميل" },
   caseDelivered: { en: "How it was delivered and checked", ar: "كيف سُلِّم وكيف اختُبر" },
   caseBuilt: { en: "How it was built", ar: "كيف بُني" },
   caseHood: { en: "Under the hood", ar: "التفاصيل التقنية" },

@@ -23,7 +23,7 @@ import { reach } from "@content/i18n/reach.ts";
 import { formatDay } from "~/lib/dates-text";
 import { inlineHtml, inlineText } from "~/lib/inline";
 import { format, localePath, messages, type Locale } from "~/lib/i18n";
-import { casesOfService, guidesNear, servicesOfGuide } from "~/lib/related";
+import { casesOfGuide, guidesNear, servicesOfGuide } from "~/lib/related";
 import { PATHS } from "~/lib/site";
 import AlsoLinks from "~/components/page/AlsoLinks.astro";
 
@@ -38,7 +38,7 @@ const about = g.name[locale];
 const service = publishedServices.find((s) => s.slug === g.service);
 const next = guidesNear(g.slug);
 const related = servicesOfGuide(g.slug).slice(0, 3);
-const work = service ? casesOfService(service.slug).slice(0, next.length || 3) : [];
+const work = casesOfGuide(g.slug).slice(0, next.length || 3);
 const body = g.body[locale];
 const heads = body.flatMap((b) => (b.type === "h2" ? [{ id: b.id, text: inlineText(b.text) }] : []));
 /** A contents list earns its place from four sections on. */

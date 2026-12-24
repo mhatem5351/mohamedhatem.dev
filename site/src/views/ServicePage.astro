@@ -133,13 +133,12 @@ const hasNeeds = Object.keys(s.needFromYou).length > 0;
   <section class="section section--fold" aria-labelledby="steps-title">
     <div class="container two disclose" data-disclose>
       <div class="head">
-        <h2 id="steps-title">{p.steps}</h2>
+        <h2 id="steps-title">{hasNeeds ? p.needFromYou : p.steps}</h2>
         <button class="disclose__toggle fold-toggle" type="button" aria-expanded="false" aria-controls="steps-body" aria-labelledby="steps-title" data-disclose-toggle><Icon name="chevron-down" class="disclose__chev" /></button>
-        {hasNeeds && <p class="fold-extra">{p.needFromYou}</p>}
         <CtaPair locale={locale} about={about} need={s.need} at="service" class="two__act" />
       </div>
       <div class="disclose__body" id="steps-body">
-        <Thread locale={locale} needs={hasNeeds ? s.needFromYou : undefined} />
+        <Thread locale={locale} needs={hasNeeds ? s.needFromYou : undefined} names={s.stageNames} />
       </div>
     </div>
   </section>

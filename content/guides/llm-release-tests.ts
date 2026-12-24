@@ -20,6 +20,7 @@ const sources = (loc: "en" | "ar") => ({ type: "sources" as const, items: SOURCE
 export const llmReleaseTests: Guide = {
   slug: "llm-release-tests",
   service: "ai-chatbots",
+  cases: ["almajed-sales-assistant", "sta-tourism-assistants", "wakeb-bilingual-chatbot"],
   relatedGuide: "multi-agent-design",
   order: 9,
   published: true,

@@ -141,7 +141,7 @@ const dirOther = other === "ar" ? "rtl" : "ltr";
           {glossarySources.map((s) => (
             <li>
               <a href={s.href} rel="noopener"><BidiText text={s.name[locale]} locale={locale} /></a>
-              <span>{s.note[locale]}, <time datetime={s.checked}>{format(g.sources.checked[locale], { date: formatDay(s.checked, locale) })}</time></span>
+              <span>{s.note[locale]}{locale === "ar" ? "،" : ","} <time datetime={s.checked}>{format(g.sources.checked[locale], { date: formatDay(s.checked, locale) })}</time></span>
             </li>
           ))}
         </ol>

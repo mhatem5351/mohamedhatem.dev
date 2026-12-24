@@ -23,8 +23,8 @@ export const SYSTEM_NAMES = {
   "bm25-fold": l("BM25, letters unified", "BM25 بعد توحيد الحروف"),
   "bm25-stem": l("BM25, letters unified and light stemming", "BM25 بعد توحيد الحروف وتجذيع خفيف"),
   "bm25-pieces": l("BM25, words cut into pieces of three letters", "BM25 بعد تقطيع الكلمات إلى أجزاء من ثلاثة أحرف"),
-  "bge-m3+bm25": l("BGE-M3 and BM25, equal votes", "BGE-M3 مع BM25 بصوتين متساويين"),
-  "bge-m3+pieces-light": l("BGE-M3 and a small vote for word pieces", "BGE-M3 مع صوت صغير لأجزاء الكلمات"),
+  "bge-m3+bm25": l("BGE-M3 and BM25, equal votes", "BGE-M3 مع BM25 بوزنين متساويين"),
+  "bge-m3+pieces-light": l("BGE-M3 and a small vote for word pieces", "BGE-M3 مع وزن صغير لأجزاء الكلمات"),
 } as const satisfies Readonly<Record<string, L10n>>;
 export type NamedSystem = keyof typeof SYSTEM_NAMES;
 

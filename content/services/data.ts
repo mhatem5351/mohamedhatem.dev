@@ -36,7 +36,7 @@ const machineLearning: Service = {
   ),
   card: l(
     "Shows which customers may leave and which leads to call first, learned from your own records.",
-    "يبيّن من قد يتركك من العملاء وبمن تبدأ الاتصال، بالتعلّم من سجلات شركتك.",
+    "تبيّن من قد يتركك من العملاء وبمن تبدأ الاتصال، بالتعلّم من سجلات شركتك.",
   ),
   serviceType: l("Predictive machine learning models", "نماذج تعلّم آلة تنبؤية"),
   fits: [
@@ -317,7 +317,7 @@ const dataEngineering: Service = {
   ),
   card: l(
     "Brings data from many systems into one format, on schedule and checked, map and location data included.",
-    "يجمع البيانات من أنظمة كثيرة في صيغة واحدة، في موعدها وبعد فحصها، ومنها بيانات الخرائط والمواقع.",
+    "تجمع البيانات من أنظمة كثيرة في صيغة واحدة، في موعدها وبعد فحصها، ومنها بيانات الخرائط والمواقع.",
   ),
   serviceType: l("Data engineering, integration and geospatial data pipelines", "هندسة البيانات وتكاملها وخطوط البيانات المكانية"),
   fits: [

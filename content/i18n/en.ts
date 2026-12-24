@@ -750,7 +750,7 @@ export const en = {
     deliverables: "What you get",
     proof: "Work it is based on",
     steps: "How it runs",
-    needFromYou: "What I need from you",
+    needFromYou: "What I need from you at each stage",
     costFactors: "What changes the time and cost",
     faqs: "Questions",
     related: "Related",

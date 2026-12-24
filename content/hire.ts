@@ -95,7 +95,7 @@ export const hire = {
   },
 
   proof: {
-    title: l("Have I done something like yours?", "هل سبق أن أنجزت مشروعًا يشبه مشروعك؟"),
+    title: l("Have I done something like yours?", "هل سبق لي أن نفّذتُ مشروعًا مثل مشروعك؟"),
     lead: l("Find the line closest to your need. Each one opens its case study.", "ابحث عن السطر الأقرب إلى ما تحتاجه، ففي كل سطر رابط إلى دراسة الحالة."),
     items: [
       {
@@ -267,7 +267,7 @@ export const hire = {
         id: "core",
         when: l("AI is what your company sells, and it changes every week", "الذكاء الاصطناعي هو ما تبيعه شركتك، ويتغير كل أسبوع"),
         best: l("An employee", "موظف"),
-        why: l("The knowledge should stay in the company. I am open to the right role; the second door above is for that.", "ينبغي أن تبقى المعرفة داخل شركتك. وأنا أرحّب بالوظيفة المناسبة، ولها الباب الثاني في أعلى الصفحة."),
+        why: l("The knowledge should stay in the company. I am open to the right role: see \"I'm hiring for my team\" above.", "ينبغي أن تبقى المعرفة داخل شركتك. وأنا أرحّب بالوظيفة المناسبة، ولها قسم «أوظّف لفريقي» في أعلى الصفحة."),
       },
       {
         id: "ready-made",
@@ -379,7 +379,7 @@ export const hire = {
       {
         id: "own",
         name: l("Who owns the code, the accounts and the tests?", "من يملك الشيفرة والحسابات والاختبارات؟"),
-        text: l("This belongs in our agreement, and we settle it before any work starts. Ask me in your first message.", "مكان هذا اتفاقنا، ونحسمه قبل أن يبدأ أي عمل. اسألني عنه في رسالتك الأولى."),
+        text: l("This belongs in our agreement, and we settle it before any work starts. Ask me in your first message.", "هذا مما نكتبه في اتفاقنا، ونحسمه قبل أن يبدأ أي عمل. اسألني عنه في رسالتك الأولى."),
       },
       {
         id: "receive",
@@ -419,8 +419,8 @@ export const hire = {
       id: "cost",
       q: l("What does it cost to hire you?", "كم تكلفة العمل معك؟"),
       a: l(
-        "I publish no price, because the scope decides it: the state of your content, the systems to connect, the channels, the languages, and how costly a wrong answer is. The [cost guide](/guides/ai-chatbot-cost/) explains these with public figures, and separates building from running. Send the brief and ask. The price is part of the terms, and we agree them before any work starts.",
-        "لا أنشر سعرًا لأن النطاق هو الذي يحدده: حالة المحتوى، والأنظمة المطلوب ربطها، والقنوات، واللغات، وثمن الإجابة الخاطئة. ويشرح [دليل التكلفة](/guides/ai-chatbot-cost/) هذه العوامل بأرقام منشورة، ويفصل بين تكلفة البناء وتكلفة التشغيل. أرسل الملخص واسألني، فالسعر جزء من الشروط التي نتفق عليها قبل أن يبدأ أي عمل.",
+        "I publish no price, because the scope decides it: the systems to connect, the state of your content, the languages, who may see what, the channels and the care after launch. The [cost guide](/guides/ai-chatbot-cost/) explains these with public figures, and separates building from running. Send the brief and ask. The price is part of the terms, and we agree them before any work starts.",
+        "لا أنشر سعرًا لأن النطاق هو الذي يحدده: الأنظمة المطلوب ربطها، وحالة المحتوى، واللغات، والصلاحيات، والقنوات، والعناية بعد الإطلاق. ويشرح [دليل التكلفة](/guides/ai-chatbot-cost/) هذه العوامل بأرقام منشورة، ويفصل بين تكلفة البناء وتكلفة التشغيل. أرسل الملخص واسألني، فالسعر جزء من الشروط التي نتفق عليها قبل أن يبدأ أي عمل.",
       ),
     },
     {

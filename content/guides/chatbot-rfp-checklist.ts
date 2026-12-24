@@ -27,7 +27,7 @@ export const chatbotRfpChecklist: Guide = {
     "Describe the job, not the technology: who asks, in which languages, from which content, and what the assistant must never do. Attach 30 real questions and make them the acceptance test. Ask every bidder to fill in the same price table, running costs included, and to say who owns the code, accounts and data. The template below covers it all.",
     "صِف المهمة لا التقنية: من يسأل، وبأي لغة، ومن أي محتوى، وما لا يجوز للمساعد أن يفعله. وأرفق 30 سؤالًا حقيقيًا واجعلها اختبار القبول. واطلب من كل متنافس ملء جدول السعر نفسه شاملًا تكلفة التشغيل، وأن يحدد لمن تكون الشيفرة والحسابات والبيانات. والنموذج أدناه يغطي ذلك كله.",
   ),
-  card: l("A template to copy, a scoring sheet, and eight lines that make offers impossible to compare.", "نموذج جاهز للنسخ، وجدول لتقييم العروض، وثماني عبارات تجعل المقارنة بينها مستحيلة."),
+  card: l("A template to copy, a scoring sheet, and eight lines to leave out.", "نموذج جاهز للنسخ، وجدول لتقييم العروض، وثماني عبارات تفسد المقارنة بين العروض."),
   body: {
     en: [
       { type: "h2", id: "template", text: "The template" },

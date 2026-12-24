@@ -108,6 +108,8 @@ export interface Service extends PageBase {
   readonly deliverables: readonly { readonly name: L10n; readonly text: L10n }[];
   readonly proofs: readonly { readonly case: CaseStudySlug; readonly fact: Fact }[];
   readonly needFromYou: Partial<Record<StageId, L10n>>;
+  /** Other names for stages that aren't software stages on this page (a workshop has a day, not a launch). */
+  readonly stageNames?: Partial<Record<StageId, L10n>>;
   readonly costFactors: readonly { readonly name: L10n; readonly text: L10n }[];
   readonly related: { readonly services: readonly ServiceSlug[]; readonly guides: readonly GuideSlug[] };
 }
@@ -216,7 +218,7 @@ export const services: readonly Service[] = [
       { name: l("Your content", "المحتوى"), text: l("Ready and consistent, or spread over old pages that disagree with each other.", "جاهز ومتّسق، أو موزّع على صفحات قديمة يناقض بعضها بعضًا.") },
       { name: l("Connections", "الربط"), text: l("Answers only, or also order status, bookings and your customer records.", "إجابات فقط، أو حالة الطلبات والحجوزات وسجلات العملاء أيضًا.") },
       { name: l("Channels", "القنوات"), text: l("A website is one job. WhatsApp adds Meta's setup, rules and fees.", "الموقع عمل واحد، وواتساب يضيف إعدادات Meta وقواعدها ورسومها.") },
-      { name: l("Languages", "اللغات"), text: l("Each language needs its own content and its own test questions.", "لكل لغة محتواها وأسئلة اختبارها.") },
+      { name: l("Languages", "اللغات"), text: l("Each language adds its own test questions, and its own content where the source isn't translated.", "لكل لغة أسئلة اختبارها، ولها محتواها إن لم يكن المصدر مترجمًا.") },
       { name: l("What a mistake costs", "ثمن الخطأ"), text: l("Opening hours are easy. Prices, health and law need stricter rules and more tests.", "مواعيد العمل سهلة، أما الأسعار والصحة والقانون فتحتاج إلى قواعد أشد واختبارات أكثر.") },
     ],
     related: { services: ["company-data-assistants", "ai-agents"], guides: ["ai-chatbot-cost", "whatsapp-ai-chatbot-cost"] },
@@ -364,8 +366,8 @@ export const services: readonly Service[] = [
     },
     h1: l("An AI assistant that answers from your company's documents and data", "مساعد ذكي يجيب من مستندات شركتك وبياناتها"),
     answer: l(
-      "I build internal assistants that answer your staff from the company's own documents and databases, in Arabic and English, show where each answer came from and say so when they don't know. For Al Majed Oud I built one alone, from the data pipeline to the interface: every figure comes from the company's data, and 399 test cases check it.",
-      "أبني مساعدات داخلية تجيب موظفيك من مستندات الشركة وقواعد بياناتها بالعربية والإنجليزية، وتعرض مصدر كل إجابة، وتصرّح بأنها لا تعرف حين لا تعرف. وقد بنيتُ وحدي مساعدًا كهذا لشركة الماجد للعود، من خط البيانات إلى الواجهة: كل رقم فيه من بيانات الشركة، وتختبره 399 حالة.",
+      "I build internal assistants that answer your staff from the company's own documents and databases, in Arabic and English, show where each answer came from and say so when they don't know. For Al Majed Oud I built one, from the data pipeline to the interface: every figure came from the company's data, and 399 test cases checked it.",
+      "أبني مساعدات داخلية تجيب موظفيك من مستندات الشركة وقواعد بياناتها بالعربية والإنجليزية، وتعرض مصدر كل إجابة، وتصرّح بأنها لا تعرف حين لا تعرف. وقد بنيتُ مساعدًا كهذا لشركة الماجد للعود، من خط البيانات إلى الواجهة: كان كل رقم فيه من بيانات الشركة، وتختبره 399 حالة.",
     ),
     card: l(
       "Your staff ask in Arabic or English. The answer comes from your documents or database, with its source.",
@@ -410,8 +412,8 @@ export const services: readonly Service[] = [
       {
         case: "almajed-sales-assistant",
         fact: fact(
-          "For Al Majed Oud, a Saudi oud and fragrance house, I was the sole engineer of an Arabic-first assistant for its staff. It went into production in June 2026 and was delivered and handed over in August 2026, passing its 155-case release gate at 155/155.",
-          "لشركة الماجد للعود، وهي دار سعودية للعود والعطور، كنتُ المهندس الوحيد لمساعد داخلي بالعربية أولًا. دخل بيئة الإنتاج في يونيو 2026، وسُلِّم في أغسطس 2026 بعد أن اجتاز بوابة الإصدار بنتيجة 155/155.",
+          "For Al Majed Oud, a Saudi oud and fragrance house, I was the only AI engineer of an Arabic-first assistant for its staff. It went into production in June 2026 and was delivered and handed over in August 2026, passing its 155-case release gate at 155/155.",
+          "لشركة الماجد للعود، وهي دار سعودية للعود والعطور، كنتُ مهندس الذكاء الاصطناعي الوحيد لمساعد داخلي بالعربية أولًا. دخل بيئة الإنتاج في يونيو 2026، وسُلِّم في أغسطس 2026 بعد أن اجتاز بوابة الإصدار بنتيجة 155/155.",
           "mohamed",
         ),
       },
@@ -461,7 +463,7 @@ export const services: readonly Service[] = [
         { type: "p", text: "Edit a price in the table and ask again. Then ask something the table can't answer. This is the behaviour your staff should get." },
         { type: "widget", id: "grounded-demo" },
         { type: "h2", id: "safe-numbers", text: "What stands between a question and a wrong number" },
-        { type: "p", text: "A wrong number that looks right is worse than no answer. In the Al Majed Oud assistant, these limits apply to every query:" },
+        { type: "p", text: "A wrong number that looks right is worse than no answer. In the Al Majed Oud assistant, these limits applied to every query:" },
         {
           type: "list",
           items: [
@@ -473,7 +475,7 @@ export const services: readonly Service[] = [
           ],
         },
         { type: "h2", id: "arabic-data", text: "Arabic names and dates" },
-        { type: "p", text: "This is where imported tools break. One Arabic name has several correct spellings, and the same person may appear in Latin letters in another system. At Al Majed Oud names are found by meaning and by letters together, in both scripts. Hijri dates are understood, so \"Ramadan 2026\" or \"last Eid\" needs no conversion, and the week follows the local weekend." },
+        { type: "p", text: "This is where imported tools break. One Arabic name has several correct spellings, and the same person may appear in Latin letters in another system. At Al Majed Oud names were found by meaning and by letters together, in both scripts. Hijri dates were understood, so \"Ramadan 2026\" or \"last Eid\" needed no conversion, and the week followed the local weekend." },
         { type: "h2", id: "catalogue-search", text: "When people search instead of asking" },
         { type: "p", text: "Sometimes the right product is better search, not a chat: a catalogue, an archive or a photo library where people describe what they want in their own words. That is the ArabsStock work: [search by meaning and by picture](/work/arabsstock-assistant/) over millions of files. Finding items has [a page of its own](/services/ai-search/)." },
       ],
@@ -495,7 +497,7 @@ export const services: readonly Service[] = [
         { type: "p", text: "عدّل سعرًا في الجدول ثم أعد السؤال، واسأل بعدها عن شيء لا يوجد في الجدول. هذا هو السلوك الذي ينبغي أن يجده موظفوك." },
         { type: "widget", id: "grounded-demo" },
         { type: "h2", id: "safe-numbers", text: "ما الذي يحول بين السؤال والرقم الخاطئ؟" },
-        { type: "p", text: "الرقم الخاطئ الذي يبدو صحيحًا أسوأ من غياب الإجابة. وفي مساعد الماجد للعود يخضع كل استعلام لهذه القيود:" },
+        { type: "p", text: "الرقم الخاطئ الذي يبدو صحيحًا أسوأ من غياب الإجابة. وفي مساعد الماجد للعود كان كل استعلام يخضع لهذه القيود:" },
         {
           type: "list",
           items: [
@@ -507,7 +509,7 @@ export const services: readonly Service[] = [
           ],
         },
         { type: "h2", id: "arabic-data", text: "الأسماء العربية والتواريخ الهجرية" },
-        { type: "p", text: "هنا تتعثر الأدوات الجاهزة. فللاسم العربي الواحد أكثر من كتابة صحيحة، وقد يظهر صاحبه بحروف لاتينية في نظام آخر. وفي مساعد الماجد للعود يُبحث عن الاسم بالمعنى وبالحروف معًا، وبالكتابتين. وهو يفهم التاريخ الهجري، فلا يحتاج سؤال عن «رمضان 2026» أو «العيد الماضي» إلى تحويل، ويراعي عطلة نهاية الأسبوع المحلية." },
+        { type: "p", text: "هنا تتعثر الأدوات الجاهزة. فللاسم العربي الواحد أكثر من كتابة صحيحة، وقد يظهر صاحبه بحروف لاتينية في نظام آخر. وفي مساعد الماجد للعود كان البحث عن الاسم بالمعنى وبالحروف معًا، وبالكتابتين. وكان يفهم التاريخ الهجري، فلا يحتاج سؤال عن «رمضان 2026» أو «العيد الماضي» إلى تحويل، ويراعي عطلة نهاية الأسبوع المحلية." },
         { type: "h2", id: "catalogue-search", text: "حين يبحث الناس ولا يسألون" },
         { type: "p", text: "قد يكون الحل بحثًا أفضل لا محادثة: قائمة منتجات أو أرشيفًا أو مكتبة صور يصف فيها المستخدم ما يريده بكلماته. وهذا ما بنيته في ArabsStock: [بحث بالمعنى وبالصورة](/work/arabsstock-assistant/) في ملايين الملفات. وللبحث [صفحة مستقلة](/services/ai-search/)." },
       ],
@@ -518,7 +520,7 @@ export const services: readonly Service[] = [
         q: l("Can it read our sales figures correctly?", "هل يقرأ أرقام مبيعاتنا قراءة صحيحة؟"),
         a: l(
           "Yes, when the figure comes from a query and not from the model. The work is in the definitions: does \"sales\" include returns, tax and online orders? We write those down with the person who owns the report, then test the assistant against figures already verified. Al Majed Oud's assistant has 399 such cases, and a failed release gate stops the release.",
-          "نعم، ما دام الرقم يأتي من استعلام لا من النموذج. والعمل الحقيقي في التعريفات: هل تشمل «المبيعات» المرتجعات والضريبة وطلبات المتجر الإلكتروني؟ نكتب ذلك مع المسؤول عن التقرير، ثم نختبر المساعد على أرقام سبق التحقق منها. ولمساعد الماجد للعود 399 حالة من هذا النوع، ولا يصدر أي إصدار لا يجتاز بوابته.",
+          "نعم، ما دام الرقم يأتي من استعلام لا من النموذج. والعمل الحقيقي في التعريفات: هل تشمل «المبيعات» المرتجعات والضريبة وطلبات المتجر الإلكتروني؟ نكتب ذلك مع المسؤول عن التقرير، ثم نختبر المساعد على أرقام سبق التحقق منها. ولمساعد الماجد للعود 399 حالة من هذا النوع، ولم يُنشر إصدار لم يجتز بوابته.",
         ),
       },
       {
@@ -577,7 +579,7 @@ export const services: readonly Service[] = [
     ),
     card: l(
       "Looks things up, books and files in your systems, and asks for approval before it changes anything.",
-      "يبحث ويحجز ويسجّل الطلبات في أنظمتك، ويطلب الموافقة قبل أن يغيّر شيئًا.",
+      "يبحثون ويحجزون ويسجّلون الطلبات في أنظمتك، ويطلبون الموافقة قبل أن يغيّروا شيئًا.",
     ),
     serviceType: l("AI agent development", "تطوير وكلاء الذكاء الاصطناعي"),
     fits: [
@@ -626,6 +628,14 @@ export const services: readonly Service[] = [
         fact: fact(
           "As AI Team Lead at Globant, I lead the AI engineering of one agent for the Saudi Tourism Authority: 96 tools, 27 of them visible to visitors, and every booking or order waits for the user's confirmation.",
           "بصفتي قائد فريق ذكاء اصطناعي في Globant، أقود هندسة الذكاء الاصطناعي لوكيل واحد للهيئة السعودية للسياحة: 96 أداة، منها 27 متاحة للزوار، ولا يُنفَّذ أي حجز أو طلب إلا بعد تأكيد المستخدم.",
+          "mohamed",
+        ),
+      },
+      {
+        case: "almajed-sales-assistant",
+        fact: fact(
+          "In the Al Majed Oud assistant a router sent each question to one of 9 agents, and each agent wrote its SQL through a layer of guardrails.",
+          "في مساعد الماجد للعود كان موجّه يحيل كل سؤال إلى واحد من 9 وكلاء، ويكتب كل وكيل استعلامات SQL عبر حواجز حماية.",
           "mohamed",
         ),
       },
@@ -833,14 +843,6 @@ export const services: readonly Service[] = [
           "في Wakeb Data توليتُ دورة حياة النماذج كاملة: إعداد vLLM، وتوزيع وحدات GPU، والإصدارات، وفحوص السلامة، وإعادة التشغيل الآلية على عدة خوادم GPU في بيئة الإنتاج.",
           "cv",
           "linkedin",
-        ),
-      },
-      {
-        case: "almajed-sales-assistant",
-        fact: fact(
-          "Not every client needs a GPU. Al Majed Oud's assistant was built on Azure with Azure OpenAI models, behind the company's own Microsoft sign-in.",
-          "لا يحتاج كل عميل إلى وحدة GPU. فمساعد الماجد للعود بُني على Azure بنماذج Azure OpenAI، خلف الدخول بحساب Microsoft الخاص بالشركة.",
-          "mohamed",
         ),
       },
     ],
@@ -1099,7 +1101,7 @@ export const services: readonly Service[] = [
             "**The reading order.** The first thing on the right is what an Arabic reader sees first, so the page is composed again, not flipped.",
             "**The type.** Arabic needs its own font, a larger size and more space between lines.",
             "**The mixed lines.** Prices, sizes and brand names in Latin letters must sit in the right place in an Arabic sentence.",
-            "**The words.** A shop in Egypt speaks to its customers differently from a factory supplier. Bloom Store uses warm Egyptian Arabic, and Logic Controls a technical, formal one.",
+            "**The words.** A shop in Egypt speaks to its customers differently from a factory supplier. Bloom Store uses warm, simple Arabic, and Logic Controls a technical, formal one.",
           ],
         },
         { type: "h2", id: "ai-where-it-helps", text: "AI where it helps, and not elsewhere" },
@@ -1118,7 +1120,7 @@ export const services: readonly Service[] = [
             "**ترتيب القراءة.** أول ما يراه القارئ العربي هو ما على اليمين، فتُركَّب الصفحة من جديد ولا تُعكس.",
             "**الخط.** للعربية خطها، وحجم أكبر، ومسافة أوسع بين الأسطر.",
             "**الأسطر المختلطة.** للأسعار والمقاسات وأسماء العلامات اللاتينية مواضع صحيحة داخل الجملة العربية.",
-            "**الكلمات.** يخاطب المتجر زبائنه بغير ما يخاطب به مورّد المصانع عملاءه. لذلك يتحدث Bloom Store بعامية مصرية دافئة، ويتحدث Logic Controls بلغة فنية رسمية.",
+            "**الكلمات.** يخاطب المتجر زبائنه بغير ما يخاطب به مورّد المصانع عملاءه. لذلك يخاطب Bloom Store زبائنه بعربية بسيطة ودودة، ويتحدث Logic Controls بلغة فنية رسمية.",
           ],
         },
         { type: "h2", id: "ai-where-it-helps", text: "الذكاء الاصطناعي حيث يفيد فقط" },
@@ -1318,8 +1320,8 @@ export const servicesHubFaqs: readonly Faq[] = [
     id: "cost",
     q: l("How much does an AI chatbot or assistant cost?", "كم تكلفة شات بوت أو مساعد ذكي؟"),
     a: l(
-      "It depends on five things more than on the chatbot itself: the state of your content, the systems it must connect to, the channels, the languages and how costly a wrong answer is. Building it and running it are two separate costs. The [cost guide](/guides/ai-chatbot-cost/) explains both with public figures, and a short brief is enough for a real answer about yours.",
-      "يتوقف ذلك على خمسة أمور أكثر من الشات بوت نفسه: حالة المحتوى، والأنظمة المطلوب ربطها، والقنوات، واللغات، وثمن الإجابة الخاطئة. والبناء والتشغيل تكلفتان منفصلتان. ويشرحهما [دليل التكلفة](/guides/ai-chatbot-cost/) بأرقام منشورة ومصادرها. ويكفي أن ترسل ملخصًا قصيرًا لأخبرك بما ينطبق على مشروعك أنت.",
+      "It depends on six things more than on the chatbot itself: the systems it must connect to, the state of your content, the languages, who may see what, the channels and the care after launch. Building it and running it are two separate costs. The [cost guide](/guides/ai-chatbot-cost/) explains both with public figures, and a short brief is enough for a real answer about yours.",
+      "يتوقف ذلك على ستة أمور أكثر من الشات بوت نفسه: الأنظمة المطلوب ربطها، وحالة المحتوى، واللغات، والصلاحيات، والقنوات، والعناية بعد الإطلاق. والبناء والتشغيل تكلفتان منفصلتان. ويشرحهما [دليل التكلفة](/guides/ai-chatbot-cost/) بأرقام منشورة ومصادرها. ويكفي أن ترسل ملخصًا قصيرًا لأخبرك بما ينطبق على مشروعك أنت.",
     ),
   },
   {

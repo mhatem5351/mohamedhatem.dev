@@ -214,7 +214,7 @@ export const glossary = {
       "The first Arabic name of each term is the one an Arabic reader is most likely to know. It was compared with the pages below, which often disagree with each other, and the other names follow it. Where no name has settled yet, the entry says so.",
       "التسمية العربية الأولى لكل مصطلح هي الأقرب إلى ما يعرفه القارئ العربي. وقد قورنت بالصفحات أدناه، وهي كثيرًا ما تختلف فيما بينها، وتليها التسميات الأخرى. وحيث لم تستقر تسمية بعد، يُذكر ذلك في المصطلح نفسه.",
     ),
-    checked: l("read on {date}", "قُرئت في {date}"),
+    checked: l("read on {date}", "روجعت في {date}"),
   },
   contactLead: l(
     "Met a term in a proposal that isn't here, or that nobody could explain? Send it to me with the sentence it came in.",

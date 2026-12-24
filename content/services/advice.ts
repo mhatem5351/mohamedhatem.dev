@@ -108,6 +108,12 @@ export const adviceServices: readonly Service[] = [
         ),
       },
     ],
+    stageNames: {
+      build: l("Work it out", "بلورة الخطة"),
+      connect: l("Your systems", "أنظمتك"),
+      test: l("Check it", "المراجعة"),
+      launch: l("The decision", "القرار"),
+    },
     needFromYou: {
       discover: l("The decision you are stuck on, in one sentence, and who has to agree with it.", "القرار الذي توقفت عنده في جملة واحدة، ومن يجب أن يوافق عليه."),
       design: l("The limits that are real: budget, data rules and the people you have.", "الحدود الفعلية: الميزانية، وسياسة التعامل مع البيانات، ومن يتوفر لديك من الناس."),
@@ -1225,6 +1231,13 @@ export const adviceServices: readonly Service[] = [
         ),
       },
     ],
+    stageNames: {
+      build: l("Exercises", "التمارين"),
+      connect: l("Tools", "الأدوات"),
+      test: l("Trial run", "التجربة"),
+      launch: l("The day", "يوم الورشة"),
+      handover: l("Afterwards", "بعد الورشة"),
+    },
     needFromYou: {
       discover: l("What people should do differently the week after, in one sentence.", "ما ينبغي أن يفعله الناس بطريقة مختلفة في الأسبوع التالي، في جملة واحدة."),
       design: l("Who will attend, what they do and what they have tried.", "من سيحضر، وما عملهم، وماذا جرّبوا."),

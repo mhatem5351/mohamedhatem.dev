@@ -25,6 +25,13 @@ export const casesOfService = (slug: ServiceSlug): readonly CaseStudy[] =>
 export const guidesOfService = (slug: ServiceSlug): readonly Guide[] =>
   unique([...serviceBy(slug).flatMap((s) => s.related.guides.flatMap(guideBy)), ...publishedGuides.filter((g) => g.service === slug)]);
 
+/** The work under a guide: the cases it names, else those of its service. */
+export function casesOfGuide(slug: GuideSlug): readonly CaseStudy[] {
+  const g = guideBy(slug)[0];
+  if (!g) return [];
+  return g.cases ? g.cases.flatMap((c) => caseStudies.filter((x) => x.slug === c)) : casesOfService(g.service);
+}
+
 /** The services a guide leads to: its own, then those that name it. */
 export const servicesOfGuide = (slug: GuideSlug): readonly Service[] =>
   unique([...serviceBy(guideBy(slug)[0]?.service), ...publishedServices.filter((s) => s.related.guides.includes(slug))]);
