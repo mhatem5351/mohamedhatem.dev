@@ -491,6 +491,8 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
   .js .disclose__toggle { display: inline-flex; }
   /* !important: some bodies get their display from a component's (unlayered) scoped style. */
   .js .disclose:not([data-open]) > .disclose__body { display: none !important; }
+  /* The footer's two lists stand side by side while folded; an open one takes the whole width. */
+  .js .footer__grid > :is(.footer__services, .footer__guides):not([data-open]) { grid-column: span 1; }
 }
 @media (prefers-reduced-motion: reduce) { .disclose__chev { transition: none; } }
 

@@ -852,12 +852,13 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
     }
   });
 
-  test("the home page is at most 24 screens of an iPhone SE", async ({ page, isMobile }) => {
+  // 24 until the career film (more than a screen of its own) came in under the hero.
+  test("the home page is at most 25 screens of an iPhone SE", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     test.skip(page.viewportSize()!.width !== 375, "iPhone SE");
     for (const [, path] of LOCALES) {
       await load(page, path);
-      expect((await page.evaluate(() => document.body.scrollHeight)) / 667, path).toBeLessThanOrEqual(24);
+      expect((await page.evaluate(() => document.body.scrollHeight)) / 667, path).toBeLessThanOrEqual(25);
     }
   });
 

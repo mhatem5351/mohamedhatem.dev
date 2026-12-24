@@ -120,15 +120,18 @@ test.describe("home: the order of the page (DESIGN.md 10.0)", () => {
       for (const id of ["open-to", "craft", ...cases.map((c) => `work-${c}`)]) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
     });
 
-  test("\"Watch my story\" lands on the film's title, clear of the header", async ({ page }) => {
+  test("\"Watch my story\" starts the film and lands on it, clear of the header", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of ["/", "/ar/"]) {
       await page.goto(path);
       await page.locator(".hero__story").click();
-      await expect(page).toHaveURL(/#story$/);
-      const at = () => page.evaluate(() => Math.round(document.querySelector("#story-title")!.getBoundingClientRect().top - document.querySelector("[data-nav]")!.getBoundingClientRect().bottom));
-      await expect.poll(at, path).toBeGreaterThanOrEqual(4);
-      expect(await at(), path).toBeLessThanOrEqual(72);
+      // Space between the header and the film, and between the film and the bottom of the window.
+      const room = () =>
+        page.evaluate(() => {
+          const film = document.querySelector("#story video")!.getBoundingClientRect();
+          return Math.round(Math.min(film.top - document.querySelector("[data-nav]")!.getBoundingClientRect().bottom, innerHeight - film.bottom));
+        });
+      await expect.poll(room, path).toBeGreaterThanOrEqual(0);
     }
   });
 

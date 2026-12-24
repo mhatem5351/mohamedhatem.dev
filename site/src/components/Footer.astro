@@ -5,6 +5,7 @@
  */
 import Monogram from "~/components/brand/Monogram.astro";
 import BidiText from "~/components/ui/BidiText.astro";
+import Icon from "~/components/ui/Icon.astro";
 import { format, localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
 import { reach } from "@content/i18n/reach.ts";
 import { guideGroups, pageByPath, publishedGuides, serviceGroups } from "@content/routes.ts";
@@ -40,9 +41,14 @@ const otherHref = alternatePath ?? localePath(path, other);
             </a>
             <p class="muted t-sm footer__summary">{m.footer.summary}</p>
           </div>
-          <nav class="footer__services" aria-labelledby="footer-services">
+          <nav class="footer__services disclose" data-disclose aria-labelledby="footer-services">
             <h2 id="footer-services"><a href={localePath(PATHS.services, locale)}>{m.nav.services}</a></h2>
-            <div class="footer__groups">
+            {/* Phones: the list waits behind a button (components.css .disclose); it is open without JS. */}
+            <button class="btn btn--secondary btn--sm disclose__toggle" type="button" aria-expanded="false" aria-controls="footer-services-list" data-disclose-toggle>
+              {reach.allServices[locale]}
+              <Icon name="chevron-down" class="disclose__chev" />
+            </button>
+            <div class="footer__groups disclose__body" id="footer-services-list">
               {serviceGroups.map((g) => (
                 <div>
                   <h3>{g.name[locale]}</h3>
@@ -55,9 +61,14 @@ const otherHref = alternatePath ?? localePath(path, other);
           </nav>
           {
             guides.length > 0 && (
-              <nav class="footer__guides" aria-labelledby="footer-guides">
+              <nav class="footer__guides disclose" data-disclose aria-labelledby="footer-guides">
                 <h2 id="footer-guides"><a href={localePath(PATHS.guides, locale)}>{m.nav.guides}</a></h2>
-                <ul>
+                {/* Phones: the list waits behind a button (components.css .disclose); it is open without JS. */}
+                <button class="btn btn--secondary btn--sm disclose__toggle" type="button" aria-expanded="false" aria-controls="footer-guides-list" data-disclose-toggle>
+                  {reach.allGuides[locale]}
+                  <Icon name="chevron-down" class="disclose__chev" />
+                </button>
+                <ul class="disclose__body" id="footer-guides-list">
                   {guides.map((g) => <li><a href={localePath(PATHS.guide(g.slug), locale)}><span><BidiText text={g.name[locale]} locale={locale} /></span></a></li>)}
                   {guides.length < publishedGuides.length && <li><a href={localePath(PATHS.guides, locale)}>{reach.allGuides[locale]}</a></li>}
                 </ul>
