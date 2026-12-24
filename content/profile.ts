@@ -873,7 +873,7 @@ const basics: Basics = {
   // the headline's "in Arabic and English").
   intro: l(
     "7 years in data and AI. At Globant I lead a team of 7 on the Saudi Tourism Authority's AI assistants. Before that, I built a 14-agent assistant for ArabsStock and a 6-agent chatbot on self-hosted Qwen and A100 GPUs at Wakeb Data.",
-    "أعمل منذ 7 سنوات في البيانات والذكاء الاصطناعي. وأقود اليوم في Globant فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت مساعدًا من 14 وكيلًا لمنصة ArabsStock، وروبوت محادثة ثنائي اللغة من 6 وكلاء في Wakeb Data على نماذج Qwen مستضافة ذاتيًا ووحدات A100.",
+    "أعمل منذ 7 سنوات في البيانات والذكاء الاصطناعي. وأقود في Globant فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت لمنصة ArabsStock مساعدًا من 14 وكيلًا، ولدى Wakeb Data روبوت محادثة من 6 وكلاء على نماذج Qwen ووحدات A100.",
   ),
   // Two systems, not one ("14- and 6-agent" read as a single system). Three lines on an iPhone SE, so the ask bar stays
   // inside Safari's visible area.

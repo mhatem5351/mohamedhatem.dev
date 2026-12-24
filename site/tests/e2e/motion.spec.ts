@@ -81,7 +81,7 @@ test.describe("motion", () => {
     for (const b of await page.locator("[data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("on the home page's first screen only the agent graph loops, with its pause button beside it", async ({ page }) => {
+  test("on the home page's first screen only the agent graph loops (and the ask bar's caret while it types its one example), with its pause button beside it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForTimeout(2500);
@@ -90,7 +90,7 @@ test.describe("motion", () => {
         .getAnimations()
         .filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity)
         .map((a) => (a.effect as KeyframeEffect).target)
-        .filter((t) => !t?.closest(".hero .hg"))
+        .filter((t) => !t?.closest(".hero .hg, .ask-bar.is-typing"))
         .map((t) => t?.getAttribute("class")),
     );
     expect(loops).toEqual([]);

@@ -38,12 +38,12 @@ test.describe("keyboard", () => {
     // Globant (current), Wakeb Data and ArabsStock open by default on desktop (audit HM-30).
     for (const id of ["globant", "wakeb", "arabsstock"]) await expect(page.locator(`[data-trace] details.span--${id}`)).toHaveAttribute("open", "");
     expect(await page.locator("[data-trace] details.span[open]").count()).toBe(3);
-    const first = rows.nth(0).locator("summary");
+    const first = rows.nth(0).locator(":scope > summary");
     await first.focus();
     await page.keyboard.press("ArrowDown");
-    await expect(rows.nth(1).locator("summary")).toBeFocused();
+    await expect(rows.nth(1).locator(":scope > summary")).toBeFocused();
     await page.keyboard.press("End");
-    await expect(rows.nth(count - 1).locator("summary")).toBeFocused();
+    await expect(rows.nth(count - 1).locator(":scope > summary")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(rows.nth(count - 1)).toHaveAttribute("open", "");
     expect(await page.locator("[data-trace] details.span[open]").count()).toBe(1);

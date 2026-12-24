@@ -301,7 +301,7 @@ Files: `graph-data.ts` (nodes, edges, geometry, EN/AR copy: single source), `ren
 (`?theme=dark&lang=ar&motion=reduce&chrome=0`). `bundle/` holds the built `hero-graph.js`, the lazy
 `hero-graph.render.js` (only fetched when a host is empty), `hero-graph.css` and static `hero-graph.{en,ar}.svg|html`.
 
-Measured gzip (site build): JS @@JS@@ KB, loaded after `load` on idle (the SSR markup is the still frame until then) +
+Measured gzip (site build): JS 9.3 KB, loaded after `load` on idle (the SSR markup is the still frame until then) +
 CSS ≈ 3 KB; budget 15 KB. The SSR markup has no inline styles (strict CSP friendly). Every moving part is a long-running
 transform / opacity animation (compositor), so a graph on screen costs ≈ 30 ms of main thread per 10 s on a Pixel 7
 at 4× CPU (it was ≈ 750 ms). Phones (< 64rem): labels step up by container width so every label reads ≥ 11 px down to

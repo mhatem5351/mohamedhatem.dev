@@ -33,6 +33,7 @@
 /* Desktop: the headline takes its column's measure, balanced, so the metric strip still peeks above a 900 px fold. */
 @media (min-width: 64rem) { .hero__title { max-width: 20ch; text-wrap: balance; } :lang(ar) .hero__title { max-width: 17ch; } }
 .hero__lede { font-size: var(--text-md); line-height: var(--text-md--line-height); color: var(--color-ink-2); max-width: 35rem; }
+:lang(ar) .hero__lede--long { max-width: 41rem; }
 .hero__lede strong { color: var(--color-ink); font-weight: 600; }
 .person-chip { display: inline-flex; align-items: center; gap: .625rem; padding: .3125rem .875rem .3125rem .3125rem; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: var(--shadow-xs); font: 400 var(--text-sm) / 1.2 var(--font-sans); letter-spacing: normal; text-wrap: wrap; }
 [dir="rtl"] .person-chip { padding: .3125rem .3125rem .3125rem .875rem; }
@@ -64,6 +65,12 @@
   .hero__title { font-size: calc(var(--text-display) * .95); }
   :lang(ar) .hero__title { line-height: 1.22; }
   .hero__actions > .btn { padding-inline: .875rem; }
+}
+/* Laptops with a low window (1280 × 720): less air and a smaller headline, so the three buttons stay above the fold. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .hero { padding-block-start: 1.75rem; }
+  .hero__copy, .hero__h1 { gap: 1rem; }
+  .hero__title { font-size: calc(var(--text-display) * .86); }
 }
 
 /* Phones: the first screen does a recruiter's job. Availability as a pill above the headline, the short lede. */
@@ -125,7 +132,7 @@
 @media (min-width: 64rem) { .story-sec__head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } .story-sec__head p { justify-self: end; } }
 /* The film's room is kept from the first paint, wide on a desktop and tall on a phone, whatever the player does later. */
 .story-sec__film { position: relative; isolation: isolate; }
-.story-sec__film::before { content: ""; position: absolute; inset: -8% -4%; z-index: -1; background: radial-gradient(closest-side, var(--color-glow-1), transparent); pointer-events: none; }
+.story-sec__film::before { content: ""; position: absolute; inset: -8% calc(-1 * var(--space-gutter)); z-index: -1; background: radial-gradient(closest-side, var(--color-glow-1), transparent); pointer-events: none; }
 
 /* ---------- selected work: the cards ---------- */
 .work-list { display: grid; gap: var(--grid-gap); }

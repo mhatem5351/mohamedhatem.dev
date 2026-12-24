@@ -39,5 +39,5 @@ export function workLayout(all: readonly CaseStudy[] = caseStudies): WorkLayout 
   return { feature, grid, more: all.filter((c) => c.group === "more"), built: all.filter((c) => c.group === "built") };
 }
 
-/** Each case is an anchor on the home page and on /work/; logic-controls.com keeps the older "#craft" on the home page. */
+/** Each case is an anchor on the home page and on /work/. */
 export const workAnchor = (cs: Pick<CaseStudy, "slug">): string => `work-${cs.slug}`;

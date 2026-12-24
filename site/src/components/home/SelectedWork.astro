@@ -3,7 +3,7 @@
  * 01 Selected work (DESIGN.md 12.10): what he built at each company, with its architecture. The Saudi Tourism Authority
  * assistants (Globant) across the page, then ArabsStock, Wakeb Data, Empoweromics and the government assistant two by two,
  * the compact "More work", and his own products last, as plain rows. Order and place come from content/profile.ts.
- * Every card links to its case study and keeps its "#work-<slug>" anchor (logic-controls.com keeps the older "#craft").
+ * Every card links to its case study and keeps its "#work-<slug>" anchor (logic-controls.com the older "#craft" too).
  * Phones: everything after the five cards sits behind "Show more work (n)" (with JS; open without it).
  */
 import "~/styles/home.css";
@@ -50,9 +50,9 @@ const { feature, grid, more, built } = workLayout();
               built.map((cs) => {
                 const logo = caseLogo(cs);
                 return (
-                  <li class="built__item" id={cs.slug === "logic-controls-website" ? "craft" : workAnchor(cs)}>
+                  <li class="built__item" id={workAnchor(cs)}>
                     <LogoTile file={logo.file} monogram={logo.monogram} size={32} class="org__logo" />
-                    <p>
+                    <p id={cs.slug === "logic-controls-website" ? "craft" : undefined}>
                       <a href={localePath(PATHS.work(cs.slug), locale)} set:html={noBreakHtml(cs.shortTitle[locale], "nowrap")} />
                       <br />
                       <Fragment set:html={noBreakHtml(cs.summary[locale], "nowrap")} />

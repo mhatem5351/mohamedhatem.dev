@@ -439,10 +439,9 @@ repo. The answer for case studies is no; the current set is the smallest that ke
 ## Budgets (`scripts/check-budgets.mjs`, part of `npm test`)
 
 - **JS:** ≤ 60 KB gzip loaded on first view of each page. The lazy chat panel and the launcher's avatar (loaded after
-  `load`, 7.1 KB gzip; design target ≤ 12 KB) and the hero graph's runtime (after `load` on idle, 8.4 KB) are
-  excluded; the loader counts. Today: home 13.8 KB, case studies with a diagram 11.3 KB (with the enlarge view), other
-  pages 7.6–8.1 KB.
-- **CSS:** ≤ 40 KB gzip per page. Today: 19.8–26.1 KB.
+  `load`, 8.1 KB gzip; design target ≤ 12 KB) and the hero graph's runtime (after `load` on idle, 9.3 KB) are
+  excluded; the loader counts. Today: home 21.3 KB, case studies 10.4–15.2 KB, other pages 10.4–18.1 KB.
+- **CSS:** ≤ 40 KB gzip per page. Today: home 35.3 KB, `/about/` 20.3 KB, case studies 32.5 KB.
 - **Fonts:** self-hosted woff2 only, with exactly the preloads listed under "Fonts".
 - **Images:** any high-priority image must be preloaded. The LCP element is text (the H1, or the lede on Arabic
   phones), so there are none today.
