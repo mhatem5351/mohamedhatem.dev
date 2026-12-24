@@ -9,6 +9,7 @@
  * Brotli/gzip proxy (scripts/lib/compress-proxy.mjs: Cloudflare compresses text assets, plain Node doesn't) and
  * writes site/lighthouse/<page>-<preset>.json plus a summary table (scores; LCP, CLS, TBT). /api/* is the Worker
  * and isn't served locally, so the chat and contact form make no requests during the runs (they don't on load).
+ * CHROME_PATH=<binary> uses another Chrome (the headless shell works too).
  * Analytics: production builds embed the Cloudflare Web Analytics beacon. From a localhost origin its report is
  * refused by CORS (a console error that the live site doesn't have) and Cloudflare's own script trips the
  * legacy-JavaScript insight, so runs block *cloudflareinsights.com* by default to measure the site itself.
@@ -34,7 +35,7 @@ const OUT = fileURLToPath(new URL("../lighthouse/", import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
 const server = await startCompressedServer({ dir: DIST, port: PORT });
-const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-first-run", "--disable-extensions"] });
+const chrome = await chromeLauncher.launch({ chromePath: process.env.CHROME_PATH ?? chromium.executablePath(), chromeFlags: ["--headless=new", "--no-first-run", "--disable-extensions"] });
 const name = (p) => (p.replace(/^\/|\/$/g, "").replace(/\//g, "-") || "index").replace(/^ar$/, "index-ar").replace(/^ar-/, "ar-");
 const rows = [];
 try {
