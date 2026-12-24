@@ -25,7 +25,7 @@ const sources = (loc: "en" | "ar") => ({ type: "sources" as const, items: SOURCE
 export const llmGpuCalculator: Guide = {
   slug: "llm-gpu-calculator",
   service: "private-arabic-ai",
-  relatedGuide: "multi-agent-design",
+  relatedGuide: "ai-data-law-saudi-egypt",
   order: 7,
   published: true,
   publishedOn: "2026-12-24",
