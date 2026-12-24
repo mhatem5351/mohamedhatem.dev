@@ -201,7 +201,9 @@ Contact details and the binding decisions (title, "7 years", no Logic Controls f
 - **Diagram colours.** `ArchNodeKind` is meant to map to the brand's category colours, for example: `orchestrator`
   teal, `agent` saffron, `model` coral, `retrieval` sky, `data` / `pipeline` sage, `service` / `infra` steel,
   `quality` and `user` neutral. The design agent owns the final mapping; legend labels are in `m.work.legend`.
-- **Hero graph.** Node labels: `m.hero.graph`; accessible description: `m.a11y.heroGraph`.
+- **Hero graph.** Node labels: `m.hero.graph`; accessible description: `m.a11y.heroGraph`. What each job added to it:
+  `Role.graph` in `profile.ts` (`parts` = node ids, one line, a link); a part belongs there only when that role's own
+  bullets or case studies name it, and the Globant line never says "multi-agent" or "in production".
 - **Metrics.** The first four `featured` metrics form the hero strip. Values are strings ("Millions", "AR + EN").
 - **Contact.** `basics.contacts` is ordered: professional email, WhatsApp (both `preferred`), then Gmail. Use
   `m.contact.whatsappPrefill` (URL-encoded) as `?text=` on the wa.me link and `m.contact.emailSubject` on mailto.

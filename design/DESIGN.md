@@ -1,8 +1,8 @@
 # mohamedhatem.dev: art direction and design system
 
-Version 2.0 · 2026-12-23 (the inlay, section 10.0: a site for someone hiring him for a project; 1.2: the Lapis & Gold palette, 2026-10-10; 1.1: dark by default, living charts, brand-colour logos; 1.0: 2026-10-09) · owner: design · consumers: the Astro site, the chat widget, content.
+Version 3.0 · 2026-12-24 (the home page is the career again, and the agent graph shows it job by job, 10.1; services and guides keep their own pages; 2.0: 2026-12-23, the inlay, section 10.0: a site for someone hiring him for a project; 1.2: the Lapis & Gold palette, 2026-10-10; 1.1: dark by default, living charts, brand-colour logos; 1.0: 2026-10-09) · owner: design · consumers: the Astro site, the chat widget, content.
 
-Version 2.0 is implemented in the site itself (`site/src/styles`, `site/src/components`) and in `design/tokens.css`; the
+The design is implemented in the site itself (`site/src/styles`, `site/src/components`) and in `design/tokens.css`; the
 prototypes in `design/prototypes/` show versions 1.x and stay as history. Where this document and the site's CSS disagree,
 the CSS is the more precise statement of intent; fix one of them.
 
@@ -14,13 +14,15 @@ Mohamed builds AI agents, chatbots and assistants in Arabic and English and deli
 test, launch, hand over. Most AI sites *say* that with adjectives, purple gradients and stock "neural" imagery. This one
 **shows the finished thing**:
 
-- The first screen sets a real product screen in lapis and gold (the inlay, section 10.0), beside the two ways to start.
+- The first screen is a live agent graph beside who he is: a request travels through guard, retrieve, rerank, generate
+  and evaluate, on a base of data and GPU serving. The companies under it light the part each job added (10.1).
+- The story follows as a one-minute film, then the work, then the career itself.
 - The "Ask my AI" assistant is a working product, one tap from anywhere, with hard questions offered to try on it.
 - Two small tools let a visitor see the point for themselves: change a number and watch the answer change; count what
   WhatsApp would charge (12.24).
 - Case studies are told from the client's side first, then "under the hood" like **design docs**: an architecture diagram
   with numbered callouts and the decision behind it.
-- On `/about/`, experience is drawn like a **trace view** (the spans-on-a-timeline screen he reads every day): overlapping
+- Experience is drawn like a **trace view** (the spans-on-a-timeline screen he reads every day): overlapping
   roles, part-time work and study are honest and readable at a glance; skills come **with receipts**, a matrix where every
   dot points to the role or repository where the skill was used.
 
@@ -32,28 +34,38 @@ profile's type (Space Grotesk), agent graph and tri-colour stripe, elevated to a
 
 | Visitor | Time | Must leave with | Delivered by |
 |---|---|---|---|
-| Someone with a project | 10–30 s | "He builds this kind of thing, whole, in Arabic and English, and I can reach him in one tap." | the hero's tagline, the real screen in the plate, WhatsApp and "Describe your project", the four proof facts |
+| Someone with a project | 10–30 s | "He builds this kind of thing, whole, in Arabic and English, and I can reach him in one tap." | the hero's headline, WhatsApp in the hero and the header, the metric strip, the service pages |
 | The same person, deciding | 2–5 min | "He has delivered this before, he says what doesn't fit, and I know what happens next." | service pages (fits / doesn't fit, what you get, how it runs, what changes the cost), case studies, the delivery ledger, guides |
-| Recruiter / talent partner | 10–30 s | "AI Team Lead at Globant, 7 years, AWS ML certified, bilingual." | the person chip, one line under the hero's buttons, the About strip on the home page, `/about/`, `/cv/` |
-| Hiring manager / CTO | 2–5 min | "He has run LLMs in production, thinks in systems, explains trade-offs." | "Under the hood" on every case study, the trace and the receipts on `/about/`, open source, the assistant itself |
+| Recruiter / talent partner | 10–30 s | "AI Team Lead at Globant, 7 years, AWS ML certified, bilingual." | the person chip, the availability line, the CV button, the metric strip and "Worked at" logos, the trace, `/about/`, `/cv/` |
+| Hiring manager / CTO | 2–5 min | "He has run LLMs in production, thinks in systems, explains trade-offs." | the hero graph, the work cards' drawings, "Under the hood" on every case study, the trace, skills with receipts, open source, the assistant itself |
 | Arabic-speaking visitor | any | "The Arabic site is first-class, not a translation." | `/ar/` with native copy, Arabic type tuned separately, RTL-correct components |
 | Everyone | first paint | "Fast, calm, careful." | text-first LCP, no layout shift, motion that means something, AA contrast in both themes |
 
-### How the home page earns the enquiry
+### The home page, section by section
+
+The subject is his career; a client sees proof on the way and has pages of their own (`/services/`, `/guides/`, `/start/`).
 
 | # | Section (`id`) | Job | What does it |
 |---|---|---|---|
-| 1 | Hero (`#top`) | Who, what, how to start | H1 = person chip + tagline, one sentence, WhatsApp and "Describe your project", a real screen set in lapis, four proof facts, one line for recruiters |
-| 2 | What I can build (`#services`) | "Is this my problem?" | five gold-wire cells in the visitor's words; the lead service on lapis |
-| 3 | Finished products (`#work`) | Proof | four rows with a real screen each: whose it was, what they needed, what they got |
-| 4 | How a project runs (`#delivery`) | "What happens to me?" | the seven-stage thread |
-| 5 | Try the assistant (`#assistant`) | Proof you can touch | the ask bar and three hard questions |
-| 6 | Questions and guides (`#questions`) | Objections | answers that open on tap; three guides |
-| 7 | About (`#about`) | Who he is; the recruiter's door | portrait, one paragraph, rows into `/about/` |
-| 8 | Contact (`#contact`) | Convert | the lapis band: WhatsApp, the brief, every other channel, the form |
+| | Hero (`#top`) | Who, what, why believe | person chip and headline (one H1), lede, ask bar, "Watch my story", WhatsApp, CV, availability and Cairo time; the live graph; metric strip; "Worked at" logos that drive the graph |
+| | Story (`#story`) | The path, told by him | the film, 16:9 (4:5 on phones), never autoplaying with sound |
+| 01 | Selected work (`#work`) | Depth | architecture drawings: the Saudi Tourism Authority assistants as the feature card, then four equal cards; "More work" and "Also built end to end" as short lists |
+| 02 | What I build (`#what`) | Map his skills to a stack | the bento, with a real drawing in the feature card |
+| 03 | Experience (`#experience`) | Chronology and overlap | the trace: logos, dates, bullets with bold receipts, each job's case studies |
+| 04 | About (`#about`) | Who he is, and what he is open to | portrait, bio, facts, `#open-to` |
+| 05 | Open source (`#projects`) | Verifiable code | repositories with honest descriptions |
+| 06 | AI assistant (`#assistant`) | The proof that he builds AI products | a preview of the real widget and how it works |
+| 07 | Skills (`#skills`) | Credibility of the long list | the matrix of receipts |
+| 08 | Education (`#education`) | Formal credentials | degrees, AWS ML Specialty |
+| 09 | Contact (`#contact`) | Convert | the lapis band: WhatsApp, the brief, every other channel, the form |
 
-The career trace, skills with receipts, open source, education and availability moved whole to `/about/` with their ids;
-the home page keeps an element with each old id, so older links and the assistant still land somewhere that leads there.
+Plain and subtle bands alternate from 01 on. No services, delivery steps, questions or guides here: they have their own
+pages, one tap away in the header. `/about/` is the career in full: every role by company with all its bullets and its
+projects, and the questions people ask about him. Every id older links open (`#craft`, `#open-to`, `#work-<slug>`…)
+is on the page once.
+
+**Length:** at most 24 screens of a 375 × 667 phone. Phones fold the tail of a section behind one button that says what
+is in it ("Show all 17 skills"); the career itself is never cut, and without JavaScript everything is open.
 
 Testimonials: **omitted** (no real testimonials exist). The component is specified in section 12.20 so it can be added
 the day real, attributable quotes exist; never placeholder or paraphrased quotes.
@@ -405,7 +417,8 @@ Motion is an enhancement: every component is complete and usable with no motion 
 
 | Element | Animation | Timing | Trigger | Reduced motion |
 |---|---|---|---|---|
-| Agent graph (AI agents service page) | pulses travel query → guard → orchestrator → retrieve → rerank → generate → evaluate → answer (every 2nd loop detours via tools · mcp); arrival halos; outer hub ring rotates | 9 s loop, hops eased in-out, halos 640 ms | starts on idle after load; plays 3 loops, then settles on its still frame on every screen; plays 3 more when it comes back into view, is tapped, hovered with a mouse or focused; pauses offscreen / tab hidden; pause button | static snapshot frame, no rotation |
+| Agent graph (home hero, AI agents service page) | pulses travel query → guard → orchestrator → retrieve → rerank → generate → evaluate → answer (every 2nd loop detours via tools · mcp); arrival halos; outer hub ring rotates | 9 s loop, hops eased in-out, halos 640 ms | starts on idle after load; plays 3 loops, then settles on its still frame on every screen; plays 3 more when it comes back into view, is tapped, hovered with a mouse or focused; pauses offscreen / tab hidden; pause button | static snapshot frame, no rotation |
+| Agent graph, company by company (home hero) | the parts a job added stay at full strength with a ring that settles, the others dim to 35 % | 360 ms; left alone, one company per loop in time order, once through | hover, focus or tap on a logo; the walk stops for good the moment a logo, a node or the pause button is used | the same parts lit, no transition, no walk |
 | Hero graph parallax | satellites ±6 px, hub ±2 px | rAF + lerp | pointer move (fine pointers) | off |
 | Ask bar | one example question typed once (the first suggestion that fits the field), held ~2 s showing its start, then the placeholder; caret blink while it types | 65 ms/char, 1.1 s caret | auto, once per visit, every screen | static placeholder, no caret |
 | Plate (hero, top of a case study) | the screen, then the phone, settle into the stone (opacity, 20 px up) | 700 ms, 120 ms apart | once, on load | in place |
@@ -501,14 +514,16 @@ each over within 5 s, and then stops; it moves again only while hovered or focus
 
 ## 10. Signature visuals
 
-### 10.0 The inlay (version 2.0)
+### 10.0 The inlay
+The language of the client pages (services, guides, the brief) and of every page's closing band.
+
 The jeweller's idea behind Lapis & Gold, taken literally: stone set in gold wire, on night or on alabaster. It gives the
 site three marks that belong to nobody else, and they carry the selling parts of a page.
 
 - **The plate** (`.plate`, `components/ui/Plate.astro`): a lapis block with stepped corners (a `clip-path` of two steps,
   `--n`), a 1 px gold wire edge and an engraved fan of quarter circles from the end corner. It holds one real product
   screen and, where there is one, the phone beside it. Nothing focusable sits inside a clipped plate. One picture that
-  matters per page: the hero, the top of a case study, the proof on a service page.
+  matters per page: the top of a case study, the proof on a service page.
 - **The wire** (`.cells`, `.gd`, `.decision`, `.fits`): cells share one hairline of `--color-wire`, never cards with
   shadows and gaps. The lead service is a lapis cell.
 - **The thread** (`.thread`, `components/ui/Thread.astro`): Discover, Design, Build, Connect, Test, Launch, Hand over,
@@ -518,9 +533,9 @@ site three marks that belong to nobody else, and they carry the selling parts of
   `/work/` (stages down, finished projects across; an empty cell says "not stated" instead of guessing).
 
 Rules: lapis is a surface with its own inks (section 3.1) and appears on at most three elements of a page, the contact
-band being one of them. Gold text only on lapis or night. New sections carry **no index numbers and no mono labels**;
-those stay on `/about/`, where they belong to the trace. One **filled** button per view (`.btn--go`), always WhatsApp
-or, on About, the CV; its partner is outlined (`.btn--line`). Motion: one entrance, 700 ms, the screen settling into the
+band being one of them. Gold text only on lapis or night. These sections carry **no index numbers and no mono labels**;
+those belong to the career pages (12.8). One **filled** button per view (`.btn--go`), always WhatsApp
+or, on the career page, the CV; its partner is outlined (`.btn--line`). Motion: one entrance, 700 ms, the screen settling into the
 plate; none with reduced motion; nothing on these sections loops.
 
 **What is on every page** (`lib/cta.ts`, `components/ui/CtaPair.astro`): the same two actions in the same order. WhatsApp
@@ -528,15 +543,22 @@ opens with a message that names the page or project being read; "Describe your p
 question already answered. The header, the phone dock, the menu, the hero, the contact band and the footer all read them
 from one place.
 
-### 10.1 Agent graph (`design/assets/hero-graph/`; "hero graph" in versions 1.x)
-Leads the AI agents service page since version 2.0, where it explains what an agent does step by step.
-SVG rendered at build time (visible with JS off, zero CLS via fixed viewBox 600 × 520 and `aspect-ratio`), enhanced by
+### 10.1 Agent graph (`design/assets/hero-graph/`)
+The home page's hero, and the AI agents service page, where it explains what an agent does step by step.
+**Every job added a node.** Under the request loop lies what it stands on: `data` and `GPU serving`, tied to the
+orchestrator by quiet dotted roots (no pulse runs there). On the home page the "Worked at" logos are the graph's controls:
+hover, focus or tap one and the parts that job added light up while the rest dims, and the caption becomes that job's
+years, what he did there and a link to its case study (or its row in the trace). Left alone, the graph walks through
+the companies in time order, one per loop, then rests; any use of it ends the walk for good. The map of companies to
+parts is `Role.graph` in `content/profile.ts`, one sourced sentence each; a part lights only when that role's own facts
+name it. The caption says the graph is the pattern, not one system.
+SVG rendered at build time (visible with JS off, zero CLS via fixed viewBox 600 × 580 and `aspect-ratio`), enhanced by
 a tiny dependency-free module. Nodes: `orchestrator` (teal, centre), `guard` (sage), `retrieve` and `rerank`
-(saffron), `generate` (coral), `evaluate` (sky), `tools · mcp` (slate), plus `query` and `answer` ports. Mono labels,
+(saffron), `generate` (coral), `evaluate` (sky), `tools · mcp` (slate), the base `data` and `gpu` (slate), plus `query` and `answer` ports. Mono labels,
 dotted spokes, solid curved pipeline edges, comet pulses. The request route keeps its category colours in every state
 (teal query → guard, saffron retrieve → rerank, coral generate, sky evaluate → answer, at 65% opacity); while the flow
 runs, the pulse lights the hop it travels to full strength and the edge settles back after it, so the animated graph
-is never a pale wireframe. Interaction: hover/focus highlights a node's edges and dims
+is never a pale wireframe. A pulse's tail is as long as the pulse is fast: it stretches mid-hop and gathers on arrival. Interaction: hover/focus highlights a node's edges and dims
 the rest; Enter/Space/click opens a short toggletip naming where he has used that step, with the source-backed
 example (EN and AR copy in `graph-data.ts`; never a step claimed for every production system); the graph is one tab stop with arrow-key navigation; a pause button sits in its corner. RTL
 mirrors the flow (query enters from the right). Budget ≤ 15 KB gzip JS + CSS (see `HANDOFF.md` for measured sizes).
@@ -591,8 +613,8 @@ component mapping is in `HANDOFF.md`.
 
 ### 12.1 Nav (`.nav`)
 Sticky, 64 px, `bg` at 82% with `backdrop-filter: saturate(1.5) blur(14px)`; hairline appears after 8 px of scroll.
-Start: monogram (32 px) + "Mohamed Hatem" (Space Grotesk 600) + role (from 80rem). Links (≥ 1024), clients first, then a
-gap, then the pages about him: Services · Work · Guides | About · CV. `aria-current` marks the page, or the group it
+Start: monogram (32 px) + "Mohamed Hatem" (Space Grotesk 600) + role (from 80rem). Links (≥ 1024): Work · Career
+(`/about/`) · Services · Guides · CV. `aria-current` marks the page, or the group it
 belongs to. End: language switch, theme toggle, **WhatsApp** (outlined, so the page's own filled button leads), menu
 button (< 1024). On the 404 the header is brand, theme and "Ask AI".
 Phones: monogram, name, WhatsApp, menu. The header gives way in whole units, measured on its own width: WhatsApp's glyph
@@ -622,14 +644,15 @@ my AI" on About, the 404 and the chat send button), **primary** (ink), **seconda
 `.kbd` for the "/" shortcut hint.
 
 ### 12.5 Hero (`.hero`)
-Grid 23 / 25 (≥ 1024): words, then the plate; both buttons on one line from 1280. **H1** = the person chip (photo 32 px, name, role) and the tagline as one
-heading, so search and heading navigation get who and what; the tagline is the LCP element. Then `basics.introShort`,
-the two actions and one line for recruiters. The plate shows Al Majed Oud's assistant answering in Arabic, desktop and
-phone, in both languages of the site: his own contract, Arabic first, the full cycle. Its caption says the data is
-illustrative. Under both, four proof facts (`.proof`) between hairlines.
-**Phones:** the H1 and both buttons fit the first screen of a 375 × 667 phone in both languages; the plate starts within
-the next half screen. No ask bar here (it is in section 5, where the visitor knows what to ask) and no graph (it leads
-the AI agents service page, `components/home/hero/HeroGraph.astro`).
+Grid 7 / 5 (≥ 1024), stacked below. Copy column: **person chip** (photo 32 px, name, role) and the tagline as one H1 (so
+search and heading navigation get who and what; the tagline is the LCP element), **lede** = `basics.intro`, **ask bar**
+(typed example questions, "/" opens it from anywhere), **actions**: "Watch my story · 1 min" (to `#story`), WhatsApp, CV
+(the page on touch screens, the PDF with a mouse), **meta line**: availability, a link to `#open-to`, then the live Cairo
+time. Art column: the agent graph over its caption (10.1), whose height is held for the longest caption, so nothing moves
+when it changes. Background: dot grid and glows (10.3). Below: metric strip, then the logo row.
+**Phones:** the availability line is a pill above the H1, the H1 is 2rem, the lede is `basics.introShort`; the ask bar and
+the three buttons fit the first screen of a 375 × 667 phone in both languages. The metric strip and the logos come before
+the graph: the logos stand right above what they light.
 
 ### 12.6 Metric strip (`.metrics`)
 `<dl>` of five facts: value (Space Grotesk 600, `2xl`, tabular, optional small unit) over a label (sm, muted, ≤ 18ch).
@@ -639,30 +662,34 @@ Millions of stock assets made searchable · A100 GPUs serving Qwen through vLLM.
 content, not effects).
 
 ### 12.7 Logo row (`.logos`)
-Mono label "Shipped at" + each company's official logo in its real colours (Globant, Wakeb Data, ArabsStock,
+Mono label "Worked at" + each company's official logo in its real colours (Globant, Wakeb Data, ArabsStock,
 Empoweromics, Tabaqat, and MDP's symbol with its initials as text), optically balanced (equal visual area: ArabsStock's
 long wordmark sits at 16.5 px, Tabaqat's stacked lockup at 35 px), one file per theme (section 9), the company name as
-alt text. Static (no marquee: nothing auto-moves, nothing to pause). One line from 64rem; wraps (and scales to 84 %)
-on small screens. Logos are not links (avoid sending recruiters away).
+alt text. No marquee. One line from 64rem; wraps on small screens. The row is the graph's control (10.1): a labelled
+group of toggle buttons (`aria-pressed`, one tab stop, arrow keys, Escape lets go), 44 px targets on touch, a gold rule
+under the one that is lit. Without JavaScript each logo is a link to that job in the trace.
 
-### 12.8 Section headers (`.head`; `.sec-head` on `/about/`)
-**`.head`** (version 2.0): an H2 at `2xl`, ≤ 24ch, optional lead, optional link at the end of its line. In a `.two` section
-the head keeps a narrow column at the start and stays in view while its content scrolls.
-**`.sec-head`** (the trace, skills and education on `/about/`): index number (mono, accent) + mono label on a hairline that
-runs to the container edge; H2 (`3xl`, ≤ 22ch) and an optional lede bottom-aligned in a 7 / 5 grid.
+### 12.8 Section headers (`.sec-head`; `.head` on the client pages)
+**`.sec-head`** (the home page's sections 01–09): index number (mono, accent) + mono label on a hairline that runs to the
+container edge; H2 (`3xl`, ≤ 22ch) and an optional lede bottom-aligned in a 7 / 5 grid.
+**`.head`** (services, guides, the brief): an H2 at `2xl`, ≤ 24ch, optional lead, optional link at the end of its line. In
+a `.two` section the head keeps a narrow column at the start and stays in view while its content scrolls.
 
 ### 12.9 Capability cards (`.bento`, `.cap`)
 3-column bento (≥ 1024): one feature card spanning 2 × 2 with a diagram thumbnail on a dot-grid inset, five standard
 cards: icon tile, title (`lg`), two-line body (sm), mono stack line (first item emphasised). The "Front end, too" card
 links to the logic-controls.com case study.
 
-### 12.10 Work rows (`.wrow`, `components/work/WorkRow.astro`)
-A finished product as a picture and a few plain sentences, not a card of tags: the screen (16:10, 5:4 on phones), a line
-"Al Majed Oud · 2026" (work done in the Globant role says "At Globant"), the short title, what they needed in their terms
-and, on the large row, what they got. The whole row is one link; the picture is decorative beside its text. The home page
-sets four: a wide one with the words laid over the picture's corner, two of unequal width, then a wide one turned round.
-Without a picture (`.wrow--text`) the row is two columns of text. `/work/` lists every case study with the same rows, then
-the ledger (10.0); on phones the ledger shows one project at a time, chosen by name (radio buttons and `:has`, no script).
+### 12.10 Work cards and rows (`.work`, `.wrow`)
+Both open with the same line (`CaseOrg`): the company's logo tile (40 px), its name in the ink colour, his title there,
+and the years at the end of the line. A client named with approval stands in the summary, never in that line.
+- **Card** (`components/work/CaseCard.astro`, the home page): a 3 px category bar, a 16:10 media area with the
+  architecture drawing (it moves while on screen, pause button in its corner), title, summary, up to three facts, stack
+  chips. The whole card is one link. Feature card: 5 / 7 with the media at the end side; then pairs whose parts share
+  their tracks (subgrid). "More work" and "Also built end to end" are text cards.
+- **Row** (`components/work/WorkRow.astro`, `/work/`): a real screen where one is public, else the drawing, beside the
+  title and what they needed in their terms. The page lists every case study in the home page's order, then the ledger
+  (10.0); on phones the ledger shows one project at a time, chosen by name (radio buttons and `:has`, no script).
 
 ### 12.11 Case-study detail template (`views/CaseStudyPage.astro`)
 Told for someone who may want the same, in this order: **who and what they needed** (company tile and years, H1, their need
@@ -811,8 +838,8 @@ Copy link where it exists, and "Add to contacts" serves the vCard (`/mohamed-hat
 44 px toolbar targets on touch screens; tablets (640–1199) read the sheet scaled ×1.12 like phones and desktops.
 
 ### 12.23 Phones: action dock and touch
-- **Action dock** (`.dock`, < 640): WhatsApp (filled) and "Describe your project", or on `/about/` and `/cv/` the CV (filled)
-  and WhatsApp, in a pill at the bottom (44 px targets, safe-area
+- **Action dock** (`.dock`, < 640): on the home page, `/about/` and `/cv/` the CV (filled) and WhatsApp, elsewhere WhatsApp
+  (filled) and "Describe your project", in a pill at the bottom (44 px targets, safe-area
   aware, mirrored in RTL), beside the chat launcher, never over it (it ends 0.5rem before the launcher's corner, and the
   launcher's greeting steps aside from it). It appears once the hero's (or the case study's) own buttons have scrolled
   away, and steps away while the contact section or the footer is on screen, while the menu, the chat or a dialog is
@@ -828,7 +855,8 @@ Copy link where it exists, and "Add to contacts" serves the vCard (`/mohamed-hat
   get a pressed state (a token tint) within a frame on cards, rows, chips, menu links and icon buttons.
 - **Reading:** no text under 12 px; content set small on desktop (role attributes, skill places, case links, field
   errors) is `sm` on phones. "What I build" is one swipeable row with the next card peeking; the
-  smaller repositories and the coursework sit behind a "Show …" button; on service pages and guides the later sections fold
+  tail of a long section sits behind a "Show …" button (`.disclose`: shorter work, older roles and study, the full bio,
+  the smaller repositories and the coursework, the rest of the skills, the contact form); on service pages and guides the later sections fold
   behind their headings (open without JavaScript, on paper and when a link points inside);
   the experience trace shows each role's dates and duration instead of an unlabelled lane.
 - **Safe areas:** gutters, the menu sheet, the footer, the dock and the enlarge dialog pad for
@@ -865,7 +893,7 @@ Without JavaScript: the questions as a checklist, then WhatsApp and email.
 | `/guides/`, `/guides/<slug>/` | `GuidesHub`, `GuidePage` | dated, sourced; a list of sections beside the text on desktops |
 | `/work/`, `/work/<slug>/` | `WorkIndexPage`, `CaseStudyPage` | 12.10, 12.11 |
 | `/start/` | `StartPage` | 12.25; `?need=` answers the first question |
-| `/about/` | `AboutPage` | trace, skills, what I build, open source, education, availability |
+| `/about/` | `AboutPage` | the career in full: every role by company with its projects, then the questions people ask about him |
 | `/cv/` | `CvPage` | printable, from content data |
 | `/privacy/`, `404` | `PrivacyPage`, `NotFoundPage` | |
 | chat (overlay, all pages) | `chat-widget/` | lazy island |
@@ -892,8 +920,8 @@ Without JavaScript: the questions as a checklist, then WhatsApp and email.
 
 ## 15. Performance budget
 
-- LCP ≤ 2.0 s on mobile 4G: LCP is the H1 text; only the display face is preloaded (22 KB EN / 35 KB AR); the plate's
-  screens have fixed sizes and come after the text; the agent graph (one service page) is inline SVG, its module on idle.
+- LCP ≤ 2.0 s on mobile 4G: LCP is the H1 text; only the display face is preloaded (22 KB EN / 35 KB AR); the agent graph
+  is inline SVG, its module on idle; the film loads on play.
 - CLS 0: fixed aspect ratios for the graph, images (`width`/`height`), Turnstile slot (65 px), metric fallbacks.
 - JS ≤ 60 KB gzip excluding the chat widget: theme + nav (~1 KB inline), hero graph (≤ 15 KB budget), trace
   enhancement (< 1 KB), copy buttons and ask-bar (< 2 KB). The chat widget loads on first intent; the launcher's avatar
