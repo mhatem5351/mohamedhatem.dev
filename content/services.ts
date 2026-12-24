@@ -999,7 +999,7 @@ export const services: readonly Service[] = [
   {
     slug: "web-products",
     need: "web",
-    order: 5,
+    order: 15,
     published: true,
     publishedOn: "2026-12-23",
     updated: "2026-12-23",
