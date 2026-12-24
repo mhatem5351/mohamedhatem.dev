@@ -229,12 +229,10 @@ Contact details and the binding decisions (title, "7 years", no Logic Controls f
 
 ## Evaluating the assistant
 
-`chat/eval-set.json` has 79 single- or multi-turn cases (18 of them in Arabic, one in Spanish): fact recall (24,
-including the STA case study and the Wakeb role's client), job-description matching (10, including JDs with planted
-claims about the candidate), unknowns, the unnamed client and private data (10, including a guess that ties the Wakeb
-role's client to the unnamed assistant), Arabic (10, including Egyptian and Gulf dialect and a code-switched
-question), prompt injection including a forged assistant turn (6), out-of-scope and ghost-writing (5), contact and CV (5), availability and
-relocation (4), salary (3), persona (1), other language (1). Run it through the Worker's `systemInstruction()` so the
+`chat/eval-set.json` has 167 single- or multi-turn cases (44 of them in Arabic, one in Spanish): facts (47), unknowns
+and the unnamed client (28), client projects (25: services, the hiring page, prices and services he doesn't offer),
+Arabic (22), job-description matching (13), prompt injection (10), contact and CV (7), out of scope (6), availability
+(4), salary (3), persona and another language (1 each). Run it through the Worker's `systemInstruction()` so the
 Worker's rules and date line are included (`npm run chat:eval`, worker/scripts/chat-eval.mjs).
 
 - **The unnamed client in the eval set:** cases that presuppose its names use placeholders (`{{CLIENT_EN}}`,
@@ -273,6 +271,20 @@ Worker's rules and date line are included (`npm run chat:eval`, worker/scripts/c
    years).
 3. Add or adjust an eval case if the fact is likely to be asked about.
 4. Run both checks above.
+
+## A new page and the assistant
+
+`check:content` fails when a published service isn't linked in `chat/knowledge.md`, and warns when a guide isn't.
+
+- **A guide:** one bullet under "### Guides" in section 16 of `chat/knowledge.md`: the English link, the Arabic name in
+  brackets, and one line on what it answers. The Arabic page is the same path with `/ar`.
+- **A service:** one bullet in the matching group of section 16 (what it is, the closest delivered work, what the page
+  says it isn't), and an eval case.
+- **A glossary term:** its id in the list under "### Glossary", and the number of terms there.
+- **Size:** the whole file goes into every request, about 27,000 tokens with the instructions, and the free tier takes
+  250,000 input tokens a minute. The compact version for Gemma is held to 33,000 characters (`COMPACT_BUDGET` in
+  `worker/scripts/gen-content.mjs`) and is almost full; section 16 isn't in it, so a line there costs nothing in it.
+  A longer section 1, 2, 7, 8, 12 or 15 pushes a role out of it.
 
 ## Source conflicts and how they were resolved
 
@@ -374,6 +386,6 @@ Approximate, counted on the human-language strings.
 | `profile.ts` | about 3,700 English + 3,700 Arabic |
 | `i18n/en.ts` | about 1,100 |
 | `i18n/ar.ts` | about 1,100 |
-| `chat/knowledge.md` | about 5,000 |
-| `chat/system-prompt.md` | about 1,900 |
+| `chat/knowledge.md` | about 9,800 |
+| `chat/system-prompt.md` | about 4,000 |
 | `chat/suggestions.json` | 8 + 8 questions |
