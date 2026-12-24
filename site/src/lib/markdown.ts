@@ -6,6 +6,8 @@
  *
  * A new kind of page with text of its own gets a renderer here; scripts/check-dist.mjs fails while one is missing.
  */
+import { glossary, glossaryDoubles, glossaryGroups, glossarySources, glossaryTerms } from "@content/glossary.ts";
+import { hire } from "@content/hire.ts";
 import { profile, type CaseStudy, type Role } from "@content/profile.ts";
 import { reach } from "@content/i18n/reach.ts";
 import { publishedGuides, publishedServices, sitePages, type PageKind, type SitePage } from "@content/routes.ts";
@@ -14,6 +16,7 @@ import { STAGES, type Block, type Faq } from "@content/services.ts";
 import { companyOf, roleOf, stackLabel } from "./case";
 import { formatDay } from "./dates-text";
 import { casesOfPart, clock, filmChapters, filmFile, filmMoment } from "./film";
+import { deeperLinks } from "./glossary";
 import { format, formatPeriod, localePath, messages, otherLocale, type Locale } from "./i18n";
 import { casesOfService, guidesNear, guidesOfCase, guidesOfService, servicesNear, servicesOfCase, servicesOfGuide } from "./related";
 import { PATHS, absolute, byLocale, caseStudyBySlug, contact, link } from "./site";
@@ -191,6 +194,60 @@ function film(_: SitePage, l: Locale): Part[] {
   ];
 }
 
+function terms(page: SitePage, l: Locale): Part[] {
+  const comma = l === "ar" ? "، " : ", ";
+  const other = otherLocale(l);
+  const nameOf = (id: string): string => glossaryTerms.find((t) => t.id === id)![l];
+  return [
+    glossary.answer[l],
+    ...glossaryGroups.flatMap((g) => [
+      `## ${g.name[l]}`,
+      ...glossaryTerms
+        .filter((t) => t.group === g.id)
+        .map((t) => {
+          const also = [...(t.enAlso ?? []), ...(t.arAlso ?? [])];
+          return join([
+            `### ${t[l]} (${t[other]})`,
+            text(t.def[l], l),
+            text(t.why[l], l),
+            bullets([
+              `${to(page.path, l)}#${t.id}`,
+              ...(also.length ? [`${glossary.also[l]}: ${also.join(comma)}`] : []),
+              ...(t.see.length ? [`${glossary.see[l]}: ${t.see.map(nameOf).join(comma)}`] : []),
+              ...deeperLinks(t, l).map((x) => `[${x.text}](${absolute(x.href)})`),
+            ]),
+          ]);
+        }),
+    ]),
+    section(glossary.doubles.title[l], glossary.doubles.text[l], bullets(glossaryDoubles.map((d) => `${d.word}: ${d.meanings.map((x) => x.label[l]).join(l === "ar" ? "؛ " : "; ")}`))),
+    section(
+      glossary.sources.title[l],
+      glossary.sources.text[l],
+      bullets(glossarySources.map((x) => `[${x.name[l]}](${x.href}): ${x.note[l]} (${format(glossary.sources.checked[l], { date: formatDay(x.checked, l) })})`)),
+    ),
+  ];
+}
+
+function hiring(_: SitePage, l: Locale): Part[] {
+  const items = (xs: readonly { readonly name: Record<Locale, string>; readonly text: Record<Locale, string> }[]): string => bullets(xs.map((x) => colon(x.name[l], text(x.text[l], l))));
+  const { doors, proof, ways, fit, handover, ten } = hire;
+  return [
+    text(hire.answer[l], l),
+    section(doors.title[l], bullets([colon(doors.project.name[l], doors.project.text[l]), colon(doors.role.name[l], profile.basics.openTo.line[l])])),
+    section(proof.title[l], bullets(proof.items.map((x) => `${colon(x.need[l], x.did[l])} [${reach.storyCase[l]}](${to(PATHS.work(x.case), l)})`)), text(proof.more[l], l)),
+    section(ways.title[l], ways.lead[l], items(ways.items)),
+    section(ways.stepsTitle[l], ways.steps.map((x, i) => `${i + 1}. ${colon(x.name[l], `${ways.you[l]}: ${x.you[l]} ${ways.me[l]}: ${x.me[l]}`)}`).join("\n")),
+    section(
+      fit.title[l],
+      text(fit.lead[l], l),
+      [fit.head.map((h) => h[l]), fit.head.map(() => "---"), ...fit.rows.map((x) => [x.when[l], x.best[l], x.why[l]])].map((row) => `| ${row.map(cell).join(" | ")} |`).join("\n"),
+    ),
+    section(handover.title[l], handover.lead[l], items(handover.items), text(handover.example[l], l)),
+    section(ten.title[l], text(ten.lead[l], l), ...ten.items.map((x) => `### ${x.name[l]}\n\n${text(x.text[l], l)}`)),
+    section(hire.faqsTitle[l], ...hire.faqs.map((f) => `### ${f.q[l]}\n\n${text(f.a[l], l)}`)),
+  ];
+}
+
 interface Copy {
   readonly title: (page: SitePage, l: Locale) => string;
   readonly body: (page: SitePage, l: Locale) => readonly Part[];
@@ -202,6 +259,8 @@ const COPIES: Partial<Record<PageKind, Copy>> = {
   case: { title: (p, l) => caseStudyBySlug(p.slug!)!.title[l], body: caseStudy },
   about: { title: (_, l) => messages(l).aboutPage.title, body: about },
   story: { title: (_, l) => reach.storyTitle[l], body: film },
+  glossary: { title: (_, l) => glossary.h1[l], body: terms },
+  hire: { title: (_, l) => hire.h1[l], body: hiring },
 };
 
 export const hasMarkdown = (page: SitePage | undefined): page is SitePage => !!page && page.kind in COPIES;
