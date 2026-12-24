@@ -3,6 +3,7 @@
  * A guide (DESIGN.md 10.0): the answer first, when it was updated and when its rates were checked, a contents list on
  * long ones, the body with its sources, the service behind it, questions, the next guide, contact.
  */
+import { showsArabic } from "~/lib/arabic-face";
 import type { Guide } from "@content/guides.ts";
 import { publishedServices } from "@content/routes.ts";
 import Base from "~/layouts/Base.astro";
@@ -47,7 +48,7 @@ const cuts = body.map((b, i) => (b.type === "h2" ? i : -1)).filter((i) => i > 0)
 const cut = heads.length >= 5 ? cuts[Math.ceil(cuts.length / 2) - 1]! : body.length;
 const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
 ---
-<Base locale={locale} path={PATHS.guide(g.slug)} bodyClass="page-tight">
+<Base locale={locale} path={PATHS.guide(g.slug)} bodyClass="page-tight" arabicFace={showsArabic(g.body.en)}>
   <article aria-labelledby="page-title">
     <header class="phead">
       <div class="container">

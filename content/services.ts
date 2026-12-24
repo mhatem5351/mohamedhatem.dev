@@ -441,7 +441,7 @@ export const services: readonly Service[] = [
       { name: l("How fresh it must be", "حداثة البيانات"), text: l("A nightly copy is simpler than one that follows sales through the day.", "النسخة الليلية أبسط من نسخة تتابع المبيعات خلال اليوم.") },
       { name: l("Where it lives", "مكان استخدامه"), text: l("Its own page, or inside an app your staff already use.", "صفحة مستقلة، أو داخل تطبيق يستخدمه موظفوك.") },
     ],
-    related: { services: ["private-arabic-ai", "ai-chatbots"], guides: ["rag-or-text-to-sql"] },
+    related: { services: ["private-arabic-ai", "ai-chatbots"], guides: ["rag-or-text-to-sql", "arabic-rag"] },
     body: {
       en: [
         { type: "h2", id: "two-kinds", text: "Two kinds of question, two ways to answer" },
@@ -645,7 +645,7 @@ export const services: readonly Service[] = [
       { name: l("Approvals", "الموافقات"), text: l("One person confirming, or several levels with different rights.", "شخص واحد يؤكد، أو مستويات متعددة بصلاحيات مختلفة.") },
       { name: l("What can go wrong", "ما قد يحدث من خطأ"), text: l("An action you can undo needs less protection than one you can't.", "الإجراء الذي يمكن التراجع عنه يحتاج إلى حماية أقل من غيره.") },
     ],
-    related: { services: ["company-data-assistants", "ai-chatbots"], guides: ["test-arabic-chatbot", "ai-chatbot-cost"] },
+    related: { services: ["company-data-assistants", "ai-chatbots"], guides: ["multi-agent-design", "test-arabic-chatbot"] },
     body: {
       en: [
         { type: "h2", id: "good-job", text: "A good job for an agent, and a bad one" },
@@ -860,7 +860,7 @@ export const services: readonly Service[] = [
       { name: l("How closed the network is", "مدى انغلاق الشبكة"), text: l("With no internet at all, every update has to be carried in.", "بلا إنترنت مطلقًا يجب نقل كل تحديث إلى الداخل يدويًا.") },
       { name: l("Who runs it later", "من يشغّله لاحقًا"), text: l("Training your engineers is part of the work.", "تدريب مهندسيك جزء من العمل.") },
     ],
-    related: { services: ["company-data-assistants", "ai-agents"], guides: ["rag-or-text-to-sql", "test-arabic-chatbot"] },
+    related: { services: ["company-data-assistants", "ai-agents"], guides: ["llm-gpu-calculator", "ai-data-law-saudi-egypt"] },
     body: {
       en: [
         { type: "h2", id: "three-places", text: "Three places a model can run" },

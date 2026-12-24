@@ -89,6 +89,5 @@ word-weight layer exists only as a `.pt` file and is read with `weights_only=Tru
 
 ## Licence
 
-The results (`results/`) and the word list are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use them with a
-link to the guide. The code is under the MIT License like the rest of the repository's code. MIRACL's questions and judgements
-are Apache 2.0 and the passages are Wikipedia's (CC BY-SA); none of them is copied here.
+The code is under the MIT License like the rest of the repository's code. MIRACL's questions and judgements are Apache 2.0 and
+the passages are Wikipedia's (CC BY-SA); none of them is copied here.

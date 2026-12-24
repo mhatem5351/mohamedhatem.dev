@@ -106,7 +106,7 @@ const machineLearning: Service = {
     { name: l("Where the score appears", "أين تظهر الدرجة"), text: l("A weekly file is simple. A field inside your CRM needs access and testing.", "الملف الأسبوعي بسيط، أما خانة داخل نظام إدارة العملاء فتحتاج إلى صلاحيات واختبار.") },
     { name: l("How often it changes", "معدل التحديث"), text: l("Once a week, or within minutes of each new event.", "مرة في الأسبوع، أو خلال دقائق من كل حدث جديد.") },
   ],
-  related: { services: ["data-engineering", "arabic-nlp"], guides: [] },
+  related: { services: ["data-engineering", "arabic-nlp"], guides: ["ai-data-law-saudi-egypt"] },
   body: {
     en: [
       { type: "h2", id: "what-for", text: "What can a model tell you from your own records?" },
@@ -698,7 +698,7 @@ const arabicNlp: Service = {
     { name: l("Volume", "الكمية"), text: l("At a hundred messages a day the model's price hardly matters. At a hundred thousand it decides the design.", "مع مئة رسالة في اليوم لا يهم سعر النموذج كثيرًا، أما مع مئة ألف فالسعر هو الذي يحدد التصميم.") },
     { name: l("Where the text may go", "إلى أين يجوز أن يذهب النص"), text: l("Staying on your own servers is possible, and it is more work.", "إبقاؤه على خوادمك ممكن، وفيه عمل أكثر.") },
   ],
-  related: { services: ["company-data-assistants", "business-automation"], guides: ["test-arabic-chatbot"] },
+  related: { services: ["company-data-assistants", "business-automation"], guides: ["arabic-embedding-models", "test-arabic-chatbot"] },
   body: {
     en: [
       { type: "h2", id: "jobs", text: "What can software read in an Arabic message?" },
@@ -973,7 +973,7 @@ const mediaAi: Service = {
     { name: l("The details you have", "البيانات الموجودة"), text: l("Good captions and dates shorten the work. Empty fields lengthen it.", "الأوصاف والتواريخ الجيدة تختصر العمل، والخانات الفارغة تطيله.") },
     { name: l("Where files may go", "إلى أين يجوز أن تذهب الملفات"), text: l("Outside services are quick to start. Models on your own machines take more setup.", "الخدمات الخارجية أسرع في البداية، والنماذج على أجهزتك تحتاج إلى إعداد أكثر.") },
   ],
-  related: { services: ["ai-agents", "private-arabic-ai"], guides: [] },
+  related: { services: ["ai-agents", "private-arabic-ai"], guides: ["ai-data-law-saudi-egypt"] },
   body: {
     en: [
       { type: "h2", id: "by-type", text: "What can AI do with each kind of file?" },
@@ -1255,7 +1255,7 @@ const businessAutomation: Service = {
     { name: l("Reading or only moving", "قراءة أم نقل فقط"), text: l("Moving data needs no AI. Reading free text needs a model and a test set.", "نقل البيانات لا يحتاج إلى ذكاء اصطناعي، وقراءة النص الحر تحتاج إلى نموذج ومجموعة اختبار.") },
     { name: l("What a mistake costs", "ثمن الخطأ"), text: l("A message in the wrong queue is a small delay. A payment to the wrong person is not.", "رسالة في القسم الخطأ تأخير بسيط، ودفعة إلى الشخص الخطأ أمر آخر.") },
   ],
-  related: { services: ["ai-agents", "data-engineering"], guides: ["whatsapp-ai-chatbot-cost"] },
+  related: { services: ["ai-agents", "data-engineering"], guides: ["multi-agent-design", "whatsapp-ai-chatbot-cost"] },
   body: {
     en: [
       { type: "h2", id: "three-steps", text: "A rule, a sorter or an agent?" },

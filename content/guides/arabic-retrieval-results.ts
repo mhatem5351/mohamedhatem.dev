@@ -97,7 +97,6 @@ export const arabicRetrievalDataset = {
     en: "Retrieval scores of embedding models and BM25 on the 2,896 Arabic development questions of MIRACL over 50,000 passages, for the questions as written and typed in ten everyday ways (hamza dropped, ة as ه, typos, vowel marks and more), with 95% intervals.",
     ar: "درجات نماذج التضمين وBM25 في البحث على 2,896 سؤالًا عربيًا من مجموعة MIRACL في 50,000 فقرة، للأسئلة كما كُتبت ثم بعشر طرق كتابة يومية (همزة محذوفة، وهاء بدل التاء المربوطة، وأخطاء مطبعية، وتشكيل وغيرها)، مع مجال ثقة 95%.",
   },
-  licence: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   /** The folder with the code, the versions and the results file. */
   url: "https://github.com/mhatem5351/mohamedhatem.dev/tree/main/research/arabic-retrieval",
   file: { url: "https://raw.githubusercontent.com/mhatem5351/mohamedhatem.dev/main/research/arabic-retrieval/results/results.json", type: "application/json" },

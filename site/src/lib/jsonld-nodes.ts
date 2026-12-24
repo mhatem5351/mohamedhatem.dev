@@ -64,8 +64,8 @@ export interface DatasetInfo {
   readonly url: string;
   readonly published: string;
   readonly updated?: string;
-  /** Absolute URL of the licence it is published under. */
-  readonly license: string;
+  /** Absolute URL of the licence it is published under, once its owner has chosen one. */
+  readonly license?: string;
   readonly keywords?: readonly string[];
   /** What each row states: "nDCG@10", "milliseconds per query". */
   readonly measured?: readonly string[];
@@ -87,7 +87,7 @@ export function dataset(info: DatasetInfo, creator: Record<string, unknown>): Re
     url: info.url,
     name: info.name,
     description: info.description,
-    license: info.license,
+    ...(info.license ? { license: info.license } : {}),
     creator,
     isAccessibleForFree: true,
     datePublished: info.published,

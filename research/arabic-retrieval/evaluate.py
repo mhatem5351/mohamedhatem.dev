@@ -165,7 +165,6 @@ def main() -> None:
             "data": {"name": "MIRACL v1.0, Arabic, development set", "questions": len(ids), "passages": q["passages"], "judged": q["judged"], "drawn": q["passages"] - q["judged"], "collection": 2_061_414},
             "interval": f"95 %, percentile bootstrap over questions, {RESAMPLES:,} draws",
             "versions": {"python": platform.python_version(), **{k: version(k) for k in ("torch", "transformers", "sentence-transformers", "numpy", "scipy", "mishkal")}},
-            "licence": "CC BY 4.0",
         },
         "systems": systems,
         "clean": clean,

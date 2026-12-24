@@ -5,6 +5,7 @@
  * the client brings to each stage, what changes the time and cost, questions, contact. A part without content is left
  * out. Everything is in the HTML; the message and the brief already know which service the visitor was reading.
  */
+import { showsArabic } from "~/lib/arabic-face";
 import type { Service } from "@content/services.ts";
 import Base from "~/layouts/Base.astro";
 import "~/styles/page.css";
@@ -48,7 +49,7 @@ const work = casesOfService(s.slug).filter((cs) => !proofs.some((x) => x.cs.slug
 const body = s.body[locale];
 const hasNeeds = Object.keys(s.needFromYou).length > 0;
 ---
-<Base locale={locale} path={PATHS.service(s.slug)} bodyClass="page-tight">
+<Base locale={locale} path={PATHS.service(s.slug)} bodyClass="page-tight" arabicFace={showsArabic(s.body.en)}>
   <section class="phead" aria-labelledby="page-title">
     <div class="container">
       <Breadcrumbs locale={locale} parent="services" current={about} />

@@ -45,7 +45,8 @@ import { PATHS, absolute, caseStudies, caseStudyBySlug, contact, byLocale, link,
 import { versioned } from "./og-version";
 import type { Block, ServiceSlug } from "@content/services.ts";
 import { guideGroups, pageByPath, publishedGuides, publishedServices, serviceGroups, type SitePage } from "@content/routes.ts";
-import { videoObject } from "./jsonld-nodes";
+import { arabicRetrievalDataset } from "@content/guides/arabic-retrieval-results.ts";
+import { dataset, videoObject } from "./jsonld-nodes";
 
 export const PERSON_ID = `${profile.site.url}/#person`;
 export const WEBSITE_ID = `${profile.site.url}/#website`;
@@ -328,6 +329,7 @@ function serviceJsonLd(page: SitePage, locale: Locale): object[] {
 }
 
 function guideJsonLd(page: SitePage, locale: Locale): object[] {
+  const data = arabicRetrievalDataset;
   const guide = publishedGuides.find((x) => x.slug === page.slug);
   if (!guide) return [];
   const url = at(page.path, locale);
@@ -354,6 +356,10 @@ function guideJsonLd(page: SitePage, locale: Locale): object[] {
       datePublished: page.published,
       dateModified: modifiedOf(page, locale),
     },
+    // The one guide with a results file to download.
+    ...(guide.slug === data.guide
+      ? [dataset({ name: data.name[locale], description: data.description[locale], url: `${url}#method`, published: data.published, measured: ["nDCG@10", "Recall@5", "MRR@10"], files: [{ href: data.file.url, format: data.file.type }] }, author())]
+      : []),
     crumbsTo(locale, { name: messages(locale).nav.guides, path: PATHS.guides }, { name: guide.name[locale], path: page.path }),
   ];
 }

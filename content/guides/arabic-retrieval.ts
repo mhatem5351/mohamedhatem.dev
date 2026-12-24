@@ -103,7 +103,7 @@ export const retrievalGuides: readonly Guide[] = [
     body: {
       en: [
         { type: "h2", id: "result", text: "The result" },
-        { type: "p", text: `An embedding model turns a text into a list of numbers, so that texts with the same meaning end up close together. Each model here had to find the answers to ${n(R.questions)} Arabic questions among ${n(R.passages)} passages of Arabic Wikipedia, with no help from keyword search.` },
+        { type: "p", text: `An [embedding](/glossary/#embedding) model turns a text into a list of numbers, so that texts with the same meaning end up close together. Each model here had to find the answers to ${n(R.questions)} Arabic questions among ${n(R.passages)} passages of Arabic Wikipedia, with no help from keyword search.` },
         {
           type: "table",
           caption: "Nine open models, best first",
@@ -183,7 +183,7 @@ export const retrievalGuides: readonly Guide[] = [
       ],
       ar: [
         { type: "h2", id: "result", text: "النتيجة" },
-        { type: "p", text: `يحوّل نموذج التضمين النص إلى قائمة من الأرقام، فتتقارب النصوص التي تتشابه معانيها. وكان على كل نموذج هنا أن يجد إجابات ${n(R.questions)} سؤالًا عربيًا بين ${n(R.passages)} فقرة من ويكيبيديا العربية، من دون أي عون من البحث بالكلمات.` },
+        { type: "p", text: `يحوّل نموذج [التضمين](/glossary/#embedding) النص إلى قائمة من الأرقام، فتتقارب النصوص التي تتشابه معانيها. وكان على كل نموذج هنا أن يجد إجابات ${n(R.questions)} سؤالًا عربيًا بين ${n(R.passages)} فقرة من ويكيبيديا العربية، من دون أي عون من البحث بالكلمات.` },
         {
           type: "table",
           caption: "تسعة نماذج مفتوحة، من الأفضل إلى الأضعف",
@@ -356,7 +356,7 @@ export const retrievalGuides: readonly Guide[] = [
         { type: "p", text: `Cleaning is the cheapest gain in this guide. With full vowel marks on the question, BGE-M3 found a right passage for ${marked("bge-m3")} of the questions instead of ${found("bge-m3")}. Cleaning the question brought it back to ${marked("bge-m3", "clean")}.` },
         { type: "p", text: `Unifying letters for an embedding model is a trade. With questions and passages both unified, BGE-M3 went from ${hurried("bge-m3")} to ${hurried("bge-m3", "both")} on hurried questions, but its score on careful ones slipped from ${f3(score("bge-m3")[0])} to ${f3(score("bge-m3", "ndcg10", "both")[0])}. Never do it on one side only: with just the questions unified, every model in the test scored lower.` },
         { type: "h2", id: "two-searches", text: "Steps 2 and 3: a strong model first, then keyword search" },
-        { type: "p", text: "An embedding model finds the passage that means the same. Keyword search finds the one with the same name, code or number. At Wakeb I ran both, vectors and BM25 (the usual keyword method), for a [bilingual chatbot](/work/wakeb-bilingual-chatbot/), and a language model put the results in order." },
+        { type: "p", text: "An embedding model finds the passage that means the same. Keyword search finds the one with the same name, code or number. At Wakeb I ran both, vectors and BM25 (the usual keyword method), for a [bilingual chatbot](/work/wakeb-bilingual-chatbot/), and a language model put the results in order. If search is the product itself, start with [AI search](/services/ai-search/)." },
         { type: "p", text: "The two lists are merged by rank: each passage gets points for its place in each list. In the test, two details decided whether that helped:" },
         {
           type: "list",

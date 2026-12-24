@@ -47,7 +47,6 @@ describe("Arabic retrieval results", () => {
 
   it("the dataset facts are whole", () => {
     expect(arabicRetrievalDataset.url).toMatch(/^https:\/\/github\.com\/.+\/research\/arabic-retrieval$/);
-    expect(arabicRetrievalDataset.licence.url).toMatch(/^https:/);
     expect(arabicRetrievalDataset.description.en).toContain(results.about.data.questions.toLocaleString("en-US"));
     expect(arabicRetrievalDataset.description.ar).toContain(results.about.data.questions.toLocaleString("en-US"));
   });

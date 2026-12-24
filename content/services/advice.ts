@@ -123,7 +123,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("How many people must agree", "عدد من يجب أن يتفقوا"), text: l("Each department with a say adds a conversation, and often a better answer.", "كل إدارة لها رأي تضيف محادثة، وكثيرًا ما تحسّن الإجابة.") },
       { name: l("Proof before the decision", "التجربة قبل القرار"), text: l("Some questions can only be settled by a small experiment on your data.", "بعض الأسئلة لا تحسمها إلا تجربة صغيرة على بياناتك.") },
     ],
-    related: { services: ["llm-evaluation", "ai-training"], guides: ["rag-or-text-to-sql", "ai-chatbot-cost"] },
+    related: { services: ["llm-evaluation", "ai-training"], guides: ["chatbot-rfp-checklist", "multi-agent-design"] },
     body: {
       en: [
         { type: "h2", id: "three-requests", text: "Three things you can ask for" },
@@ -402,7 +402,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("Report or repair", "تقرير أم إصلاح"), text: l("A list of causes is one job. Removing them is a second.", "قائمة الأسباب عمل، وإزالتها عمل آخر.") },
       { name: l("Answers or actions", "إجابات أم إجراءات"), text: l("An answer is easy to check. A booking or a refund needs a safe copy of the system.", "الإجابة يسهل فحصها، أما الحجز أو الاسترداد فيحتاج إلى نسخة آمنة من النظام.") },
     ],
-    related: { services: ["ai-chatbots", "ai-agents"], guides: ["test-arabic-chatbot", "rag-or-text-to-sql"] },
+    related: { services: ["ai-chatbots", "ai-agents"], guides: ["llm-release-tests", "test-arabic-chatbot"] },
     body: {
       en: [
         { type: "h2", id: "symptoms", text: "Why does it answer wrongly?" },
@@ -659,7 +659,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("Speed", "السرعة"), text: l("Suggestions while someone types leave far less time than a page of results.", "الاقتراحات أثناء الكتابة تتيح وقتًا أقل بكثير من صفحة النتائج.") },
       { name: l("Where it runs", "مكان التشغيل"), text: l("An outside service starts quickly. On your own servers, the index and the models are yours to look after.", "الخدمة الخارجية أسرع في البداية، وعلى خوادمك تتولى أنت متابعة الفهرس والنماذج.") },
     ],
-    related: { services: ["company-data-assistants", "llm-evaluation"], guides: ["rag-or-text-to-sql"] },
+    related: { services: ["company-data-assistants", "llm-evaluation"], guides: ["arabic-embedding-models", "arabic-rag"] },
     body: {
       en: [
         { type: "h2", id: "which-kind", text: "Which kind of search do you need?" },
@@ -697,7 +697,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "both-together", text: "Letters and meaning together" },
         { type: "p", text: "Two searches run at the same moment. One counts shared words (its usual formula is called BM25). The other compares meanings with embeddings, which are lists of numbers that lie close together when two texts say similar things. The results are merged into a short list, and a language model can then read that list and put the best first." },
         { type: "p", text: "I built this chain at [Wakeb Data](/work/wakeb-bilingual-chatbot/) to feed a chatbot, and it serves a search box just as well. The last step adds time and cost to every search, so it stays only if the measurement shows a gain." },
-        { type: "p", text: "Both guides have figures from the same test: [which embedding model for Arabic](/guides/arabic-embedding-models/), and [what RAG needs in Arabic](/guides/arabic-rag/)." },
+        { type: "p", text: "How much each step helps in Arabic was measured on 2,896 questions: [nine embedding models compared](/guides/arabic-embedding-models/), and [five fixes for Arabic search](/guides/arabic-rag/)." },
         { type: "h2", id: "is-it-better", text: "How do you know that the new search is better?" },
         { type: "p", text: "Take real searches, decide the right item for each, and see where it appears. Count how often it is among the first ten. An invented example with five searches:" },
         {
@@ -767,7 +767,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "both-together", text: "الحروف والمعنى معًا" },
         { type: "p", text: "يعمل بحثان في اللحظة نفسها. الأول يحسب الكلمات المشتركة، ومعادلته المعتادة اسمها BM25. والثاني يقارن المعاني بالتضمينات، وهي قوائم أرقام تتقارب كلما تقارب معنى النصين. ثم تُدمج النتائج في قائمة قصيرة، ويمكن أن يقرأها نموذج لغوي ويضع الأفضل في أولها." },
         { type: "p", text: "وقد بنيتُ هذه السلسلة في [Wakeb Data](/work/wakeb-bilingual-chatbot/) ليعتمد عليها شات بوت، وهي تصلح لخانة البحث أيضًا. لكن الخطوة الأخيرة تضيف وقتًا وتكلفة إلى كل عملية بحث، فلا تبقى إلا إذا أثبت القياس فائدتها." },
-        { type: "p", text: "وفي دليلين أرقام من اختبار واحد: [أي نموذج تضمين للعربية](/guides/arabic-embedding-models/)، و[ما الذي يحتاجه RAG بالعربية](/guides/arabic-rag/)." },
+        { type: "p", text: "وقيست فائدة كل خطوة بالعربية على 2,896 سؤالًا: [مقارنة بين تسعة نماذج تضمين](/guides/arabic-embedding-models/)، و[خمس خطوات لإصلاح البحث بالعربية](/guides/arabic-rag/)." },
         { type: "h2", id: "is-it-better", text: "كيف تعرف أن البحث الجديد أفضل؟" },
         { type: "p", text: "خذ عمليات بحث حقيقية، وحدد لكل منها العنصر الصحيح، ثم انظر أين يظهر، واحسب كم مرة جاء بين النتائج العشر الأولى. وهذا مثال افتراضي بخمس عمليات:" },
         {
@@ -936,7 +936,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("The busiest hour", "ساعة الذروة"), text: l("Hardware is chosen for that hour. The average day tells you little.", "يُختار العتاد لهذه الساعة، فاليوم العادي لا يكشف الكثير.") },
       { name: l("What you already have", "ما لديك بالفعل"), text: l("If monitoring, a registry and pipelines already work, they stay and the model joins them.", "إن كانت المراقبة وسجل الحاويات وخطوط النشر تعمل جيدًا بقيت، وانضم إليها النموذج.") },
     ],
-    related: { services: ["private-arabic-ai", "llm-evaluation"], guides: ["test-arabic-chatbot"] },
+    related: { services: ["private-arabic-ai", "llm-evaluation"], guides: ["llm-gpu-calculator", "llm-release-tests"] },
     body: {
       en: [
         { type: "h2", id: "bad-days", text: "Five bad days, and what should already be there" },

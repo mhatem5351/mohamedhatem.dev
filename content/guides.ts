@@ -674,6 +674,7 @@ export const guides: readonly Guide[] = [
             ["معايا ٥٠٠ جنيه اجيب ايه", "A budget in Arabic digits", "Products at 500 or less"],
           ],
         },
+        { type: "p", text: "What these habits do to search has been measured: [the cost of everyday typing](/guides/arabic-embedding-models/#typing)." },
         {
           type: "table",
           caption: "Dialect: the same need, in other words",
@@ -795,6 +796,7 @@ export const guides: readonly Guide[] = [
             ["معايا ٥٠٠ جنيه اجيب ايه", "ميزانية بأرقام هندية", "منتجات بسعر 500 أو أقل"],
           ],
         },
+        { type: "p", text: "وقيس أثر هذه العادات في البحث: [ما الذي تكلّفه الكتابة السريعة](/guides/arabic-embedding-models/#typing)." },
         {
           type: "table",
           caption: "اللهجة: الحاجة نفسها بكلمات أخرى",
