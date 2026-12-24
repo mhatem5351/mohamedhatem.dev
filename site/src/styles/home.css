@@ -102,6 +102,8 @@
   .hero__status-detail { display: none; }
   .hero__copy, .hero__h1 { gap: .75rem; }
 }
+/* Phones: eleven sections on one page, so a little less air between them. */
+@media (max-width: 39.99rem) { main { --space-section: 3rem; } }
 /* Below 40rem the figures and the company logos come before the graph they drive: one graph, reordered (DOM order kept). */
 @media (max-width: 39.99rem) {
   .hero { display: flex; flex-direction: column; }
