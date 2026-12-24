@@ -358,8 +358,23 @@ export interface Role {
    * own line under the role head ("Client: …"), never on a bullet, a project or a case study.
    */
   readonly client?: RoleClient;
+  /** Optional: the company's part in the home page's agent graph (the six companies of the "Worked at" row). */
+  readonly graph?: RoleGraph;
   /** Provenance of the role itself (title, dates, company). */
   readonly source: Sources;
+}
+
+/** The parts of an agent system in the home page's graph (`site/src/components/hero-graph/`). */
+export type GraphPart = "orchestrator" | "retrieve" | "rerank" | "guard" | "evaluate" | "generate" | "tools" | "data" | "gpu";
+
+/** What a job adds to the home page's agent graph ("every job added a node"). */
+export interface RoleGraph {
+  /** The parts he worked on there, as the role's bullets and case studies state them; nothing more. */
+  readonly parts: readonly GraphPart[];
+  /** One true line, taken from the role's bullets (at most 100 characters). */
+  readonly line: L10n;
+  /** The case study the line links to; without one it links to the role in the experience trace. */
+  readonly caseStudy?: CaseStudySlug;
 }
 
 /** The client a role's work was for (`Role.client`). */
@@ -475,7 +490,7 @@ export interface CaseStudy {
   readonly slug: CaseStudySlug;
   /** Display order (1 = first). */
   readonly order: number;
-  /** Shown in the main "Selected work" grid. The rest are listed compactly. */
+  /** In the main "Selected work" cards (`group: "main"`). The rest are listed compactly. */
   readonly featured: boolean;
   /** `full` has enough public detail for a long page; `brief` renders as a compact card (thin sources). */
   readonly depth: "full" | "brief";
@@ -508,8 +523,11 @@ export interface CaseStudy {
   readonly got: readonly Fact[];
   /** The service this work is the proof of ("Need something like this?"). */
   readonly service: ServiceSlug;
-  /** Group on /work/: AI assistants, search and data, web products. */
-  readonly group: "ai" | "data" | "web";
+  /**
+   * Where it stands on the home page and on /work/: `main` (the large cards: AI work done at a company), `more` (the
+   * compact list) or `built` (websites he designed and launched himself; last and quietest).
+   */
+  readonly group: "main" | "more" | "built";
   /** How it was delivered, stage by stage (the delivery ledger). A stage without evidence stays out. */
   readonly delivery?: Partial<Record<StageId, Fact>>;
   /** Card image in `site/src/assets/showcase/` (or the case's screens folder), when there is one. */
@@ -843,10 +861,10 @@ const basics: Basics = {
     "محمد حاتم مهندس ذكاء اصطناعي في القاهرة، يبني وكلاء ذكاء اصطناعي وروبوتات محادثة (شات بوت) ومساعدات تجيب من مستندات الشركات وبياناتها، بالعربية والإنجليزية، ويسلّمها منتجات مكتملة من البداية إلى النهاية.",
   ),
   tagline: l(
-    "I build AI agents, chatbots and assistants in Arabic and English, end to end.",
-    "أبني وكلاء ذكاء اصطناعي وشات بوت ومساعدات ذكية بالعربية والإنجليزية، من الفكرة إلى التسليم.",
+    "I build AI agents and LLM systems in Arabic and English, from the agent graph down to the GPU.",
+    "أبني وكلاء ذكاء اصطناعي وأنظمة LLM بالعربية والإنجليزية، من مخطط الوكلاء إلى وحدات GPU.",
   ),
-  taglineEmphasis: l("Arabic and English", "بالعربية والإنجليزية"),
+  taglineEmphasis: l("AI agents", "وكلاء ذكاء اصطناعي"),
   // Round 6 (HM-05, HM-08): the Saudi Tourism Authority and the team of 7 on the first screen; the multi-agent work
   // comes after "Before that", so it never reads as the Globant work.
   // The person chip right above the headline states the role, so the lede starts with the experience. Round 7
@@ -857,11 +875,11 @@ const basics: Basics = {
     "7 years in data and AI. At Globant I lead a team of 7 on the Saudi Tourism Authority's AI assistants. Before that, I built a 14-agent assistant for ArabsStock and a 6-agent chatbot on self-hosted Qwen and A100 GPUs at Wakeb Data.",
     "أعمل منذ 7 سنوات في البيانات والذكاء الاصطناعي. وأقود اليوم في Globant فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت مساعدًا من 14 وكيلًا لمنصة ArabsStock، وروبوت محادثة ثنائي اللغة من 6 وكلاء في Wakeb Data على نماذج Qwen مستضافة ذاتيًا ووحدات A100.",
   ),
-  // December 2026: the first screen speaks to a client. The role stays in the person chip above it, the team of 7 is
-  // Globant's (/about/), and "one engineer" is about his own client work.
+  // Two systems, not one ("14- and 6-agent" read as a single system). Three lines on an iPhone SE, so the ask bar stays
+  // inside Safari's visible area.
   introShort: l(
-    "They answer from your own data, on your website or in a staff tool. One engineer, from first question to handover.",
-    "تجيب من بيانات شركتك، على موقعك أو في أداة لموظفيك. مهندس واحد، من أول سؤال إلى التسليم.",
+    "Leading a team of 7 on the Saudi Tourism Authority's AI assistants. Before: 14-agent and 6-agent systems.",
+    "أقود فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت نظامًا من 14 وكيلًا وآخر من 6 وكلاء.",
   ),
   bio: [
     // Round 6 (HM-01): the Globant paragraph opens with the approved STA sentence; "multi-agent … in production" is
@@ -1157,6 +1175,15 @@ const experience: readonly Role[] = [
     caseStudies: ["sta-tourism-assistants"],
     honors: [],
     primary: true,
+    // One agent, never "multi-agent"; never "in production".
+    graph: {
+      parts: ["orchestrator", "tools", "guard", "retrieve", "evaluate"],
+      line: l(
+        "One agent behind 96 tools (27 for visitors) for the Saudi Tourism Authority.",
+        "وكيل واحد يستدعي 96 أداة (27 منها متاحة للزوار) للهيئة السعودية للسياحة.",
+      ),
+      caseStudy: "sta-tourism-assistants",
+    },
     source: ["mohamed", "linkedin", "github"],
   },
   {
@@ -1290,6 +1317,14 @@ const experience: readonly Role[] = [
       name: l("Saudi Ministry of Defense (GADD)", "وزارة الدفاع السعودية (GADD)"),
       source: ["mohamed"],
     },
+    graph: {
+      parts: ["orchestrator", "retrieve", "rerank", "generate", "tools", "evaluate", "gpu"],
+      line: l(
+        "A 6-agent bilingual chatbot on Qwen models, served with vLLM on A100 GPUs.",
+        "روبوت محادثة ثنائي اللغة من 6 وكلاء على نماذج Qwen، تعمل عبر vLLM على وحدات A100.",
+      ),
+      caseStudy: "wakeb-bilingual-chatbot",
+    },
     source: ["cv", "linkedin", "github"],
   },
   {
@@ -1385,6 +1420,14 @@ const experience: readonly Role[] = [
     caseStudies: ["arabsstock-assistant"],
     honors: [],
     primary: true,
+    graph: {
+      parts: ["orchestrator", "retrieve", "guard", "generate", "tools", "evaluate"],
+      line: l(
+        "14 LangGraph agents over millions of photos, videos and vector graphics.",
+        "14 وكيلًا على LangGraph لملايين الصور ومقاطع الفيديو والرسومات المتجهة.",
+      ),
+      caseStudy: "arabsstock-assistant",
+    },
     source: ["cv", "linkedin", "github"],
   },
   {
@@ -1436,6 +1479,14 @@ const experience: readonly Role[] = [
     caseStudies: ["tabaqat-gis"],
     honors: [],
     primary: false,
+    graph: {
+      parts: ["data"],
+      line: l(
+        "Every data pipeline in Prefect, including map data from Saudi government sources.",
+        "جميع خطوط البيانات على Prefect، ومنها بيانات خرائط من مصادر حكومية سعودية.",
+      ),
+      caseStudy: "tabaqat-gis",
+    },
     source: ["cv"],
   },
   {
@@ -1521,6 +1572,14 @@ const experience: readonly Role[] = [
     caseStudies: ["empoweromics-ml"],
     honors: ["best-engineer-empoweromics"],
     primary: true,
+    graph: {
+      parts: ["data", "retrieve"],
+      line: l(
+        "Data from 3,008+ real-estate developers, and a search that forgives misspelled names.",
+        "بيانات أكثر من 3,008 من المطوّرين العقاريين، وبحث لا تعوقه الأخطاء في الأسماء.",
+      ),
+      caseStudy: "empoweromics-ml",
+    },
     source: ["cv", "linkedin", "github"],
   },
   {
@@ -1691,23 +1750,30 @@ const experience: readonly Role[] = [
     caseStudies: [],
     honors: [],
     primary: false,
+    graph: {
+      parts: ["data"],
+      line: l(
+        "SQL for production payment systems: my first job, and where the data work began.",
+        "SQL لأنظمة مدفوعات تعمل في بيئة الإنتاج: أول وظيفة لي، ومنها بدأ عملي في البيانات.",
+      ),
+    },
     source: ["cv", "linkedin", "github"],
   },
 ];
 
 /** What each case study proves (the service that links to it) and where it sits on /work/. */
-type CaseStudyEntry = Omit<CaseStudy, "service" | "group">;
+type CaseStudyEntry = Omit<CaseStudy, "service" | "group" | "featured">;
 const CASE_PLACE: Readonly<Record<CaseStudySlug, Pick<CaseStudy, "service" | "group">>> = {
-  "sta-tourism-assistants": { service: "ai-agents", group: "ai" },
-  "almajed-sales-assistant": { service: "company-data-assistants", group: "ai" },
-  "arabsstock-assistant": { service: "ai-agents", group: "ai" },
-  "wakeb-bilingual-chatbot": { service: "private-arabic-ai", group: "ai" },
-  "gov-bilingual-assistant": { service: "ai-chatbots", group: "ai" },
-  "empoweromics-ml": { service: "company-data-assistants", group: "data" },
-  "aip-semantic-search": { service: "company-data-assistants", group: "data" },
-  "tabaqat-gis": { service: "company-data-assistants", group: "data" },
-  "bloom-store": { service: "web-products", group: "web" },
-  "logic-controls-website": { service: "web-products", group: "web" },
+  "sta-tourism-assistants": { service: "ai-agents", group: "main" },
+  "almajed-sales-assistant": { service: "company-data-assistants", group: "more" },
+  "arabsstock-assistant": { service: "ai-agents", group: "main" },
+  "wakeb-bilingual-chatbot": { service: "private-arabic-ai", group: "main" },
+  "gov-bilingual-assistant": { service: "ai-chatbots", group: "main" },
+  "empoweromics-ml": { service: "company-data-assistants", group: "main" },
+  "aip-semantic-search": { service: "company-data-assistants", group: "more" },
+  "tabaqat-gis": { service: "company-data-assistants", group: "more" },
+  "bloom-store": { service: "web-products", group: "built" },
+  "logic-controls-website": { service: "web-products", group: "built" },
 };
 
 const caseStudyEntries: readonly CaseStudyEntry[] = [
@@ -1719,8 +1785,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   // of 7 (round 7, R7-02), not the project.
   {
     slug: "sta-tourism-assistants",
-    order: 2,
-    featured: true,
+    order: 1,
     depth: "full",
     title: l(
       "Saudi Tourism Authority: Noura for visitors and an AI assistant for staff",
@@ -1958,8 +2023,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   {
     slug: "almajed-sales-assistant",
     // First since December 2026: his own contract, Arabic first and the whole cycle, which is what a client looks for.
-    order: 1,
-    featured: true,
+    order: 8,
     depth: "full",
     title: l(
       "Al Majed Oud: an Arabic-first AI sales assistant grounded in real data",
@@ -2227,8 +2291,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "arabsstock-assistant",
-    order: 3,
-    featured: true,
+    order: 2,
     depth: "full",
     title: l(
       "ArabsStock Assistant: 14 agents and AI search over millions of assets",
@@ -2390,8 +2453,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "wakeb-bilingual-chatbot",
-    order: 4,
-    featured: true,
+    order: 3,
     depth: "full",
     title: l(
       "A 6-agent bilingual chatbot on self-hosted Qwen",
@@ -2543,8 +2605,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "gov-bilingual-assistant",
-    order: 6,
-    featured: false,
+    order: 5,
     depth: "brief",
     title: l(
       "A bilingual enterprise assistant with answer-quality monitoring",
@@ -2632,8 +2693,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "empoweromics-ml",
-    order: 5,
-    featured: true,
+    order: 4,
     depth: "full",
     title: l(
       "Lead scoring, message routing and smart search for a real-estate platform",
@@ -2771,7 +2831,6 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   {
     slug: "bloom-store",
     order: 9,
-    featured: false,
     depth: "full",
     title: l("An Arabic-first online shop that runs from a phone, without a developer", "متجر إلكتروني بالعربية أولًا، يُدار من الجوال دون مبرمج"),
     shortTitle: l("Bloom Store: Arabic-first online shop", "Bloom Store: متجر إلكتروني بالعربية"),
@@ -2962,7 +3021,6 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   {
     slug: "logic-controls-website",
     order: 10,
-    featured: false,
     depth: "full",
     title: l(
       "One website for Egyptian factories and foreign manufacturers, in 4 languages",
@@ -3163,8 +3221,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "aip-semantic-search",
-    order: 7,
-    featured: false,
+    order: 6,
     depth: "brief",
     title: l("AIP semantic search, version 2", "الإصدار الثاني من البحث الدلالي لمشروع AIP"),
     shortTitle: l("AIP semantic search v2", "البحث الدلالي في AIP، الإصدار 2"),
@@ -3238,8 +3295,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
   {
     slug: "tabaqat-gis",
-    order: 8,
-    featured: false,
+    order: 7,
     depth: "brief",
     title: l("GIS data pipelines and map serving", "خطوط بيانات GIS وخدمة الخرائط"),
     shortTitle: l("GIS pipelines at Tabaqat", "خطوط بيانات GIS في Tabaqat"),
@@ -3328,7 +3384,10 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
   },
 ];
 
-const caseStudies: readonly CaseStudy[] = caseStudyEntries.map((c) => ({ ...c, ...CASE_PLACE[c.slug] }));
+const caseStudies: readonly CaseStudy[] = caseStudyEntries.map((c) => {
+  const place = CASE_PLACE[c.slug];
+  return { ...c, ...place, featured: place.group === "main" };
+});
 
 const projects: readonly Project[] = [
   {
@@ -4005,7 +4064,7 @@ export const profile: Profile = {
   site: {
     url: "https://mohamedhatem.dev",
     published: "2026-10-10",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     repo: "https://github.com/mhatem5351/mohamedhatem.dev",
     defaultLocale: "en",
     sections: ["work", "experience", "projects", "skills", "education", "about", "assistant", "contact"],

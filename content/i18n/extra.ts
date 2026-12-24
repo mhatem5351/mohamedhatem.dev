@@ -89,6 +89,5 @@ export const extra = {
   caseBuilt: { en: "How it was built", ar: "كيف بُني" },
   caseHood: { en: "Under the hood", ar: "التفاصيل التقنية" },
   caseLike: { en: "Need something like this?", ar: "هل تحتاج إلى شيء مشابه؟" },
-  aboutMore: { en: "More about me", ar: "المزيد عني" },
   enlarge: { en: "Enlarge", ar: "تكبير" },
 } as const satisfies Readonly<Record<string, L10n>>;

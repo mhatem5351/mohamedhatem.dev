@@ -28,9 +28,9 @@ export const en = {
     siteName: "Mohamed Hatem",
     titleSeparator: " · ",
     home: {
-      title: "Mohamed Hatem · Arabic & English AI Agents, Chatbots, RAG",
+      title: "Mohamed Hatem · AI Engineer: AI Agents, LLM & RAG Systems",
       description:
-        "I build AI agents, chatbots and RAG assistants in Arabic and English, end to end, from first idea to tested product. AI Team Lead at Globant, Cairo.",
+        "AI engineer in Cairo and AI Team Lead at Globant. I build AI agents, RAG assistants and LLM systems in Arabic and English. See my work and career.",
     },
     caseStudy: {
       /** Filled with the case study's `shortTitle`. */
@@ -55,12 +55,12 @@ export const en = {
       description: "What an AI chatbot costs to build and run, when to use RAG or SQL, and how to test a chatbot in Arabic. Short guides with their sources.",
     },
     work: {
-      title: "Work and Case Studies · Mohamed Hatem",
-      description: "Ten case studies by Mohamed Hatem: Arabic and English AI assistants, search and data systems, and two live web products, with what each one delivered.",
+      title: "AI Agent, LLM and RAG Projects · Mohamed Hatem",
+      description: "Ten projects by AI engineer Mohamed Hatem, company by company: AI agents, RAG and LLM serving, search and data pipelines, and two live web products.",
     },
     about: {
-      title: "About Mohamed Hatem, AI Engineer in Cairo",
-      description: "Mohamed Hatem builds AI agents, chatbots and RAG assistants in Arabic and English. AI Team Lead at Globant: experience, skills, code and education.",
+      title: "Mohamed Hatem's Career: AI Engineer and AI Team Lead",
+      description: "Who Mohamed Hatem is and what he built at each company since 2020: AI agents, RAG and LLM serving in Arabic and English, and the data work before them.",
     },
     start: {
       title: "Start a Project in Five Questions · Mohamed Hatem",
@@ -105,7 +105,8 @@ export const en = {
     projects: "Projects",
     skills: "Skills",
     education: "Education",
-    about: "About",
+    /** /about/, the full career page: the same word in the header, the footer and its breadcrumb. */
+    about: "Career",
     assistant: "Ask AI",
     contact: "Contact",
     cv: "CV",
@@ -142,26 +143,32 @@ export const en = {
   },
 
   hero: {
-    greeting: "Hi, I'm",
-    availability: "Open to new roles",
-    /**
-     * After the availability in the desktop hero meta line (one line at 1440 px): the roles, then where (round 7,
-     * HM-13: the roles on the first screen). Links to the About facts, which add hybrid in Cairo.
-     */
-    arrangements: "AI Team Lead / Senior LLM Engineer · remote or relocation (Gulf, Europe)",
+    /** Projects and jobs, both: the line links to "Open to", which lists the roles. */
+    availability: "Open to projects and new roles",
+    /** After the availability in the hero's meta line; the short form on phones and in the narrow desktop column. */
+    arrangements: "remote, relocation (Gulf, Europe) or hybrid in Cairo",
+    arrangementsShort: "remote or relocation",
+    /** The hero's first action: it scrolls to the career video, one minute long (content/story.ts `duration`). */
+    ctaStory: "Watch my story · 1 min",
+    /** With a mouse the CV button downloads the PDF; on touch screens it opens the CV page, readable on a phone. */
+    ctaCv: "Download CV",
+    ctaCvView: "View my CV",
     localTime: "{time} in Cairo",
     ctaAsk: "Ask my AI assistant",
-    scrollCue: "Scroll for more",
     /** The "Ask my AI" input in the hero: it opens the assistant with the typed question. */
     ask: {
-      label: "Ask my AI assistant about your project or my work",
-      placeholder: "Ask about your project",
+      label: "Ask my AI assistant about my work or your project",
+      placeholder: "Ask my AI about my work",
       submit: "Ask",
       /** Prefix for the example question shown in the other language, written in that language. */
       otherLanguage: "اسأل بالعربية",
     },
     /** Caption under the live agent graph. */
     graphCaption: "The pattern behind the agent systems I build. Select a node.",
+    /** The same on the home page, where the "Worked at" logos light up their part of it. */
+    graphCaptionLogos: "Every job added a node. Pick a company to see which.",
+    /** The logo row as a group of toggles, and the end of a company's line under the graph. */
+    graphLogos: { group: "Show a company's part in the agent graph", project: "See the project", role: "See the role" },
     graph: {
       orchestrator: "orchestrator",
       retrieve: "retrieve",
@@ -173,7 +180,16 @@ export const en = {
       tools: "tools · mcp",
       query: "query",
       answer: "answer",
+      /** The quiet base layer under the agent. */
+      data: "data",
+      gpu: "gpu serving",
     },
+  },
+
+  /** The career video, right under the hero (content/story.ts holds the film). */
+  story: {
+    title: "My story in one minute",
+    lead: "From SQL at a payments company to leading AI engineering at Globant. Every job added a node to the graph.",
   },
 
   metrics: {
@@ -230,7 +246,10 @@ export const en = {
     eyebrow: "Selected work",
     title: "Systems I've built and led",
     lead: "Work since 2020, from agentic assistants to data pipelines. Client details stay at the level each employer allows.",
-    /** Phones: "More work" sits behind this disclosure. */
+    moreTitle: "More work",
+    /** Websites he designed, built and launched himself: last on the page and quietest. */
+    builtTitle: "Also built end to end",
+    /** Phones: "More work" and "Also built end to end" sit behind this disclosure. */
     moreToggle: "Show more work ({count})",
     labels: {
       problem: "The problem",
@@ -246,6 +265,8 @@ export const en = {
       screens: "Screens",
     },
     readCase: "Read the case study",
+    /** CTA of a brief case study (implementation details not public). */
+    readBrief: "Read the brief",
     allWork: "All work",
     nextCase: "Next case study",
     prevCase: "Previous case study",
@@ -327,9 +348,6 @@ export const en = {
     lead: "7 years, from SQL at a payments company to leading AI engineering at Globant.",
     present: "Present",
     dateRange: "{start} – {end}",
-    earlierTitle: "Earlier roles",
-    showEarlier: "Show earlier roles",
-    hideEarlier: "Hide earlier roles",
     employmentType: {
       "full-time": "Full-time",
       "part-time": "Part-time",
@@ -348,6 +366,12 @@ export const en = {
     },
     tech: "Tech",
     caseStudy: "Case study",
+    /** Phones: the teaching and freelance work and the two study rows sit behind this disclosure. */
+    moreRows: "Teaching, freelance and studies ({count})",
+    /** Under a role's lines: the case studies of that job. */
+    caseStudies: "Case studies from this job",
+    /** Opens the rest of a role's lines, under its strongest ones. */
+    more: plural({ one: "{count} more from this job", other: "{count} more from this job" }),
     award: "Award",
     /** The trace view (roles as spans on one timeline). */
     trace: {
@@ -377,11 +401,9 @@ export const en = {
     viewLive: "Live site",
     license: "{license} licence",
     teamProject: "Team project",
-    /** Phones: the smaller repositories sit behind this disclosure. */
+    /** Phones: all but the first two repositories, and the coursework, sit behind this disclosure. */
     moreToggle: "Show {count} more repositories",
     archiveTitle: "Where I started",
-    /** Phones: the coursework list sits behind this disclosure. */
-    archiveToggle: "Show the coursework ({count})",
     archiveLead: "Coursework from my AI diploma (2021–22), kept public as a record.",
     allRepos: "All repositories on GitHub",
   },
@@ -440,6 +462,8 @@ export const en = {
       },
       earlierNote: "Freelance & earlier: Al Majed Oud (contract), Logic Controls and Bloom Store (web), AestheticsPro, Misria Digital Payments.",
       allTitle: "The full toolbox",
+      /** Phones: the later groups of the skills list sit behind this disclosure. */
+      listToggle: "Show all {count} skills",
       /** Phones: the toolbox sits behind this disclosure. */
       allToggle: "Show all {count} tools",
     },
@@ -454,6 +478,8 @@ export const en = {
     languages: "Languages",
     coursework: "Coursework",
     earned: "Earned {date}",
+    /** Phones: the coursework and the smaller certificates sit behind this disclosure. */
+    more: "Show coursework and all certificates",
     /** Appended to the end year of a degree in progress: "2023 – 2027 (expected)". */
     expected: "{year} (expected)",
     inProgress: "In progress",
@@ -462,6 +488,8 @@ export const en = {
   about: {
     eyebrow: "About",
     title: "About me",
+    /** Phones: the rest of the biography sits behind this disclosure. */
+    more: "More about me",
     basedIn: "Based in",
     timeZone: "Time zone",
     openTo: "Open to",
@@ -602,8 +630,13 @@ export const en = {
   contact: {
     eyebrow: "Contact",
     title: "Tell me what you need",
-    /** Clients first (December 2026); a recruiter has the hiring strip and the CV. No reply time: he hasn't given one. */
+    /** No reply time: he hasn't given one. */
     lead: "A few lines are enough, in Arabic or English: what you need, who will use it and where the answers are today. WhatsApp and email are the quickest ways to reach me.",
+    /** The home page's own words: a job and a project are both welcome. */
+    home: {
+      title: "Let's talk",
+      lead: "Hiring an AI Team Lead or a Senior LLM Engineer, or planning a project? WhatsApp and email are the quickest ways to reach me. The form goes straight to my inbox.",
+    },
     localTime: "It's {time} in Cairo right now.",
     /** Sentence after the lead with an inline button that opens the assistant. */
     askFirst: { before: "Or", action: "ask my AI", after: "first." },
@@ -689,7 +722,6 @@ export const en = {
     whatsapp: "Message me on WhatsApp",
     describe: "Describe your project",
     cv: "See my CV",
-    hiring: "Hiring for a team? See my CV and the roles I'm open to",
   },
 
   /** The seven stages of a project (home, service pages, case studies, the delivery ledger). */
@@ -703,25 +735,11 @@ export const en = {
     handover: { name: "Hand over", text: "Code, documentation and a walkthrough." },
   },
 
-  /** Home page sections for a client (the hero's words are `profile.basics` and `hero`). */
+  /** The "try one" block of the service pages (home/TryOne.astro). */
   home: {
-    proof: { label: "In short", years: "7 years in data and AI", arabic: "Arabic first", tests: "399 bilingual test cases, 248 in Arabic", delivery: "From design to handover" },
-    services: { eyebrow: "Services", title: "What I can build for you", all: "All services" },
-    work: { eyebrow: "Work", title: "Work you can look at", all: "All work", atGlobant: "As AI Team Lead at Globant" },
-    thread: { eyebrow: "How I deliver", title: "One person, the whole job" },
     ask: { title: "Try one now", lead: "The assistant on this site is my own work, in Arabic and English. Ask it what you would ask me." },
-    faq: { title: "Questions before we start" },
-    guides: { title: "What it costs, what to choose, how to test it", all: "All guides" },
-    hiring: {
-      title: "Hiring for a team?",
-      lead: "I lead a team of 7 at Globant. My experience, code, skills and education are on one page.",
-      experience: "Experience",
-      projects: "Open source",
-      skills: "Skills",
-      education: "Education and certifications",
-      openTo: "Roles I'm open to",
-    },
   },
+
 
   servicePage: {
     fits: "It fits if",
@@ -758,15 +776,50 @@ export const en = {
 
   workIndex: {
     title: "Work by Mohamed Hatem",
-    lead: "Ten case studies: AI assistants, search and data systems, and web products. Each says what was needed, what was built and where the facts come from.",
-    groups: { ai: "AI assistants", data: "Search and data", web: "Web products" },
+    lead: "Ten projects, the companies I built them at first. Each case study says what was needed, what was built and where the facts come from.",
+    groups: { main: "AI work, by company", more: "More work", built: "Also built end to end" },
   },
 
   aboutPage: {
-    title: "About Mohamed Hatem",
+    title: "Mohamed Hatem's career",
     globant: "He is AI Team Lead at Globant.",
     /** Once on the site: the team of 7 is Globant's, client work is his own. Third person, after `globant`. */
     team: "The team of 7 he leads there is Globant's; client projects are his own work.",
+    /** The roles in full, grouped by company. */
+    roles: "Every role, by company",
+    rolesLead: "What I did at each company, in full, with the projects that came out of it.",
+    projects: "Projects from this job",
+    /** Questions people and AI assistants ask about him, answered in the third person from the profile's facts. */
+    who: {
+      title: "Who is Mohamed Hatem?",
+      lead: "Short answers to the questions people ask, from the facts on this site.",
+      items: [
+        {
+          q: "Who is Mohamed Hatem?",
+          a: "Mohamed Hatem is an AI engineer from Cairo, Egypt, and AI Team Lead at Globant. He builds AI agents, RAG assistants and LLM systems that work in Arabic and English.",
+        },
+        {
+          q: "What does he do at Globant?",
+          a: "He leads a team of 7 and the AI engineering behind two assistants for the Saudi Tourism Authority: Noura for visitors, and one for staff. Both run on one LangGraph agent with 96 tools, 27 of them open to visitors, and every booking or order waits for the user's confirmation. Noura was accepted in the client's UAT in September 2026.",
+        },
+        {
+          q: "Which AI systems did he build before Globant?",
+          a: "At Wakeb Data, a 6-agent Arabic and English chatbot on Qwen models that he served himself with vLLM on A100 GPUs. At ArabsStock, a 14-agent assistant and the semantic and visual search over millions of photos, videos and vector graphics.",
+        },
+        {
+          q: "How much experience does he have?",
+          a: "7 years in data and AI. He started in 2020 as an SQL developer at Misria Digital Payments, became a data scientist at Empoweromics, where he was named Best Engineer of the Year, and has worked on LLM systems since ArabsStock in 2023.",
+        },
+        {
+          q: "What does he work with?",
+          a: "LangGraph and MCP for agents, hybrid search with LLM reranking for RAG, vLLM and Docker for serving, FastAPI and gRPC for services, and automated evaluation to check the answers in both languages.",
+        },
+        {
+          q: "Is he open to new work?",
+          a: "Yes, to projects and to jobs. He looks for AI/ML Team Lead and Senior AI / LLM Engineer roles: remote from Cairo, with relocation to the Gulf or Europe, or hybrid in Cairo. His notice period is 2 weeks to 1 month.",
+        },
+      ],
+    },
   },
 
   /** /start/: the five questions of the project brief (options: content/brief.ts). */
