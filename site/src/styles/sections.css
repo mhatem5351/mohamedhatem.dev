@@ -71,26 +71,34 @@
 :lang(ar) .metric__label { max-width: 20ch; }
 .logos { display: grid; gap: 1rem; padding-block: 1.75rem .25rem; }
 @media (min-width: 64rem) { .logos { grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; } }
-.logos__list { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; }
+.logos__list { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 /* Below 64rem: even rows (three across, two on a phone), each logo centred in its cell, so none sits alone on a ragged
    last row (audit H-18). */
 @media (max-width: 63.99rem) {
-  .logos__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 1.25rem 1rem; }
+  .logos__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: .25rem .5rem; }
   .logos__list > li { max-width: 100%; }
   .logos__list .brand-logo__img { max-width: 100%; }
 }
 @media (max-width: 29.99rem) { .logos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .logos__list { justify-content: space-between; flex-wrap: nowrap; gap: 1.5rem; } }
+@media (min-width: 64rem) { .logos__list { justify-content: space-between; flex-wrap: nowrap; gap: .5rem; margin-inline-end: -.75rem; } }
 /* Official logos in their real colours (LogoRow.astro), sized by the image's own width/height (optically balanced in
    design/assets/logos/brand/brand.json). One file per theme: dark is the default page, light the visitor's choice. */
-.brand-logo { display: inline-flex; align-items: center; gap: .5rem; flex: none; }
+.brand-logo { position: relative; display: inline-flex; align-items: center; gap: .5rem; flex: none; max-width: 100%; min-height: 2.75rem; padding-inline: .75rem; border-radius: var(--radius-sm); text-decoration: none; cursor: pointer; transition: opacity var(--duration-base) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+/* Each one lights its part of the agent graph (company-graph.ts): the lit one keeps its colours over an accent bar, the
+   others step back; a pinned one sits on a plate of its own. */
+.brand-logo::after { content: ""; position: absolute; inset-inline: .75rem; inset-block-end: .125rem; height: 2px; border-radius: 1px; background: var(--color-accent-fill); transform: scaleX(0); transition: transform var(--duration-base) var(--ease-out); }
+.brand-logo[data-lit]::after { transform: none; }
+.logos__list:has([data-lit]) .brand-logo:not([data-lit]) { opacity: .65; }
+.brand-logo[aria-pressed="true"] { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line-strong); }
+@media (hover: none) { .brand-logo:active { background: var(--color-surface); } }
+@media (forced-colors: active) { .brand-logo[aria-pressed="true"] { outline: 2px solid Highlight; } }
 .brand-logo__img { display: block; flex: none; height: auto; }
 .brand-logo__light { display: none; }
 :root[data-theme="light"] .brand-logo__light { display: block; }
 :root[data-theme="light"] .brand-logo__dark { display: none; }
 .brand-logo__name { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1; letter-spacing: -.02em; color: var(--color-ink); white-space: nowrap; }
-@media (max-width: 29.99rem) { .logos__list { gap: 1.125rem 1rem; zoom: .84; } }
-@media (max-width: 16rem) { .logos__list { zoom: 1; gap: .75rem 1.25rem; } .brand-logo__name { white-space: normal; } .brand-logo__img { max-width: 100%; } }
+@media (max-width: 29.99rem) { .logos__list { gap: 0 .5rem; zoom: .84; } .brand-logo { min-height: 3.3rem; } }
+@media (max-width: 16rem) { .logos__list { zoom: 1; } .brand-logo__name { white-space: normal; } .brand-logo__img { max-width: 100%; } }
 
 .bento { display: grid; gap: var(--grid-gap); grid-template-columns: 1fr; }
 @media (min-width: 48rem) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

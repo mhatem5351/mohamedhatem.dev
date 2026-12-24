@@ -8,11 +8,14 @@
  * the same frame instead of blanking the row for a round trip (audit M-03); the light set, hidden by default, at low
  * priority.
  * The logos carry the company name as alt text; MDP is known by its symbol and initials, so its name is real text
- * and the symbol is decorative. Static, not links.
+ * and the symbol is decorative.
+ * Each logo is a link to that job in the experience trace; company-graph.ts turns the row into a group of toggles that
+ * light the job's part of the agent graph (its parts and its line: content/profile.ts, `Role.graph`).
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import brand from "~/assets/logos/brand/brand.json";
+import { graphRoles } from "~/lib/company-graph";
 import { messages, type Locale } from "~/lib/i18n";
 
 interface Props {
@@ -33,37 +36,49 @@ const ROW = Object.entries(brand.logos as Record<string, Entry>);
 ---
 <div class="logos">
   <p class="eyebrow logos__label">{m.metrics.logosLabel}</p>
-  <ul class="logos__list" role="list">
-    {
-      ROW.map(([key, e]) => {
-        const alt = e.symbolOnly ? "" : e.name;
-        const same = e.files.light.file === e.files.dark.file;
-        const img = (f: File, cls: string, low = false) => (
-          <Image
-            src={src(f.file)}
-            alt={alt}
-            width={f.width}
-            height={f.height}
-            densities={f.file.endsWith(".png") ? [1, 2, 3] : undefined}
-            quality={f.file.endsWith(".png") ? 70 : 92}
-            class={cls}
-            loading="eager"
-            fetchpriority={low ? "low" : undefined}
-            decoding="async"
-          />
-        );
-        return (
-          <li class={`brand-logo brand-logo--${key}`} lang="en">
-            {same ? img(e.files.light, "brand-logo__img") : (
-              <>
-                {img(e.files.light, "brand-logo__img brand-logo__light", true)}
-                {img(e.files.dark, "brand-logo__img brand-logo__dark")}
-              </>
-            )}
-            {e.symbolOnly && <span class="brand-logo__name">{e.name}</span>}
-          </li>
-        );
-      })
-    }
-  </ul>
+  <div data-graph-logos={m.hero.graphLogos.group}>
+    <ul class="logos__list" role="list">
+      {
+        ROW.map(([key, e]) => {
+          const role = graphRoles.find((r) => r.id === key)!;
+          const alt = e.symbolOnly ? "" : e.name;
+          const same = e.files.light.file === e.files.dark.file;
+          const img = (f: File, cls: string, low = false) => (
+            <Image
+              src={src(f.file)}
+              alt={alt}
+              width={f.width}
+              height={f.height}
+              densities={f.file.endsWith(".png") ? [1, 2, 3] : undefined}
+              quality={f.file.endsWith(".png") ? 70 : 92}
+              class={cls}
+              loading="eager"
+              fetchpriority={low ? "low" : undefined}
+              decoding="async"
+            />
+          );
+          return (
+            <li lang="en">
+              <a
+                class={`brand-logo brand-logo--${key}`}
+                href={`#role-${role.id}`}
+                aria-describedby={`note-${role.id}`}
+                data-co={role.id}
+                data-parts={role.graph.parts.join(" ")}
+                data-from={role.period.start.replace("-", "")}
+              >
+                {same ? img(e.files.light, "brand-logo__img") : (
+                  <>
+                    {img(e.files.light, "brand-logo__img brand-logo__light", true)}
+                    {img(e.files.dark, "brand-logo__img brand-logo__dark")}
+                  </>
+                )}
+                {e.symbolOnly && <span class="brand-logo__name">{e.name}</span>}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
 </div>

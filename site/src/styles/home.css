@@ -104,6 +104,19 @@
   .hero__art { order: 3; align-self: center; width: calc(100% - 2 * var(--space-gutter)); margin-block-start: 1.5rem; }
 }
 
+/* The captions under the graph (HeroGraph.astro): one per company and the resting one, in one cell as tall as the tallest,
+   so a swap moves nothing. */
+.notes { display: grid; width: 100%; max-width: 31rem; margin-inline: auto; margin-block-start: .5rem; }
+.notes__item { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; column-gap: 1rem; visibility: hidden; opacity: 0; transition: opacity var(--duration-base) var(--ease-out), visibility 0s var(--duration-base); }
+.notes__item[data-on] { visibility: visible; opacity: 1; transition: opacity var(--duration-base) var(--ease-out) var(--duration-fast), visibility 0s; }
+.notes__item--rest { display: flex; min-height: 2.75rem; margin: 0; align-self: start; }
+.notes__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .625rem; margin: 0; line-height: 1.35; }
+.notes__who b { font-family: var(--font-display); font-weight: 600; color: var(--color-ink); }
+:lang(ar) .notes__who b { font-weight: 700; }
+.notes__who bdi { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.notes__item > .go-link { font-size: var(--text-sm); }
+.notes__line { grid-column: 1 / -1; margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); text-wrap: pretty; }
+
 /* ---------- my story ---------- */
 .story-sec { padding-block: clamp(1rem, .5rem + 2vw, 2.5rem) var(--space-section); }
 .story-sec__head { display: grid; gap: .75rem 2rem; margin-block-end: clamp(1.25rem, 1rem + 1vw, 2rem); }
@@ -175,12 +188,6 @@
 @media (hover: none) { .work:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); } }
 @media print { .work { break-inside: avoid; } .story-sec, .hero__art { display: none; } }
 
-/* ---------- contact: the last numbered section, on lapis ---------- */
-.band__no { margin-block-end: 1.25rem; }
-.band__no .sec-head__rule::after { background: var(--color-lapis-line); }
-.band__no .eyebrow { color: inherit; }
-.band__form { display: grid; gap: 1rem; align-content: start; }
-
 /* The shorter list, three across; then his own products, last and quietest: plain rows. */
 .more-work { display: grid; gap: 1rem; margin-block-start: var(--space-stack); }
 .more-work__title { margin: 0; }
@@ -199,4 +206,10 @@
 .built__item:has(a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .built__item > .icon { color: var(--color-muted); }
 @media (hover: hover) { .built__item:hover :is(a, .icon) { color: var(--color-accent); } }
+
+/* ---------- contact: the last numbered section, on lapis ---------- */
+.band__no { margin-block-end: 1.25rem; }
+.band__no .sec-head__rule::after { background: var(--color-lapis-line); }
+.band__no .eyebrow { color: inherit; }
+.band__form { display: grid; gap: 1rem; align-content: start; }
 }
