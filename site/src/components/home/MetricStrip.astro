@@ -65,11 +65,12 @@ const PROOF: Record<string, string> = {
     text-decoration-color: transparent;
     transition: text-decoration-color var(--duration-fast) var(--ease-standard);
   }
-  /* The whole cell is the hit area, and a little more at its sides (a cell starts at the strip's edge on phones). */
+  /* The whole cell is the hit area, and a little more above and at its sides (on phones the cells are low and start at
+     the strip's edge). */
   .metric__a::after {
     content: "";
     position: absolute;
-    inset: 0 -1rem;
+    inset: -0.375rem -1rem 0;
   }
   .metric__a:focus-visible {
     outline: none;
