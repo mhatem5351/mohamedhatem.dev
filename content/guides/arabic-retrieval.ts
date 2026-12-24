@@ -161,7 +161,7 @@ export const retrievalGuides: readonly Guide[] = [
             `**Passages.** All ${n(R.judged)} judged passages, and ${n(R.drawn)} drawn at random from the other two million.`,
             "**Models.** Each one used as its own page describes, with the same limit of 512 tokens. MiniLM reads 128 at most.",
             "**Machine and date.** One laptop, an Apple M5 Pro with 24 GB of memory, on 24 December 2026. It was doing other work at the time.",
-            `**Checks.** The test's keyword search, run on the full collection of ${n(R.collection)} passages, scored ${f3(full("bm25-stem"))}. The published figure is ${f3(results.checks.fullCollection.published.ndcg10)}.`,
+            `**Checks.** Keyword search with unified letters and light stemming, run on the full collection of ${n(R.collection)} passages, scored ${f3(full("bm25-stem"))}. The published figure is ${f3(results.checks.fullCollection.published.ndcg10)}.`,
           ],
         },
         { type: "p", text: "This is a small test, published here and not peer-reviewed. It is not client work, and no client's data is in it. The code, the exact model versions and all the results are public; the link is under Sources." },
@@ -169,7 +169,7 @@ export const retrievalGuides: readonly Guide[] = [
         {
           type: "list",
           items: [
-            `**The scores are higher than on the full collection.** ${n(R.passages)} passages hide an answer less well than two million. The same keyword search scored ${best("bm25-stem")} here and ${f3(full("bm25-stem"))} there. What it lost to typos and spaces was almost the same in both.`,
+            `**The scores are higher than on the full collection.** ${n(R.passages)} passages hide an answer less well than two million. That same keyword search scored ${best("bm25-stem")} here and ${f3(full("bm25-stem"))} there. What it lost to typos and spaces was almost the same in both.`,
             "**The questions suit these models.** They are formal questions about facts in Wikipedia, and some of the models, BGE-M3 and multilingual-e5-large among them, learned from other questions of the same collection. Contracts, chats and dialect are different.",
             "**The typing is made by rules.** Real messages mix the habits in their own way, and the program that added the vowel marks gets many of them wrong.",
             "**Only open models.** The paid ones weren't measured, so this table can't place them.",
@@ -241,7 +241,7 @@ export const retrievalGuides: readonly Guide[] = [
             `**الفقرات.** كل الفقرات التي صدر فيها حكم وعددها ${n(R.judged)}، ومعها ${n(R.drawn)} فقرة سُحبت عشوائيًا من المليونين الباقيين.`,
             "**النماذج.** استُخدم كل نموذج كما تشرح صفحته، وبحد واحد هو 512 رمزًا للنص. ولا يقرأ MiniLM أكثر من 128.",
             "**الجهاز والتاريخ.** حاسوب محمول واحد، وهو Apple M5 Pro بذاكرة 24 GB، في 24 ديسمبر 2026. وكان يؤدي أعمالًا أخرى في الوقت نفسه.",
-            `**التحقق.** بلغت درجة البحث بالكلمات نفسه في المجموعة الكاملة، وهي ${n(R.collection)} فقرة، ${f3(full("bm25-stem"))}، والرقم المنشور لها ${f3(results.checks.fullCollection.published.ndcg10)}.`,
+            `**التحقق.** بلغت درجة البحث بالكلمات، بعد توحيد الحروف وتجذيع خفيف، في المجموعة الكاملة، وهي ${n(R.collection)} فقرة، ${f3(full("bm25-stem"))}، والرقم المنشور لها ${f3(results.checks.fullCollection.published.ndcg10)}.`,
           ],
         },
         { type: "p", text: "هذا اختبار صغير، منشور هنا ولم يراجعه محكّمون. وهو ليس عملًا لعميل، وليس فيه شيء من بيانات العملاء. والشيفرة وإصدارات النماذج والنتائج كلها منشورة، ورابطها في المصادر." },
@@ -249,7 +249,7 @@ export const retrievalGuides: readonly Guide[] = [
         {
           type: "list",
           items: [
-            `**الدرجات أعلى منها في المجموعة الكاملة.** فالعثور على الإجابة بين ${n(R.passages)} فقرة أسهل منه بين مليونين: نال البحث بالكلمات نفسه ${best("bm25-stem")} هنا و${f3(full("bm25-stem"))} هناك. أما ما خسره بسبب الأخطاء المطبعية والمسافات فكان متقاربًا جدًا في الحالتين.`,
+            `**الدرجات أعلى منها في المجموعة الكاملة.** فالعثور على الإجابة بين ${n(R.passages)} فقرة أسهل منه بين مليونين: نال البحث بالكلمات بالإعداد نفسه ${best("bm25-stem")} هنا و${f3(full("bm25-stem"))} هناك. أما ما خسره بسبب الأخطاء المطبعية والمسافات فكان متقاربًا جدًا في الحالتين.`,
             "**الأسئلة في مصلحة هذه النماذج.** فهي أسئلة فصيحة عن معلومات في ويكيبيديا، وبعض النماذج، ومنها BGE-M3 وmultilingual-e5-large، تدرّب على أسئلة أخرى من المجموعة نفسها. والعقود والمحادثات واللهجات شيء آخر.",
             "**طرق الكتابة مصنوعة بقواعد.** فالرسائل الحقيقية تخلط هذه العادات بطريقتها، والبرنامج الذي أضاف التشكيل يخطئ في كثير منه.",
             "**نماذج مفتوحة فقط.** لم يشمل الاختبار النماذج المدفوعة، فلا موضع لها في هذا الجدول.",
