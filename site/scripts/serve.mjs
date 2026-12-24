@@ -7,7 +7,8 @@
  *   2. html_handling auto-trailing-slash: "/x" → 307 "/x/" when x/index.html exists (the platform's code is 307;
  *      the 301s come from _redirects), "/x/" → x/index.html;
  *   3. not_found_handling 404-page: unknown paths → the nearest 404.html (ar/404.html under /ar/), 404 status.
- * dist/_headers rules are applied to every response (redirects included), so headers can be checked locally.
+ * Films (/media/*.mp4) are answered in pieces by the Worker's own rules (worker/src/media/range.ts).
+ * dist/_headers rules (with "*" and ":name") are applied to every response (redirects included), so headers can be checked locally.
  * /api/* is not served (the Worker owns it); tests mock it.
  *
  *   node scripts/serve.mjs                          serve ../dist on http://localhost:4321
@@ -19,6 +20,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveRange } from "../../worker/src/media/range.ts";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -38,6 +40,8 @@ const TYPES = {
   ".pdf": "application/pdf",
   ".webmanifest": "application/manifest+json",
   ".vcf": "text/vcard; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".mp4": "video/mp4",
 };
 
 /** Parses dist/_redirects into Map(from → { to, status }): exact paths, and "/x/*" splats (matched after them). */
@@ -73,7 +77,7 @@ function parseHeaders(dir) {
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     if (!/^\s/.test(line)) {
-      const glob = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+      const glob = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\/:[A-Za-z]\w*/g, "/[^/]+");
       current = { pattern: new RegExp(`^${glob}$`), headers: [] };
       rules.push(current);
     } else if (current) {
@@ -99,7 +103,19 @@ export function startServer({ dir = fileURLToPath(new URL("../../dist", import.m
       for (const r of rules) if (r.pattern.test(path)) for (const [k, v] of r.headers) headers[k.toLowerCase()] = v;
       return headers;
     };
+    const film = (file) => {
+      const { size } = statSync(file);
+      const range = resolveRange(req.method === "GET" ? req.headers.range : undefined, size);
+      const headers = { "content-type": TYPES[".mp4"], "accept-ranges": "bytes" };
+      if (range.kind === "unsatisfiable") return void res.writeHead(416, { ...headers, "content-range": `bytes */${size}` }).end();
+      const { start, end } = range.kind === "part" ? range : { start: 0, end: size - 1 };
+      if (range.kind === "part") headers["content-range"] = `bytes ${start}-${end}/${size}`;
+      res.writeHead(range.kind === "part" ? 206 : 200, { ...headers, "content-length": end - start + 1 });
+      if (req.method === "HEAD") res.end();
+      else createReadStream(file, { start, end }).on("error", () => res.destroy()).pipe(res);
+    };
     const send = (file, status = 200) => {
+      if (extname(file) === ".mp4") return film(file);
       res.writeHead(status, custom({ "content-type": TYPES[extname(file)] ?? "application/octet-stream" }));
       if (req.method === "HEAD") res.end();
       else createReadStream(file).pipe(res);

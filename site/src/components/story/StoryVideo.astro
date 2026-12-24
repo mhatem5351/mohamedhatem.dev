@@ -1,15 +1,97 @@
 ---
-/** The career video with its player (stub: the platform stream builds it). `at`: where the player stands. */
+/**
+ * The career video in its plate (styles/film.css): the poster at once, the film only when a visitor comes near it.
+ *   - It starts by itself without sound when most of it is on screen (never with reduced motion, data saving or the
+ *     site's motion paused); "Play with sound" starts it from the beginning. That button lies on the poster; while the
+ *     film runs it stands in the bar, because the film uses its whole picture (the career line is at the bottom edge).
+ *     Out of view the film pauses.
+ *   - The controls stand under the picture, always visible: play, the gold wire (one stone per part; drag it), sound,
+ *     full screen. They run left to right in Arabic too, as media controls do.
+ *   - At the end the poster is back, with "Watch again" and the WhatsApp button.
+ *   - Without JavaScript: the browser's own player over the same poster, and the parts link to the video's page.
+ * The behaviour is in scripts/film.ts, loaded when the film is one screen away. `at`: "home", or "story" for its own page,
+ * where the poster is the page's first picture. A heading around it is the page's business.
+ */
+import "~/styles/film.css";
+import { getImage } from "astro:assets";
 import { story } from "@content/story.ts";
-import type { Locale } from "~/lib/i18n";
+import { reach } from "@content/i18n/reach.ts";
+import Icon from "~/components/ui/Icon.astro";
+import { clock, filmChapters, filmFile, filmMoment, filmPoster, partName } from "~/lib/film";
+import { dirOf, localePath, messages, tr, type Locale } from "~/lib/i18n";
+import { PATHS, whatsappHref } from "~/lib/site";
 
 interface Props {
   locale: Locale;
   at: "home" | "story";
 }
 const { locale, at } = Astro.props;
-const f = story.files[locale].wide;
+const wide = filmFile(locale, "wide");
+const tall = filmFile(locale, "tall");
+const PHONE = "(max-width: 39.99rem)";
+const SIZES = { wide: "(min-width: 80rem) 76rem, calc(100vw - 4rem)", tall: "calc(100vw - 3.5rem)" };
+const poster = async (shape: "wide" | "tall", format: "avif" | "webp") => {
+  const src = filmPoster(locale, shape);
+  const widths = (shape === "wide" ? [640, 960, 1280, 1920] : [375, 560, 750, 1080]).filter((w) => w <= src.width);
+  return getImage({ src, format, widths, sizes: SIZES[shape], quality: 70 });
+};
+const [tallAvif, tallWebp, wideAvif, wideWebp] = await Promise.all([poster("tall", "avif"), poster("tall", "webp"), poster("wide", "avif"), poster("wide", "webp")]);
+const first = at === "story";
+const m = messages(locale);
+const t = (key: keyof typeof reach) => tr(reach[key], locale);
+const total = clock(story.duration);
 ---
-<div class="story" data-story data-at={at}>
-  <video src={f.src} poster={f.poster} width={f.width} height={f.height} controls playsinline preload="none"></video>
-</div>
+<figure class:list={["film", `film--${at}`]} data-film data-state="idle" aria-label={t("filmName")}>
+  <div class="film__plate">
+    <div class="film__stage">
+      <picture class="film__poster">
+        <source media={PHONE} type="image/avif" srcset={tallAvif.srcSet.attribute} sizes={SIZES.tall} width={tall.width} height={tall.height} />
+        <source media={PHONE} type="image/webp" srcset={tallWebp.srcSet.attribute} sizes={SIZES.tall} width={tall.width} height={tall.height} />
+        <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={SIZES.wide} />
+        <img src={wideWebp.src} srcset={wideWebp.srcSet.attribute} sizes={SIZES.wide} width={wide.width} height={wide.height} alt="" loading={first ? "eager" : "lazy"} decoding="async" />
+      </picture>
+      <video class="film__video" controls playsinline preload="none" width={wide.width} height={wide.height} aria-label={t("filmName")}>
+        <source media={PHONE} src={tall.src} type="video/mp4" />
+        <source src={wide.src} type="video/mp4" />
+      </video>
+      <button type="button" class="btn btn--go film__sound" data-film-start><Icon name="speaker" />{t("filmSound")}</button>
+      <div class="film__end" data-chat-avoid>
+        <a class="btn btn--go" href={whatsappHref(locale)} data-track="whatsapp" data-at="story"><Icon name="whatsapp" />{m.cta.whatsapp}</a>
+        <button type="button" class="btn btn--line" data-film-start><Icon name="refresh" />{t("filmAgain")}</button>
+      </div>
+      <p class="film__failed" role="status" data-film-failed data-text={t("filmFailed")}></p>
+    </div>
+    <div class="film__bar" dir="ltr">
+      <button type="button" class="film__btn" data-film-play aria-label={t("filmPlay")} data-play={t("filmPlay")} data-pause={t("filmPause")}><Icon name="play" class="film__i-play" /><Icon name="pause" class="film__i-pause" /></button>
+      <div class="film__wire">
+        {filmChapters.slice(1).map((c) => <i class="film__node" data-start={c.start} />)}
+        <input type="range" min="0" max={story.duration} step="0.1" value="0" data-film-seek data-text={t("filmAt")} aria-label={t("filmSeek")} aria-valuetext={`0:00 / ${total}`} />
+      </div>
+      <button type="button" class="btn btn--go film__sound-bar" dir={dirOf(locale)} data-film-start><Icon name="speaker" />{t("filmSound")}</button>
+      <p class="film__time" aria-hidden="true"><span data-film-now>0:00</span> / {total}</p>
+      <button type="button" class="film__btn" data-film-mute aria-label={t("filmUnmute")} data-on={t("filmUnmute")} data-off={t("filmMute")}><Icon name="speaker" class="film__i-on" /><Icon name="speaker-off" class="film__i-off" /></button>
+      <button type="button" class="film__btn" data-film-full aria-label={t("filmFull")} data-enter={t("filmFull")} data-exit={t("filmExitFull")}><Icon name="expand" /></button>
+    </div>
+  </div>
+  <figcaption class="film__cap">
+    {
+      filmChapters.length > 1 && (
+        <ol class="film__parts" aria-label={t("filmChapters")} role="list" tabindex="-1">
+          {filmChapters.map((c) => (
+            <li>
+              <a href={filmMoment(locale, c.start)} data-film-part={c.start}>
+                <span class="film__part-t" dir="ltr">{clock(c.start)}</span>
+                <span dir={dirOf(locale)}>{partName(c.title[locale])}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    {!first && <a class="go-link film__read" href={localePath(PATHS.story, locale)}>{t("filmRead")}<Icon name="arrow-right" /></a>}
+  </figcaption>
+</figure>
+<script>
+  import { watchFilms } from "~/scripts/film-loader";
+  watchFilms();
+</script>

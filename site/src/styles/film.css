@@ -1,0 +1,135 @@
+/*
+ * The career video (components/story/StoryVideo.astro): the picture in a stepped lapis plate with a gold wire edge, its
+ * controls under it on the same stone. The wire that shows the position carries one stone per part of the career: gold
+ * once the film has reached it. States come from scripts/film.ts (data-state, data-running, data-muted, data-shown).
+ * Tokens and logical properties; the control bar is left to right in both languages, as media controls are.
+ */
+.film { --film-pad: .625rem; margin: 0; display: grid; gap: 1.25rem; min-width: 0; }
+.film__plate {
+  --n: .375rem;
+  position: relative; isolation: isolate; padding: var(--film-pad); padding-block-end: .375rem; color: var(--color-on-lapis);
+  --color-focus: var(--color-gold); --color-accent-solid: var(--color-gold); --color-accent-solid-hover: var(--color-gold-hover); --color-on-accent: var(--color-on-gold);
+}
+/* The plate is drawn behind its contents (not clipped round them), so focus rings are never cut. */
+.film__plate::before, .film__plate::after {
+  content: ""; position: absolute; z-index: -1; background: var(--color-gold);
+  clip-path: polygon(calc(2 * var(--n)) 0, calc(100% - 2 * var(--n)) 0, calc(100% - 2 * var(--n)) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(2 * var(--n)), 100% calc(2 * var(--n)),
+    100% calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - 2 * var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) calc(100% - var(--n)), calc(100% - 2 * var(--n)) 100%,
+    calc(2 * var(--n)) 100%, calc(2 * var(--n)) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - 2 * var(--n)), 0 calc(100% - 2 * var(--n)), 0 calc(2 * var(--n)), var(--n) calc(2 * var(--n)), var(--n) var(--n), calc(2 * var(--n)) var(--n));
+}
+.film__plate::before { inset: 0; }
+.film__plate::after { inset: 1.5px; background: var(--color-lapis); }
+.film__stage { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-on-gold); }
+@media (max-width: 39.99rem) { .film__stage { aspect-ratio: 4 / 5; } }
+@media (min-width: 40rem) { .film { --film-pad: 1.125rem; } .film__plate { --n: .75rem; padding-block-end: .5rem; } }
+.film__poster, .film__video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film__poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film__video { object-fit: contain; }
+.film__video:focus-visible { outline-offset: -4px; }
+
+/* Without JavaScript the browser's own player lies over the poster, and nothing of ours shows. */
+.film__sound, .film__end, .film__bar { display: none; }
+.js .film__bar { display: flex; }
+.js .film__poster { z-index: 1; pointer-events: none; }
+.js .film[data-shown] .film__poster { opacity: 0; }
+.js .film[data-shown] .film__video { background: #000; }
+.js .film[data-ready] .film__video { cursor: pointer; }
+
+/* ---------- with sound ---------- */
+/* On the poster, and once the film runs in the bar: nothing of ours lies over a running film. */
+.js .film[data-state="idle"] .film__sound { display: inline-flex; }
+.film__sound-bar { display: none; flex: none; padding-inline: 1.125rem; margin-inline: .25rem; border-radius: 999px; }
+.js .film:is([data-state="preview"], [data-state="paused"][data-muted]) .film__sound-bar { display: inline-flex; }
+.film:is([data-state="preview"], [data-state="paused"][data-muted]) .film__bar :is([data-film-mute], .film__time) { display: none; }
+.film__sound { position: absolute; z-index: 2; inset-block-end: clamp(1rem, 4%, 2.25rem); inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 2rem); padding-inline: 1.5rem; border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.film__sound .icon { width: 1.5rem; height: 1.5rem; }
+
+/* ---------- at the end ---------- */
+.js .film[data-state="ended"] .film__end { display: flex; }
+.film__end { position: absolute; z-index: 2; inset: 0; flex-wrap: wrap; align-content: center; justify-content: center; gap: .75rem; padding: 1.25rem; background: color-mix(in srgb, var(--color-on-gold) 74%, transparent); }
+.film__end .btn--line { color: var(--color-on-lapis); border-color: var(--color-on-lapis-2); background: color-mix(in srgb, var(--color-lapis) 70%, transparent); }
+@media (hover: hover) { .film__end .btn--line:hover { border-color: var(--color-on-lapis); background: var(--color-lapis); } }
+@media (max-width: 39.99rem) { .film__end { flex-direction: column; flex-wrap: nowrap; justify-content: center; } .film__end .btn { width: 100%; max-width: 20rem; } }
+
+/* ---------- it didn't load ---------- */
+.film__failed { position: absolute; z-index: 2; inset-block-end: 0; inset-inline: 0; }
+.film__failed:not(:empty) { padding: 1rem 1.25rem; background: var(--color-on-gold); color: var(--color-on-lapis); text-align: center; }
+
+/* ---------- controls ---------- */
+.film__bar { align-items: center; gap: .25rem; min-height: 3rem; margin-block-start: .375rem; }
+.film__btn { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .625rem; color: var(--color-on-lapis); }
+.film__btn .icon { width: 1.375rem; height: 1.375rem; }
+@media (hover: hover) { .film__btn:hover { color: var(--color-gold-text); background: color-mix(in srgb, var(--color-on-lapis) 10%, transparent); } }
+.film__btn:active { background: color-mix(in srgb, var(--color-on-lapis) 16%, transparent); }
+.film[data-running] .film__i-play, .film:not([data-running]) .film__i-pause { display: none; }
+.film:is([data-muted], :not([data-ready])) .film__i-on, .film[data-ready]:not([data-muted]) .film__i-off { display: none; }
+.film__time { flex: none; min-width: 5.25rem; text-align: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-on-lapis-2); white-space: nowrap; }
+.film__time span { color: var(--color-on-lapis); }
+/* The wire: 2 px of gold, brighter where the film has been. The slider lies over it and is 44 px high for thumbs. */
+.film__wire { position: relative; flex: 1; min-width: 4rem; height: 2.75rem; margin-inline: .625rem; }
+.film__wire::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: calc(50% - 1.5px); height: 3px; background: linear-gradient(to right, var(--color-gold) var(--film-at, 0%), var(--color-lapis-line) var(--film-at, 0%)); }
+.film__node { position: absolute; inset-block-start: calc(50% - .25rem); width: .5rem; height: .5rem; margin-left: -.25rem; rotate: 45deg; background: var(--color-lapis); border: 1.5px solid var(--color-on-lapis-2); }
+.film__node[data-past] { background: var(--color-gold); border-color: var(--color-gold); }
+.film__wire input { appearance: none; position: absolute; inset-block: 0; inset-inline: -.625rem; width: calc(100% + 1.25rem); height: 100%; margin: 0; background: none; cursor: pointer; touch-action: pan-y; border-radius: .5rem; }
+.film__wire input::-webkit-slider-runnable-track { height: 2.75rem; background: none; }
+.film__wire input::-moz-range-track { height: 2.75rem; background: none; }
+.film__wire input::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; margin-block-start: .75rem; border: 0; border-radius: 0; background: var(--color-gold); clip-path: polygon(50% 8%, 92% 50%, 50% 92%, 8% 50%); }
+.film__wire input::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 0; background: var(--color-gold); clip-path: polygon(50% 8%, 92% 50%, 50% 92%, 8% 50%); }
+/* Phones: the wire has the whole width to itself, the buttons stand under it. */
+@media (max-width: 39.99rem) {
+  .film__plate:not(:fullscreen) .film__bar { flex-wrap: wrap; row-gap: 0; }
+  .film__plate:not(:fullscreen) .film__wire { order: -1; flex: 1 0 calc(100% - 1.25rem); }
+  .film__plate:not(:fullscreen) .film__time { margin-inline-end: auto; text-align: start; }
+  .film__plate:not(:fullscreen) .film__sound-bar { margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film__poster { transition: opacity var(--duration-slow) var(--ease-standard); }
+  .film[data-wait] .film__wire::before { animation: film-wait 1.2s var(--ease-in-out) infinite alternate; }
+}
+@keyframes film-wait { to { opacity: .45; } }
+
+/* ---------- the parts ---------- */
+.film__cap { display: grid; gap: .75rem 2rem; min-width: 0; }
+.film__parts { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; }
+.film__parts > li { position: relative; }
+.film__parts a { display: grid; align-content: start; gap: .125rem; height: 100%; min-height: 2.75rem; padding: 1.125rem .75rem .375rem 0; color: var(--color-ink-2); line-height: 1.35; font-size: var(--text-sm); }
+[dir="rtl"] .film__parts a { padding: 1.125rem 0 .375rem .75rem; }
+.film__part-t { justify-self: start; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.film__parts > li::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: .375rem; height: 1px; background: var(--color-wire); }
+.film__parts > li::after { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: .125rem; width: .5625rem; height: .5625rem; rotate: 45deg; background: var(--color-bg); border: 1.5px solid var(--color-wire); }
+.film__parts > li:has([aria-current])::after { background: var(--color-gold); border-color: var(--color-gold); }
+.film__parts [aria-current] { color: var(--color-ink); font-weight: 600; }
+@media (hover: hover) { .film__parts a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: .2em; } }
+@media (max-width: 63.99rem) {
+  .film__parts { grid-auto-columns: minmax(8.5rem, auto); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(var(--film-pad) * -1); padding-inline: var(--film-pad); padding-block: .25rem; }
+  .film__parts::-webkit-scrollbar { display: none; }
+  .film__parts a { max-width: 11rem; }
+}
+
+/* On its own page, wide screens: the parts stand beside the film, so all of it fits the first screen. */
+@media (min-width: 75rem) {
+  .film--story { grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: center; }
+  .film--story:not(:has(.film__parts)) { grid-template-columns: minmax(0, 1fr); }
+  .film--story .film__parts { grid-auto-flow: row; }
+  .film--story .film__parts a { padding: .5rem 0 .875rem; padding-inline-start: 1.75rem; font-size: var(--text-base); }
+  .film--story .film__parts > li::before { inset-block: 0; inset-inline: .25rem auto; width: 1px; height: auto; }
+  .film--story .film__parts > li:first-child::before { inset-block-start: .875rem; }
+  .film--story .film__parts > li:last-child::before { inset-block-end: calc(100% - .875rem); }
+  .film--story .film__parts > li::after { inset-block-start: .875rem; }
+}
+
+/* ---------- full screen ---------- */
+.film__plate:fullscreen { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0 max(.75rem, env(safe-area-inset-right)) max(.25rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); background: #000; }
+.film__plate:fullscreen::before, .film__plate:fullscreen::after { display: none; }
+.film__plate:fullscreen .film__stage { aspect-ratio: auto; background: #000; }
+.film__plate:fullscreen .film__poster img { object-fit: contain; }
+
+@media (forced-colors: active) {
+  .film__plate { border: 1px solid; }
+  .film__plate::before, .film__plate::after { display: none; }
+  .film__wire::before { forced-color-adjust: none; background: linear-gradient(to right, Highlight var(--film-at, 0%), GrayText var(--film-at, 0%)); }
+  .film__wire input::-webkit-slider-thumb { background: Highlight; }
+  .film__wire input::-moz-range-thumb { background: Highlight; }
+  .film__node, .film__parts > li::after { forced-color-adjust: none; border-color: CanvasText; }
+}
+@media print { .film__bar, .film__sound, .film__end { display: none !important; } }

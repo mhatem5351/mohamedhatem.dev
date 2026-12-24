@@ -44,7 +44,7 @@ export function cardText(page: SitePage, locale: Locale): { label: string; title
       return { label: m.nav.guides, title: publishedGuides.find((x) => x.slug === page.slug)!.h1[locale] };
     // The page's own title says what it is; the site's name after the dot is already on the card.
     case "story":
-      return { label: reach.nameStory[locale], title: ownTitle(page, locale) };
+      return { label: reach.nameStory[locale], title: ownTitle(page, locale).replace(/^[^:]+:\s/, "") };
     case "glossary":
       return { label: reach.nameGlossary[locale], title: ownTitle(page, locale) };
     case "hire":

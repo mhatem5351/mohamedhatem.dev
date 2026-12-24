@@ -1,0 +1,88 @@
+---
+/**
+ * The career video's own page (/story/): the film first, its parts, then everything it says and shows as text, each part
+ * beside the case studies it speaks about. One video, one page about it: what search engines ask of a page they show a
+ * video result for (lib/jsonld.ts describes the film and its parts; "?t=12" opens it at that second).
+ */
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import "~/styles/story.css";
+import { reach } from "@content/i18n/reach.ts";
+import { extra } from "@content/i18n/extra.ts";
+import StoryVideo from "~/components/story/StoryVideo.astro";
+import Contact from "~/components/home/Contact.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { casesNamedIn, clock, filmChapters, filmMoment } from "~/lib/film";
+import { localePath, messages, tr, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const t = (key: keyof typeof reach) => tr(reach[key], locale);
+/** A case is linked beside the first part that names it. */
+const linked = new Set<string>();
+const parts = filmChapters.map((c) => {
+  const cases = casesNamedIn(c).filter((cs) => !linked.has(cs.slug));
+  cases.forEach((cs) => linked.add(cs.slug));
+  return { ...c, cases };
+});
+---
+<Base locale={locale} path={PATHS.story} bodyClass="page-tight">
+  <section class="phead story-top" aria-labelledby="page-title">
+    <div class="container">
+      <div class="story-top__copy">
+        <h1 class="phead__title" id="page-title">{t("storyTitle")}</h1>
+        <p class="lead">{t("storyLead")}</p>
+      </div>
+      <StoryVideo locale={locale} at="story" />
+    </div>
+  </section>
+
+  <section class="section section--band" id="text" aria-labelledby="text-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="text-title">{t("storyText")}</h2>
+        <p data-js-only>{t("storyTextLead")}</p>
+      </div>
+      <ol class="story-text" role="list">
+        {
+          parts.map((c) => (
+            <li id={c.id}>
+              <h3>
+                <a href={filmMoment(locale, c.start)} data-film-part={c.start}>
+                  <span class="story-text__t" dir="ltr">{clock(c.start)}</span>
+                  <span><BidiText text={c.title[locale]} locale={locale} /></span>
+                </a>
+              </h3>
+              <div>
+                <p><BidiText text={c.text[locale]} locale={locale} /></p>
+                {c.cases.length > 0 && (
+                  <ul role="list">
+                    {c.cases.map((cs) => (
+                      <li><a class="go-link" href={localePath(PATHS.work(cs.slug), locale)}><span>{t("storyCase")}: <BidiText text={cs.shortTitle[locale]} locale={locale} /></span><Icon name="arrow-right" /></a></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="story-more">
+        <h2>{t("storyMore")}</h2>
+        <ul role="list">
+          <li><a class="go-link" href={localePath(PATHS.workIndex, locale)}>{m.work.allWork}<Icon name="arrow-right" /></a></li>
+          <li><a class="go-link" href={localePath(PATHS.about, locale)}>{m.nav.about}<Icon name="arrow-right" /></a></li>
+          <li><a class="go-link" href={localePath(PATHS.services, locale)}>{m.nav.services}<Icon name="arrow-right" /></a></li>
+          <li><a class="go-link" href={localePath(PATHS.cv, locale)}>{m.nav.cv}<Icon name="arrow-right" /></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <Contact locale={locale} at="story" title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

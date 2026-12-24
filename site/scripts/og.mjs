@@ -136,7 +136,8 @@ function pageCard(page, locale) {
     start: () => [m.nav.start, m.start.title, page.description[locale]],
     service: () => [m.nav.services, service.h1[locale], service.card[locale]],
     guide: () => [m.nav.guides, guide.h1[locale], guide.card[locale]],
-    story: () => [reach.nameStory[locale], own, page.description[locale]],
+    // Its title opens with the words of the label: "Career video: SQL developer to AI team lead".
+    story: () => [reach.nameStory[locale], own.replace(/^[^:]+:\s/, ""), page.description[locale]],
     glossary: () => [reach.nameGlossary[locale], own, page.description[locale]],
     hire: () => [reach.nameHire[locale], own, page.description[locale]],
   }[page.kind]();
