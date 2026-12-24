@@ -9,8 +9,7 @@
  *   guide:                 Article, about its subject, with its sources as citations
  *   case study:            Article (genre "case study", about the system: its producer, the employer or freelance client,
  *                          and its sponsor, the client where it approved being named)
- *   start, privacy:        WebPage
- *   story:                 WebPage about the career video (VideoObject with its parts: lib/jsonld-nodes.ts)
+ *   start, privacy, story: WebPage
  *   glossary:              WebPage
  *   hire:                  WebPage about the Person
  * and, except the home page, a BreadcrumbList. `pageJsonLd(page, locale)` is the entry point (layouts/Base.astro).
@@ -23,6 +22,7 @@
  * different names or URLs. Page-level nodes (ProfilePage, Article, WebPage) are per locale, with their own URL.
  * Every node that points at #website has the WebSite node on the same page.
  *
+ * The story page also has the career video as a VideoObject with its parts (lib/jsonld-nodes.ts).
  * What only some pages show stays on them: the roles he has held are on the pages about him (home, about, CV), inside
  * their mainEntity, not in the shared Person.
  *
@@ -168,6 +168,18 @@ const author = (): Record<string, unknown> => ({ "@id": PERSON_ID, "@type": "Per
 /** The page's own last change: the Arabic page's when it has one. */
 const modifiedOf = (page: SitePage, locale: Locale): string => (locale === "ar" ? page.updatedAr : undefined) ?? page.updated;
 
+/** The roles he has held, newest first, for the pages that show them all: title, months, and where (in words: a past employer is not a `worksFor`). */
+const occupations = (locale: Locale): Record<string, unknown>[] =>
+  [...profile.experience]
+    .sort((a, b) => b.period.start.localeCompare(a.period.start))
+    .map((r) => ({
+      "@type": "Role",
+      hasOccupation: { "@type": "Occupation", name: r.title[locale] },
+      description: `${r.title[locale]}${locale === "ar" ? "، " : ", "}${r.company[locale]}`,
+      startDate: r.period.start,
+      ...(r.period.end ? { endDate: r.period.end } : {}),
+    }));
+
 /** A page-level node: its name, description and dates are the page list's (content/routes.ts). */
 function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage", page: SitePage, locale: Locale, extra: Record<string, unknown> = {}): Record<string, unknown> {
   const url = at(page.path, locale);
@@ -187,19 +199,7 @@ function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage
   };
 }
 
-/** The roles he has held, newest first: title, months, and where (in words: a past employer is not a `worksFor`). */
-const occupations = (locale: Locale): Record<string, unknown>[] =>
-  [...profile.experience]
-    .sort((a, b) => b.period.start.localeCompare(a.period.start))
-    .map((r) => ({
-      "@type": "Role",
-      hasOccupation: { "@type": "Occupation", name: r.title[locale] },
-      description: `${r.title[locale]}${locale === "ar" ? "، " : ", "}${r.company[locale]}`,
-      startDate: r.period.start,
-      ...(r.period.end ? { endDate: r.period.end } : {}),
-    }));
-
-/** The pages that are about him: they show every role, so they state every role. */
+/** The pages that are about him. */
 const personPage = (type: "ProfilePage" | "AboutPage", page: SitePage, locale: Locale): Record<string, unknown> =>
   webPage(type, page, locale, {
     mainEntity: { "@type": "Person", "@id": PERSON_ID, name: profile.basics.name.en, hasOccupation: occupations(locale) },
