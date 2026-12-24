@@ -14,8 +14,8 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "معالجة اللغة الطبيعية (NLP) هي مجال الذكاء الاصطناعي الذي يتعامل مع لغة البشر: فهمها وتصنيفها وترجمتها وكتابتها.",
     },
     why: {
-      en: "Chatbots are only one part of it. Much of the value is in quieter work: sorting messages, finding names, summarising long files. Arabic needs its own care, because prepositions and pronouns join the word, and people write without vowel marks and in dialect.",
-      ar: "الشات بوت جزء واحد منها فقط. وكثير من فائدتها في أعمال أهدأ: تصنيف الرسائل، واستخراج الأسماء، وتلخيص الملفات الطويلة. وتحتاج العربية إلى عناية خاصة، فحروف الجر والضمائر تتصل بالكلمة، والناس يكتبون بلا تشكيل وباللهجات.",
+      en: "Chatbots are only one part of it. Much of the value is in quieter work: sorting messages, finding names, summarising long files. Arabic needs its own care, because prepositions and pronouns join the word, and people write without vowel marks, the way they speak.",
+      ar: "الشات بوت جزء واحد منها فقط. وكثير من فائدتها في أعمال أهدأ: تصنيف الرسائل، واستخراج الأسماء، وتلخيص الملفات الطويلة. وتحتاج العربية إلى عناية خاصة، فحروف الجر والضمائر تتصل بالكلمة، والناس يكتبون بلا تشكيل وكما يتكلمون.",
     },
     links: [{ service: "arabic-nlp" }, { case: "empoweromics-ml" }],
     see: ["ner", "sentiment-analysis", "llm"],
@@ -50,8 +50,8 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "التعرف على الكلام هو تحويل الكلام المنطوق إلى نص مكتوب.",
     },
     why: {
-      en: "It lets an assistant accept a voice note, or a manager search through calls. Dialects, noise and English words in the middle of an Arabic sentence are where systems differ, so compare them on your own recordings, with the speakers' permission.",
-      ar: "يتيح للمساعد أن يستقبل رسالة صوتية، وللمدير أن يبحث في المكالمات. وتظهر الفروق بين الأنظمة في اللهجات والضجيج والكلمات الإنجليزية وسط الجملة العربية، فقارن بينها على تسجيلاتك أنت، بعد إذن المتحدثين.",
+      en: "It lets an assistant accept a voice note, or a manager search through calls. Pronunciation, noise and English words in the middle of an Arabic sentence are where systems differ, so compare them on your own recordings, with the speakers' permission.",
+      ar: "يتيح للمساعد أن يستقبل رسالة صوتية، وللمدير أن يبحث في المكالمات. وتظهر الفروق بين الأنظمة في طريقة النطق والضجيج والكلمات الإنجليزية وسط الجملة العربية، فقارن بينها على تسجيلاتك أنت، بعد إذن المتحدثين.",
     },
     links: [{ service: "media-ai" }],
     see: ["nlp", "multimodal"],
@@ -85,8 +85,8 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "تحليل المشاعر يحدد هل النص إيجابي أم سلبي أم محايد تجاه أمر ما.",
     },
     why: {
-      en: "It is useful for a trend across thousands of comments, and weak on any single one: sarcasm and dialect mislead it. Read a sample by hand before the chart reaches a manager, and count complaints by subject, which usually tells you more.",
-      ar: "يفيد في معرفة الاتجاه عبر آلاف التعليقات، ويضعف مع التعليق الواحد: فالسخرية واللهجة تضللانه. فاقرأ عيّنة بنفسك قبل أن يصل الرسم البياني إلى المدير. وعدّ الشكاوى بحسب موضوعها يخبرك غالبًا بما هو أنفع.",
+      en: "It is useful for a trend across thousands of comments, and weak on any single one: sarcasm and everyday phrasing mislead it. Read a sample by hand before the chart reaches a manager, and count complaints by subject, which usually tells you more.",
+      ar: "يفيد في معرفة الاتجاه عبر آلاف التعليقات، ويضعف مع التعليق الواحد: فالسخرية والتعابير اليومية تضللانه. فاقرأ عيّنة بنفسك قبل أن يصل الرسم البياني إلى المدير. وعدّ الشكاوى بحسب موضوعها يخبرك غالبًا بما هو أنفع.",
     },
     links: [{ service: "arabic-nlp" }],
     see: ["classification", "nlp"],

@@ -117,8 +117,8 @@ export const modelTerms: readonly GlossaryTerm[] = [
       ar: "النموذج متعدد الوسائط يتعامل مع أكثر من النص: يفهم الصور أو الصوت أو الفيديو أيضًا، وقد يُنتجها.",
     },
     why: {
-      en: "It lets a customer send a photo instead of describing it. The need is older than the name: at Empoweromics I sorted WhatsApp messages that arrived as text or as images, with a separate model for each. One model can now do both, and it still has to be tested on your own pictures.",
-      ar: "يتيح للعميل أن يرسل صورة بدلًا من أن يصفها. والحاجة أقدم من الاسم: ففي Empoweromics صنّفتُ رسائل واتساب نصوصًا وصورًا، بنموذج لكل نوع. ويستطيع نموذج واحد اليوم أن يقوم بالأمرين، لكن لا بد من اختباره على صورك أنت.",
+      en: "It lets a customer send a photo instead of describing it. The need is older than the name: at Empoweromics I sorted WhatsApp messages that arrived as text or as images, with language processing for the first and computer vision for the second. One model can now do both, and it still has to be tested on your own pictures.",
+      ar: "يتيح للعميل أن يرسل صورة بدلًا من أن يصفها. والحاجة أقدم من الاسم: ففي Empoweromics صنّفتُ رسائل واتساب نصوصًا وصورًا، بمعالجة اللغة للنصوص والرؤية الحاسوبية للصور. ويستطيع نموذج واحد اليوم أن يقوم بالأمرين، لكن لا بد من اختباره على صورك أنت.",
     },
     links: [{ service: "media-ai" }, { case: "empoweromics-ml" }],
     see: ["computer-vision", "ocr"],

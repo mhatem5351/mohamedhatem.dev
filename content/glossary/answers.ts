@@ -296,8 +296,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "المنسّق هو الجزء الذي يستقبل كل طلب في نظام الذكاء الاصطناعي، ويقرر أي وكيل أو خطوة تتولاه، ثم يجمع النتائج.",
     },
     why: {
-      en: "When an answer is wrong, the first question is whether the right part received the request. So record the routing and test it on its own. At ArabsStock one orchestrator routed every request to one of 14 agents, and we measured the routing in production.",
-      ar: "حين تخطئ الإجابة يكون السؤال الأول: هل وصل الطلب إلى الجزء الصحيح؟ فسجّل التوجيه واختبره وحده. وفي ArabsStock كان منسّق واحد يوجّه كل طلب إلى واحد من 14 وكيلًا، وكنا نقيس جودة التوجيه في بيئة الإنتاج.",
+      en: "When an answer is wrong, the first question is whether the right part received the request. So record the routing and test it on its own. At ArabsStock one orchestrator routed every request among 14 agents, and we measured the routing in production.",
+      ar: "حين تخطئ الإجابة يكون السؤال الأول: هل وصل الطلب إلى الجزء الصحيح؟ فسجّل التوجيه واختبره وحده. وفي ArabsStock كان منسّق واحد يوزّع الطلبات على 14 وكيلًا، وكنا نقيس جودة التوجيه في بيئة الإنتاج.",
     },
     links: [{ guide: "multi-agent-design" }, { case: "arabsstock-assistant" }],
     see: ["multi-agent-system", "observability"],

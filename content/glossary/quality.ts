@@ -84,8 +84,8 @@ export const qualityTerms: readonly GlossaryTerm[] = [
       ar: "بوابة الإصدار قاعدة تمنع نشر أي نسخة جديدة قبل أن تجتاز مجموعة من الاختبارات.",
     },
     why: {
-      en: "It turns quality from an opinion into a condition. At Al Majed Oud, 155 cases had to pass before every release, and one failure stopped it. Keep this set small enough to run every time, and run the full one at night.",
-      ar: "تحوّل الجودة من رأي إلى شرط. ففي الماجد للعود كان لا بد أن تنجح 155 حالة قبل كل إصدار، وكان فشل واحدة يوقفه. واجعل هذه المجموعة صغيرة تكفي لتشغيلها كل مرة، وشغّل المجموعة الكاملة ليلًا.",
+      en: "It turns quality from an opinion into a condition. At Al Majed Oud, 155 cases ran before every release, and a release that did worse was stopped. Keep this set small enough to run every time, and run the full one at night.",
+      ar: "تحوّل الجودة من رأي إلى شرط. ففي الماجد للعود كانت 155 حالة تُشغَّل قبل كل إصدار، وكان كل إصدار يتراجع أداؤه يتوقف. واجعل هذه المجموعة صغيرة تكفي لتشغيلها كل مرة، وشغّل المجموعة الكاملة ليلًا.",
     },
     links: [{ guide: "llm-release-tests" }, { guide: "test-arabic-chatbot" }, { case: "almajed-sales-assistant" }],
     see: ["evaluation-set", "mlops"],

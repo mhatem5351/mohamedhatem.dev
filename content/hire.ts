@@ -148,8 +148,8 @@ export const hire = {
         role: null,
         need: l("One engineer for a whole product, on contract", "مهندس واحد لمنتج كامل، بعقد"),
         did: l(
-          "For Al Majed Oud, a Saudi house of oud and perfume, I was the only engineer: data, 9 agents, server, interface and cloud. It was tested on 399 questions, 248 of them in Arabic, and handed over in August 2026.",
-          "في مشروع الماجد للعود، وهي دار سعودية للعود والعطور، كنت المهندس الوحيد: البيانات، و9 وكلاء، والخادم، والواجهة، والسحابة. واختُبر المساعد بـ399 سؤالًا، منها 248 بالعربية، وسُلِّم في أغسطس 2026.",
+          "For Al Majed Oud, a Saudi house of oud and perfume, I was the only AI engineer: data, 9 agents, server, interface and cloud. It was tested on 399 questions, 248 of them in Arabic, and handed over in August 2026.",
+          "في مشروع الماجد للعود، وهي دار سعودية للعود والعطور، كنت مهندس الذكاء الاصطناعي الوحيد: البيانات، و9 وكلاء، والخادم، والواجهة، والسحابة. واختُبر المساعد بـ399 سؤالًا، منها 248 بالعربية، وسُلِّم في أغسطس 2026.",
         ),
       },
     ] satisfies readonly HireProof[],
@@ -427,8 +427,8 @@ export const hire = {
       id: "confidential",
       q: l("How do you treat confidential work?", "كيف تتعامل مع المشاريع السرية؟"),
       a: l(
-        "My case studies show how. One shows its screens with demo data only, and another never names the client. Please keep confidential details out of your first message and out of the chat on this site: a general description is enough to begin. If your company needs a signed confidentiality agreement, say so at the start, and we settle it with the other terms.",
-        "دراسات الحالة هنا تبيّن ذلك: واحدة تعرض شاشاتها ببيانات تجريبية فقط، وأخرى لا تذكر اسم العميل أبدًا. ويُرجى ألا تكتب تفاصيل سرية في رسالتك الأولى ولا في محادثة هذا الموقع، فالوصف العام يكفي للبداية. وإن كانت شركتك تشترط اتفاقية سرية، فاذكر ذلك من البداية لنحسمه مع بقية الشروط.",
+        "My case studies show how: one of them shows its screens with demo data only. Please keep confidential details out of your first message and out of the chat on this site: a general description is enough to begin. If your company needs a signed confidentiality agreement, say so at the start, and we settle it with the other terms.",
+        "دراسات الحالة هنا تبيّن ذلك، فواحدة منها تعرض شاشاتها ببيانات تجريبية فقط. ويُرجى ألا تكتب تفاصيل سرية في رسالتك الأولى ولا في محادثة هذا الموقع، فالوصف العام يكفي للبداية. وإن كانت شركتك تشترط اتفاقية سرية، فاذكر ذلك من البداية لنحسمه مع بقية الشروط.",
       ),
     },
   ] satisfies readonly Faq[],

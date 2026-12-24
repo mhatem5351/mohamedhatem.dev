@@ -461,7 +461,7 @@ const dataEngineering: Service = {
           "**One district, two scripts.** العليا and Al Olaya are the same place, and a join by name misses it.",
         ],
       },
-      { type: "p", text: "Before you pay for map data, look at Overture Maps. It is open, has had a new release every month since October 2023, and covers addresses, buildings, places, boundaries and roads. Licences differ from one theme to another and several ask you to credit the source, so that belongs in the design as well." },
+      { type: "p", text: "Before you pay for map data, look at Overture Maps. It is open, has had a new release every month since October 2023, and covers buildings, places, boundaries and roads. Its address layer spans 41 countries, with no Arab country among them yet. Licences differ from one theme to another and several ask you to credit the source, so that belongs in the design as well." },
       {
         type: "sources",
         items: [
@@ -543,7 +543,7 @@ const dataEngineering: Service = {
           "**حي واحد بكتابتين.** «العليا» وAl Olaya مكان واحد، والربط بالاسم وحده لا ينتبه إليه.",
         ],
       },
-      { type: "p", text: "وقبل أن تدفع ثمن بيانات خرائط، انظر في Overture Maps. فهي بيانات مفتوحة، يصدر منها إصدار جديد كل شهر منذ أكتوبر 2023، وتغطي العناوين والمباني والأماكن والحدود والطرق. وتختلف تراخيصها من قسم إلى آخر، ويشترط بعضها ذكر المصدر، فلا بد من مراعاة ذلك في التصميم." },
+      { type: "p", text: "وقبل أن تدفع ثمن بيانات خرائط، انظر في Overture Maps. فهي بيانات مفتوحة، يصدر منها إصدار جديد كل شهر منذ أكتوبر 2023، وتغطي المباني والأماكن والحدود والطرق. أما طبقة العناوين فتشمل 41 دولة، ليس بينها حتى الآن أي دولة عربية. وتختلف تراخيصها من قسم إلى آخر، ويشترط بعضها ذكر المصدر، فلا بد من مراعاة ذلك في التصميم." },
       {
         type: "sources",
         items: [
@@ -850,8 +850,8 @@ const arabicNlp: Service = {
       id: "everyday-arabic",
       q: l("Our customers write the way they speak and mix in English. Will it work?", "عملاؤنا يكتبون كما يتكلمون ويخلطون العربية بالإنجليزية. هل تفهمهم الأداة؟"),
       a: l(
-        "Your own messages will tell. The test set is taken from them as they are, with spelling mistakes and English words left in, never from textbook Arabic. Public scores say little here: a 2025 survey notes a scarcity of large labelled datasets for many dialects. The results per category then show what can run alone and what a person should still read.",
-        "رسائلك هي التي تجيب. فمجموعة الاختبار تُؤخذ منها كما هي، بأخطائها الإملائية وكلماتها الإنجليزية، لا من عربية الكتب. ولا تفيدك الأرقام المنشورة كثيرًا هنا، إذ تشير دراسة استعراضية من عام 2025 إلى ندرة البيانات المصنّفة الكبيرة لكثير من اللهجات. ثم تبيّن النتائج، تصنيفًا بعد تصنيف، ما يمكن تركه للأداة وما ينبغي أن يقرأه موظف.",
+        "Your own messages will tell. The test set is taken from them as they are, with spelling mistakes and English words left in, never from textbook Arabic. Public scores say little here: a 2025 survey notes how scarce large labelled Arabic datasets still are for everyday writing. The results per category then show what can run alone and what a person should still read.",
+        "رسائلك هي التي تجيب. فمجموعة الاختبار تُؤخذ منها كما هي، بأخطائها الإملائية وكلماتها الإنجليزية، لا من عربية الكتب. ولا تفيدك الأرقام المنشورة كثيرًا هنا، إذ تشير دراسة استعراضية من عام 2025 إلى ندرة البيانات المصنّفة الكبيرة لما يكتبه الناس في حياتهم اليومية. ثم تبيّن النتائج، تصنيفًا بعد تصنيف، ما يمكن تركه للأداة وما ينبغي أن يقرأه موظف.",
       ),
     },
     {
@@ -1286,7 +1286,7 @@ const businessAutomation: Service = {
           ["Correct", "A person", "A wrong choice is moved, and the correction becomes a new test"],
         ],
       },
-      { type: "p", text: "The model can't invent a sixth department, because the list is fixed. At [Empoweromics](/work/empoweromics-ml/) the list was Tech, HR, Accounting, Operations and Marketing, and the messages were text and images from WhatsApp." },
+      { type: "p", text: "A sixth department can't get through, because the software accepts only the names on the list. At [Empoweromics](/work/empoweromics-ml/) the list was Tech, HR, Accounting, Operations and Marketing, and the messages were text and images from WhatsApp." },
       { type: "h2", id: "what-first", text: "Which job should you automate first?" },
       { type: "p", text: "Multiply before you choose. These figures are an example, for a month of 22 working days:" },
       {
@@ -1339,7 +1339,7 @@ const businessAutomation: Service = {
           ["التصحيح", "موظف", "ينقل الرسالة إن أخطأت طريقها، ويصبح تصحيحه اختبارًا جديدًا"],
         ],
       },
-      { type: "p", text: "ولا يستطيع النموذج أن يخترع قسمًا سادسًا، لأن القائمة ثابتة. وكانت القائمة في [Empoweromics](/work/empoweromics-ml/): التقنية والموارد البشرية والمحاسبة والعمليات والتسويق، والرسائل نصوصًا وصورًا من واتساب." },
+      { type: "p", text: "ولا يمرّ قسم سادس، لأن البرنامج لا يقبل إلا الأسماء الموجودة في القائمة. وكانت القائمة في [Empoweromics](/work/empoweromics-ml/): التقنية والموارد البشرية والمحاسبة والعمليات والتسويق، والرسائل نصوصًا وصورًا من واتساب." },
       { type: "h2", id: "what-first", text: "بأي عمل تبدأ الأتمتة؟" },
       { type: "p", text: "احسب قبل أن تختار. الأرقام التالية مثال لشهر فيه 22 يوم عمل:" },
       {
