@@ -369,7 +369,8 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
 /* Pause / play buttons keep their 32 px look; a pseudo-element gives them a 44 px hit area (the tooltip is ::after). */
 .mo-btn::before { content: ""; position: absolute; inset: -.5rem; }
 /* Footer on phones: two columns, so the taller rows don't lengthen it. */
-@media (max-width: 47.99rem) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; } .footer__grid > :first-child, .footer__guides { grid-column: 1 / -1; } }
+/* Two columns on a phone, one when the text is enlarged or the page zoomed. */
+@media (max-width: 47.99rem) { .footer__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr)); column-gap: 1.25rem; } .footer__grid > :first-child, .footer__guides { grid-column: 1 / -1; } }
 
 /* 21c. Touch feedback: a pressed state within a frame, never a hover that sticks after a tap (hover rules above are
    behind @media (hover: hover)). site.ts adds a passive touchstart listener so iOS applies :active. */
