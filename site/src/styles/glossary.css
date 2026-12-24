@@ -1,5 +1,8 @@
 /* The glossary (views/GlossaryPage.astro). Tokens only, logical properties only. */
 
+/* Terms are up to 40,000 px apart on a phone: jump, don't fly past sixty of them. */
+html:has(.gl) { scroll-behavior: auto; }
+
 /* ---------- the head: the answer, and the words with two meanings ---------- */
 .gl-top { display: grid; gap: 2.25rem 4rem; align-items: center; }
 .phead > .gl-top > * + * { margin-block-start: 0; }
