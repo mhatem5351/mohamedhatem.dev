@@ -114,8 +114,8 @@ const issuedText = (issued: string | null) => (issued ? format(m.education.earne
           }
         </ul>
 
-        <h3 class="eyebrow edu__subheading">{m.education.honors}</h3>
-        <ul class="edu__list" role="list">
+        <h3 class="eyebrow edu__subheading disclose__extra">{m.education.honors}</h3>
+        <ul class="edu__list disclose__extra" role="list">
           {
             profile.honors.map((h) => (
               <li class:list={["edu__item", !h.period && "edu__item--undated"]}>
