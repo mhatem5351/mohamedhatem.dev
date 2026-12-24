@@ -666,7 +666,7 @@ Mono label "Worked at" + each company's official logo in its real colours (Globa
 Empoweromics, Tabaqat, and MDP's symbol with its initials as text), optically balanced (equal visual area: ArabsStock's
 long wordmark sits at 16.5 px, Tabaqat's stacked lockup at 35 px), one file per theme (section 9), the company name as
 alt text. No marquee. One line from 64rem; wraps on small screens. The row is the graph's control (10.1): a labelled
-group of toggle buttons (`aria-pressed`, one tab stop, arrow keys, Escape lets go), 44 px targets on touch, a gold rule
+group of toggle buttons (`aria-pressed`; Tab or the arrow keys move, Escape lets go), 44 px targets on touch, a gold rule
 under the one that is lit. Without JavaScript each logo is a link to that job in the trace.
 
 ### 12.8 Section headers (`.sec-head`; `.head` on the client pages)

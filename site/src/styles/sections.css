@@ -72,6 +72,7 @@
 .logos { display: grid; gap: 1rem; padding-block: 1.75rem .25rem; }
 @media (min-width: 64rem) { .logos { grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; } }
 .logos__list { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.logos__list > li { display: flex; } /* the logos share one centre line, not their own baselines */
 /* Below 64rem: even rows (three across, two on a phone), each logo centred in its cell, so none sits alone on a ragged
    last row (audit H-18). */
 @media (max-width: 63.99rem) {
