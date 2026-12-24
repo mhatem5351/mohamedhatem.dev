@@ -6,13 +6,17 @@ nothing user-facing is hard-coded elsewhere.
 ```
 content/
 ├── profile.ts              typed profile: facts + their Arabic, every fact tagged with its source
-├── services.ts             the first five service pages (the other ten: services/), the services hub, the home page's questions
-├── guides.ts               the guides, their hub and Meta's WhatsApp rates
+├── services.ts             the service pages, the services hub, the home page's questions (more services in services/)
+├── guides.ts               the guides, their hub and Meta's WhatsApp rates (more guides in guides/)
+├── story.ts                the career video: its files, parts and transcript
 ├── brief.ts                the project brief (/start/): options, what each need takes, what moves its cost
-├── routes.ts               the one list of the site's pages (titles, descriptions, dates, share images)
+├── routes.ts               the one list of the site's pages (titles, descriptions, dates, share images) and the groups of
+│                           services and guides (hubs, footer)
 ├── i18n/
 │   ├── en.ts               English UI and section copy (source of truth for keys; defines `Messages`)
 │   ├── ar.ts               Arabic UI and section copy (typed as `Messages`, so keys can't drift)
+│   ├── extra.ts, reach.ts  `{ en, ar }` pairs of the brief and the demo; of the career video, the hubs, the footer,
+│   │                       related pages, the feeds and the Markdown copies
 │   ├── types.ts            `Plural`, `format()`, `pluralize()`, `Widen<T>`
 │   └── index.ts            `getMessages(locale)` + re-exports
 ├── chat/
@@ -32,7 +36,8 @@ content/
 | --- | --- | --- |
 | `profile.ts` | Astro pages, JSON-LD, OG images | `import { profile, t } from "../content/profile"`; `t(profile.basics.tagline, locale)`. Hero headline = `basics.tagline`, hero lead = `basics.intro`, About = `basics.bio`. |
 | `services.ts`, `guides.ts`, `brief.ts` | Service, guide, hub and `/start/` pages, home page, llms files | See "Client pages" below. |
-| `routes.ts` | Pages, sitemap, share images, build checks, the assistant's links | A page that isn't listed fails the build checks. |
+| `routes.ts` | Pages, sitemap, share images, build checks, the assistant's links | A page that isn't listed fails the build checks. A published service or guide that is in no group stops the build. |
+| `story.ts` | The career video, its page, its structured data and sitemap entry | `StoryVideo.astro`; the checks before a deploy refuse placeholder films. |
 | `i18n/*` | Every component, the chat widget, Worker error messages | `const m = getMessages(locale)`; `format(m.contact.success.body, { name, email })`; `pluralize(m.skills.endorsements, 17, locale)`. |
 | `chat/system-prompt.md` + `chat/knowledge.md` | Worker `POST /api/chat` | `worker/src/chat/prompt.ts` builds the system instruction as `system-prompt.md` + the Worker's security rules (with its own canary) + UI directive + `# KNOWLEDGE` + `knowledge.md`, then a per-request tail with the server date and reply language. The prompt relies on that: it refers to "the KNOWLEDGE section" and to "the server date given at the end". Keep the prefix byte-identical across requests so Gemini's implicit prefix caching can apply. Never send either file to the browser (they are public in the repo, which the prompt acknowledges). |
 | `chat/suggestions.json` | Chat widget | Chips: show `label`, send `prompt`. Show the first 4 on small screens. `id`s match across locales. |

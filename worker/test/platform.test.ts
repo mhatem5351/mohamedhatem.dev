@@ -70,9 +70,9 @@ describe("the 404 pages' own URLs answer 404 (SEO-03)", () => {
     expect(new URL(seen[0]!.url).search).toBe("");
   });
 
-  it("run_worker_first routes exactly these URLs (and /api/*) to the Worker", () => {
+  it("run_worker_first routes exactly these URLs, /api/* and the films to the Worker", () => {
     const config = read("../../wrangler.jsonc");
-    expect(config).toMatch(/"run_worker_first": \["\/api\/\*", "\/404", "\/ar\/404"\]/);
+    expect(config).toMatch(/"run_worker_first": \["\/api\/\*", "\/404", "\/ar\/404", "\/media\/\*\.mp4"\]/);
   });
 });
 

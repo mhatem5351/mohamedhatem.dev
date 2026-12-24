@@ -8,7 +8,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-const PATHS = ["/", "/ar/", "/work/arabsstock-assistant/", "/ar/work/wakeb-bilingual-chatbot/", "/cv/", "/ar/cv/", "/privacy/"];
+const PATHS = ["/", "/ar/", "/story/", "/ar/story/", "/work/arabsstock-assistant/", "/ar/work/wakeb-bilingual-chatbot/", "/cv/", "/ar/cv/", "/privacy/"];
 
 async function recordViolations(page: Page) {
   await page.addInitScript(() => {

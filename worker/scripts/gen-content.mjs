@@ -8,6 +8,7 @@
  *   content/chat/suggestions.json ─┴─▶ chat-widget/src/generated/suggestions.ts (SUGGESTIONS: { en, ar })
  *   content/i18n/{en,ar}.ts → chat ──▶ chat-widget/src/generated/copy.ts        (COPY: the widget strings the content
  *                                                                               agent owns, e.g. title, privacy)
+ *   site/public/media/*.mp4 ─────────▶ worker/src/generated/content.ts        (MEDIA_FILES: size and hash of each film)
  *
  * Until the content agent's files exist, each missing file falls back to worker/test/fixtures/<same name> (with a
  * warning). `--require-content` (used by `npm run deploy:worker`) fails instead, so a fixture can never ship.
@@ -19,7 +20,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import { build } from "esbuild";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -74,6 +75,17 @@ if (sources["knowledge.md"] === "content") {
       if (sitePaths && !sitePaths.includes(path)) fail(`chat content links ${m[0]}, which is not a page of the site (content/routes.ts)`);
     }
 }
+/** The films the Worker serves in pieces (worker/src/media/handler.ts): their path, exact size and content hash. */
+const mediaDir = join(root, "site", "public", "media");
+const media = Object.fromEntries(
+  (existsSync(mediaDir) ? readdirSync(mediaDir) : [])
+    .filter((name) => name.endsWith(".mp4"))
+    .sort()
+    .map((name) => {
+      const data = readFileSync(join(mediaDir, name));
+      return [`/media/${name}`, { bytes: data.length, hash: createHash("sha256").update(data).digest("hex").slice(0, 32) }];
+    }),
+);
 // Random, and kept across regenerations (so `npm test` or a content edit doesn't restart `wrangler dev` for nothing);
 // a fresh checkout or CI build gets a new one.
 const generatedFile = join(root, "worker", "src", "generated", "content.ts");
@@ -94,6 +106,8 @@ write(
     `export const KNOWLEDGE_COMPACT: string = ${JSON.stringify(knowledgeCompact)};\n` +
     `/** Every page of mohamedhatem.dev, both languages (content/routes.ts); null = unknown. */\n` +
     `export const SITE_PATHS: readonly string[] | null = ${JSON.stringify(sitePaths)};\n` +
+    `/** The films in site/public/media: exact size and the start of the SHA-256. */\n` +
+    `export const MEDIA_FILES: Readonly<Record<string, { readonly bytes: number; readonly hash: string }>> = ${JSON.stringify(media)};\n` +
     `/** Random per build; appended to the system instruction and blocked in any answer (prompt-leak tripwire). */\n` +
     `export const CANARY: string = ${JSON.stringify(canary)};\n` +
     `/** CANARY plus any canary written in system-prompt.md: all blocked in answers. */\n` +

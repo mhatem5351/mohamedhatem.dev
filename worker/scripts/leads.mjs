@@ -17,6 +17,8 @@ const GROUPS = [
   ["Enquiries sent through the site", ["form_sent"]],
   ["Clicks that may have become a message", ["whatsapp", "email", "email_copy", "brief_send"]],
   ["Started or read, not contact yet", ["form_start", "form_failed", "brief_start", "brief_done", "chat_open", "chat_first", "linkedin", "cv_pdf", "vcard", "demo_use"]],
+  // How many page views ran the career video, turned its sound on, and saw it to the end.
+  ["Career video", ["video_play", "video_sound", "video_end"]],
 ];
 
 const sum = (rows) => rows.reduce((n, r) => n + r.count, 0);

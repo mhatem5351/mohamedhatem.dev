@@ -15,8 +15,8 @@
  *   /x/index.html  /x/          301   (html_handling would 307 these too)
  * plus "/index.html / 301", and ALIASES: URLs people and tools guess (/contact, /projects, /portfolio, /sitemap.xml,
  * /resume, /cv.pdf, /security.txt, the /en/ prefix this site doesn't use). The /en/ rule is the only dynamic one (a
- * splat; Workers allow 100). check-dist.mjs checks that every target exists. /hire/ is not redirected on purpose: there is
- * no such page, and it answers 404.
+ * splat; Workers allow 100). check-dist.mjs checks that every target exists. /hire/ is never sent to another
+ * page: it is a page of its own, or a 404 while there is none.
  *
  *   default export async ({ dist })   used by scripts/postbuild.mjs (after relocate-404)
  *   node scripts/postbuild/redirects.mjs [--dist <dir>]

@@ -1,0 +1,26 @@
+/* /story/: the film above the fold, then its text (views/StoryPage.astro). The player itself: film.css. */
+.story-top { padding-block: clamp(1rem, .5rem + 1.5vw, 1.75rem) clamp(2rem, 1.5rem + 2vw, 3.25rem); }
+.story-top__copy { display: grid; gap: .375rem; }
+.story-top .phead__title { font-size: clamp(1.625rem, 1.1rem + 1.7vw, 2.5rem); max-width: none; }
+.story-top .lead { max-width: 46rem; font-size: var(--text-base); line-height: 1.55; }
+.phead.story-top > .container > * + * { margin-block-start: clamp(1rem, .75rem + 1vw, 1.5rem); }
+/* The film and its controls fit one screen: its width follows the height that is left under the title. */
+@media (min-width: 40rem) and (max-width: 74.99rem) { .film--story { width: min(100%, max(34rem, calc((100svh - 20rem) * 16 / 9))); } }
+@media (min-width: 75rem) { .film--story { width: min(100%, max(52rem, calc((100svh - 20rem) * 16 / 9 + 19rem))); } }
+@media (min-width: 64rem) { .story-top .lead { font-size: var(--text-md); } }
+
+.story-text { list-style: none; padding: 0; margin: 0; }
+.story-text > li { display: grid; gap: .5rem 2rem; padding-block: 1.375rem; border-block-start: 1px solid var(--color-line); scroll-margin-block-start: 5rem; }
+.story-text h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.story-text h3 a { display: flex; gap: .875rem; align-items: baseline; min-height: 2.75rem; align-content: center; color: inherit; }
+.story-text__t { flex: none; min-width: 2.75rem; font: 500 var(--text-base) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+@media (hover: hover) { .story-text h3 a:hover { color: var(--color-accent); } }
+.story-text p { color: var(--color-ink-2); max-width: 42rem; text-wrap: pretty; }
+:lang(ar) .story-text p { max-width: 36rem; }
+.story-text ul { list-style: none; padding: 0; margin-block-start: .375rem; }
+.story-text .go-link .icon { flex: none; }
+@media (min-width: 48rem) { .story-text > li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.story-more { display: grid; gap: .5rem 2rem; padding-block-start: 1.75rem; border-block-start: 1px solid var(--color-line); }
+.story-more h2 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.story-more ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 2rem; }
+@media (min-width: 48rem) { .story-more { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: baseline; } }

@@ -1,0 +1,31 @@
+---
+/** Guides as a short list: name and one line, then the way to all of them (related pages). `row`: two columns from tablets up. */
+import "~/styles/page.css";
+import type { Guide } from "@content/guides.ts";
+import BidiText from "~/components/ui/BidiText.astro";
+import { reach } from "@content/i18n/reach.ts";
+import { localePath, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  guides: readonly Guide[];
+  title: string;
+  row?: boolean;
+}
+const { locale, guides, title, row = false } = Astro.props;
+---
+<div class="near__col">
+  <h3>{title}</h3>
+  <ul class:list={["nlist", row && "nlist--row"]} role="list">
+    {
+      guides.map((g) => (
+        <li>
+          <h4><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h4>
+          <p><BidiText text={g.card[locale]} locale={locale} /></p>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="go-link near__all" href={localePath(PATHS.guides, locale)}>{reach.allGuides[locale]}</a>
+</div>

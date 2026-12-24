@@ -13,15 +13,19 @@ export async function loadContent() {
   try {
     const p = await import(new URL("../../../content/profile.ts", import.meta.url).href);
     const i = await import(new URL("../../../content/i18n/index.ts", import.meta.url).href);
+    const x = await import(new URL("../../../content/i18n/reach.ts", import.meta.url).href);
     const r = await import(new URL("../../../content/routes.ts", import.meta.url).href);
+    const s = await import(new URL("../../../content/story.ts", import.meta.url).href);
     cached = {
       profile: p.profile,
       messages: i.getMessages,
+      reach: x.reach,
       format: i.format,
       pluralize: i.pluralize,
       sitePages: r.sitePages,
       services: r.publishedServices,
       guides: r.publishedGuides,
+      story: s.story,
     };
     return cached;
   } finally {

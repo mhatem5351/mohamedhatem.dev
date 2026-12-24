@@ -1,13 +1,17 @@
 /**
- * llms.txt (https://llmstxt.org): a concise, machine-readable summary of the site for AI crawlers and assistants, plus
- * llms-full.txt with the service pages' answers, every guide, case study, role, credential and skill. It opens with the one
- * sentence that describes him everywhere, then what a client looks for (services, guides, work, contact); roles and
- * credentials follow. Built from content/ only, in English (every page has an Arabic version under /ar/). Public facts
+ * llms.txt (https://llmstxt.org): a concise, machine-readable summary of the site for AI crawlers and assistants, in
+ * English (/llms.txt) and Arabic (/ar/llms.txt), plus llms-full.txt with the service pages' answers, every guide, case
+ * study, role, credential and skill in English. It opens with the one sentence that describes him everywhere, then what a
+ * client looks for (services, guides, work, contact); roles and credentials follow. Every page is linked twice: the page
+ * itself, which is the address to cite, and its Markdown copy (lib/markdown.ts). Built from content/ only. Public facts
  * only; the unnamed client stays unnamed.
  */
-import { publishedGuides, publishedServices } from "@content/routes.ts";
+import { reach } from "@content/i18n/reach.ts";
+import { guideGroups, pageByPath, serviceGroups, sitePages, type PageKind } from "@content/routes.ts";
 import type { PageBase } from "@content/services.ts";
-import { formatPeriod, localePath, messages } from "./i18n";
+import { formatPeriod, localePath, messages, type Locale } from "./i18n";
+import { FEED } from "./feed";
+import { hasMarkdown, markdownPath } from "./markdown";
 import { CV_PDF, PATHS, absolute, caseStudies, contact, byLocale, link, profile } from "./site";
 
 const en = "en" as const;
@@ -27,24 +31,36 @@ function header(): string[] {
   ];
 }
 
-/** Page copy as plain Markdown: absolute links, no emphasis marks. */
-const plain = (text: string): string => text.replace(/\*\*/g, "").replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${url(path)})`);
+/** Page copy as plain Markdown: absolute links in the text's language, no emphasis marks. */
+const plain = (text: string, l: Locale = en): string => text.replace(/\*\*/g, "").replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${url(localePath(path, l))})`);
+
+/** "[AI chatbots](page) ([Markdown](copy))" */
+function entry(name: string, path: string, l: Locale): string {
+  const copy = hasMarkdown(pageByPath(path)) ? ` ([Markdown](${url(markdownPath(path, l))}))` : "";
+  return `[${name}](${url(localePath(path, l))})${copy}`;
+}
 
 /** Pages that answer a question: the card on one line; in full, the page's answer and its questions. */
-function answers<T extends PageBase>(title: string, items: readonly T[], pathOf: (item: T) => string, full: boolean): string[] {
+function answers<T extends PageBase>(title: string, items: readonly T[], pathOf: (item: T) => string, full: boolean, l: Locale): string[] {
   const out = [`## ${title}`, ""];
   for (const x of items) {
-    out.push(`- [${x.name.en}](${url(pathOf(x))}): ${plain(x.card.en)}`);
+    out.push(`- ${entry(x.name[l], pathOf(x), l)}: ${plain(x.card[l], l)}`);
     if (!full) continue;
-    out.push(`  - ${plain(x.answer.en)}`);
-    for (const f of x.faqs) out.push(`  - ${plain(f.q.en)} ${plain(f.a.en)}`);
+    out.push(`  - ${plain(x.answer[l], l)}`);
+    for (const f of x.faqs) out.push(`  - ${plain(f.q[l], l)} ${plain(f.a[l], l)}`);
   }
   out.push("");
   return out;
 }
 
-const services = (full: boolean): string[] => answers("Services", publishedServices, (s) => PATHS.service(s.slug), full);
-const guides = (full: boolean): string[] => answers("Guides", publishedGuides, (g) => PATHS.guide(g.slug), full);
+const services = (full: boolean, l: Locale = en): string[] =>
+  answers(l === "en" ? "Services" : messages(l).nav.services, serviceGroups.flatMap((g) => g.items), (s) => PATHS.service(s.slug), full, l);
+const guides = (full: boolean, l: Locale = en): string[] =>
+  answers(l === "en" ? "Guides" : messages(l).nav.guides, guideGroups.flatMap((g) => g.items), (g) => PATHS.guide(g.slug), full, l);
+
+/** The pages that stand on their own: the career video, and the glossary and the hiring page once they are listed. */
+const NAMES: Partial<Record<PageKind, (typeof reach)["nameStory" | "nameGlossary" | "nameHire"]>> = { story: reach.nameStory, glossary: reach.nameGlossary, hire: reach.nameHire };
+const morePages = (l: Locale): string[] => sitePages.flatMap((p) => (NAMES[p.kind] ? [`- ${entry(NAMES[p.kind]![l], p.path, l)}: ${p.description[l]}`] : []));
 
 function experience(full: boolean): string[] {
   const out = ["## Experience", ""];
@@ -57,10 +73,10 @@ function experience(full: boolean): string[] {
   return out;
 }
 
-function work(full: boolean): string[] {
-  const out = ["## Case studies", ""];
+function work(full: boolean, l: Locale = en): string[] {
+  const out = [`## ${l === "en" ? "Case studies" : messages(l).nav.work}`, ""];
   for (const c of caseStudies) {
-    out.push(`- [${c.title.en}](${url(PATHS.work(c.slug))}): ${c.summary.en}`);
+    out.push(`- ${entry(c.title[l], PATHS.work(c.slug), l)}: ${c.summary[l]}`);
     if (full) {
       out.push(`  - Context: ${c.context.en}. My part: ${c.contribution.en}.`);
       out.push(`  - Problem: ${c.problem.en}`);
@@ -123,10 +139,12 @@ function optional(full: boolean): string[] {
   return [
     "## Optional",
     "",
-    `- [About](${url(PATHS.about)}): experience, how he works, education`,
+    ...morePages(en),
+    `- ${entry("About", PATHS.about, en)}: experience, how he works, education`,
     `- [CV (web page)](${url(PATHS.cv)}): the same facts as a printable CV`,
     `- [CV (PDF)](${url(CV_PDF.en)})`,
-    `- [Arabic version of the site](${url(localePath("/", "ar"))}): the same content written in Arabic`,
+    `- [Arabic version of the site](${url(localePath("/", "ar"))}): the same content written in Arabic ([summary](${url("/ar/llms.txt")}))`,
+    `- [New guides as a feed](${url(FEED.en)}) (Atom)`,
     `- [Privacy](${url(PATHS.privacy)}): what the site, the assistant and the contact form process`,
     ...(full ? [] : [`- [Full details](${url("/llms-full.txt")}): every role, case study, credential and skill`]),
     `- [Source code of this site](${link("site-source").href})`,
@@ -139,6 +157,37 @@ const openTo = (): string[] => [b.openTo.line.en, ""];
 
 export function llmsTxt(): string {
   return [...header(), ...services(false), ...guides(false), ...work(false), ...contactLines(), ...experience(false), ...openTo(), ...openSource(false), ...optional(false)].join("\n");
+}
+
+/** The Arabic summary: the same parts for an Arabic question, in the words of the Arabic pages. */
+export function llmsTxtAr(): string {
+  const l = "ar" as const;
+  const m = messages(l);
+  return [
+    `# ${b.name.ar}`,
+    "",
+    `> ${b.entity.ar} ${m.aboutPage.globant}`,
+    "",
+    b.intro.ar,
+    "",
+    ...services(false, l),
+    ...guides(false, l),
+    ...work(false, l),
+    `## ${m.nav.contact}`,
+    "",
+    `- ${contact("whatsapp").label.ar}: ${contact("whatsapp").href}`,
+    `- ${contact("email").label.ar}: ${contact("email").display}`,
+    `- ${entry(m.nav.start, PATHS.start(), l)}`,
+    "",
+    `## ${m.nav.about}`,
+    "",
+    `- ${entry(m.aboutPage.title, PATHS.about, l)}`,
+    ...morePages(l),
+    `- ${entry(m.nav.cv, PATHS.cv, l)} ([PDF](${url(CV_PDF.ar)}))`,
+    `- [${reach.feedName.ar}](${url(FEED.ar)})`,
+    `- [English](${url("/llms.txt")})`,
+    "",
+  ].join("\n");
 }
 
 export function llmsFullTxt(): string {

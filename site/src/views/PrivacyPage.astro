@@ -8,6 +8,7 @@ import Base from "~/layouts/Base.astro";
 import Icon from "~/components/ui/Icon.astro";
 import Ltr from "~/components/ui/Ltr.astro";
 import "~/styles/privacy.css";
+import { reach } from "@content/i18n/reach.ts";
 import { format, formatMonth, localePath, messages, type Locale } from "~/lib/i18n";
 import { PATHS, contact, mailtoHref } from "~/lib/site";
 import { privacyJsonLd } from "~/lib/jsonld";
@@ -21,7 +22,12 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const p = m.privacy;
-const sections = Object.entries(p.sections) as [string, { title: string; body: readonly string[] }][];
+/** What the site counts (content/i18n) and, after it, the same for the career video (content/i18n/reach.ts). */
+const [visits, actions, ...blocked] = p.sections.analytics.body;
+const sections = Object.entries({
+  ...p.sections,
+  analytics: { ...p.sections.analytics, body: [visits, actions, reach.privacyVideo[locale], ...blocked] },
+}) as [string, { title: string; body: readonly string[] }][];
 const email = contact("email").display;
 /** Splits a paragraph around {email} so the address becomes a link. */
 const parts = (text: string) => text.split("{email}");

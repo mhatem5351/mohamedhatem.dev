@@ -1,0 +1,24 @@
+---
+/** Links to the groups of a hub, with how many pages each has: only where the list is long enough to need them. */
+import type { L10n } from "@content/profile.ts";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  groups: readonly { readonly id: string; readonly name: L10n; readonly items: readonly unknown[] }[];
+  label: string;
+}
+const { locale, groups, label } = Astro.props;
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+---
+{
+  groups.length > 2 && total > 6 && (
+    <nav class="groupnav" aria-label={label}>
+      <ul role="list">
+        {groups.map((g) => (
+          <li><a href={`#${g.id}`}>{g.name[locale]} <span class="groupnav__n">{g.items.length}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

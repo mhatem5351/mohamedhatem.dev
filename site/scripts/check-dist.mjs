@@ -27,7 +27,12 @@
  *                    .well-known/security.txt (RFC 9116) has a Contact and an Expires at least 30 days away, and a
  *                    Policy pointing at the repository's SECURITY.md, which gives the same contact; the
  *                    IndexNow key file holds its own name; _headers reports CSP violations and sends CORP on /_astro/*
- *   robots meta      indexable pages allow large image previews (max-image-preview:large), 404 pages are noindex
+ *   robots meta      indexable pages allow large image and video previews, 404 pages are noindex
+ *   Markdown copies  every page that is read (service, guide, case, about, story, glossary, hire) has its .md file in both
+ *                    languages, links it, and the file names the page; its links resolve; _headers sends noindex with it
+ *   way in           every page (but the home and privacy pages) has at least three links from the main content of other pages in its language (the menu,
+ *                    the footer and the trail above a title don't count)
+ *   career video     the films, posters and sizes named in the VideoObject and the sitemap are in the build
  *   vCard            mohamed-hatem.vcf parses as a vCard 3.0 (BEGIN/END, VERSION, N, FN; CRLF, lines <= 75 octets, a
  *                    JPEG PHOTO) and _headers serves it as text/vcard
  *   manifests        site.webmanifest (en) and ar.webmanifest (ar): parse, lang/dir/start_url, one id and scope, icons
@@ -41,15 +46,17 @@
  *   analytics        every page carries one Web Analytics tag, with this site's token exactly (src/lib/analytics.ts), and
  *                    no other site's token is in the shell or ../.env; MH_DISABLE_ANALYTICS=1 allows a build without it
  *   --deploy         also: MH_DISABLE_ANALYTICS is ignored, no Turnstile test key is in the build, and the D1 binding in
- *                    wrangler.jsonc has its database id (without one, wrangler deploy creates an empty database)
+ *                    wrangler.jsonc has its database id (without one, wrangler deploy creates an empty database), and the
+ *                    career video is final (content in every file name, the sizes content/story.ts gives, real parts)
  * Warnings (no failure): long titles/descriptions.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cspHash, elements, fileForPath, pageText, parsePolicy, tags, walk, withoutCode } from "./lib/html.mjs";
-import { loadAnalytics } from "./lib/content.mjs";
+import { loadAnalytics, loadContent } from "./lib/content.mjs";
 import { missingDatabaseIds } from "./lib/wrangler-config.mjs";
+import { headerPattern } from "./postbuild/early-hints.mjs";
 import { allPages } from "./lib/pages.mjs";
 import { pdfPagesText } from "./lib/pdf-text.mjs";
 import { rtlRunsText } from "./lib/pdf-rtl-text.mjs";
@@ -99,7 +106,7 @@ function secretValues() {
   return out;
 }
 const SECRETS = secretValues();
-const TEXT_FILE = /\.(html|js|mjs|css|txt|xml|json|webmanifest|vcf|svg|map)$|(^|\/)_headers$/;
+const TEXT_FILE = /\.(html|js|mjs|css|txt|xml|json|webmanifest|vcf|svg|map|md)$|(^|\/)_headers$/;
 
 /* ------------------------------------------------------------------ honesty */
 // The unnamed client's names: the repository's one keyed list and matcher (worker/src/chat/confidential-node.mjs, shared
@@ -145,7 +152,7 @@ for (const f of files.filter((x) => /^cv\/[^/]+\.pdf$/.test(x))) {
 }
 
 /* ------------------------------------------------------------------ required files */
-for (const f of ["_headers", "_redirects", "robots.txt", "sitemap-index.xml", "llms.txt", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "site.webmanifest", "ar.webmanifest", "404.html", ".well-known/security.txt"])
+for (const f of ["_headers", "_redirects", "robots.txt", "sitemap-index.xml", "llms.txt", "llms-full.txt", "ar/llms.txt", "feed.xml", "ar/feed.xml", "favicon.ico", "favicon.svg", "apple-touch-icon.png", "site.webmanifest", "ar.webmanifest", "404.html", ".well-known/security.txt"])
   if (!fileSet.has(f)) fail(f, "missing from the build");
 
 /* ------------------------------------------------------------------ redirects (Workers static assets _redirects) */
@@ -181,7 +188,8 @@ if (fileSet.has("_redirects")) {
     need(`${lang}/projects/`, `${lang}/work/`);
     need(`${lang}/portfolio/`, `${lang}/work/`);
   }
-  if ([...rules.keys()].some((from) => /^(\/ar)?\/hire\/?$/.test(from))) fail("_redirects", "/hire/ must answer 404, not redirect");
+  // Until the page exists, /hire/ answers 404 instead of sending people somewhere else.
+  if (!fileSet.has("hire/index.html") && [...rules.keys()].some((from) => /^(\/ar)?\/hire\/?$/.test(from))) fail("_redirects", "/hire/ must answer 404, not redirect");
   need("/en", "/");
   need("/en/*", "/:splat");
   const dynamic = [...rules.keys()].filter((from) => from.includes("*") || from.includes("/:"));
@@ -241,6 +249,8 @@ function headerRules(text) {
   return rules;
 }
 const pageHeaderRules = fileSet.has("_headers") ? headerRules(read("_headers")) : new Map();
+/** Sources each shared rule ("/services/:slug/") allows, and those its pages really have: compared after the pages. */
+const sharedMirrors = new Map();
 if (fileSet.has("robots.txt") && !/Sitemap: https:\/\/mohamedhatem\.dev\/sitemap-index\.xml/.test(read("robots.txt"))) fail("robots.txt", "no Sitemap line");
 
 /* ------------------------------------------------------------------ security.txt (RFC 9116) and the IndexNow key */
@@ -269,7 +279,7 @@ for (const f of indexNowKeys) if (read(f) !== f.slice(0, -4)) fail(f, "the Index
 // Workers static assets serve .txt as "text/plain" without a charset; _headers sets UTF-8 explicitly (one rule each,
 // so the value replaces the default instead of being joined to another rule's).
 if (fileSet.has("_headers"))
-  for (const f of ["robots.txt", "llms.txt", "llms-full.txt"])
+  for (const f of ["robots.txt", "llms.txt", "llms-full.txt", "ar/llms.txt"])
     if (!new RegExp(`^/${f.replace(".", "\\.")}\\s*\\n\\s+Content-Type: text/plain; charset=utf-8`, "m").test(read("_headers"))) fail("_headers", `no UTF-8 Content-Type rule for /${f}`);
 
 /* ------------------------------------------------------------------ vCard ("Add to contacts") */
@@ -316,6 +326,7 @@ for (const f of files.filter((x) => /^sitemap-\d+\.xml$/.test(x))) {
 for (const path of expected) if (!inSitemap.has(path)) fail("sitemap", `${path} is missing`);
 
 /* ------------------------------------------------------------------ pages */
+const ROBOTS = "max-image-preview:large, max-video-preview:-1";
 const htmlFiles = files.filter((f) => f.endsWith(".html"));
 const pagePath = (f) => `/${f.replace(/index\.html$/, "")}`;
 const ids = new Map(htmlFiles.map((f) => [f, new Set([...read(f).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
@@ -367,14 +378,22 @@ for (const f of htmlFiles) {
     // style-src (so the browser reports exactly what the <meta> blocks), reported to the Worker, without the
     // directives the enforced header policy already reports (counted once).
     if (!is404) {
-      const ro = pageHeaderRules.get(path)?.get("content-security-policy-report-only");
+      const pattern = headerPattern(path);
+      const ro = pageHeaderRules.get(pattern)?.get("content-security-policy-report-only");
+      const shared = pattern !== path;
       if (!ro) fail(f, "no Content-Security-Policy-Report-Only mirror of the <meta> policy in _headers (postbuild/early-hints.mjs)");
       else {
         const mirror = parsePolicy(ro);
-        for (const d of ["default-src", "script-src", "style-src", "img-src", "connect-src", "frame-src"]) {
-          const a = [...(policy.get(d) ?? [])].sort().join(" ");
-          const b = [...(mirror.get(d) ?? [])].sort().join(" ");
-          if (a !== b) fail(f, `the Report-Only mirror's ${d} differs from the <meta> policy's`);
+        // A shared rule holds the sources of all its pages: each page's own must be in it, and nothing else.
+        for (const d of ["default-src", "script-src", "style-src", "img-src", "font-src", "media-src", "connect-src", "frame-src"]) {
+          const own = policy.get(d) ?? [];
+          const there = mirror.get(d) ?? [];
+          if (own.some((s) => !there.includes(s)) || (!shared && there.some((s) => !own.includes(s)))) fail(f, `the Report-Only mirror's ${d} differs from the <meta> policy's`);
+          if (shared) {
+            const seen = sharedMirrors.get(`${pattern} ${d}`) ?? { there, own: new Set() };
+            own.forEach((s) => seen.own.add(s));
+            sharedMirrors.set(`${pattern} ${d}`, seen);
+          }
         }
         if ((mirror.get("report-uri") ?? []).join(" ") !== "/api/csp-report" || (mirror.get("report-to") ?? []).join(" ") !== "csp")
           fail(f, "the Report-Only mirror doesn't report to /api/csp-report (report-uri + report-to csp)");
@@ -402,7 +421,7 @@ for (const f of htmlFiles) {
   if (is404) {
     if (!/noindex/.test(metaByName("robots") ?? "")) fail(f, "404 page without noindex");
   } else {
-    if (metaByName("robots") !== "max-image-preview:large") fail(f, `robots meta is "${metaByName("robots")}" (expected max-image-preview:large)`);
+    if (metaByName("robots") !== ROBOTS) fail(f, `robots meta is "${metaByName("robots")}" (expected ${ROBOTS})`);
     if (canonical !== `${SITE}${path}`) fail(f, `canonical is ${canonical} (expected ${SITE}${path})`);
     for (const l of ["en", "ar", "x-default"]) if (!hreflangs.has(l)) fail(f, `missing hreflang ${l}`);
     const enPath = ar ? path.slice(3) : path;
@@ -498,6 +517,72 @@ for (const f of htmlFiles) {
 
 // Each page's sharing card has its own description (not the home card's on every page).
 for (const [f, alt] of ogAlts) if ([...ogAlts.values()].filter((a) => a === alt).length > 1) fail(f, `og:image:alt is shared with another page: "${alt.slice(0, 60)}…"`);
+
+for (const [rule, { there, own }] of sharedMirrors)
+  for (const s of there) if (!own.has(s)) fail("_headers", `${rule} allows ${s}, which none of its pages has`);
+
+/* ------------------------------------------------------------------ way in: links from other pages' main content */
+/** The page's own content: what is inside <main>, without the trail above the title. */
+const mainOf = (html) => (html.match(/<main\b[^>]*>([\s\S]*)<\/main>/)?.[1] ?? "").replace(/<div class="crumbs-row">[\s\S]*?<\/nav>/g, "");
+const MIN_LINKS = 3;
+const linkedFrom = new Map([...expected].map((p) => [p, new Set()]));
+for (const f of htmlFiles) {
+  const from = pagePath(f);
+  if (!expected.has(from)) continue;
+  for (const [, href] of mainOf(withoutCode(read(f))).matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)) {
+    if (/^(mailto:|tel:)/i.test(href)) continue;
+    const url = new URL(href, `${SITE}${from}`);
+    if (url.origin === SITE && url.pathname !== from) linkedFrom.get(url.pathname)?.add(from);
+  }
+}
+const inLanguage = (a, b) => a.startsWith("/ar/") === b.startsWith("/ar/");
+/** The home page and the privacy page are where the menu and the footer lead; nobody has to come across them. */
+const ALWAYS_THERE = new Set(["/", "/ar/", "/privacy/", "/ar/privacy/"]);
+for (const [path, from] of linkedFrom) {
+  if (ALWAYS_THERE.has(path)) continue;
+  const own = [...from].filter((p) => inLanguage(p, path));
+  if (own.length < MIN_LINKS) fail(fileForPath(path), `only ${own.length} pages link here from their content (at least ${MIN_LINKS}): ${own.join(" ") || "none"}`);
+}
+
+/* ------------------------------------------------------------------ Markdown copies (src/lib/markdown.ts) */
+const { sitePages: listed, story } = await loadContent();
+const READ = ["service", "guide", "case", "about", "story", "glossary", "hire"];
+for (const page of listed.filter((p) => READ.includes(p.kind)))
+  for (const path of [page.path, page.path === "/" ? "/ar/" : `/ar${page.path}`]) {
+    const copy = `${path.slice(1, -1)}.md`;
+    if (!fileSet.has(copy)) {
+      fail(copy, `no Markdown copy of ${path} (src/lib/markdown.ts)`);
+      continue;
+    }
+    const text = read(copy);
+    if (!/^# \S/.test(text) || !text.includes(`${SITE}${path}\n`)) fail(copy, "doesn't open with a title and name its page");
+    if (/undefined|\[object|\]\(\//.test(text)) fail(copy, "has an unfinished value or a site-relative link");
+    if (!read(fileForPath(path)).includes(`type="text/markdown" href="/${copy}"`)) fail(fileForPath(path), "doesn't link its Markdown copy");
+  }
+for (const f of files.filter((x) => /\.md$|(^|\/)llms(-full)?\.txt$|(^|\/)feed\.xml$/.test(x)))
+  for (const [, path] of read(f).matchAll(/https:\/\/mohamedhatem\.dev(\/[^\s)<>"?#]*)/g)) {
+    checkedLinks++;
+    if (!path.startsWith("/api/") && !fileSet.has(fileForPath(path))) fail(f, `broken link ${path}`);
+  }
+if (fileSet.has("_headers") && !/^\/\*\.md\s*\n\s+Content-Type: text\/markdown; charset=utf-8\s*\n\s+X-Robots-Tag: noindex/m.test(read("_headers"))) fail("_headers", "no rule for /*.md (UTF-8 text/markdown, noindex)");
+
+/* ------------------------------------------------------------------ the career video (content/story.ts) */
+for (const [lang, shapes] of Object.entries(story.files))
+  for (const [shape, file] of Object.entries(shapes)) {
+    const name = `content/story.ts ${lang} ${shape}`;
+    for (const path of [file.src, file.poster]) {
+      if (!fileSet.has(path.slice(1))) fail(name, `${path} is not in the build`);
+      else if (DEPLOY && !/\.[0-9a-f]{8,}\.(mp4|jpg|png)$/.test(path)) fail(name, `${path} has no content hash in its name, and /media/ is cached for a year`);
+    }
+    const size = fileSet.has(file.src.slice(1)) ? statSync(`${DIST}${file.src}`).size : 0;
+    if (DEPLOY && size !== file.bytes) fail(name, `${file.src} is ${size} bytes, content/story.ts says ${file.bytes}`);
+    if (size > 25 * 1024 * 1024) fail(name, `${file.src} is ${size} bytes (Workers static assets allow 25 MiB a file)`);
+  }
+if (DEPLOY && /placeholder|نص مؤقت/i.test(JSON.stringify(story.chapters))) fail("content/story.ts", "the parts of the career video are still placeholders");
+if (listed.some((p) => p.kind === "story")) {
+  const videos = files.filter((x) => /^sitemap-\d+\.xml$/.test(x)).flatMap((f) => [...read(f).matchAll(/<video:content_loc>([^<]*)/g)].map((m) => m[1]));
+  for (const lang of ["en", "ar"]) if (!videos.includes(`${SITE}${story.files[lang].wide.src}`)) fail("sitemap", `no video entry for ${story.files[lang].wide.src}`);
+}
 
 /* ------------------------------------------------------------------ web app manifests */
 // Written by design/scripts/brand/manifest.mjs from content/ and the tokens (tests/unit/palette.test.ts checks they are

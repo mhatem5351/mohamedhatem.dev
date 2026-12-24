@@ -1,0 +1,30 @@
+---
+/** Case studies as a short list: title, and for whom and when (related pages). `row`: two columns from tablets up. */
+import "~/styles/page.css";
+import type { CaseStudy } from "@content/profile.ts";
+import BidiText from "~/components/ui/BidiText.astro";
+import { companyOf } from "~/lib/case";
+import { formatYears, localePath, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  cases: readonly CaseStudy[];
+  title: string;
+  row?: boolean;
+}
+const { locale, cases, title, row = false } = Astro.props;
+---
+<div class="near__col">
+  <h3>{title}</h3>
+  <ul class:list={["nlist", row && "nlist--row"]} role="list">
+    {
+      cases.map((cs) => (
+        <li>
+          <h4><a href={localePath(PATHS.work(cs.slug), locale)}><BidiText text={cs.shortTitle[locale]} locale={locale} /></a></h4>
+          <p><BidiText text={`${companyOf(cs, locale)} · ${formatYears(cs.period)}`} locale={locale} /></p>
+        </li>
+      ))
+    }
+  </ul>
+</div>

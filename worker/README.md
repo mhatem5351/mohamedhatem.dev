@@ -1,9 +1,10 @@
 # mohamedhatem.dev: Worker (chat assistant + contact API)
 
 One Cloudflare Worker on the **Workers Free** plan serves the static site from `./dist` and answers the API routes.
-Static files never run Worker code (`assets.run_worker_first: ["/api/*", "/404", "/ar/404"]`), so they cost nothing
-and don't count against the 100,000 requests/day. The two 404 URLs are the only pages that run it: as plain assets
-they would answer their page with status 200 (a soft 404).
+Static files never run Worker code (`assets.run_worker_first: ["/api/*", "/404", "/ar/404", "/media/*.mp4"]`), so they
+cost nothing and don't count against the 100,000 requests/day. The two 404 URLs are the only pages that run it: as plain
+assets they would answer their page with status 200 (a soft 404). The career video's films run it too: plain assets
+ignore `Range`, and Safari plays no video without it.
 
 ```
 browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (free, unlimited)
@@ -13,6 +14,7 @@ browser ──▶ mohamedhatem.dev ──┬─ /*               static assets (
                                │    ├─ POST /api/csp-report  ─▶ Analytics Engine (an anonymous counter)
                                │    ├─ POST /api/event       ─▶ D1 (anonymous daily totals of contact actions)
                                │    └─ GET  /api/health
+                               ├─ /media/*.mp4     this Worker: the films in pieces (HTTP Range, via env.ASSETS)
                                └─ /404, /ar/404    this Worker: the 404 page with status 404 (via env.ASSETS)
 ```
 
@@ -245,8 +247,8 @@ the browser resend it); `403` for a foreign `Origin`, `415`, `413`, `400`.
 
 ### `POST /api/event`
 
-One contact action (a WhatsApp click, a sent form, the first question to the assistant…) → one more in a daily total in
-D1. Sent by `site/src/scripts/track.ts` with `navigator.sendBeacon`, one request per action and none on scroll:
+One action (a WhatsApp click, a sent form, the first question to the assistant, the career video began, got its sound or
+reached the end) → one more in a daily total in D1. Sent by `site/src/scripts/track.ts` with `navigator.sendBeacon`, one request per action and none on scroll:
 
 ```json
 { "e": "whatsapp", "at": "hero", "p": "/services/ai-chatbots/", "l": "ar", "s": "google" }
@@ -268,6 +270,27 @@ dropped over a limit or without a database), `400`, `403`, `405`, `413`. Nobody 
 The 404 page in its language with status `404`, exactly what a missing path gets: the Worker asks the assets binding
 for a path that can't exist (`/__404__`, `/ar/__404__`), so `not_found_handling` serves `404.html` / `ar/404.html`
 with the `_headers` rules, and forwards it without conditional headers (a 404 is never a 304).
+
+### `GET /media/*.mp4`
+
+The career video's films, in pieces ([`src/media/`](src/media)). Workers static assets answer a `Range` request with
+status 200 and the whole file; Safari asks for two bytes first and refuses a server that does that.
+
+- `Range: bytes=a-b`, `a-`, `-n` → `206` with an exact `Content-Range` and `Content-Length`. An open end (`a-`) gets at
+  most 1 MiB (`PIECE_BYTES`): the player asks again for the next piece, and a visitor who leaves has loaded no more.
+- A start past the end → `416` with `Content-Range: bytes */<size>`. No `Range`, several ranges, another unit or a stale
+  `If-Range` → `200` with the whole file, as the standard allows. `HEAD`, `ETag` and `If-None-Match` (`304`) work.
+- A name with a content hash is cached for a year (`immutable`), another one is revalidated. No `noindex`: search engines
+  must be able to load a video they show.
+- The files, their sizes and hashes are in the bundle (`MEDIA_FILES`, from `scripts/gen-content.mjs`), so a request for
+  anything else is a 404 without touching the assets.
+- CPU, measured on the whole local runtime process (the asset server included, so an upper bound), 200 requests each,
+  with a film of 15.3 MB: two bytes 1.4 ms; 1 MiB from the start 2.3 ms, from the middle 2.8 ms, at the end (14 MB
+  skipped first) 4.6 ms; the whole film 6.9 ms. A page without a Worker is 1.2 ms in the same setup. Workers Free allows
+  10 ms a request.
+- Requests, measured with the whole film played locally: 2 in Chromium (the first piece, then the rest) and 2 in WebKit
+  (two bytes, then everything). A jump to a part that has not loaded adds 2 in Chromium and none in WebKit. Past the free
+  daily quota the films answer 429 and the page shows the poster and the text; the rest of the site is not touched.
 
 ## Security model
 
@@ -424,8 +447,8 @@ WHERE index1 = 'chat' AND timestamp > NOW() - INTERVAL '1' DAY ORDER BY timestam
 
 | Service | Free allowance (as documented, Oct 2026) | How this project stays inside it |
 |---|---|---|
-| Workers Free | 100,000 requests/day (reset 00:00 UTC), **10 ms CPU** per request, 50 subrequests, 128 MB; streaming has no wall-time limit while the client is connected | Only `/api/*` invokes the Worker. CPU per chat request is about 2 ms measured in Node for a 3,400-character answer, plus ~1.2 ms for the confidentiality scan of a 3,200-character answer (guards are incremental; prompt fingerprints are built at isolate start-up, ~4 ms once). 1–3 subrequests per chat (Turnstile, Gemini, maybe a hedge) |
-| Static assets | Free and unlimited | Everything but `/api/*` |
+| Workers Free | 100,000 requests/day (reset 00:00 UTC), **10 ms CPU** per request, 50 subrequests, 128 MB; streaming has no wall-time limit while the client is connected | Only `/api/*`, the two 404 pages and the films invoke the Worker. CPU per chat request is about 2 ms measured in Node for a 3,400-character answer, plus ~1.2 ms for the confidentiality scan of a 3,200-character answer (guards are incremental; prompt fingerprints are built at isolate start-up, ~4 ms once). 1–3 subrequests per chat (Turnstile, Gemini, maybe a hedge) |
+| Static assets | Free and unlimited; 25 MiB a file | Everything but `/api/*`, the two 404 pages and the films |
 | Rate limiting binding | All plans; periods of 10 or 60 s; counters per Cloudflare location | 9 namespaces (`2601`–`2609`) |
 | Turnstile | Free, unlimited verifications | One check per chat session and per contact post |
 | Email Routing / `send_email` | Free; the destination must be a verified Email Routing address; the sender must be on a domain with Email Routing enabled | One email per contact post |

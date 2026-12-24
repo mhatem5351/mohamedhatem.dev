@@ -6,11 +6,12 @@
  * out. Everything is in the HTML; the message and the brief already know which service the visitor was reading.
  */
 import type { Service } from "@content/services.ts";
-import { publishedGuides, publishedServices } from "@content/routes.ts";
 import Base from "~/layouts/Base.astro";
 import "~/styles/page.css";
 import Breadcrumbs from "~/components/case/Breadcrumbs.astro";
 import Blocks from "~/components/page/Blocks.astro";
+import CaseList from "~/components/page/CaseList.astro";
+import GuideList from "~/components/page/GuideList.astro";
 import ServiceCells from "~/components/page/ServiceCells.astro";
 import Contact from "~/components/home/Contact.astro";
 import CtaPair from "~/components/ui/CtaPair.astro";
@@ -20,10 +21,12 @@ import Plate from "~/components/ui/Plate.astro";
 import Thread from "~/components/ui/Thread.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import { extra } from "@content/i18n/extra.ts";
+import { reach } from "@content/i18n/reach.ts";
 import { inlineHtml } from "~/lib/inline";
 import { noBreakHtml } from "~/lib/nobreak";
 import { localePath, messages, type Locale } from "~/lib/i18n";
 import { coverOf } from "~/lib/shots";
+import { casesOfService, guidesOfService, servicesNear } from "~/lib/related";
 import { PATHS, caseStudyBySlug } from "~/lib/site";
 
 interface Props {
@@ -38,8 +41,10 @@ const proofs = s.proofs.map((x) => ({ cs: caseStudyBySlug(x.case)!, fact: x.fact
 /** The proof with a real screen leads, whatever its place in the list. */
 const lead = proofs.find((x) => coverOf(x.cs, locale)) ?? proofs[0];
 const more = proofs.filter((x) => x !== lead);
-const related = s.related.services.map((slug) => publishedServices.find((x) => x.slug === slug)).filter((x) => x !== undefined);
-const guides = s.related.guides.map((slug) => publishedGuides.find((x) => x.slug === slug)).filter((x) => x !== undefined);
+const related = servicesNear(s.slug);
+const guides = guidesOfService(s.slug);
+/** Work on the same subject that isn't among the proofs above. */
+const work = casesOfService(s.slug).filter((cs) => !proofs.some((x) => x.cs.slug === cs.slug)).slice(0, 4);
 const body = s.body[locale];
 const hasNeeds = Object.keys(s.needFromYou).length > 0;
 ---
@@ -171,20 +176,19 @@ const hasNeeds = Object.keys(s.needFromYou).length > 0;
   }
 
   {
-    (related.length > 0 || guides.length > 0) && (
+    (related.length > 0 || guides.length > 0 || work.length > 0) && (
       <section class="section section--band section--tight" aria-labelledby="related-title">
         <div class="container">
-          <div class="head"><h2 id="related-title">{p.related}</h2></div>
+          <div class="head head--split">
+            <h2 id="related-title">{p.related}</h2>
+            <a class="go-link" href={localePath(PATHS.services, locale)}>{reach.allServices[locale]}</a>
+          </div>
           {related.length > 0 && <ServiceCells locale={locale} services={related} layout="row" />}
-          {guides.length > 0 && (
-            <ul class="glist glist--row" role="list">
-              {guides.map((g) => (
-                <li>
-                  <h3><a href={localePath(PATHS.guide(g.slug), locale)}><BidiText text={g.name[locale]} locale={locale} /></a></h3>
-                  <p><BidiText text={g.card[locale]} locale={locale} /></p>
-                </li>
-              ))}
-            </ul>
+          {(guides.length > 0 || work.length > 0) && (
+            <div class:list={["near", guides.length > 0 && work.length > 0 && "near--two"]}>
+              {guides.length > 0 && <GuideList locale={locale} guides={guides} title={reach.serviceGuides[locale]} row={work.length === 0} />}
+              {work.length > 0 && <CaseList locale={locale} cases={work} title={m.nav.work} row={guides.length === 0} />}
+            </div>
           )}
         </div>
       </section>

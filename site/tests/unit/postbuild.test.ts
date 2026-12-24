@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { profile } from "@content/profile.ts";
 import { redirectRules } from "../../scripts/postbuild/redirects.mjs";
-import { linkHeader, reportOnlyPolicy } from "../../scripts/postbuild/early-hints.mjs";
+import { commonLinks, headerPattern, linkHeader, reportOnlyPolicy, unitePolicies } from "../../scripts/postbuild/early-hints.mjs";
 import { HOME_UPDATED, PRIVACY_UPDATED, lastModified } from "~/lib/dates";
 
 describe("_redirects rules", () => {
@@ -58,6 +58,26 @@ describe("Early Hints Link header", () => {
       <link rel="stylesheet" href="https://example.com/x.css">
       </head><body><link rel="stylesheet" href="/_astro/late.css"></body></html>`;
     expect(linkHeader(html)).toBe('</_astro/fonts/a.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </_astro/Head.x.css>; rel=preload; as=style');
+  });
+});
+
+describe("one header rule for a section's pages (100 rules at most)", () => {
+  it("services, guides and case studies share a rule per language; hubs and single pages keep their own", () => {
+    expect(headerPattern("/services/ai-agents/")).toBe("/services/:slug/");
+    expect(headerPattern("/ar/work/bloom-store/")).toBe("/ar/work/:slug/");
+    for (const p of ["/", "/ar/", "/services/", "/ar/guides/", "/story/", "/ar/cv/"]) expect(headerPattern(p)).toBe(p);
+  });
+
+  it("preloads only what every page of the section uses", () => {
+    const a = '</_astro/f.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin';
+    const css = (n: string) => `</_astro/${n}.css>; rel=preload; as=style`;
+    expect(commonLinks([`${a}, ${css("page")}, ${css("demo")}`, `${a}, ${css("page")}`])).toBe(`${a}, ${css("page")}`);
+    expect(commonLinks([a])).toBe(a);
+  });
+
+  it("allows the hashes of each of them, once", () => {
+    const report = "report-uri /api/csp-report; report-to csp";
+    expect(unitePolicies([`script-src 'self' 'sha256-a='; ${report}`, `script-src 'self' 'sha256-b='; ${report}`])).toBe(`script-src 'self' 'sha256-a=' 'sha256-b='; ${report}`);
   });
 });
 

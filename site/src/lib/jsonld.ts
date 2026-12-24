@@ -3,12 +3,15 @@
  * the Person and the WebSite, plus:
  *   home, cv:              ProfilePage
  *   about:                 AboutPage (about the Person)
- *   services, guides, work: CollectionPage with the list of its pages
+ *   services, guides, work: CollectionPage with the list of its pages, in the order shown; services also has the catalog
+ *                          of what he offers (OfferCatalog by group, without Offer nodes: no prices are published)
  *   service:               WebPage + Service (provider: the Person)
- *   guide:                 Article
+ *   guide:                 Article, about its subject, with its sources as citations
  *   case study:            Article (genre "case study", about the system: its producer, the employer or freelance client,
  *                          and its sponsor, the client where it approved being named)
- *   start, privacy:        WebPage
+ *   start, privacy, story: WebPage
+ *   glossary:              WebPage
+ *   hire:                  WebPage about the Person
  * and, except the home page, a BreadcrumbList. `pageJsonLd(page, locale)` is the entry point (layouts/Base.astro).
  *
  * Left out on purpose: price, rating, review, address of a business, areaServed, FAQPage and ProfessionalService. The site
@@ -18,6 +21,10 @@
  * and in both languages (English values; the Arabic names are `alternateName`), so the same @id never carries two
  * different names or URLs. Page-level nodes (ProfilePage, Article, WebPage) are per locale, with their own URL.
  * Every node that points at #website has the WebSite node on the same page.
+ *
+ * The story page also has the career video as a VideoObject with its parts (lib/jsonld-nodes.ts).
+ * What only some pages show stays on them: the roles he has held are on the pages about him (home, about, CV), inside
+ * their mainEntity, not in the shared Person.
  *
  * Dates are full ISO dates (src/lib/dates.ts). A case study dated only by its role (the sources don't date the
  * project itself) gets no dateCreated / temporalCoverage: the role's dates aren't presented as the project's.
@@ -31,16 +38,21 @@
  */
 import type { CaseStudy, Certification, Client, Locale, Period } from "@content/profile.ts";
 import { datedByRole } from "./case";
+import { reach } from "@content/i18n/reach.ts";
 import { format, localePath, messages, parseIso } from "./i18n";
 import { PATHS, absolute, caseStudies, caseStudyBySlug, contact, byLocale, link, ogImage, profile } from "./site";
 import { versioned } from "./og-version";
-import { pageByPath, publishedGuides, publishedServices, type SitePage } from "@content/routes.ts";
+import type { Block, ServiceSlug } from "@content/services.ts";
+import { guideGroups, pageByPath, publishedGuides, publishedServices, serviceGroups, type SitePage } from "@content/routes.ts";
+import { videoObject } from "./jsonld-nodes";
 
 export const PERSON_ID = `${profile.site.url}/#person`;
 export const WEBSITE_ID = `${profile.site.url}/#website`;
 /** Stable photo URL for structured data (public/mohamed-hatem.jpg, the square crop at 480 px). */
 export const PERSON_IMAGE = absolute("/mohamed-hatem.jpg");
 const HOME = absolute("/");
+/** The services as one catalog; the English page's is the one the Person points to. */
+export const CATALOG_ID = absolute("/services/#catalog");
 
 const CONTEXT = "https://schema.org";
 const LANG = { en: "en", ar: "ar" } as const;
@@ -61,15 +73,32 @@ function organization(name: string, url?: string): Record<string, unknown> {
   return { "@type": "Organization", name, ...(url ? { url } : {}) };
 }
 
-/** The subjects a client looks for, each shown on the site (service pages, case studies), before the tools. */
-const SUBJECTS = ["AI agents", "AI chatbots", "Retrieval-augmented generation (RAG)", "Arabic natural language processing", "Text-to-SQL", "LLM evaluation"];
+/**
+ * The subjects a client looks for, before the tools, each with the services it belongs to: a subject counts once one of
+ * them is published, so the list never says more than the site shows. The first six have case studies as well.
+ */
+const SUBJECTS: readonly (readonly [string, readonly ServiceSlug[]])[] = [
+  ["AI agents", ["ai-agents"]],
+  ["AI chatbots", ["ai-chatbots"]],
+  ["Retrieval-augmented generation (RAG)", ["company-data-assistants"]],
+  ["Arabic natural language processing", ["private-arabic-ai", "arabic-nlp"]],
+  ["Text-to-SQL", ["company-data-assistants"]],
+  ["LLM evaluation", ["ai-chatbots", "llm-evaluation"]],
+  ["Semantic search", ["ai-search"]],
+  ["Machine learning", ["machine-learning"]],
+  ["Data engineering", ["data-engineering"]],
+  ["LLM serving", ["mlops-llm-serving", "private-arabic-ai"]],
+  ["Image, video and audio search", ["media-ai"]],
+  ["Business process automation", ["business-automation"]],
+];
+const subjectsOf = (slugs: readonly string[]): string[] => SUBJECTS.filter(([, of]) => of.some((x) => slugs.includes(x))).map(([name]) => name);
 
 /** The CV's shorter names for two of the subjects: listed once. */
 const SAME = ["RAG", "LLM and agent evaluation"];
 
 /** What he works on: the subjects first, then the tools of the CV's skills summary (the first items of each line). */
 export function knowsAbout(): string[] {
-  const seen = new Set<string>(SUBJECTS);
+  const seen = new Set<string>(subjectsOf(publishedServices.map((s) => s.slug)));
   for (const line of profile.cv.skills) for (const item of line.items.slice(0, 3)) if (!SAME.includes(item.en)) seen.add(item.en);
   return [...seen];
 }
@@ -91,6 +120,9 @@ export function person(): Record<string, unknown> {
     image: PERSON_IMAGE,
     email: `mailto:${contact("email").display}`,
     worksFor: organization(b.employer, b.employerUrl),
+    hasOccupation: { "@type": "Occupation", name: b.title.en },
+    // What he offers, by group: the catalog is on the services page.
+    hasOfferCatalog: { "@id": CATALOG_ID },
     address: { "@type": "PostalAddress", addressLocality: b.location.city.en, addressCountry: "EG" },
     alumniOf: completed.map((e) => ({ "@type": "EducationalOrganization", name: e.institution.en })),
     knowsAbout: knowsAbout(),
@@ -136,6 +168,18 @@ const author = (): Record<string, unknown> => ({ "@id": PERSON_ID, "@type": "Per
 /** The page's own last change: the Arabic page's when it has one. */
 const modifiedOf = (page: SitePage, locale: Locale): string => (locale === "ar" ? page.updatedAr : undefined) ?? page.updated;
 
+/** The roles he has held, newest first, for the pages that show them all: title, months, and where (in words: a past employer is not a `worksFor`). */
+const occupations = (locale: Locale): Record<string, unknown>[] =>
+  [...profile.experience]
+    .sort((a, b) => b.period.start.localeCompare(a.period.start))
+    .map((r) => ({
+      "@type": "Role",
+      hasOccupation: { "@type": "Occupation", name: r.title[locale] },
+      description: `${r.title[locale]}${locale === "ar" ? "، " : ", "}${r.company[locale]}`,
+      startDate: r.period.start,
+      ...(r.period.end ? { endDate: r.period.end } : {}),
+    }));
+
 /** A page-level node: its name, description and dates are the page list's (content/routes.ts). */
 function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage", page: SitePage, locale: Locale, extra: Record<string, unknown> = {}): Record<string, unknown> {
   const url = at(page.path, locale);
@@ -158,7 +202,7 @@ function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage
 /** The pages that are about him. */
 const personPage = (type: "ProfilePage" | "AboutPage", page: SitePage, locale: Locale): Record<string, unknown> =>
   webPage(type, page, locale, {
-    mainEntity: { "@id": PERSON_ID },
+    mainEntity: { "@type": "Person", "@id": PERSON_ID, name: profile.basics.name.en, hasOccupation: occupations(locale) },
     about: { "@id": PERSON_ID },
     primaryImageOfPage: { "@type": "ImageObject", url: PERSON_IMAGE },
   });
@@ -207,12 +251,32 @@ function hubJsonLd(page: SitePage, locale: Locale): object[] {
   const m = messages(locale);
   const items =
     page.kind === "services"
-      ? publishedServices.map((x) => ({ name: x.name[locale], path: PATHS.service(x.slug) }))
+      ? serviceGroups.flatMap((g) => g.items).map((x) => ({ name: x.name[locale], path: PATHS.service(x.slug) }))
       : page.kind === "guides"
-        ? publishedGuides.map((x) => ({ name: x.name[locale], path: PATHS.guide(x.slug) }))
+        ? guideGroups.flatMap((g) => g.items).map((x) => ({ name: x.name[locale], path: PATHS.guide(x.slug) }))
         : caseStudies.map((x) => ({ name: x.shortTitle[locale], path: PATHS.work(x.slug) }));
   const name = page.kind === "services" ? m.nav.services : page.kind === "guides" ? m.nav.guides : m.nav.work;
-  return [webPage("CollectionPage", page, locale, { mainEntity: itemList(items, locale) }), crumbsTo(locale, { name, path: page.path })];
+  return [
+    webPage("CollectionPage", page, locale, { mainEntity: itemList(items, locale) }),
+    ...(page.kind === "services" ? [serviceCatalog(locale)] : []),
+    crumbsTo(locale, { name, path: page.path }),
+  ];
+}
+
+/** The services by group. Without Offer nodes: an offer has terms, and the site publishes none. */
+function serviceCatalog(locale: Locale): Record<string, unknown> {
+  return {
+    "@context": CONTEXT,
+    "@type": "OfferCatalog",
+    "@id": `${at(PATHS.services, locale)}#catalog`,
+    name: messages(locale).nav.services,
+    itemListElement: serviceGroups.map((g) => ({
+      "@type": "OfferCatalog",
+      name: g.name[locale],
+      description: g.lead[locale],
+      itemListElement: g.items.map((s) => ({ "@type": "Service", "@id": `${at(PATHS.service(s.slug), locale)}#service`, name: s.name[locale], url: at(PATHS.service(s.slug), locale) })),
+    })),
+  };
 }
 
 function serviceJsonLd(page: SitePage, locale: Locale): object[] {
@@ -229,6 +293,7 @@ function serviceJsonLd(page: SitePage, locale: Locale): object[] {
       mainEntityOfPage: { "@id": `${url}#page` },
       name: service.name[locale],
       serviceType: service.serviceType[locale],
+      category: serviceGroups.find((g) => g.items.includes(service))?.name[locale],
       description: page.description[locale],
       provider: { "@id": PERSON_ID },
       // schema.org gives languages to the channel, not to the service: where a project starts, in both languages.
@@ -242,6 +307,8 @@ function guideJsonLd(page: SitePage, locale: Locale): object[] {
   const guide = publishedGuides.find((x) => x.slug === page.slug);
   if (!guide) return [];
   const url = at(page.path, locale);
+  const service = publishedServices.find((s) => s.slug === guide.service);
+  const sources = guide.body[locale].flatMap((b: Block) => (b.type === "sources" ? b.items : []));
   return [
     {
       "@context": CONTEXT,
@@ -250,6 +317,10 @@ function guideJsonLd(page: SitePage, locale: Locale): object[] {
       url,
       mainEntityOfPage: url,
       headline: guide.h1[locale],
+      about: subjectsOf([guide.service]).map((name) => ({ "@type": "Thing", name })),
+      ...(service ? { mentions: { "@type": "Service", "@id": `${at(PATHS.service(service.slug), locale)}#service`, name: service.name[locale], url: at(PATHS.service(service.slug), locale) } } : {}),
+      // The sources listed under the guide, as listed.
+      ...(sources.length ? { citation: sources.map((x) => ({ "@type": "CreativeWork", name: x.label, url: x.href })) } : {}),
       description: page.description[locale],
       inLanguage: LANG[locale],
       image: absolute(versioned(ogImage(page.ogKey, locale))),
@@ -278,6 +349,12 @@ export function pageJsonLd(page: SitePage, locale: Locale): object[] {
       return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.footer.privacy, path: page.path })];
     case "start":
       return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.nav.start, path: page.path })];
+    case "story":
+      return [...shared, webPage("WebPage", page, locale, { mainEntity: { "@id": `${at(page.path, locale)}#video` }, about: { "@id": PERSON_ID } }), videoObject(locale, author()), crumbsTo(locale, { name: reach.nameStory[locale], path: page.path })];
+    case "glossary":
+      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: reach.nameGlossary[locale], path: page.path })];
+    case "hire":
+      return [...shared, webPage("WebPage", page, locale, { about: { "@id": PERSON_ID } }), crumbsTo(locale, { name: reach.nameHire[locale], path: page.path })];
     case "services":
     case "guides":
     case "work":

@@ -21,8 +21,8 @@
 # Violations of the header policy are reported to the Worker (POST /api/csp-report, worker/src/csp-report.ts: an
 # anonymous counter, nothing about the visitor): report-to + Reporting-Endpoints (Chrome 96+, Safari 16.4+, Firefox
 # 149+; the path must start with "/"), and report-uri for older browsers (ignored wherever report-to works). A <meta>
-# policy can't report, so the build appends one rule per page (scripts/postbuild/early-hints.mjs) with a
-# Content-Security-Policy-Report-Only copy of that page's <meta> policy (its hashes included, minus the directives this
+# policy can't report, so the build appends rules (scripts/postbuild/early-hints.mjs), one per page and one for all pages of a
+# section that share theirs (/services/:slug/), with a Content-Security-Policy-Report-Only copy of the <meta> policy (its hashes included, minus the directives this
 # header already reports): the browser then reports whatever the <meta> blocks, from the first byte of the page and
 # without any script. That rule also carries the page's Early Hints Link header.
 
@@ -42,6 +42,11 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
   Cross-Origin-Resource-Policy: same-origin
+
+# Posters of the career video: content in the name, like the films, which the Worker answers itself with the same cache
+# time (worker/src/media/handler.ts). Embeddable: search engines and sharing cards show them.
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # SVG files opened directly can't run script or load anything (they are only used as images and CSS masks).
 /*.svg
@@ -65,6 +70,19 @@
   Content-Type: text/plain; charset=utf-8
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
+/ar/llms.txt
+  Content-Type: text/plain; charset=utf-8
+# The pages as plain Markdown (src/lib/markdown.ts): for assistants and people, not a second page in a search index.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+# The guides as a feed (src/lib/feed.ts).
+/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+/ar/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+  Cache-Control: public, max-age=3600
 # RFC 9116 requires text/plain with charset=utf-8 (/security.txt redirects here: postbuild/redirects.mjs).
 /.well-known/security.txt
   Content-Type: text/plain; charset=utf-8

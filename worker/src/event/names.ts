@@ -20,11 +20,16 @@ export const EVENT_NAMES = [
   "brief_done",
   "brief_send",
   "demo_use",
+  // The career video, each at most once a page view: it began to run (often by itself, without sound), its sound was
+  // turned on, it reached the end.
+  "video_play",
+  "video_sound",
+  "video_end",
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 /** Where on the page the action was. */
-export const PLACEMENTS = ["header", "menu", "hero", "dock", "card", "service", "guide", "case", "brief", "contact", "footer", "chat", "cv", "about", "other"] as const;
+export const PLACEMENTS = ["header", "menu", "hero", "dock", "card", "service", "guide", "case", "brief", "contact", "footer", "chat", "cv", "about", "story", "other"] as const;
 export type Placement = (typeof PLACEMENTS)[number];
 
 /** Where the visit came from, worked out in the page (never the referrer itself). */

@@ -12,8 +12,6 @@ describe("the page list (content/routes.ts)", () => {
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of paths) expect(p).toMatch(/^\/(?:[a-z0-9-]+\/)*$/);
     for (const p of paths) expect(p.startsWith("/ar/")).toBe(false);
-    // Asked for by the plan as a 404: no such page may appear by accident.
-    expect(paths).not.toContain("/hire/");
   });
 
   it("has a page for every published service, guide and case study, and for nothing unpublished", () => {

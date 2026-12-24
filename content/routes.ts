@@ -12,8 +12,10 @@ import { guides, type Guide } from "./guides.ts";
 import { services, type Service } from "./services.ts";
 import { en } from "./i18n/en.ts";
 import { ar } from "./i18n/ar.ts";
+import { reach } from "./i18n/reach.ts";
+import { story } from "./story.ts";
 
-export type PageKind = "home" | "cv" | "privacy" | "about" | "start" | "services" | "service" | "guides" | "guide" | "work" | "case";
+export type PageKind = "home" | "cv" | "privacy" | "about" | "start" | "services" | "service" | "guides" | "guide" | "work" | "case" | "story" | "glossary" | "hire";
 
 export interface SitePage {
   readonly kind: PageKind;
@@ -21,7 +23,7 @@ export interface SitePage {
   readonly slug?: string;
   /** English path, with a trailing slash. */
   readonly path: string;
-  /** Share-image key: home, cv, privacy, about, start, services, service-<slug>, guides, guide-<slug>, work, work-<slug>. */
+  /** Share-image key: home, cv, privacy, about, start, story, glossary, hire, services, service-<slug>, guides, guide-<slug>, work, work-<slug>. */
   readonly ogKey: string;
   /** At most 60 and 155 characters, unique. */
   readonly title: L10n;
@@ -35,11 +37,11 @@ export interface SitePage {
 /** Day the client pages (services, guides, work, about, start) were first published. */
 export const CLIENT_PAGES_PUBLISHED = "2026-12-23";
 /** Day the privacy page's facts were last checked against the Worker, the widget and wrangler.jsonc. */
-export const PRIVACY_UPDATED = "2026-12-23";
+export const PRIVACY_UPDATED = "2026-12-24";
 /** Last content change of the pages whose words live in ./i18n. */
 const ABOUT_UPDATED = "2026-12-23";
 const START_UPDATED = "2026-12-23";
-const HUBS_UPDATED = "2026-12-23";
+const HUBS_UPDATED = "2026-12-24";
 
 const newest = (dates: readonly string[]): string => [...dates].sort().at(-1)!;
 const byOrder = <T extends { readonly order: number }>(items: readonly T[]): T[] => [...items].sort((a, b) => a.order - b.order);
@@ -48,6 +50,38 @@ const byOrder = <T extends { readonly order: number }>(items: readonly T[]): T[]
 export const publishedServices: readonly Service[] = byOrder(services.filter((s) => s.published));
 export const publishedGuides: readonly Guide[] = byOrder(guides.filter((g) => g.published));
 const cases = byOrder(profile.caseStudies);
+
+/** Published pages that belong together, in reading order (the hubs, the footer, related pages). */
+export interface PageGroup<T> {
+  readonly id: string;
+  readonly name: L10n;
+  /** When someone needs this group, in one sentence. */
+  readonly lead: L10n;
+  readonly items: readonly T[];
+}
+function grouped<T extends { readonly slug: string }>(items: readonly T[], groups: readonly (readonly [string, L10n, L10n, readonly T["slug"][]])[]): readonly PageGroup<T>[] {
+  const listed = groups.flatMap(([, , , slugs]) => slugs);
+  const missing = items.filter((x) => !listed.includes(x.slug));
+  if (missing.length) throw new Error(`content/routes.ts: ${missing.map((x) => x.slug).join(", ")} is in no group`);
+  return groups
+    .map(([id, name, lead, slugs]) => ({ id, name, lead, items: slugs.flatMap((slug) => items.find((x) => x.slug === slug) ?? []) }))
+    .filter((g) => g.items.length > 0);
+}
+
+/** Services by what the visitor needs; web products last. */
+export const serviceGroups = grouped<Service>(publishedServices, [
+  ["assistants", reach.groupAssistants, reach.groupAssistantsLead, ["ai-chatbots", "company-data-assistants", "ai-agents", "business-automation"]],
+  ["search", reach.groupSearch, reach.groupSearchLead, ["ai-search", "private-arabic-ai", "arabic-nlp"]],
+  ["data", reach.groupData, reach.groupDataLead, ["machine-learning", "data-engineering", "media-ai", "mlops-llm-serving"]],
+  ["quality", reach.groupQuality, reach.groupQualityLead, ["ai-consulting", "llm-evaluation", "ai-training"]],
+  ["web", reach.groupWeb, reach.groupWebLead, ["web-products"]],
+]);
+/** Guides by the question behind them. */
+export const guideGroups = grouped<Guide>(publishedGuides, [
+  ["cost", reach.guidesCost, reach.guidesCostLead, ["ai-chatbot-cost", "whatsapp-ai-chatbot-cost", "chatbot-rfp-checklist", "llm-gpu-calculator", "ai-data-law-saudi-egypt"]],
+  ["build", reach.guidesBuild, reach.guidesBuildLead, ["rag-or-text-to-sql", "arabic-rag", "arabic-embedding-models", "multi-agent-design"]],
+  ["test", reach.guidesTest, reach.guidesTestLead, ["test-arabic-chatbot", "llm-release-tests"]],
+]);
 
 type MetaKey = "home" | "cv" | "privacy" | "about" | "start" | "services" | "guides" | "work";
 const meta = (key: MetaKey): Pick<SitePage, "title" | "description"> => ({
@@ -138,6 +172,7 @@ export const sitePages: readonly SitePage[] = [
     }),
   ),
   { kind: "start", path: "/start/", ogKey: "start", ...meta("start"), published: CLIENT_PAGES_PUBLISHED, updated: START_UPDATED },
+  { kind: "story", path: "/story/", ogKey: "story", title: reach.storyMetaTitle, description: reach.storyMetaDescription, published: story.published, updated: story.updated },
   { kind: "about", path: "/about/", ogKey: "about", ...meta("about"), published: CLIENT_PAGES_PUBLISHED, updated: newest([ABOUT_UPDATED, profile.cv.updated]) },
   { kind: "cv", path: "/cv/", ogKey: "cv", ...meta("cv"), published: profile.site.published, updated: profile.cv.updated },
   { kind: "privacy", path: "/privacy/", ogKey: "privacy", ...meta("privacy"), published: profile.site.published, updated: PRIVACY_UPDATED },

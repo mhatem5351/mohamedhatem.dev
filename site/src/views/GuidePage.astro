@@ -4,21 +4,27 @@
  * long ones, the body with its sources, the service behind it, questions, the next guide, contact.
  */
 import type { Guide } from "@content/guides.ts";
-import { publishedGuides, publishedServices } from "@content/routes.ts";
+import { publishedServices } from "@content/routes.ts";
 import Base from "~/layouts/Base.astro";
 import "~/styles/page.css";
 import "~/styles/home.css";
 import Breadcrumbs from "~/components/case/Breadcrumbs.astro";
 import Blocks from "~/components/page/Blocks.astro";
+import CaseList from "~/components/page/CaseList.astro";
+import GuideList from "~/components/page/GuideList.astro";
+import ServiceCells from "~/components/page/ServiceCells.astro";
 import Contact from "~/components/home/Contact.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import CtaPair from "~/components/ui/CtaPair.astro";
 import FaqList from "~/components/ui/FaqList.astro";
 import { extra } from "@content/i18n/extra.ts";
+import { reach } from "@content/i18n/reach.ts";
 import { formatDay } from "~/lib/dates-text";
 import { inlineHtml, inlineText } from "~/lib/inline";
 import { format, localePath, messages, type Locale } from "~/lib/i18n";
+import { casesOfService, guidesNear, servicesOfGuide } from "~/lib/related";
 import { PATHS } from "~/lib/site";
+import AlsoLinks from "~/components/page/AlsoLinks.astro";
 
 interface Props {
   locale: Locale;
@@ -29,7 +35,9 @@ const m = messages(locale);
 const p = m.guidePage;
 const about = g.name[locale];
 const service = publishedServices.find((s) => s.slug === g.service);
-const next = publishedGuides.find((x) => x.slug === g.relatedGuide) ?? publishedGuides.filter((x) => x.slug !== g.slug)[0];
+const next = guidesNear(g.slug);
+const related = servicesOfGuide(g.slug).slice(0, 3);
+const work = service ? casesOfService(service.slug).slice(0, next.length || 3) : [];
 const body = g.body[locale];
 const heads = body.flatMap((b) => (b.type === "h2" ? [{ id: b.id, text: inlineText(b.text) }] : []));
 /** A contents list earns its place from four sections on. */
@@ -94,26 +102,19 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
     )
   }
 
-  <section class="section section--band section--tight" aria-label={m.servicePage.related}>
-    <div class="container cells-pair">
-      {
-        service && (
-          <div class="svc-box">
-            <h2>{p.service}</h2>
-            <h3><a class="go-link" href={localePath(PATHS.service(service.slug), locale)}>{service.name[locale]}</a></h3>
-            <p>{service.card[locale]}</p>
-          </div>
-        )
-      }
-      {
-        next && (
-          <div class="svc-box">
-            <h2>{p.next}</h2>
-            <h3><a class="go-link" href={localePath(PATHS.guide(next.slug), locale)}><span><BidiText text={next.name[locale]} locale={locale} /></span></a></h3>
-            <p><BidiText text={next.card[locale]} locale={locale} /></p>
-          </div>
-        )
-      }
+  {/* Never a dead end: the services this leads to, the work behind it, what to read next. */}
+  <section class="section section--band section--tight" aria-labelledby="related-title">
+    <div class="container">
+      <div class="head head--split">
+        <h2 id="related-title">{reach.guideMore[locale]}</h2>
+        <a class="go-link" href={localePath(PATHS.services, locale)}>{reach.allServices[locale]}</a>
+      </div>
+      {related.length > 0 && <ServiceCells locale={locale} services={related} layout="row" />}
+      <div class:list={["near", work.length > 0 && next.length > 0 && "near--two"]}>
+        {next.length > 0 && <GuideList locale={locale} guides={next} title={p.next} row={work.length === 0} />}
+        {work.length > 0 && <CaseList locale={locale} cases={work} title={reach.guideCases[locale]} row={next.length === 0} />}
+      </div>
+      <AlsoLinks locale={locale} pages={["glossary"]} />
     </div>
   </section>
 

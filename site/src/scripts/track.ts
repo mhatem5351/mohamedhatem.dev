@@ -1,6 +1,7 @@
 /**
- * Counts what visitors do to get in touch (WhatsApp, email, the form, the brief, the chat): one small anonymous request
- * per action to POST /api/event (worker/src/event/handler.ts), never anything on scroll. No IP, no visitor id, no text:
+ * Counts what visitors do to get in touch (WhatsApp, email, the form, the brief, the chat) and how far the career video
+ * was watched (scripts/film.ts): one small anonymous request per action to POST /api/event (worker/src/event/handler.ts).
+ * Nothing about scrolling or reading. No IP, no visitor id, no text:
  * the action, where on the page it was, the page, its language and the kind of site the visit came from.
  *
  *   <a data-track="whatsapp" data-at="hero" …>   counted by the one click listener below

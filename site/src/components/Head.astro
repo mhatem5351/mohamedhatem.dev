@@ -12,6 +12,10 @@ import { localePath, messages, otherLocale, type Locale } from "~/lib/i18n";
 import { absolute, ogImage as ogPath } from "~/lib/site";
 import { versioned, withCardRatios } from "~/lib/og-version";
 import { analyticsToken } from "~/lib/env";
+import { FEED } from "~/lib/feed";
+import { hasMarkdown, markdownPath } from "~/lib/markdown";
+import { pageByPath } from "@content/routes.ts";
+import { reach } from "@content/i18n/reach.ts";
 
 export interface HeadProps {
   locale: Locale;
@@ -63,6 +67,7 @@ const {
 } = Astro.props as HeadProps;
 
 const m = messages(locale);
+const page = indexable ? pageByPath(path) : undefined;
 const other = otherLocale(locale);
 const canonical = absolute(localePath(path, locale));
 const og = absolute(versioned(ogPath(ogKey, locale)));
@@ -123,14 +128,17 @@ const alternates = indexable
   })();
 </script>
 {/*
-  Indexable pages allow large image previews in Search and Discover (the default is a small thumbnail); the 404 pages
-  are noindex. Controls that only work with JavaScript carry data-js-only: the <noscript> rule hides them when scripts
+  Indexable pages allow large image previews in Search and Discover (the default is a small thumbnail) and a video
+  preview of any length; the 404 pages are noindex. Controls that only work with JavaScript carry data-js-only: the <noscript> rule hides them when scripts
   don't run (its hash goes into the page's CSP like any inline style) and is inert when they do.
 */}
 {indexable ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
-{indexable && <meta name="robots" content="max-image-preview:large" />}
+{indexable && <meta name="robots" content="max-image-preview:large, max-video-preview:-1" />}
 <noscript><style is:inline>[data-js-only]{display:none!important}</style></noscript>
 {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{/* The page as plain Markdown (lib/markdown.ts), and the guides as a feed where someone would look for one. */}
+{hasMarkdown(page) && <link rel="alternate" type="text/markdown" href={markdownPath(path, locale)} />}
+{page && ["home", "guides", "guide"].includes(page.kind) && <link rel="alternate" type="application/atom+xml" title={reach.feedName[locale]} href={FEED[locale]} />}
 <Font cssVariable="--font-face-display" preload={locale === "en" || latinOnArabicCase} />
 {steadySans ? (
   <Fragment>

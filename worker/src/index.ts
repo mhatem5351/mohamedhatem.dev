@@ -1,6 +1,6 @@
 /**
  * mohamedhatem.dev Worker. Static assets (./dist) are served without running this code; only /api/* and the two
- * 404 page URLs reach it (wrangler.jsonc → assets.run_worker_first).
+ * 404 page URLs and the films (/media/*.mp4) reach it (wrangler.jsonc → assets.run_worker_first).
  *
  *   POST /api/chat        streamed answers from Gemini, grounded in content/chat/knowledge.md (chat/handler.ts)
  *   POST /api/contact     contact form → email to the owner (contact/handler.ts); a form posted without JavaScript
@@ -8,6 +8,7 @@
  *   POST /api/csp-report  CSP violation reports → an anonymous counter (csp-report.ts)
  *   POST /api/event       a visitor action → an anonymous daily total (event/handler.ts)
  *   GET  /api/health      { ok, version } for smoke tests and uptime checks
+ *   GET  /media/*.mp4     the films, in pieces: Safari needs 206 answers (media/handler.ts)
  *   GET  /404, /ar/404    the 404 pages with status 404 (as static assets they would answer 200: a soft 404)
  *
  * Contract, security model and limits: worker/README.md.
@@ -19,6 +20,7 @@ import type { Env } from "./env";
 import { handleEvent } from "./event/handler";
 import { CONTENT_VERSION } from "./generated/content";
 import { json, methodNotAllowed, preflight } from "./http";
+import { handleMedia, isFilm } from "./media/handler";
 
 /**
  * The 404 pages' own URLs (Workers static assets serve dist/404.html at /404 with 200, a soft 404). Answered with the
@@ -45,6 +47,7 @@ export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(req.url);
     if (NOT_FOUND_PAGES.has(pathname)) return notFoundPage(req, env);
+    if (isFilm(pathname)) return handleMedia(req, env, ctx);
     if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return preflight(req, env);
 

@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { profile } from "@content/profile.ts";
-import { publishedGuides, publishedServices, sitePages } from "@content/routes.ts";
-import { PERSON_ID, WEBSITE_ID, caseStudyJsonLd, pageJsonLd, person, temporalCoverage, website } from "~/lib/jsonld";
+import { guideGroups, publishedGuides, publishedServices, serviceGroups, sitePages } from "@content/routes.ts";
+import { story } from "@content/story.ts";
+import { dataset } from "~/lib/jsonld-nodes";
+import { CATALOG_ID, PERSON_ID, WEBSITE_ID, caseStudyJsonLd, pageJsonLd, person, temporalCoverage, website } from "~/lib/jsonld";
 
 /** The unnamed client's hashed n-grams: the repository's one list (the names are never written). */
 const CONFIDENTIAL = JSON.parse(readFileSync(new URL("../../../worker/src/chat/confidential-hashes.json", import.meta.url), "utf8")) as { canonical: string[]; variants: string[] };
@@ -131,7 +133,7 @@ describe("JSON-LD", () => {
   });
 
   it("gives each kind of page its own type, with its own URL, name and dates", () => {
-    const TYPES = { home: "ProfilePage", cv: "ProfilePage", about: "AboutPage", services: "CollectionPage", guides: "CollectionPage", work: "CollectionPage", service: "WebPage", guide: "Article", case: "Article", start: "WebPage", privacy: "WebPage" };
+    const TYPES = { home: "ProfilePage", cv: "ProfilePage", about: "AboutPage", services: "CollectionPage", guides: "CollectionPage", work: "CollectionPage", service: "WebPage", guide: "Article", case: "Article", start: "WebPage", privacy: "WebPage", story: "WebPage", glossary: "WebPage", hire: "WebPage" };
     for (const { page, l, url, nodes } of pages) {
       const own = ofType(nodes, TYPES[page.kind])!;
       expect(own, url).toBeDefined();
@@ -162,9 +164,74 @@ describe("JSON-LD", () => {
 
   it("lists on each hub the pages the hub shows, in order", () => {
     const listOf = (kind: string) => ((ofType(pages.find((p) => p.page.kind === kind && p.l === "en")!.nodes, "CollectionPage")!.mainEntity as Node).itemListElement as Node[]).map((i) => String(i.url).replace(SITE, ""));
-    expect(listOf("services")).toEqual(publishedServices.map((s) => `/services/${s.slug}/`));
-    expect(listOf("guides")).toEqual(publishedGuides.map((g) => `/guides/${g.slug}/`));
+    expect(listOf("services")).toEqual(serviceGroups.flatMap((g) => g.items).map((s) => `/services/${s.slug}/`));
+    expect(listOf("guides")).toEqual(guideGroups.flatMap((g) => g.items).map((g) => `/guides/${g.slug}/`));
     expect(listOf("work").sort()).toEqual(profile.caseStudies.map((c) => `/work/${c.slug}/`).sort());
+  });
+
+  it("the career video: what Google asks for, and parts that follow each other to the end", () => {
+    for (const { page, l, url, nodes } of pages.filter((p) => p.page.kind === "story")) {
+      const video = ofType(nodes, "VideoObject")!;
+      expect((ofType(nodes, "WebPage")!.mainEntity as Node)["@id"]).toBe(video["@id"]);
+      expect(String(video.name).length * String(video.description).length).toBeGreaterThan(0);
+      expect(video.uploadDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+      expect(video.duration).toMatch(/^PT(\d+M)?(\d+S)?$/);
+      expect(video.contentUrl).toBe(`${SITE}${story.files[l].wide.src}`);
+      expect(video.contentUrl).not.toBe(url);
+      expect((video.thumbnailUrl as string[])[0]).toBe(`${SITE}${story.files[l].wide.poster}`);
+      expect(video.inLanguage).toBe(l);
+      for (const c of story.chapters) expect(video.transcript).toContain(c.text[l]);
+      const clips = (video.hasPart ?? []) as { name: string; startOffset: number; endOffset: number; url: string }[];
+      expect(clips).toHaveLength(story.chapters.length > 1 ? story.chapters.length : 0);
+      clips.forEach((c, i) => {
+        expect(c.url).toBe(`${url}?t=${c.startOffset}`);
+        expect(c.startOffset - story.chapters[i]!.start).toBeLessThan(1);
+        expect(c.startOffset).toBeGreaterThanOrEqual(story.chapters[i]!.start);
+        expect(c.endOffset).toBe(clips[i + 1]?.startOffset ?? story.duration);
+        expect(c.endOffset).toBeGreaterThan(c.startOffset);
+      });
+      expect(page.path).toBe("/story/");
+    }
+    // One video, one page about it.
+    expect(all.filter((n) => n["@type"] === "VideoObject")).toHaveLength(2);
+  });
+
+  it("the catalog lists every service once, by group; the Person points to it", () => {
+    const hub = pages.find((p) => p.page.kind === "services" && p.l === "en")!;
+    const catalog = ofType(hub.nodes, "OfferCatalog")!;
+    expect(catalog["@id"]).toBe(CATALOG_ID);
+    expect(person().hasOfferCatalog).toEqual({ "@id": CATALOG_ID });
+    const urls = (catalog.itemListElement as { itemListElement: { url: string }[] }[]).flatMap((g) => g.itemListElement.map((s) => s.url));
+    expect([...urls].sort()).toEqual(publishedServices.map((s) => `${SITE}/services/${s.slug}/`).sort());
+  });
+
+  it("states every role on the pages about him, and only one employer", () => {
+    for (const { nodes } of pages.filter((p) => ["home", "cv", "about"].includes(p.page.kind))) {
+      const main = (nodes.find((n) => ["ProfilePage", "AboutPage"].includes(n["@type"] as string)) as Node).mainEntity as Node;
+      expect(main["@id"]).toBe(PERSON_ID);
+      const roles = main.hasOccupation as { startDate: string; endDate?: string }[];
+      expect(roles).toHaveLength(profile.experience.length);
+      expect(roles[0]!.startDate).toBe("2026-04");
+      expect(roles.filter((r) => !r.endDate)).toHaveLength(1);
+    }
+    expect(person().worksFor).toMatchObject({ "@type": "Organization", name: "Globant" });
+  });
+
+  it("a guide names its subject and cites the sources listed under it", () => {
+    for (const { page, l, nodes } of pages.filter((p) => p.page.kind === "guide")) {
+      const guide = publishedGuides.find((g) => g.slug === page.slug)!;
+      const article = ofType(nodes, "Article")!;
+      expect((article.about as Node[]).length, page.path).toBeGreaterThan(0);
+      const sources = guide.body[l].flatMap((b) => (b.type === "sources" ? b.items.map((x) => x.href) : []));
+      expect(((article.citation ?? []) as Node[]).map((c) => c.url), page.path).toEqual(sources);
+    }
+  });
+
+  it("a dataset says how it may be used and where to download it, or isn't one", () => {
+    const info = { name: "Test set", description: "Thirty questions in Arabic with the passages that answer them, scored per model.", url: `${SITE}/guides/x/#data`, published: "2026-12-24", license: "https://creativecommons.org/licenses/by/4.0/", files: [{ href: `${SITE}/data/x.csv`, format: "text/csv" }] };
+    expect(dataset(info, { "@id": PERSON_ID })).toMatchObject({ "@type": "Dataset", "@id": info.url, license: info.license, distribution: [{ "@type": "DataDownload", contentUrl: info.files[0]!.href }] });
+    expect(() => dataset({ ...info, files: [] }, {})).toThrow(/no file/);
+    expect(() => dataset({ ...info, description: "Short." }, {})).toThrow(/50 to 5,000/);
   });
 
   it("claims nothing the site doesn't state: no price, rating, review, service area, FAQ or business type", () => {

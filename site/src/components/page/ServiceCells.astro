@@ -1,5 +1,5 @@
 ---
-/** The services in cells parted by one gold wire: the first on lapis, the rest beside it (home page and services hub). */
+/** Services in cells parted by one gold wire (the hub's groups, related services). */
 import "~/styles/home.css";
 import Icon from "~/components/ui/Icon.astro";
 import { publishedServices } from "@content/routes.ts";
@@ -10,17 +10,20 @@ import { PATHS } from "~/lib/site";
 interface Props {
   locale: Locale;
   services?: readonly Service[];
-  /** "lead": the five-cell layout; "row": equal cells (related services). */
-  layout?: "lead" | "row";
+  /** "group": two columns, an odd last one across both; "row": equal cells (related services); "lead": the five-cell layout. */
+  layout?: "lead" | "row" | "group";
+  /** With "group": the first cell stands on lapis (the page's first group). */
+  first?: boolean;
   level?: 2 | 3;
 }
-const { locale, services = publishedServices, layout = "lead", level = 3 } = Astro.props;
+const { locale, services = publishedServices, layout = "lead", first = false, level = 3 } = Astro.props;
 const H = `h${level}` as "h2" | "h3";
+const grid = layout === "lead" ? "cells--services" : layout === "row" && services.length === 3 ? "cells--3" : "cells--2 cells--any";
 ---
-<ul class:list={["cells", layout === "lead" ? "cells--services" : services.length === 3 ? "cells--3" : "cells--2"]} role="list">
+<ul class:list={["cells", grid]} role="list">
   {
     services.map((s, i) => (
-      <li class:list={["cell", layout === "lead" && i === 0 && "lapis fan"]}>
+      <li class:list={["cell", (layout === "lead" || first) && i === 0 && "lapis fan"]}>
         <H class="cell__h"><a class="cell__link" href={localePath(PATHS.service(s.slug), locale)}>{s.name[locale]}</a></H>
         <p>{s.card[locale]}</p>
         <Icon name="arrow-right" class="cell__go" />
