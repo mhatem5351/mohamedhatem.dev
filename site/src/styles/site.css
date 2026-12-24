@@ -10,6 +10,7 @@
 .accent-saffron { --accent-fill: var(--color-saffron-fill); --accent-text: var(--color-saffron); }
 .accent-coral { --accent-fill: var(--color-coral-fill); --accent-text: var(--color-coral); }
 .accent-sky { --accent-fill: var(--color-sky-fill); --accent-text: var(--color-sky); }
+.accent-sage { --accent-fill: var(--color-sage-fill); --accent-text: var(--color-sage); }
 .accent-slate { --accent-fill: var(--color-slate-fill); --accent-text: var(--color-slate); }
 
 /* ---------- reveal stagger (was style="--i:n") ---------- */

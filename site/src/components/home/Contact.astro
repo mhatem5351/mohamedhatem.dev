@@ -1,13 +1,15 @@
 ---
 /**
  * The contact band that closes a page (DESIGN.md 10.0): lapis, one title, WhatsApp and the project brief, every other
- * way to reach him in short rows, and the form (home and /start/ only; elsewhere the two actions are enough).
+ * way to reach him in short rows, and the form (home and /start/ only; elsewhere the two actions are enough). On the home
+ * page it is the last numbered section.
  * WhatsApp is the one filled button; the form's own button is outlined. The message names the page or project.
  */
-import "~/styles/home-b.css";
+import "~/styles/contact.css";
 import Icon from "~/components/ui/Icon.astro";
 import Ltr from "~/components/ui/Ltr.astro";
 import CtaPair from "~/components/ui/CtaPair.astro";
+import Eyebrow from "~/components/ui/Eyebrow.astro";
 import ContactForm from "~/components/home/contact/ContactForm.astro";
 import type { NeedId } from "@content/services.ts";
 import type { Placement } from "../../../../worker/src/event/names.ts";
@@ -26,8 +28,10 @@ interface Props {
   solo?: boolean;
   title?: string;
   lead?: string;
+  /** The section's number on the home page ("09"). */
+  index?: string;
 }
-const { locale, about, need, at = "contact", form = false, solo = false, title, lead } = Astro.props;
+const { locale, about, need, at = "contact", form = false, solo = false, title, lead, index } = Astro.props;
 const m = messages(locale);
 const email = contact("email");
 const gmail = contact("gmail");
@@ -37,6 +41,7 @@ const github = link("github");
 const [emailUser, emailDomain] = email.display.split("@") as [string, string];
 ---
 <section class="band lapis fan" id="contact" aria-labelledby="contact-title">
+  {index && <div class="container band__no"><Eyebrow index={index} label={m.contact.eyebrow} /></div>}
   <div class:list={["container band__in", !form && "band__in--slim"]}>
     <div class="band__copy">
       <h2 id="contact-title">{title ?? m.contact.title}</h2>
@@ -98,6 +103,17 @@ const [emailUser, emailDomain] = email.display.split("@") as [string, string];
         }
       </ul>
     </div>
-    {form && <ContactForm locale={locale} />}
+    {
+      form && (index ? (
+        <div class="band__form disclose" data-disclose>
+          {/* Phones: WhatsApp and email come first on the long home page; the form is one tap away (open without JS). */}
+          <button class="btn btn--line disclose__toggle" type="button" aria-expanded="false" aria-controls="contact-form" data-disclose-toggle>
+            {m.contact.form.title}
+            <Icon name="chevron-down" class="disclose__chev" />
+          </button>
+          <div class="disclose__body" id="contact-form"><ContactForm locale={locale} /></div>
+        </div>
+      ) : <ContactForm locale={locale} />)
+    }
   </div>
 </section>

@@ -1,18 +1,27 @@
 ---
 /**
  * Home hero (DESIGN.md 10.0, 12.5): who he is and what he builds in one H1 (the person chip, then the tagline: the LCP
- * element), one sentence, the two ways to start, and a real screen set in the lapis plate (Al Majed Oud's Arabic answer:
- * his own contract, Arabic first, full cycle). A recruiter gets one line of their own, not half of the screen.
+ * element), the lede with the companies, the working "Ask my AI" input, three ways on (his story, WhatsApp, the CV),
+ * availability with the live Cairo time, and the live agent graph. The metric strip and the "Worked at" logos close the
+ * section so they peek above the fold at 1440 × 900; the logos drive the graph (components/hero-graph).
  *
- * Phones: H1 and both buttons fit the first screen of a 375 x 667 phone in both languages; the plate follows.
+ * Phones (< 30rem, home.css): the first screen does a recruiter's job. The availability line moves above the headline and
+ * the lede is the short one (the person chip already states the role). Both ledes are static HTML, switched by CSS (no
+ * shift, no script). Below 40rem the figures and the logos come before the graph (CSS order, one graph), so a tap on a
+ * company shows its answer right under it.
+ * The CV button: on touch screens it opens the CV page, which reads well on a phone; with a mouse it downloads the PDF.
+ * Both links are in the markup and CSS shows one (pointer media query), so nothing changes after load.
  */
 import "~/styles/home.css";
 import { Picture } from "astro:assets";
 import square from "~/assets/photo/mh-square-480.jpg";
-import CtaPair from "~/components/ui/CtaPair.astro";
-import Plate from "~/components/ui/Plate.astro";
-import { localePath, messages, type Locale } from "~/lib/i18n";
-import { PATHS, caseStudyBySlug, profile } from "~/lib/site";
+import LogoRow from "~/components/home/LogoRow.astro";
+import MetricStrip from "~/components/home/MetricStrip.astro";
+import AskBar from "~/components/home/hero/AskBar.astro";
+import HeroGraph from "~/components/home/hero/HeroGraph.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { cairoTime, localePath, messages, type Locale } from "~/lib/i18n";
+import { CV_PDF, PATHS, profile, whatsappHref } from "~/lib/site";
 import { introHtml, taglineHtml } from "./hero/text";
 
 interface Props {
@@ -21,11 +30,16 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const b = profile.basics;
-const shown = caseStudyBySlug("almajed-sales-assistant")!;
+const [before, after] = m.hero.localTime.split("{time}");
 ---
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+  <div class="hero__bg" aria-hidden="true"></div>
   <div class="container hero__grid">
     <div class="hero__copy">
+      {/* Phones only (< 30rem): from 30rem availability sits in the meta line under the buttons. */}
+      <p class="hero__status">
+        <a href="#open-to"><i class="dot" aria-hidden="true"></i><span>{m.hero.availability}<span class="hero__status-detail"> · {m.hero.arrangementsShort}</span></span></a>
+      </p>
       {
         /*
          * The H1 carries who and what (name, role) as its first line, the person chip, and the tagline as its main
@@ -40,15 +54,42 @@ const shown = caseStudyBySlug("almajed-sales-assistant")!;
         </span>
         <span class="hero__title" set:html={taglineHtml(b.tagline[locale], locale, b.taglineEmphasis[locale])} />
       </h1>
-      <p class="hero__lede" set:html={introHtml(b.introShort[locale], locale, b.yearsOfExperience)} />
-      <CtaPair locale={locale} at="hero" dockAfter />
-      <a class="go-link hero__hiring" href={`${localePath(PATHS.about, locale)}#open-to`}>{m.cta.hiring}</a>
+      <p class="hero__lede hero__lede--long" set:html={introHtml(b.intro[locale], locale, b.yearsOfExperience)} />
+      <p class="hero__lede hero__lede--short" set:html={introHtml(b.introShort[locale], locale, b.yearsOfExperience)} />
+      <AskBar locale={locale} />
+      <div class="hero__actions" data-dock-after data-chat-avoid>
+        <a class="btn btn--accent hero__story" href="#story">
+          <Icon name="play" />
+          {m.hero.ctaStory}
+        </a>
+        <a class="btn btn--secondary" href={whatsappHref(locale)} data-track="whatsapp" data-at="hero">
+          <Icon name="whatsapp" />
+          {m.dock.whatsapp}
+        </a>
+        <a class="btn btn--secondary hero__cv--pdf" href={CV_PDF[locale]} download={profile.cv.fileName[locale]} type="application/pdf" data-track="cv_pdf" data-at="hero">
+          <Icon name="file-text" />
+          {m.hero.ctaCv}
+        </a>
+        <a class="btn btn--secondary hero__cv--page" href={localePath(PATHS.cv, locale)}>
+          <Icon name="file-text" />
+          {m.hero.ctaCvView}
+        </a>
+        <p class="hero__meta">
+          {/* Availability and work arrangements up front (recruiters scan for them); the link goes to the full list. The
+              short form where the copy column is narrow (64-80rem; audit H-22). */}
+          <a class="hero__open" href="#open-to"><i class="dot" aria-hidden="true"></i><span>{m.hero.availability} · <span class="hero__arr-long">{m.hero.arrangements}</span><span class="hero__arr-short">{m.hero.arrangementsShort}</span></span></a>
+          {/* The live time needs the script: without it the build's time would be stale (hidden, round 7 RES-01). */}
+          <span class="hero__time" data-js-only>
+            <Icon name="clock" size="sm" />
+            <span>{before}<time data-cairo-time>{cairoTime(locale)}</time>{after}</span>
+          </span>
+        </p>
+      </div>
     </div>
-    <Plate cs={shown} locale={locale} first width="38rem" class="hero__plate" caption={shown.screensNote?.[locale]} />
+    <HeroGraph locale={locale} />
   </div>
-  <div class="container">
-    <ul class="proof" role="list" aria-label={m.home.proof.label}>
-      {[m.home.proof.years, m.home.proof.arabic, m.home.proof.tests, m.home.proof.delivery].map((p) => <li>{p}</li>)}
-    </ul>
+  <div class="container metrics-wrap">
+    <MetricStrip locale={locale} home />
+    <LogoRow locale={locale} />
   </div>
 </section>

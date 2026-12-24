@@ -1,8 +1,8 @@
 ---
 /**
  * The phone action dock (DESIGN.md 12.23): the two things a visitor does from any section, in a pill at the bottom of
- * the screen, where a thumb reaches. For a client: WhatsApp, then "Describe your project". On /cv/ and /about/, where a
- * recruiter reads: the CV first, then WhatsApp. Phones only (< 40rem, components.css 21g). It sits beside the chat
+ * the screen, where a thumb reaches. For a client: WhatsApp, then "Describe your project". Where a recruiter reads (the
+ * home page, /about/, /cv/): the CV first, then WhatsApp. Phones only (< 40rem, components.css 21g). It sits beside the chat
  * launcher, which keeps its corner (the dock ends 0.5rem before it), and the launcher's greeting steps aside from it
  * ([data-chat-hush]).
  *
@@ -25,7 +25,7 @@ interface Props {
 }
 const { locale, path = "/" } = Astro.props;
 const m = messages(locale);
-const recruiter = path === PATHS.cv || path === PATHS.about;
+const recruiter = path === PATHS.home || path === PATHS.about || path === PATHS.cv;
 /** On the CV page itself the button is the PDF. */
 const onCv = path === PATHS.cv;
 ---

@@ -1,0 +1,81 @@
+---
+/**
+ * Every role in full, grouped by company (/about/): his title, the dates and the place beside every line of the job, its
+ * tools and the case studies that came out of it. The home page's trace shows the strongest lines of the same roles; this
+ * is the whole record. Order and facts: content/profile.ts.
+ */
+import type { Role } from "@content/profile.ts";
+import Emph from "~/components/ui/Emph.astro";
+import Icon from "~/components/ui/Icon.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import DateRun from "~/components/work/DateRun.astro";
+import { formatDuration, formatPeriod, localePath, messages, monthsInclusive, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { PATHS, caseStudyBySlug, profile } from "~/lib/site";
+import { ROLE_ACCENT } from "~/lib/trace";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const sep = locale === "ar" ? "، " : ", ";
+const isLatin = (s: string) => !/[\u0600-\u06FF]/.test(s);
+const casesOf = (r: Role) => r.caseStudies.map((s) => caseStudyBySlug(s)).filter((c) => c !== undefined);
+/** "Full-time, Remote" and the place. */
+const kindOf = (r: Role) => [m.experience.employmentType[r.employmentType], r.workMode && m.experience.workMode[r.workMode]].filter(Boolean).join(sep);
+const awardsOf = (r: Role) => profile.honors.filter((h) => r.honors.includes(h.id));
+/** Finished jobs only: a count made at build time goes stale within a month for the current one. */
+const lengthOf = (r: Role) => (r.period.end === null ? undefined : formatDuration(monthsInclusive(r.period, new Date()), locale));
+---
+<section class="section section--band" id="experience" aria-labelledby="roles-title">
+  <div class="container">
+    <div class="head">
+      <h2 id="roles-title">{m.aboutPage.roles}</h2>
+      <p class="lead">{m.aboutPage.rolesLead}</p>
+    </div>
+    <ol class="jobs" role="list">
+      {
+        profile.experience.map((r) => (
+          <li class={`jobs__item accent-${ROLE_ACCENT[r.id]}`} id={`role-${r.id}`}>
+            <div class="jobs__who">
+              <LogoTile file={r.logo.file ?? r.id} monogram={r.logo.monogram} size={56} class="jobs__logo" />
+              <h3 class="jobs__name">
+                {/* A role shared by two places names each on its own line. */}
+                {r.company[locale].split(" · ").map((org) => <span lang={isLatin(org) ? "en" : undefined} set:html={noBreakHtml(org, "nowrap")} />)}
+                <span class="jobs__title">{r.title[locale]}</span>
+              </h3>
+              <p class="jobs__when">
+                <DateRun text={formatPeriod(r.period, locale)} />
+                {lengthOf(r) && <span>{lengthOf(r)}</span>}
+              </p>
+              <p class="jobs__where">{kindOf(r)}<br />{r.location[locale]}</p>
+              {awardsOf(r).map((h) => <p class="badge"><Icon name="award" />{h.title[locale]}</p>)}
+            </div>
+            <div class="jobs__did">
+              <ul class="jobs__lines">
+                {r.bullets.map((b) => <li><Emph text={b.text[locale]} strong={[b.strong?.[locale]]} /></li>)}
+              </ul>
+              {r.tech.length > 0 && (
+                <p class="jobs__tech">
+                  <b>{m.experience.tech}:</b>{" "}
+                  {r.tech.map((x) => (typeof x === "string" ? x : x[locale])).flatMap((t, i) => [...(i > 0 ? [sep] : []), isLatin(t) ? <bdi dir="ltr" lang="en">{t}</bdi> : t])}
+                </p>
+              )}
+              {casesOf(r).length > 0 && (
+                <div class="jobs__cases">
+                  <h4>{m.aboutPage.projects}</h4>
+                  <ul role="list">
+                    {casesOf(r).map((c) => (
+                      <li><a class="go-link" href={localePath(PATHS.work(c.slug), locale)}>{c.shortTitle[locale]}<Icon name="arrow-right" size="sm" /></a></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

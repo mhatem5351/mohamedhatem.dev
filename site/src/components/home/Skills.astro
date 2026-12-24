@@ -1,12 +1,11 @@
 ---
 /**
- * Skills (DESIGN.md 12.15): "skills with receipts", a real table where every filled dot is a role, freelance
+ * 07 Skills (DESIGN.md 12.15): "skills with receipts", a real table where every filled dot is a role, freelance
  * project or public repository that used the skill (data and evidence in src/lib/skills-matrix.ts), then the full
  * toolbox from profile.skills with LinkedIn endorsement counts and the passed assessment.
  * Phones (below 40rem): the same data as a list, each skill followed by chips of the places it was used (a seven-
- * column table would show one column at a time there), and the toolbox behind a "Show all N tools" disclosure.
+ * column table would show one column at a time there), its later groups and the toolbox each behind a disclosure.
  */
-import "~/styles/home-b.css";
 import Icon from "~/components/ui/Icon.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
@@ -40,7 +39,7 @@ const GROUP_COLOR: Record<string, string> = {
 ---
 <section class="section section--band" id="skills" aria-labelledby="skills-title">
   <div class="container">
-    <SectionHeader title={m.skills.title} titleId="skills-title" lede={m.skills.lead} />
+    <SectionHeader index="07" eyebrow={m.skills.eyebrow} title={m.skills.title} titleId="skills-title" lede={m.skills.lead} />
 
     <div class="card card--pad matrix-card" data-motion-once>
       <div class="matrix-card__head">
@@ -96,10 +95,10 @@ const GROUP_COLOR: Record<string, string> = {
         </table>
       </div>
       {/* Phones: one entry per skill with the places it was used, from the same rows (no sideways scrolling). */}
-      <div class="matrix-list" data-matrix-list>
+      <div class="matrix-list disclose" id="matrix-list" data-disclose data-matrix-list>
         {
-          groups.map(({ group, rows }) => (
-            <div class:list={["matrix-list__group", `accent-${GROUP_ACCENT[group]}`]}>
+          groups.map(({ group, rows }, i) => (
+            <div class:list={["matrix-list__group", `accent-${GROUP_ACCENT[group]}`, i > 1 && "disclose__extra"]}>
               <h4 class="matrix-list__title">{mx.groups[group]}</h4>
               <ul class="matrix-list__rows" role="list">
                 {rows.map((row) => (
@@ -120,6 +119,10 @@ const GROUP_COLOR: Record<string, string> = {
             </div>
           ))
         }
+        <button class="btn btn--secondary btn--sm disclose__toggle" type="button" aria-expanded="false" aria-controls="matrix-list" data-disclose-toggle>
+          {format(mx.listToggle, { count: groups.reduce((n, g) => n + g.rows.length, 0) })}
+          <Icon name="chevron-down" class="disclose__chev" />
+        </button>
       </div>
       <p class="matrix-legend"><span>{mx.earlierNote}</span></p>
     </div>
@@ -184,6 +187,6 @@ const GROUP_COLOR: Record<string, string> = {
 </section>
 
 <script>
-  // The receipts pop in column by column the first time the matrix is on screen (about.css, components.css 20a).
+  // The receipts pop in column by column the first time the matrix is on screen (sections.css, components.css 20a).
   import "~/scripts/motion.ts";
 </script>

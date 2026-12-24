@@ -1,0 +1,51 @@
+---
+/**
+ * "Who is Mohamed Hatem?" (/about/): six short questions and answers in the third person, from the profile's facts, for
+ * people and for the search engines and assistants that answer about him. Then the parts of the career that have their own
+ * section on the home page, under the ids older links and the assistant use here (#skills, #projects, #education, #open-to).
+ */
+import Icon from "~/components/ui/Icon.astro";
+import { homeAnchor } from "~/lib/site";
+import { messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const w = m.aboutPage.who;
+const parts = [
+  { id: "skills", label: m.skills.title, text: m.skills.matrix.lead },
+  { id: "projects", label: m.projects.title, text: m.projects.lead },
+  { id: "education", label: m.education.title, text: undefined },
+];
+---
+<section class="section" id="about" aria-labelledby="who-title">
+  <div class="container">
+    <div class="head">
+      <h2 id="who-title">{w.title}</h2>
+      <p class="lead">{w.lead}</p>
+    </div>
+    <div class="who">
+      {
+        w.items.map((it, i) => (
+          <div class="who__qa" id={i === w.items.length - 1 ? "open-to" : undefined}>
+            <h3>{it.q}</h3>
+            <p set:html={noBreakHtml(it.a, "nowrap")} />
+          </div>
+        ))
+      }
+    </div>
+    <ul class="career-more" role="list">
+      {
+        parts.map((p) => (
+          <li id={p.id}>
+            <a href={homeAnchor(p.id, locale, false)}>{p.label}<Icon name="arrow-right" size="sm" /></a>
+            {p.text && <p>{p.text}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
