@@ -145,13 +145,13 @@
           "file": "assets/diagrams/arabsstock-assistant.svg",
           "viewBox": "0 0 1120 760",
           "bytes": 23604,
-          "gzip": 5453
+          "gzip": 5452
         },
         "compact": {
           "file": "assets/diagrams/arabsstock-assistant-compact.svg",
           "viewBox": "0 0 320 1640",
           "bytes": 23360,
-          "gzip": 5384
+          "gzip": 5382
         },
         "thumb": {
           "file": "assets/diagrams/arabsstock-assistant-thumb.svg",
@@ -164,6 +164,33 @@
         "wide": "dg-arabsstock-assistant-w",
         "compact": "dg-arabsstock-assistant-c",
         "thumb": "dg-arabsstock-assistant-t"
+      },
+      "ar": {
+        "files": {
+          "wide": {
+            "file": "assets/diagrams/arabsstock-assistant-ar.svg",
+            "viewBox": "0 0 1120 760",
+            "bytes": 25169,
+            "gzip": 5926
+          },
+          "compact": {
+            "file": "assets/diagrams/arabsstock-assistant-compact-ar.svg",
+            "viewBox": "0 0 320 1640",
+            "bytes": 24877,
+            "gzip": 5793
+          },
+          "thumb": {
+            "file": "assets/diagrams/arabsstock-assistant-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 12252,
+            "gzip": 3137
+          }
+        },
+        "ids": {
+          "wide": "dg-arabsstock-assistant-w-ar",
+          "compact": "dg-arabsstock-assistant-c-ar",
+          "thumb": "dg-arabsstock-assistant-t-ar"
+        }
       }
     },
     {
@@ -175,7 +202,7 @@
           "Sep 2024 – Apr 2026"
         ],
         "ar": [
-          "مهندس ذكاء اصطناعي وMLOps أول",
+          "مهندس أول للذكاء الاصطناعي وMLOps",
           "Wakeb Data",
           "سبتمبر 2024 – أبريل 2026"
         ]
@@ -268,25 +295,52 @@
           "file": "assets/diagrams/wakeb-multi-agent-chatbot.svg",
           "viewBox": "0 0 1120 392",
           "bytes": 17702,
-          "gzip": 4469
+          "gzip": 4468
         },
         "compact": {
           "file": "assets/diagrams/wakeb-multi-agent-chatbot-compact.svg",
           "viewBox": "0 0 320 1032",
           "bytes": 17710,
-          "gzip": 4456
+          "gzip": 4457
         },
         "thumb": {
           "file": "assets/diagrams/wakeb-multi-agent-chatbot-thumb.svg",
           "viewBox": "0 0 400 250",
           "bytes": 10968,
-          "gzip": 3050
+          "gzip": 3049
         }
       },
       "ids": {
         "wide": "dg-wakeb-multi-agent-chatbot-w",
         "compact": "dg-wakeb-multi-agent-chatbot-c",
         "thumb": "dg-wakeb-multi-agent-chatbot-t"
+      },
+      "ar": {
+        "files": {
+          "wide": {
+            "file": "assets/diagrams/wakeb-multi-agent-chatbot-ar.svg",
+            "viewBox": "0 0 1120 392",
+            "bytes": 18784,
+            "gzip": 4857
+          },
+          "compact": {
+            "file": "assets/diagrams/wakeb-multi-agent-chatbot-compact-ar.svg",
+            "viewBox": "0 0 320 1032",
+            "bytes": 18818,
+            "gzip": 4865
+          },
+          "thumb": {
+            "file": "assets/diagrams/wakeb-multi-agent-chatbot-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 11438,
+            "gzip": 3296
+          }
+        },
+        "ids": {
+          "wide": "dg-wakeb-multi-agent-chatbot-w-ar",
+          "compact": "dg-wakeb-multi-agent-chatbot-c-ar",
+          "thumb": "dg-wakeb-multi-agent-chatbot-t-ar"
+        }
       }
     },
     {
@@ -298,7 +352,7 @@
           "Sep 2024 – Apr 2026"
         ],
         "ar": [
-          "مهندس ذكاء اصطناعي وMLOps أول",
+          "مهندس أول للذكاء الاصطناعي وMLOps",
           "Wakeb Data",
           "سبتمبر 2024 – أبريل 2026"
         ]
@@ -382,7 +436,7 @@
           "file": "assets/diagrams/llm-serving-a100.svg",
           "viewBox": "0 0 1120 352",
           "bytes": 16984,
-          "gzip": 4225
+          "gzip": 4224
         },
         "compact": {
           "file": "assets/diagrams/llm-serving-a100-compact.svg",
@@ -394,13 +448,40 @@
           "file": "assets/diagrams/llm-serving-a100-thumb.svg",
           "viewBox": "0 0 400 250",
           "bytes": 8907,
-          "gzip": 2662
+          "gzip": 2661
         }
       },
       "ids": {
         "wide": "dg-llm-serving-a100-w",
         "compact": "dg-llm-serving-a100-c",
         "thumb": "dg-llm-serving-a100-t"
+      },
+      "ar": {
+        "files": {
+          "wide": {
+            "file": "assets/diagrams/llm-serving-a100-ar.svg",
+            "viewBox": "0 0 1120 352",
+            "bytes": 17920,
+            "gzip": 4561
+          },
+          "compact": {
+            "file": "assets/diagrams/llm-serving-a100-compact-ar.svg",
+            "viewBox": "0 0 320 912",
+            "bytes": 17205,
+            "gzip": 4460
+          },
+          "thumb": {
+            "file": "assets/diagrams/llm-serving-a100-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 9386,
+            "gzip": 2876
+          }
+        },
+        "ids": {
+          "wide": "dg-llm-serving-a100-w-ar",
+          "compact": "dg-llm-serving-a100-c-ar",
+          "thumb": "dg-llm-serving-a100-t-ar"
+        }
       }
     },
     {
@@ -482,7 +563,7 @@
           "file": "assets/diagrams/hybrid-rag-compact.svg",
           "viewBox": "0 0 320 680",
           "bytes": 13022,
-          "gzip": 3307
+          "gzip": 3308
         },
         "thumb": {
           "file": "assets/diagrams/hybrid-rag-thumb.svg",
@@ -495,6 +576,33 @@
         "wide": "dg-hybrid-rag-w",
         "compact": "dg-hybrid-rag-c",
         "thumb": "dg-hybrid-rag-t"
+      },
+      "ar": {
+        "files": {
+          "wide": {
+            "file": "assets/diagrams/hybrid-rag-ar.svg",
+            "viewBox": "0 0 1120 296",
+            "bytes": 13516,
+            "gzip": 3572
+          },
+          "compact": {
+            "file": "assets/diagrams/hybrid-rag-compact-ar.svg",
+            "viewBox": "0 0 320 680",
+            "bytes": 13692,
+            "gzip": 3584
+          },
+          "thumb": {
+            "file": "assets/diagrams/hybrid-rag-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 9228,
+            "gzip": 2651
+          }
+        },
+        "ids": {
+          "wide": "dg-hybrid-rag-w-ar",
+          "compact": "dg-hybrid-rag-c-ar",
+          "thumb": "dg-hybrid-rag-t-ar"
+        }
       }
     },
     {
@@ -572,25 +680,52 @@
           "file": "assets/diagrams/empoweromics-message-routing.svg",
           "viewBox": "0 0 1120 584",
           "bytes": 19508,
-          "gzip": 4548
+          "gzip": 4547
         },
         "compact": {
           "file": "assets/diagrams/empoweromics-message-routing-compact.svg",
           "viewBox": "0 0 320 1064",
           "bytes": 17341,
-          "gzip": 4429
+          "gzip": 4428
         },
         "thumb": {
           "file": "assets/diagrams/empoweromics-message-routing-thumb.svg",
           "viewBox": "0 0 400 250",
           "bytes": 11688,
-          "gzip": 2856
+          "gzip": 2854
         }
       },
       "ids": {
         "wide": "dg-empoweromics-message-routing-w",
         "compact": "dg-empoweromics-message-routing-c",
         "thumb": "dg-empoweromics-message-routing-t"
+      },
+      "ar": {
+        "files": {
+          "wide": {
+            "file": "assets/diagrams/empoweromics-message-routing-ar.svg",
+            "viewBox": "0 0 1120 584",
+            "bytes": 20602,
+            "gzip": 4932
+          },
+          "compact": {
+            "file": "assets/diagrams/empoweromics-message-routing-compact-ar.svg",
+            "viewBox": "0 0 320 1064",
+            "bytes": 18343,
+            "gzip": 4777
+          },
+          "thumb": {
+            "file": "assets/diagrams/empoweromics-message-routing-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 12115,
+            "gzip": 3074
+          }
+        },
+        "ids": {
+          "wide": "dg-empoweromics-message-routing-w-ar",
+          "compact": "dg-empoweromics-message-routing-c-ar",
+          "thumb": "dg-empoweromics-message-routing-t-ar"
+        }
       }
     },
     {
@@ -692,7 +827,7 @@
           "file": "assets/diagrams/sta-tourism-assistants-compact.svg",
           "viewBox": "0 0 320 1064",
           "bytes": 19528,
-          "gzip": 5024
+          "gzip": 5022
         },
         "thumb": {
           "file": "assets/diagrams/sta-tourism-assistants-thumb.svg",
@@ -712,19 +847,19 @@
             "file": "assets/diagrams/sta-tourism-assistants-ar.svg",
             "viewBox": "0 0 1120 464",
             "bytes": 20534,
-            "gzip": 5351
+            "gzip": 5349
           },
           "compact": {
             "file": "assets/diagrams/sta-tourism-assistants-compact-ar.svg",
             "viewBox": "0 0 320 1064",
             "bytes": 20692,
-            "gzip": 5361
+            "gzip": 5359
           },
           "thumb": {
             "file": "assets/diagrams/sta-tourism-assistants-thumb-ar.svg",
             "viewBox": "0 0 400 250",
             "bytes": 13391,
-            "gzip": 3423
+            "gzip": 3422
           }
         },
         "ids": {
@@ -770,13 +905,26 @@
           "file": "assets/diagrams/agent-orchestration-thumb.svg",
           "viewBox": "0 0 400 250",
           "bytes": 10791,
-          "gzip": 2843
+          "gzip": 2842
         }
       },
       "ids": {
         "wide": "dg-agent-orchestration-w",
         "compact": "dg-agent-orchestration-c",
         "thumb": "dg-agent-orchestration-t"
+      },
+      "ar": {
+        "files": {
+          "thumb": {
+            "file": "assets/diagrams/agent-orchestration-thumb-ar.svg",
+            "viewBox": "0 0 400 250",
+            "bytes": 11297,
+            "gzip": 3112
+          }
+        },
+        "ids": {
+          "thumb": "dg-agent-orchestration-t-ar"
+        }
       }
     }
   ]

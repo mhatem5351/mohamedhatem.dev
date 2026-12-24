@@ -42,7 +42,7 @@ export const CAPTIONS = {
   },
 
   "wakeb-multi-agent-chatbot": {
-    context: { en: ["Senior AI & MLOps Engineer", "Wakeb Data", "Sep 2024 – Apr 2026"], ar: ["مهندس ذكاء اصطناعي وMLOps أول", "Wakeb Data", "سبتمبر 2024 – أبريل 2026"] },
+    context: { en: ["Senior AI & MLOps Engineer", "Wakeb Data", "Sep 2024 – Apr 2026"], ar: ["مهندس أول للذكاء الاصطناعي وMLOps", "Wakeb Data", "سبتمبر 2024 – أبريل 2026"] },
     title: {
       en: "Multi-agent chatbot: fully async LangGraph with six specialised agents",
       ar: "روبوت محادثة متعدد الوكلاء: ستة وكلاء متخصصين على LangGraph بمعالجة غير متزامنة بالكامل",
@@ -73,7 +73,7 @@ export const CAPTIONS = {
   },
 
   "llm-serving-a100": {
-    context: { en: ["Senior AI & MLOps Engineer", "Wakeb Data", "Sep 2024 – Apr 2026"], ar: ["مهندس ذكاء اصطناعي وMLOps أول", "Wakeb Data", "سبتمبر 2024 – أبريل 2026"] },
+    context: { en: ["Senior AI & MLOps Engineer", "Wakeb Data", "Sep 2024 – Apr 2026"], ar: ["مهندس أول للذكاء الاصطناعي وMLOps", "Wakeb Data", "سبتمبر 2024 – أبريل 2026"] },
     title: {
       en: "LLM serving on A100 GPUs: the model deployment lifecycle",
       ar: "خدمة النماذج اللغوية على وحدات A100: دورة حياة النشر",
