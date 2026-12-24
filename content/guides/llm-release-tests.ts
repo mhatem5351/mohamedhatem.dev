@@ -101,12 +101,12 @@ export const llmReleaseTests: Guide = {
         numeric: [1],
       },
       { type: "p", text: "The middle set is a gate, not a report: one failed case and the deployment stops. A person can argue with a report at six in the evening. The last release passed 155 of 155, and the full set 399 of 399. The suite also ran against each new build in the environment where it would work, because a setting can differ there even when the code doesn't." },
-      { type: "h2", id: "what-it-proves", text: "What does \"all passed\" prove?" },
+      { type: "h2", id: "what-it-proves", text: "What does a clean run prove?" },
       { type: "p", text: "Less than it feels like. If every case passes, the share of similar questions that fail could still be as high as this, at 95% confidence:" },
       {
         type: "table",
         caption: "No failures seen, and what may still be hiding",
-        head: ["Cases, all passed", "Real failure rate could be up to"],
+        head: ["Cases, all passed", "Real failures, up to"],
         rows: [
           ["30", "9.5%"],
           ["50", "5.8%"],

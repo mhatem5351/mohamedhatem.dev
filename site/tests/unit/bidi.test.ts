@@ -67,6 +67,7 @@ describe("bidiUnits (A-20, R7-HOME-03: lines break only between whole units)", (
   it("keeps a number range as one unit in both languages", () => {
     expect(bidiUnits("مشروعات (2021–2022)، أبقيتها", "ar").find((p) => p.keep)).toEqual({ text: "2021–2022", dir: "ltr", keep: true });
     expect(bidiUnits("Coursework (2021–22), kept", "en").find((p) => p.keep)).toEqual({ text: "2021–22", keep: true });
+    expect(bidiUnits("Qwen3-32B and Qwen3.8-27B answer 20-30 people", "en").filter((p) => p.keep)).toEqual([{ text: "20-30", keep: true }]);
   });
   it("never loses a character other than the joined spaces", () => {
     const s = "Coursework from my AI diploma (2021–22), kept public as a record.";
