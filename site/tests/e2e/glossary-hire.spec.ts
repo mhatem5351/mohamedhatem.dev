@@ -77,6 +77,27 @@ test.describe("the glossary", () => {
     }
   });
 
+  test("a shared link stays on its term when the fonts arrive late, and lets go once the reader moves", async ({ page }) => {
+    await page.route("**/*.woff2", async (r) => {
+      await new Promise((done) => setTimeout(done, 700));
+      await r.continue();
+    });
+    const top = () => page.locator("#etl h3").evaluate((el) => el.getBoundingClientRect().top);
+    for (const [, prefix] of LOCALES) {
+      await page.goto("about:blank");
+      await page.goto(`${prefix}/glossary/#etl`);
+      await page.evaluate(() => document.fonts.ready);
+      await expect.poll(top).toBeLessThan(200);
+      await page.waitForTimeout(500);
+      expect(await top()).toBeLessThan(200);
+      expect(await top()).toBeGreaterThan(40);
+      // The reader scrolls on: nothing pulls the page back.
+      await page.evaluate(() => scrollBy({ top: 600, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      expect(await top()).toBeLessThan(-300);
+    }
+  });
+
   test("without JavaScript everything is readable and the filter isn't offered", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
