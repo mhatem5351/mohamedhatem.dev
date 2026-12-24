@@ -16,6 +16,8 @@ import { ar } from "@content/i18n/ar.ts";
 import { STAGES, homeFaqs, services, servicesHubBody, servicesHubFaqs } from "@content/services.ts";
 import { guides, guidesHubBody } from "@content/guides.ts";
 import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings } from "@content/brief.ts";
+import { glossary, glossaryTerms } from "@content/glossary.ts";
+import { hire } from "@content/hire.ts";
 import { sitePages } from "@content/routes.ts";
 import { checkPages } from "../../../content/scripts/check-pages.mjs";
 
@@ -26,8 +28,9 @@ const evalSet = JSON.parse(readFileSync(fileURLToPath(new URL("../../../content/
 const real = () => ({
   services: structuredClone(services) as any[],
   guides: structuredClone(guides) as any[],
-  faqSets: { homeFaqs: structuredClone(homeFaqs) as any[], servicesHubFaqs: structuredClone(servicesHubFaqs) as any[] },
+  faqSets: { homeFaqs: structuredClone(homeFaqs) as any[], servicesHubFaqs: structuredClone(servicesHubFaqs) as any[], hireFaqs: structuredClone(hire.faqs) as any[] },
   bodies: { servicesHubBody: structuredClone(servicesHubBody) as any, guidesHubBody: structuredClone(guidesHubBody) as any },
+  copies: { hire: structuredClone(hire) as any, glossary: structuredClone(glossary) as any, glossaryTerms: structuredClone(glossaryTerms) as any },
   brief: { needs: structuredClone(briefNeeds) as any[], channels: [...briefChannels], sources: [...briefSources], languages: [...briefLanguages], timings: [...briefTimings] },
   cases: structuredClone(profile.caseStudies) as any[],
   paths: sitePages.map((p) => p.path),

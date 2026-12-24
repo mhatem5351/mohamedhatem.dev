@@ -1,0 +1,166 @@
+---
+/**
+ * The hiring page (/hire/): two doors at the top, a project (WhatsApp and the brief) or a role on a team (CV and email),
+ * then what each visitor wants to know: has he done this before, how the work runs, who fits which situation, what is
+ * received at the end, and his answers to the ten questions the testing guide tells people to ask.
+ */
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import "~/styles/hire.css";
+import Contact from "~/components/home/Contact.astro";
+import DataTable from "~/components/page/DataTable.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import CtaPair from "~/components/ui/CtaPair.astro";
+import FaqList from "~/components/ui/FaqList.astro";
+import Icon from "~/components/ui/Icon.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import { extra } from "@content/i18n/extra.ts";
+import { hire as h } from "@content/hire.ts";
+import { publishedServices } from "@content/routes.ts";
+import { caseLogo, eyebrowParts } from "~/lib/case";
+import { inlineHtml } from "~/lib/inline";
+import { localePath, type Locale } from "~/lib/i18n";
+import { PATHS, caseStudyBySlug, mailtoHref, profile } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const role = h.doors.role;
+const proofs = h.proof.items.map((p) => ({ ...p, cs: caseStudyBySlug(p.case)! }));
+const ways = h.ways.items.map((w) => ({ ...w, page: "service" in w ? publishedServices.find((s) => s.slug === w.service) : undefined }));
+const rows = h.fit.rows.map((r) => [r.when[locale], `**${r.best[locale]}**`, r.why[locale]]);
+---
+<Base locale={locale} path={PATHS.hire} bodyClass="page-tight">
+  <header class="phead">
+    <div class="container">
+      <div class="hire-top">
+        <h1 class="phead__title" id="page-title">{h.h1[locale]}</h1>
+        <p class="lead"><BidiText text={h.answer[locale]} locale={locale} /></p>
+      </div>
+      <section class="doors" aria-label={h.doors.title[locale]}>
+        <div class="door lapis fan" id="project">
+          <h2>{h.doors.project.name[locale]}</h2>
+          <p>{h.doors.project.text[locale]}</p>
+          <CtaPair locale={locale} at="hero" dockAfter />
+        </div>
+        <div class="door" id="role">
+          <h2>{role.name[locale]}</h2>
+          <p><BidiText text={profile.basics.openTo.line[locale]} locale={locale} /></p>
+          <div class="act">
+            <a class="btn btn--line" href={localePath(PATHS.cv, locale)}><Icon name="file-text" />{role.cv[locale]}</a>
+            <a class="btn btn--line" href={mailtoHref(locale, "email", role.subject[locale])} data-track="email" data-at="hero"><Icon name="mail" />{role.email[locale]}</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <section class="section section--band" id="proof" aria-labelledby="proof-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="proof-title">{h.proof.title[locale]}</h2>
+        <p>{h.proof.lead[locale]}</p>
+      </div>
+      <ul class="hp" role="list">
+        {
+          proofs.map(({ need, did, cs }) => {
+            const logo = caseLogo(cs);
+            const by = eyebrowParts(cs, locale);
+            // Contract work has no role of the experience list: his part in it says what he was.
+            const part = cs.roleId ? by.role : cs.contribution[locale];
+            return (
+              <li>
+                <h3><a href={localePath(PATHS.work(cs.slug), locale)}><BidiText text={need[locale]} locale={locale} /></a></h3>
+                <p class="hp__did"><BidiText text={did[locale]} locale={locale} /></p>
+                <p class="hp__who">
+                  <LogoTile file={logo.file} monogram={logo.monogram} size={40} class="hp__logo" />
+                  <span><b><BidiText text={by.company} locale={locale} /></b><span><BidiText text={part} locale={locale} /></span></span>
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="hp__more" set:html={inlineHtml(h.proof.more[locale], locale)} />
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="how-title">{h.ways.title[locale]}</h2>
+        <p>{h.ways.lead[locale]}</p>
+      </div>
+      <ul class="cells cells--3" role="list">
+        {
+          ways.map((w) => (
+            <li class="cell">
+              <h3 class="cell__h">{w.name[locale]}</h3>
+              <p>{w.text[locale]}</p>
+              {w.page && <a class="go-link" href={localePath(PATHS.service(w.page.slug), locale)}>{w.page.name[locale]}</a>}
+            </li>
+          ))
+        }
+      </ul>
+      <h3 class="steps__t" id="steps-title">{h.ways.stepsTitle[locale]}</h3>
+      <ol class="steps" role="list" aria-labelledby="steps-title">
+        {
+          h.ways.steps.map((s) => (
+            <li>
+              <h4>{s.name[locale]}</h4>
+              <p><b>{h.ways.you[locale]}</b><span>{s.you[locale]}</span></p>
+              <p><b>{h.ways.me[locale]}</b><span>{s.me[locale]}</span></p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--band" id="fit" aria-labelledby="fit-title">
+    <div class="container two">
+      <div class="head">
+        <h2 id="fit-title">{h.fit.title[locale]}</h2>
+        <p class="hire-lead" set:html={inlineHtml(h.fit.lead[locale], locale)} />
+      </div>
+      <div class="hire-fit"><DataTable locale={locale} caption={h.fit.caption[locale]} head={h.fit.head.map((x) => x[locale])} rows={rows} /></div>
+    </div>
+  </section>
+
+  <section class="section" id="handover" aria-labelledby="handover-title">
+    <div class="container two">
+      <div class="head">
+        <h2 id="handover-title">{h.handover.title[locale]}</h2>
+        <p>{h.handover.lead[locale]}</p>
+      </div>
+      <div>
+        <dl class="rows">
+          {h.handover.items.map((x) => <div><dt>{x.name[locale]}</dt><dd>{x.text[locale]}</dd></div>)}
+        </dl>
+        <p class="callout hire-ex" set:html={inlineHtml(h.handover.example[locale], locale)} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band" id="ten" aria-labelledby="ten-title">
+    <div class="container two">
+      <div class="head">
+        <h2 id="ten-title">{h.ten.title[locale]}</h2>
+        <p class="hire-lead" set:html={inlineHtml(h.ten.lead[locale], locale)} />
+      </div>
+      <dl class="rows rows--qa">
+        {h.ten.items.map((x) => <div><dt>{x.name[locale]}</dt><dd set:html={inlineHtml(x.text[locale], locale)} /></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="questions" aria-labelledby="faq-title">
+    <div class="container two">
+      <div class="head"><h2 id="faq-title">{h.faqsTitle[locale]}</h2></div>
+      <FaqList locale={locale} faqs={h.faqs} />
+    </div>
+  </section>
+
+  <Contact locale={locale} title={extra.whatNext[locale]} lead={extra.whatNextText[locale]} />
+</Base>

@@ -88,6 +88,8 @@ export const hire = {
       name: l("I'm hiring for my team", "أوظّف لفريقي"),
       cv: l("Read my CV", "اقرأ سيرتي الذاتية"),
       email: l("Email me about the role", "راسلني بشأن الوظيفة"),
+      /** What the email's subject says it is about. */
+      subject: l("a role on our team", "وظيفة في فريقنا"),
       about: l("My career in full", "مسيرتي المهنية كاملة"),
     },
   },

@@ -1,0 +1,62 @@
+/* The hiring page (views/HirePage.astro). Tokens only, logical properties only. */
+
+/* ---------- the head and its two doors ---------- */
+.hire-top { display: grid; gap: 1.25rem 4rem; }
+@media (min-width: 64rem) { .hire-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+.phead > .container > .doors { margin-block-start: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem); }
+.doors { display: grid; gap: 1rem; }
+@media (min-width: 64rem) { .doors { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem; } }
+/* A door: a panel with the gold wire set inside its frame. */
+.door { position: relative; display: grid; gap: .875rem; align-content: end; padding: 2.25rem 1.75rem 2rem; border: 1px solid var(--color-line-strong); background-color: var(--color-surface); }
+.door.lapis { background-color: var(--color-lapis); border-color: var(--color-lapis); }
+.door::before { content: ""; position: absolute; inset: .5rem; border: 1px solid var(--color-wire); pointer-events: none; }
+.door > * { position: relative; }
+.door h2 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); letter-spacing: var(--text-xl--letter-spacing); }
+.door.lapis h2 { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); }
+.door > p { color: var(--color-ink-2); max-width: 34rem; text-wrap: pretty; }
+.door.lapis > p { font-size: var(--text-md); line-height: var(--text-md--line-height); }
+@media (min-width: 40rem) { .door { padding: 3rem 2.5rem 2.5rem; } }
+
+/* ---------- done before: the need, what I did, for whom ---------- */
+.hp { list-style: none; border-block-start: 1px solid var(--color-wire); }
+.hp > li { position: relative; display: grid; gap: .625rem 2.5rem; padding-block: 1.5rem; border-block-end: 1px solid var(--color-line); }
+.hp h3 { font-size: var(--text-lg); line-height: 1.35; text-wrap: balance; }
+.hp h3 a::after { content: ""; position: absolute; inset: 0; }
+.hp h3 a:focus-visible { outline: none; }
+.hp > li:has(a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+@media (hover: hover) { .hp > li:hover h3 a { color: var(--color-accent); } }
+.hp__did { color: var(--color-ink-2); text-wrap: pretty; }
+.hp__who { display: flex; align-items: center; gap: .75rem; }
+.hp__who > span { display: grid; font-size: var(--text-sm); line-height: 1.4; }
+.hp__who b { font-weight: 600; color: var(--color-ink); }
+.hp__who span span { color: var(--color-muted); }
+.hp__logo { width: 2.5rem; height: 2.5rem; flex: none; border-radius: .5625rem; }
+@media (min-width: 64rem) { .hp > li { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); align-items: start; padding-block: 1.75rem; } }
+.hp__more { margin-block-start: 1.5rem; color: var(--color-ink-2); }
+:is(.hp__more, .hire-lead, .rows--qa dd) a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (hover: hover) { :is(.hp__more, .hire-lead) a:hover { text-decoration-color: currentColor; } }
+
+/* ---------- five steps, two voices ---------- */
+.steps__t { margin-block: clamp(2.5rem, 2rem + 2vw, 3.5rem) 1.5rem; font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
+.steps { list-style: none; display: grid; }
+.steps > li { position: relative; display: grid; gap: .625rem; padding-inline-start: 2.25rem; padding-block-end: 1.75rem; }
+.steps > li::before { content: ""; position: absolute; inset-inline-start: .25rem; inset-block-start: .5rem; width: .75rem; height: .75rem; rotate: 45deg; background: var(--color-gold); }
+:root[data-theme="light"] .steps > li::before { background: var(--color-wire); }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; inset-block: 1.625rem -.25rem; inset-inline-start: .6rem; width: 1px; background: var(--color-wire); }
+.steps > li:last-child { padding-block-end: 0; }
+.steps h4 { font-size: var(--text-md); line-height: 1.5; }
+.steps p { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: .5rem; color: var(--color-ink-2); line-height: 1.6; text-wrap: pretty; }
+.steps b { font-weight: 600; color: var(--color-accent); }
+@media (min-width: 64rem) {
+  .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: 1.75rem; }
+  .steps > li { grid-row: span 3; grid-template-rows: subgrid; row-gap: .875rem; padding: 1.625rem 0 0; }
+  .steps > li::before { inset-block-start: 0; inset-inline-start: .125rem; }
+  .steps > li:not(:last-child)::after { inset-block: .375rem auto; inset-inline: 1.375rem -1.5rem; width: auto; height: 1px; }
+  .steps p { grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; font-size: var(--text-sm); }
+}
+
+/* ---------- the rest ---------- */
+.hire-fit .tbl-fig { margin: 0; }
+.hire-fit .tbl strong { font-weight: 600; color: var(--color-ink); }
+.hire-ex { margin-block-start: 1.75rem; }
+.rows--qa dt { text-wrap: balance; }

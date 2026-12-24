@@ -195,10 +195,7 @@ export const glossary = {
   subjects: l("Subjects", "الموضوعات"),
   az: l("All terms, A to Z", "كل المصطلحات بترتيب الحروف"),
   also: l("Also", "ويُسمّى أيضًا"),
-  why: l("Why it matters", "لماذا يهمك؟"),
-  more: l("Go deeper", "للتوسع"),
   see: l("See also", "انظر أيضًا"),
-  linkTo: l("Link to {term}", "رابط إلى {term}"),
   sources: {
     title: l("How the Arabic names were chosen", "كيف اختيرت التسميات العربية؟"),
     text: l(
