@@ -86,7 +86,7 @@ export const llmReleaseTests: Guide = {
           "**Check the judge.** Mark 30 answers yourself, compare, and rewrite the instructions until you agree on nearly all of them. Repeat when you change the judge model.",
         ],
       },
-      { type: "p", text: "I built these rules into [staged-llm-evaluator](/about/#projects), which is open source: quality and safety are separate stages, a serious safety finding fails the answer whatever its score, and the step that writes advice for a second try never sees the scores. It makes 3 calls for each answer, plus 1 for the run, so 40 answers are 121 calls." },
+      { type: "p", text: "The second and third rules are built into [staged-llm-evaluator](/about/#projects), which is open source. In it, quality and safety are separate stages, a serious safety finding fails the answer whatever its score, and the step that writes advice for a second try never sees the scores. It makes 3 calls for each answer, plus 1 for the run, so 40 answers are 121 calls." },
       { type: "h2", id: "tiers", text: "Three sets for three moments" },
       { type: "p", text: "A test nobody waits for is a test nobody runs. For [Al Majed Oud's assistant](/work/almajed-sales-assistant/) I split 399 cases by how long a person will wait:" },
       {
@@ -100,7 +100,7 @@ export const llmReleaseTests: Guide = {
         ],
         numeric: [1],
       },
-      { type: "p", text: "The middle set is a gate, not a report: one failed case and the deployment stops. A person can argue with a report at six in the evening. The last release passed 155 of 155, and the full set 399 of 399. The suite also ran against each new build in the environment where it would work, because a setting can differ there even when the code doesn't." },
+      { type: "p", text: "The middle set was a gate, not a report: a release that did worse was stopped. A person can argue with a report at six in the evening. The last release passed 155 of 155, and the full set 399 of 399. The suite also ran against each new build in the environment where it would work, because a setting can differ there even when the code doesn't." },
       { type: "h2", id: "what-it-proves", text: "What does a clean run prove?" },
       { type: "p", text: "Less than it feels like. If every case passes, the share of similar questions that fail could still be as high as this, at 95% confidence:" },
       {
@@ -155,7 +155,7 @@ export const llmReleaseTests: Guide = {
           ["399", "$0.78", "$3.89"],
         ],
         numeric: [0, 1, 2],
-        note: "My arithmetic: 4,000 tokens in and 300 out for every call, at $0.30 and $2.50 per million tokens. A larger model can cost ten times as much or more.",
+        note: "Worked out at 4,000 tokens in and 300 out for every call, at $0.30 and $2.50 per million tokens. A larger model can cost ten times as much or more.",
       },
       { type: "p", text: "Money is rarely the limit. Time is: 155 cases at 20 seconds each take 52 minutes one after another, and about 6 minutes with eight running together. Check the provider's limit on requests per minute before you raise that number." },
       sources("en"),
@@ -205,7 +205,7 @@ export const llmReleaseTests: Guide = {
           "**اختبر المقيّم نفسه.** قيّم 30 إجابة بيدك وقارن، وعدّل تعليماته حتى تتفقا في معظمها. وكرّر ذلك كلما غيّرت نموذج التقييم.",
         ],
       },
-      { type: "p", text: "وضعتُ هذه القواعد في [staged-llm-evaluator](/about/#projects)، وهو مشروع مفتوح المصدر: الجودة والسلامة مرحلتان منفصلتان، وأي ملاحظة سلامة خطيرة تُسقط الإجابة مهما كانت درجتها، والخطوة التي تكتب نصائح للمحاولة الثانية لا ترى الدرجات. ويحتاج إلى 3 استدعاءات لكل إجابة واستدعاء واحد للتشغيل كله، أي 121 استدعاءً لأربعين إجابة." },
+      { type: "p", text: "القاعدتان الثانية والثالثة مبنيتان في [staged-llm-evaluator](/about/#projects)، وهو مشروع مفتوح المصدر. وفيه الجودة والسلامة مرحلتان منفصلتان، وأي ملاحظة سلامة خطيرة تُسقط الإجابة مهما كانت درجتها، والخطوة التي تكتب نصائح للمحاولة الثانية لا ترى الدرجات. ويحتاج إلى 3 استدعاءات لكل إجابة واستدعاء واحد للتشغيل كله، أي 121 استدعاءً لأربعين إجابة." },
       { type: "h2", id: "tiers", text: "ثلاث مجموعات لثلاث لحظات" },
       { type: "p", text: "الاختبار الذي لا ينتظره أحد لا يشغّله أحد. ولذلك قسّمتُ حالات [مساعد الماجد للعود](/work/almajed-sales-assistant/)، وعددها 399، بحسب المدة التي يقبل المرء انتظارها:" },
       {
@@ -219,7 +219,7 @@ export const llmReleaseTests: Guide = {
         ],
         numeric: [1],
       },
-      { type: "p", text: "المجموعة الوسطى بوابة وليست تقريرًا: حالة واحدة فاشلة توقف النشر. أما التقرير فيمكن الجدال فيه عند السادسة مساءً. وقد اجتاز الإصدار الأخير 155 من 155، والمجموعة الكاملة 399 من 399. وكانت الاختبارات تعمل أيضًا على كل نسخة جديدة في البيئة التي ستعمل فيها، فقد يختلف إعداد هناك وإن لم تختلف الشيفرة." },
+      { type: "p", text: "كانت المجموعة الوسطى بوابة لا تقريرًا: كل إصدار يتراجع أداؤه يتوقف نشره. أما التقرير فيمكن الجدال فيه عند السادسة مساءً. وقد اجتاز الإصدار الأخير 155 من 155، والمجموعة الكاملة 399 من 399. وكانت الاختبارات تعمل أيضًا على كل نسخة جديدة في البيئة التي ستعمل فيها، فقد يختلف إعداد هناك وإن لم تختلف الشيفرة." },
       { type: "h2", id: "what-it-proves", text: "ما الذي يثبته نجاح كل الحالات؟" },
       { type: "p", text: "أقل مما نشعر به. فإذا نجحت الحالات كلها، فقد تظل نسبة الفشل في أسئلة مشابهة مرتفعة إلى هذا الحد، بدرجة ثقة 95%:" },
       {
@@ -274,7 +274,7 @@ export const llmReleaseTests: Guide = {
           ["399", "$0.78", "$3.89"],
         ],
         numeric: [0, 1, 2],
-        note: "حساب مني: 4,000 وحدة نصية (token) داخلة و300 خارجة لكل استدعاء، بسعر 0.30 و2.50 دولار لكل مليون وحدة. وقد يكلّف نموذج أكبر عشرة أضعاف ذلك أو أكثر.",
+        note: "الحساب على أساس 4,000 وحدة نصية (token) داخلة و300 خارجة لكل استدعاء، بسعر 0.30 و2.50 دولار لكل مليون وحدة. وقد يكلّف نموذج أكبر عشرة أضعاف ذلك أو أكثر.",
       },
       { type: "p", text: "نادرًا ما يكون المال هو العائق، بل الوقت: ‏155 حالة تستغرق كل منها 20 ثانية تحتاج إلى 52 دقيقة إن جاءت متتابعة، ونحو 6 دقائق إن عملت ثمانٍ معًا. وراجع حد الطلبات في الدقيقة لدى المزوّد قبل أن ترفع هذا العدد." },
       sources("ar"),

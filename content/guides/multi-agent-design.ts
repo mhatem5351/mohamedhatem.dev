@@ -42,15 +42,15 @@ export const multiAgentDesign: Guide = {
   body: {
     en: [
       { type: "h2", id: "four-systems", text: "Four systems, four shapes" },
-      { type: "p", text: "I have worked on all of these. The one with the most tools has the fewest agents." },
+      { type: "p", text: "I have worked on all of these. The one with 96 tools is a single agent." },
       {
         type: "table",
         caption: "What decided the shape",
         head: ["System", "Shape", "What decided it"],
         rows: [
           ["[Saudi Tourism Authority](/work/sta-tourism-assistants/), at Globant", "One agent, 96 tools, 27 of them for visitors", "Two audiences, visitors and staff. What differs is who may use which tool, and that is a rule, not a second agent"],
-          ["[Wakeb Data chatbot](/work/wakeb-bilingual-chatbot/)", "6 agents, each a subgraph of its own", "Parts that can be built and changed one at a time, and a next step that is chosen while the request runs"],
-          ["[Al Majed Oud](/work/almajed-sales-assistant/)", "A router, a planner and 9 specialists", "Sales, loyalty and staff each have their own tables and their own definitions"],
+          ["[Wakeb Data chatbot](/work/wakeb-bilingual-chatbot/)", "6 agents, each a subgraph of its own", "Specialised jobs, and a next step that is chosen while the request runs instead of being fixed in advance"],
+          ["[Al Majed Oud](/work/almajed-sales-assistant/)", "A router, a planner and 9 specialists", "Each specialist may read only the tables on its own list"],
           ["[ArabsStock](/work/arabsstock-assistant/)", "One orchestrator, 14 agents", "The jobs have little in common: search, image generation, database work, moderation"],
         ],
       },
@@ -105,13 +105,13 @@ export const multiAgentDesign: Guide = {
         ],
       },
       { type: "h2", id: "failure", text: "When one of them fails" },
-      { type: "p", text: "With several agents, some part will be down while the rest work. Decide what the user sees then, before it happens. In LangGraph the order is retry, then time limit, then error handler." },
+      { type: "p", text: "With several agents, some part will be down while the rest work. Decide what the user sees then, before it happens. In LangGraph the time limit applies to each attempt. A failed or timed-out attempt goes to the retry policy, and the error handler runs only when the retries are used up." },
       {
         type: "list",
         items: [
-          "**Retry what is worth retrying.** The default policy makes three attempts, the first included, and skips errors that would only repeat, such as a wrong type. A retry runs the whole node again from its first line.",
+          "**Retry what is worth retrying.** LangGraph retries a node only if you give it a policy. By default that policy makes three attempts, the first included, and skips errors that would only repeat, such as a wrong type. A retry runs the whole node again from its first line.",
           "**Protect actions.** A payment or a booking needs a key made from something already saved, such as the order number, so a second attempt can't create a second booking.",
-          "**Set your own step limit.** Since version 1.1.4 LangGraph stops a run after 10,007 steps by default. Two agents passing a question back and forth can spend a lot before that. Mine would be closer to 25.",
+          "**Set your own step limit.** Since version 1.1.4 LangGraph stops a run after 10,007 steps by default. Two agents passing a question back and forth can spend a lot before that. A limit nearer to 25 is a safer start.",
           "**Say what is missing.** \"Here are the sales. The loyalty figures aren't available right now\" is a good answer. Half an answer that looks whole is not.",
         ],
       },
@@ -133,7 +133,7 @@ export const multiAgentDesign: Guide = {
       { type: "p", text: "Neither number decides alone. One agent makes the fewest calls and carries the most text in each. Specialists carry little and call more often. For waiting time, count only the calls that stand in line: at 1.5 seconds each, three take 4.5 seconds and four take 6, while three specialists working at once count as one." },
       { type: "p", text: "At the far end, Anthropic reports that its agents use about four times the tokens of a chat, and its multi-agent research system about fifteen times. It also says the approach fits poorly where agents need the same context or depend on each other." },
       { type: "h2", id: "test-the-route", text: "Test the route as well as the answer" },
-      { type: "p", text: "A wrong route rarely looks like an error. The wrong specialist answers fluently, from the wrong table. So the expected agent belongs in the test case, next to the expected answer. At ArabsStock, routing is measured in production alongside accuracy. At Al Majed Oud, 64 of 399 cases check only that the assistant asks for a missing detail or declines, which is one specialist's whole job." },
+      { type: "p", text: "A wrong route rarely looks like an error. The wrong specialist answers fluently, from the wrong table. So the expected agent belongs in the test case, next to the expected answer. At ArabsStock, routing was measured in production alongside accuracy. At Al Majed Oud, 64 of 399 cases check only that the assistant asks for a missing detail or declines, which is one specialist's whole job." },
       { type: "h2", id: "order", text: "The order I'd build it in" },
       {
         type: "list",
@@ -150,15 +150,15 @@ export const multiAgentDesign: Guide = {
     ],
     ar: [
       { type: "h2", id: "four-systems", text: "أربعة أنظمة بأربعة أشكال" },
-      { type: "p", text: "عملتُ على هذه الأنظمة كلها. واللافت أن أكثرها أدواتٍ أقلُّها وكلاء." },
+      { type: "p", text: "عملتُ على هذه الأنظمة كلها. وصاحب الأدوات الـ96 وكيل واحد." },
       {
         type: "table",
         caption: "ما الذي حدّد الشكل؟",
         head: ["النظام", "الشكل", "ما الذي حدّده"],
         rows: [
           ["[الهيئة السعودية للسياحة](/work/sta-tourism-assistants/)، ضمن عملي في Globant", "وكيل واحد و96 أداة، منها 27 للزوار", "جمهوران: زوار وموظفون. والاختلاف في من يحق له استخدام أي أداة، وهذه قاعدة لا وكيل ثانٍ"],
-          ["[شات بوت Wakeb Data](/work/wakeb-bilingual-chatbot/)", "6 وكلاء، لكل منهم مخطط فرعي", "أجزاء يُبنى كل منها ويُعدَّل وحده، وخطوة تالية تُختار أثناء تنفيذ الطلب"],
-          ["[الماجد للعود](/work/almajed-sales-assistant/)", "موجّه ومخطِّط و9 وكلاء متخصصين", "للمبيعات والولاء والموظفين جداول مختلفة وتعريفات مختلفة"],
+          ["[شات بوت Wakeb Data](/work/wakeb-bilingual-chatbot/)", "6 وكلاء، لكل منهم مخطط فرعي", "مهام متخصصة، وخطوة تالية تُختار أثناء تنفيذ الطلب بدل أن تكون ثابتة مسبقًا"],
+          ["[الماجد للعود](/work/almajed-sales-assistant/)", "موجّه ومخطِّط و9 وكلاء متخصصين", "لا يقرأ كل متخصص إلا الجداول المدرجة في قائمته"],
           ["[ArabsStock](/work/arabsstock-assistant/)", "منسّق واحد و14 وكيلًا", "لا يجمع بين المهام الكثير: بحث، وتوليد صور، وعمليات قاعدة بيانات، ومراجعة محتوى"],
         ],
       },
@@ -213,13 +213,13 @@ export const multiAgentDesign: Guide = {
         ],
       },
       { type: "h2", id: "failure", text: "حين يتعطل أحدهم" },
-      { type: "p", text: "مع تعدد الوكلاء سيأتي وقت يتعطل فيه جزء ويعمل الباقي. فقرّر مسبقًا ما الذي سيراه المستخدم حينها. والترتيب في LangGraph: إعادة المحاولة، ثم المهلة، ثم معالج الخطأ." },
+      { type: "p", text: "مع تعدد الوكلاء سيأتي وقت يتعطل فيه جزء ويعمل الباقي. فقرّر مسبقًا ما الذي سيراه المستخدم حينها. وفي LangGraph تنطبق المهلة على كل محاولة، فإذا فشلت محاولة أو انتهت مهلتها قررت سياسة إعادة المحاولة هل تُعاد، ولا يعمل معالج الخطأ إلا بعد نفاد المحاولات." },
       {
         type: "list",
         items: [
-          "**أعد المحاولة حين تفيد.** السياسة الافتراضية ثلاث محاولات مع الأولى، وتتجاوز أخطاءً ستتكرر حتمًا مثل نوع بيانات خاطئ. وإعادة المحاولة تشغّل العقدة كلها من سطرها الأول.",
+          "**أعد المحاولة حين تفيد.** لا يعيد LangGraph تشغيل العقدة إلا إذا أضفتَ إليها سياسة إعادة. وهي افتراضيًا ثلاث محاولات مع الأولى، وتتجاوز أخطاءً ستتكرر حتمًا مثل نوع بيانات خاطئ. وإعادة المحاولة تشغّل العقدة كلها من سطرها الأول.",
           "**احمِ الإجراءات.** يحتاج الدفع أو الحجز إلى مفتاح مشتق من شيء محفوظ مسبقًا، كرقم الطلب، حتى لا تُنشئ المحاولة الثانية حجزًا ثانيًا.",
-          "**ضع حدًا للخطوات بنفسك.** منذ الإصدار 1.1.4 يوقف LangGraph التشغيل افتراضيًا بعد 10,007 خطوات، وقد يستهلك وكيلان يتبادلان السؤال كثيرًا قبل بلوغها. وسأختار حدًا أقرب إلى 25.",
+          "**ضع حدًا للخطوات بنفسك.** منذ الإصدار 1.1.4 يوقف LangGraph التشغيل افتراضيًا بعد 10,007 خطوات، وقد يستهلك وكيلان يتبادلان السؤال كثيرًا قبل بلوغها. والبدء بحد قريب من 25 أسلم.",
           "**صرّح بما ينقص.** «هذه أرقام المبيعات، أما أرقام الولاء فغير متاحة الآن» إجابة جيدة. ونصف إجابة تبدو كاملة ليست كذلك.",
         ],
       },
@@ -241,7 +241,7 @@ export const multiAgentDesign: Guide = {
       { type: "p", text: "ولا يكفي أن تنظر إلى رقم واحد. فالوكيل الواحد أقل استدعاءً وأثقل نصًا في كل مرة، والمتخصصون أخف نصًا وأكثر استدعاءً. أما زمن الانتظار فاحسب له الاستدعاءات المتتابعة وحدها: إن استغرق كل منها 1.5 ثانية فالثلاثة 4.5 ثوانٍ والأربعة 6، بينما يُحسب ثلاثة متخصصين يعملون معًا استدعاءً واحدًا." },
       { type: "p", text: "وفي الطرف الأبعد تذكر Anthropic أن وكلاءها يستهلكون نحو أربعة أضعاف وحدات المحادثة العادية، وأن نظامها البحثي متعدد الوكلاء يستهلك نحو خمسة عشر ضعفًا. وتقول أيضًا إن هذا الأسلوب لا يناسب العمل الذي يحتاج فيه الوكلاء إلى السياق نفسه أو يعتمد بعضهم على بعض." },
       { type: "h2", id: "test-the-route", text: "اختبر المسار كما تختبر الإجابة" },
-      { type: "p", text: "نادرًا ما يبدو التوجيه الخاطئ خطأً، فالوكيل غير المناسب يجيب بطلاقة من الجدول غير المناسب. لذلك اكتب في حالة الاختبار اسم الوكيل المتوقع بجانب الإجابة المتوقعة. في ArabsStock يُقاس التوجيه في بيئة الإنتاج إلى جانب الدقة. وفي الماجد للعود تتحقق 64 حالة من 399 من أمر واحد: أن يسأل المساعد عن التفصيل الناقص أو يعتذر، وهذا هو العمل الكامل لأحد المتخصصين." },
+      { type: "p", text: "نادرًا ما يبدو التوجيه الخاطئ خطأً، فالوكيل غير المناسب يجيب بطلاقة من الجدول غير المناسب. لذلك اكتب في حالة الاختبار اسم الوكيل المتوقع بجانب الإجابة المتوقعة. في ArabsStock كان التوجيه يُقاس في بيئة الإنتاج إلى جانب الدقة. وفي الماجد للعود تتحقق 64 حالة من 399 من أمر واحد: أن يسأل المساعد عن التفصيل الناقص أو يعتذر، وهذا هو العمل الكامل لأحد المتخصصين." },
       { type: "h2", id: "order", text: "بأي ترتيب أبنيه؟" },
       {
         type: "list",
@@ -278,8 +278,8 @@ export const multiAgentDesign: Guide = {
       id: "different-models",
       q: l("Can each agent use a different model?", "هل يمكن أن يستخدم كل وكيل نموذجًا مختلفًا؟"),
       a: l(
-        "Yes, and it is one of the better reasons to split. Al Majed Oud's assistant uses Azure OpenAI models in tiers, so a simple step doesn't pay for the strongest model. Start with one good model everywhere, get the tests passing, then move one agent at a time to a cheaper model and keep the change only if its cases still pass.",
-        "نعم، وهذا من أفضل أسباب التقسيم. يستخدم مساعد الماجد للعود نماذج Azure OpenAI على مستويات، فلا تدفع الخطوة البسيطة ثمن أقوى نموذج. ابدأ بنموذج جيد واحد في كل مكان حتى تنجح الاختبارات، ثم انقل وكيلًا واحدًا في كل مرة إلى نموذج أرخص، ولا تُبقِ التغيير إلا إذا ظلت حالاته ناجحة.",
+        "Yes, and it is one of the better reasons to split. Al Majed Oud's assistant used Azure OpenAI models in tiers, so a simple step didn't pay for the strongest model. Start with one good model everywhere, get the tests passing, then move one agent at a time to a cheaper model and keep the change only if its cases still pass.",
+        "نعم، وهذا من أفضل أسباب التقسيم. فقد استخدم مساعد الماجد للعود نماذج Azure OpenAI على مستويات، فلم تدفع الخطوة البسيطة ثمن أقوى نموذج. ابدأ بنموذج جيد واحد في كل مكان حتى تنجح الاختبارات، ثم انقل وكيلًا واحدًا في كل مرة إلى نموذج أرخص، ولا تُبقِ التغيير إلا إذا ظلت حالاته ناجحة.",
       ),
     },
     {

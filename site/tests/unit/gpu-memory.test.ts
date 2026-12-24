@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARDS, GIB, GPU_MODELS, WORKSPACE_GIB, barParts, cardsNeeded, estimateWeights, gib, kvBytesPerToken, kvPerRequest, memoryNeed, parseNumber, requestsThatFit, weightsGib, type Precision } from "~/lib/gpu-memory";
+import { CARDS, GIB, GPU_MODELS, USABLE, WORKSPACE_GIB, barParts, cardsNeeded, estimateWeights, gib, kvBytesPerToken, kvPerRequest, memoryNeed, parseNumber, plan, requestsThatFit, weightsGib, type Precision } from "~/lib/gpu-memory";
 
 const model = (id: string) => GPU_MODELS.find((m) => m.id === id)!;
 const card = (id: string) => CARDS.find((c) => c.id === id)!;
@@ -35,10 +35,30 @@ describe("GPU memory: against published measurements", () => {
     expect(Math.abs(error((69.18 * GIB) / kvBytesPerToken(model("qwen3-8b")), 503_728))).toBeLessThan(0.01);
     // /57562: Qwen3.6-35B-A3B-FP8, 35.73 GiB = 6.96 requests of 262,144 tokens.
     expect(Math.abs(error(kvPerRequest(model("qwen3.6-35b-a3b"), 262_144), 35.73 / 6.96))).toBeLessThan(0.3);
-    // /26480: gpt-oss-120b on two cards, 31.78 GiB each = 13.89 requests of 131,072 tokens.
-    expect(Math.abs(error(kvPerRequest(model("gpt-oss-120b"), 131_072), (2 * 31.78) / 13.89))).toBeLessThan(0.1);
+    // /26480: gpt-oss-120b on two A100s (batch 2,048), 31.78 GiB each = 13.89 requests of 131,072 tokens.
+    expect(Math.abs(error(kvPerRequest(model("gpt-oss-120b"), 131_072, 2048), (2 * 31.78) / 13.89))).toBeLessThan(0.1);
     // /29831: gpt-oss-20b, 24.38 GiB = 147.92 requests of 5,000 tokens.
-    expect(Math.abs(error(kvPerRequest(model("gpt-oss-20b"), 5000), 24.38 / 147.92))).toBeLessThan(0.5);
+    expect(Math.abs(error(kvPerRequest(model("gpt-oss-20b"), 5000, 2048), 24.38 / 147.92))).toBeLessThan(0.5);
+  });
+
+  it("gpt-oss-120b on one H100, where vLLM ran out of memory: the larger batch, and no single 80 GB card", () => {
+    // /33155: requests of 5,120 tokens; 11.02 GiB of cache holds 160,480 tokens, so all 36 layers keep all of them.
+    const m = model("gpt-oss-120b");
+    const h100 = card("a100-h100");
+    expect(h100.batch).toBe(8192);
+    expect(Math.abs(error((11.02 * GIB * 5120) / (kvPerRequest(m, 5120, h100.batch) * GIB), 160_480))).toBeLessThan(0.01);
+    const p = plan(m, weightsGib(m, "4").gib, 8192, 20);
+    expect([p.need.weights, p.need.kv, p.need.total].map(gib)).toEqual(["64.4", "11.3", "78.6"]);
+    expect(p.smallest?.id).toBe("rtxpro6000");
+    expect(p.rows.find((r) => r.card === h100)?.count).toBe(2);
+  });
+
+  it("no setup takes more than 92% of a card, where vLLM stops by default before 0.34", () => {
+    for (const m of GPU_MODELS)
+      for (const requests of [1, 20, 200]) {
+        const { need, smallest } = plan(m, weightsGib(m, m.only ?? "8").gib, Math.min(8192, m.maxContext), requests);
+        if (smallest) expect(need.total, `${m.id} × ${requests}`).toBeLessThanOrEqual(0.92 * smallest.gib);
+      }
   });
 });
 
@@ -52,10 +72,10 @@ describe("GPU memory: the sums", () => {
     const m = model("qwen3-32b");
     const need = memoryNeed(m, weightsGib(m, "8").gib, 8192, 20);
     expect([need.weights, need.kv, need.workspace, need.total].map(gib)).toEqual(["32.0", "40.0", "3.0", "75.0"]);
-    expect(cardsNeeded(card("a100-h100"), need, m.kvHeads)).toBe(1);
-    expect(requestsThatFit(card("a100-h100"), 1, need, m.kvHeads)).toBe(22);
-    expect(cardsNeeded(card("l40s"), need, m.kvHeads)).toBe(2);
-    expect(cardsNeeded(card("l4"), need, m.kvHeads)).toBe(4);
+    const p = plan(m, weightsGib(m, "8").gib, 8192, 20);
+    expect(p.need).toEqual(need);
+    expect(p.smallest?.id).toBe("rtxpro6000");
+    expect(p.rows.map((r) => [r.card.id, r.count, r.fits])).toEqual([["l4", 8, 52], ["rtx5090", 4, 35], ["l40s", 2, 21], ["a100-h100", 2, 53], ["rtxpro6000", 1, 26], ["h200", 1, 46]]);
   });
 
   it("says when eight cards aren't enough, and copies the cache past the number of KV heads", () => {
@@ -65,7 +85,7 @@ describe("GPU memory: the sums", () => {
     const two = model("qwen3.6-35b-a3b");
     const need = memoryNeed(two, 34.89, 32768, 20);
     const fourOf = (heads: number) => requestsThatFit(card("l4"), 4, need, heads);
-    expect(fourOf(2)).toBe(Math.floor((4 * (22 - WORKSPACE_GIB) - 34.89) / (2 * need.perRequest)));
+    expect(fourOf(2)).toBe(Math.floor((4 * (22 * USABLE - WORKSPACE_GIB) - 34.89) / (2 * need.perRequest)));
     expect(fourOf(4)).toBeGreaterThan(fourOf(2));
   });
 

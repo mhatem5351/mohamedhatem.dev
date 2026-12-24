@@ -7,7 +7,7 @@ import "~/styles/page.css";
 import "~/styles/demo.css";
 import "~/styles/gpu.css";
 import { gpuWords as w } from "@content/guides/gpu-calculator.ts";
-import { CARDS, GPU_MODELS, PRECISIONS, barParts, cardsNeeded, gib, memoryNeed, requestsThatFit, weightsGib } from "~/lib/gpu-memory";
+import { GPU_MODELS, PRECISIONS, barParts, gib, plan, weightsGib } from "~/lib/gpu-memory";
 import { format, type Locale } from "~/lib/i18n";
 
 interface Props {
@@ -17,10 +17,9 @@ const { locale } = Astro.props;
 const START = { model: "qwen3-32b", precision: "8", context: 8192, requests: 20 } as const;
 const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072];
 const model = GPU_MODELS.find((m) => m.id === START.model)!;
-const need = memoryNeed(model, weightsGib(model, START.precision).gib, START.context, START.requests);
+/** `smallest` is the row a reader looks for. */
+const { need, smallest, rows } = plan(model, weightsGib(model, START.precision).gib, START.context, START.requests);
 const bits = { "16": w.bits16, "8": w.bits8, "4": w.bits4 } as const;
-/** The smallest card that holds it alone: the row a reader looks for. */
-const first = CARDS.find((c) => cardsNeeded(c, need, model.kvHeads) === 1);
 const parts = [
   { key: "weights", name: w.weights[locale], value: need.weights, sum: "" },
   { key: "cache", name: w.cache[locale], value: need.kv, sum: format(w.cacheSum[locale], { requests: String(START.requests), each: need.perRequest.toFixed(2) }) },
@@ -91,18 +90,16 @@ const custom = [
     <caption>{w.cards[locale]}</caption>
     <thead><tr><th scope="col">{w.card[locale]}</th><th scope="col">{w.needed[locale]}</th><th scope="col">{w.fits[locale]}</th></tr></thead>
     <tbody>
-      {CARDS.map((c) => {
-        const n = cardsNeeded(c, need, model.kvHeads);
-        return (
-          <tr data-card={c.id} data-one={c === first ? "" : undefined}>
-            <th scope="row"><bdi dir="ltr">{c.name}</bdi> <small><bdi dir="ltr">{c.sold} GB</bdi></small></th>
-            <td data-count>{n ?? w.tooMany[locale]}</td>
-            <td data-fits>{n ? requestsThatFit(c, n, need, model.kvHeads).toLocaleString("en-US") : "–"}</td>
-          </tr>
-        );
-      })}
+      {rows.map(({ card: c, count, fits }) => (
+        <tr data-card={c.id} data-one={c === smallest ? "" : undefined}>
+          <th scope="row"><bdi dir="ltr">{c.name}</bdi> <small><bdi dir="ltr">{c.sold} GB</bdi></small></th>
+          <td data-count>{count ?? w.tooMany[locale]}</td>
+          <td data-fits>{fits?.toLocaleString("en-US") ?? "–"}</td>
+        </tr>
+      ))}
     </tbody>
   </table>
+  <p class="gpu__note gpu__margin">{w.margin[locale]}</p>
   <noscript><p class="gpu__note">{w.noJs[locale]}</p></noscript>
 </div>
 <script>

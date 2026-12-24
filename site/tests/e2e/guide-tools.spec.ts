@@ -14,7 +14,9 @@ test.describe("GPU memory calculator", () => {
       const total = calc.locator("[data-total]");
       const count = (card: string) => calc.locator(`[data-card="${card}"] [data-count]`);
       await expect(total).toHaveText("75.0");
-      await expect(count("a100-h100")).toHaveText("1");
+      await expect(count("rtxpro6000")).toHaveText("1");
+      await expect(calc.locator("[data-one]")).toHaveAttribute("data-card", "rtxpro6000");
+      await expect(count("a100-h100")).toHaveText("2");
       await expect(count("l40s")).toHaveText("2");
 
       // Typed in Arabic digits, as many people do.
@@ -31,6 +33,7 @@ test.describe("GPU memory calculator", () => {
       // A model published in one precision, and a context longer than a model accepts.
       await calc.locator("[data-model]").selectOption("gpt-oss-120b");
       await expect(calc.locator("[data-precision]")).toHaveValue("4");
+      await expect(total).toHaveText("89.9");
       await calc.locator("[data-context]").selectOption("131072");
       await calc.locator("[data-model]").selectOption("allam-7b");
       await expect(calc.locator("[data-context]")).toHaveValue("4096");

@@ -1,5 +1,5 @@
 /** The GPU memory calculator in the guide (components/demo/GpuCalculator.astro). The sums: lib/gpu-memory.ts. */
-import { CARDS, GPU_MODELS, barParts, cardsNeeded, estimateWeights, gib, memoryNeed, parseNumber, requestsThatFit, weightsGib, type ModelShape, type Precision } from "~/lib/gpu-memory";
+import { GPU_MODELS, barParts, estimateWeights, gib, parseNumber, plan, weightsGib, type ModelShape, type Precision } from "~/lib/gpu-memory";
 import { track } from "./track";
 
 const form = document.querySelector<HTMLElement>("[data-gpu-calc]");
@@ -29,7 +29,7 @@ if (form) {
     const shape: ModelShape = known ?? { fullLayers: field("layers", 200), kvHeads: field("kvHeads", 128), headDim: field("headDim", 1024) };
     const weights = known ? weightsGib(known, bits) : { gib: estimateWeights(field("params", 5000, false), bits), estimated: true };
     const users = read(requests, 10_000);
-    const need = memoryNeed(shape, weights.gib, Number(context.value), users);
+    const { need, smallest, rows } = plan(shape, weights.gib, Number(context.value), users);
 
     text("[data-total]", gib(need.total));
     text('[data-part="weights"]', gib(need.weights));
@@ -40,13 +40,11 @@ if (form) {
       bars[i]!.setAttribute("x", String(r.x));
       bars[i]!.setAttribute("width", String(r.width));
     });
-    const first = CARDS.find((c) => cardsNeeded(c, need, shape.kvHeads) === 1);
-    for (const card of CARDS) {
+    for (const { card, count, fits } of rows) {
       const row = $(`[data-card="${card.id}"]`);
-      const n = cardsNeeded(card, need, shape.kvHeads);
-      row.toggleAttribute("data-one", card === first);
-      row.querySelector("[data-count]")!.textContent = n ? String(n) : form.dataset.many!;
-      row.querySelector("[data-fits]")!.textContent = n ? requestsThatFit(card, n, need, shape.kvHeads).toLocaleString("en-US") : "–";
+      row.toggleAttribute("data-one", card === smallest);
+      row.querySelector("[data-count]")!.textContent = count ? String(count) : form.dataset.many!;
+      row.querySelector("[data-fits]")!.textContent = fits?.toLocaleString("en-US") ?? "–";
     }
     const notes = [
       known && weights.estimated ? form.dataset.estimate! : "",

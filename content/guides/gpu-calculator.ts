@@ -34,6 +34,10 @@ export const gpuWords = {
   needed: l("Cards needed", "العدد المطلوب"),
   fits: l("Requests they can hold", "الطلبات التي تسعها"),
   tooMany: l("More than 8", "أكثر من 8"),
+  margin: l(
+    "These counts leave 8% of each card free, because vLLM stops there by default before version 0.34.",
+    "تترك هذه الأعداد 8% من كل بطاقة خالية، لأن vLLM يقف عند هذا الحد افتراضيًا قبل الإصدار 0.34.",
+  ),
   estimate: l(
     "The maker publishes no file at this precision, so the weights are an estimate.",
     "لم ينشر صانع النموذج ملفًا بهذه الدقة، فحجم الأوزان هنا تقديري.",

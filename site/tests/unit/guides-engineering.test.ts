@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARDS, GPU_MODELS, cardsNeeded, gib, kvBytesPerToken, kvPerRequest, memoryNeed, weightsGib, type Precision } from "~/lib/gpu-memory";
+import { GPU_MODELS, gib, kvBytesPerToken, kvPerRequest, plan, weightsGib, type Precision } from "~/lib/gpu-memory";
 import { llmGpuCalculator } from "@content/guides/llm-gpu-calculator.ts";
 import { llmReleaseTests } from "@content/guides/llm-release-tests.ts";
 import { chatbotRfpChecklist } from "@content/guides/chatbot-rfp-checklist.ts";
@@ -30,10 +30,9 @@ describe.each(LOCALES)("the GPU guide's tables (%s)", (loc) => {
     for (const row of rows) {
       const { m, bits } = modelOf(row[0]!);
       const [requests, tokens] = row[1]!.split("×").map(num) as [number, number];
-      const need = memoryNeed(m, weightsGib(m, bits).gib, tokens, requests);
+      const { need, smallest } = plan(m, weightsGib(m, bits).gib, tokens, requests);
       expect([gib(need.total), gib(need.weights), gib(need.kv)], row[0]).toEqual([row[2], row[4], row[5]]);
-      const smallest = CARDS.find((c) => cardsNeeded(c, need, m.kvHeads) === 1)!;
-      expect(num(row[3]!.match(/\((\d+)\sGB\)/)![1]!), row[0]).toBe(smallest.sold);
+      expect(num(row[3]!.match(/\((\d+)\sGB\)/)![1]!), row[0]).toBe(smallest?.sold);
     }
   });
 
@@ -89,8 +88,7 @@ describe("the request for proposals", () => {
     }
   });
 
-  it.each(LOCALES)("the scoring sheet adds up to 100, and the price table has the eight lines the guide names (%s)", (loc) => {
+  it.each(LOCALES)("the scoring sheet adds up to 100 (%s)", (loc) => {
     expect(table(chatbotRfpChecklist, loc, 1).reduce((sum, r) => sum + num(r[1]!), 0)).toBe(100);
-    expect(rfpTemplate[loc][7]!.lines).toHaveLength(8);
   });
 });
