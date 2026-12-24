@@ -31,18 +31,18 @@ describe.each(LOCALES)("the GPU guide's tables (%s)", (loc) => {
       const { m, bits } = modelOf(row[0]!);
       const [requests, tokens] = row[1]!.split("×").map(num) as [number, number];
       const need = memoryNeed(m, weightsGib(m, bits).gib, tokens, requests);
-      expect([gib(need.weights), gib(need.kv), gib(need.total)], row[0]).toEqual(row.slice(2, 5));
+      expect([gib(need.total), gib(need.weights), gib(need.kv)], row[0]).toEqual([row[2], row[4], row[5]]);
       const smallest = CARDS.find((c) => cardsNeeded(c, need, m.kvHeads) === 1)!;
-      expect(num(row[5]!.match(/\((\d+) GB\)/)![1]!), row[0]).toBe(smallest.sold);
+      expect(num(row[3]!.match(/\((\d+)\sGB\)/)![1]!), row[0]).toBe(smallest.sold);
     }
   });
 
   it("cache by model: twenty requests of 4,096 tokens", () => {
     for (const row of table(llmGpuCalculator, loc, 2)) {
       const { m } = modelOf(`${row[0]!}, 16-bit`);
-      expect(num(row[1]!.split(/ (?:billion|مليار)/)[0]!), row[0]).toBeCloseTo(m.params, 1);
-      expect(num(row[2]!.match(/\d+ KiB/)![0]), row[0]).toBe(kvBytesPerToken(m) / 1024);
-      expect(row[3], row[0]).toBe(`${gib(20 * kvPerRequest(m, 4096))} GiB`);
+      expect(num(row[1]!), row[0]).toBeCloseTo(m.params, 1);
+      expect(num(row[2]!.match(/\d+\sKiB/)![0]), row[0]).toBe(kvBytesPerToken(m) / 1024);
+      expect(row[3], row[0]).toBe(`${gib(20 * kvPerRequest(m, 4096))}\u00a0GiB`);
     }
   });
 

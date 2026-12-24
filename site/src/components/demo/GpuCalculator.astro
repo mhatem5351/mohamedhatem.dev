@@ -19,6 +19,8 @@ const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072];
 const model = GPU_MODELS.find((m) => m.id === START.model)!;
 const need = memoryNeed(model, weightsGib(model, START.precision).gib, START.context, START.requests);
 const bits = { "16": w.bits16, "8": w.bits8, "4": w.bits4 } as const;
+/** The smallest card that holds it alone: the row a reader looks for. */
+const first = CARDS.find((c) => cardsNeeded(c, need, model.kvHeads) === 1);
 const parts = [
   { key: "weights", name: w.weights[locale], value: need.weights, sum: "" },
   { key: "cache", name: w.cache[locale], value: need.kv, sum: format(w.cacheSum[locale], { requests: String(START.requests), each: need.perRequest.toFixed(2) }) },
@@ -33,23 +35,13 @@ const custom = [
 ---
 <div class="gpu" role="group" aria-label={w.title[locale]} data-gpu-calc data-many={w.tooMany[locale]} data-estimate={w.estimate[locale]} data-limit={w.limit[locale]} data-sum={w.cacheSum[locale]} data-chat-avoid>
   <div class="gpu__in">
-    <div class="field gpu__wide">
+    <div class="field">
       <label for="gpu-model">{w.model[locale]}</label>
       <select class="input" id="gpu-model" data-model autocomplete="off">
         {GPU_MODELS.map((m) => <option value={m.id} selected={m.id === START.model}>{m.name}</option>)}
         <option value="other">{w.other[locale]}</option>
       </select>
     </div>
-    <fieldset class="gpu__custom gpu__wide" data-custom hidden>
-      <legend class="sr-only">{w.other[locale]}</legend>
-      {custom.map((c) => (
-        <div class="field">
-          <label for={`gpu-${c.id}`}>{c.label}</label>
-          <input class="input" id={`gpu-${c.id}`} type="text" inputmode="decimal" dir="ltr" value={c.value} maxlength="6" autocomplete="off" data-field={c.id} />
-        </div>
-      ))}
-      <p class="gpu__help">{w.customHelp[locale]}</p>
-    </fieldset>
     <div class="field">
       <label for="gpu-precision">{w.precision[locale]}</label>
       <select class="input" id="gpu-precision" data-precision autocomplete="off">
@@ -66,6 +58,16 @@ const custom = [
       <label for="gpu-requests">{w.requests[locale]}</label>
       <input class="input" id="gpu-requests" type="text" inputmode="numeric" dir="ltr" value={String(START.requests)} maxlength="6" autocomplete="off" data-requests />
     </div>
+    <fieldset class="gpu__custom gpu__wide" data-custom hidden>
+      <legend class="sr-only">{w.other[locale]}</legend>
+      {custom.map((c) => (
+        <div class="field">
+          <label for={`gpu-${c.id}`}>{c.label}</label>
+          <input class="input" id={`gpu-${c.id}`} type="text" inputmode="decimal" dir="ltr" value={c.value} maxlength="6" autocomplete="off" data-field={c.id} />
+        </div>
+      ))}
+      <p class="gpu__help">{w.customHelp[locale]}</p>
+    </fieldset>
   </div>
   <div class="gpu__out">
     <output class="gpu__total" for="gpu-model gpu-precision gpu-context gpu-requests">
@@ -83,7 +85,7 @@ const custom = [
         </div>
       ))}
     </dl>
-    <p class="gpu__note" data-note hidden></p>
+    <p class="gpu__note" data-note>{format(w.limit[locale], { tokens: model.maxContext.toLocaleString("en-US") })}</p>
   </div>
   <table class="gpu__cards">
     <caption>{w.cards[locale]}</caption>
@@ -92,7 +94,7 @@ const custom = [
       {CARDS.map((c) => {
         const n = cardsNeeded(c, need, model.kvHeads);
         return (
-          <tr data-card={c.id} data-one={n === 1 ? "" : undefined}>
+          <tr data-card={c.id} data-one={c === first ? "" : undefined}>
             <th scope="row"><bdi dir="ltr">{c.name}</bdi> <small><bdi dir="ltr">{c.sold} GB</bdi></small></th>
             <td data-count>{n ?? w.tooMany[locale]}</td>
             <td data-fits>{n ? requestsThatFit(c, n, need, model.kvHeads).toLocaleString("en-US") : "–"}</td>

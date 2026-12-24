@@ -40,10 +40,11 @@ if (form) {
       bars[i]!.setAttribute("x", String(r.x));
       bars[i]!.setAttribute("width", String(r.width));
     });
+    const first = CARDS.find((c) => cardsNeeded(c, need, shape.kvHeads) === 1);
     for (const card of CARDS) {
       const row = $(`[data-card="${card.id}"]`);
       const n = cardsNeeded(card, need, shape.kvHeads);
-      row.toggleAttribute("data-one", n === 1);
+      row.toggleAttribute("data-one", card === first);
       row.querySelector("[data-count]")!.textContent = n ? String(n) : form.dataset.many!;
       row.querySelector("[data-fits]")!.textContent = n ? requestsThatFit(card, n, need, shape.kvHeads).toLocaleString("en-US") : "–";
     }
