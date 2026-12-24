@@ -96,6 +96,7 @@ numpy==2.5.5
     #   scikit-learn
     #   scipy
     #   sentence-transformers
+    #   torchvision
     #   transformers
 orjson==3.13.0
     # via pickledb
@@ -109,6 +110,10 @@ pickledb==1.6.2
     #   mishkal
     #   qalsadi
     #   sylajone
+pillow==13.0.0
+    # via
+    #   -r requirements.txt
+    #   torchvision
 pyarabic==0.6.15
     # via
     #   alyahmor
@@ -179,6 +184,9 @@ torch==2.16.0
     # via
     #   -r requirements.txt
     #   sentence-transformers
+    #   torchvision
+torchvision==0.29.2
+    # via -r requirements.txt
 tqdm==4.70.2
     # via
     #   huggingface-hub

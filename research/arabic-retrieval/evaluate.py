@@ -115,6 +115,16 @@ def main() -> None:
                 typed = scores[s, v, u][:, 0]
                 e[u] = {"ndcg10": round(float(typed[c].mean()), 4), "change": interval((typed - base)[c]), "hit5": round(float(scores[s, v, u][c, 3].mean()), 4)}
             typing[v]["systems"][s] = e
+    # How far each model is behind the best one, question by question: overlapping intervals of two means don't settle it.
+    top = max(done, key=lambda s: clean[s["id"]]["none"]["ndcg10"][0])["id"]
+    behind = {"best": top, **{v: {s["id"]: interval((scores[s["id"], v, "none"] - scores[top, v, "none"])[:, 0]) for s in done if s["id"] != top} for v in ("original", "phone")}}
+
+    # What keyword search adds to a model, question by question: fused minus the model alone.
+    added = {}
+    for s in done:
+        for x in ("bm25", "pieces", "pieces-light"):
+            h = f"{s['id']}+{x}"
+            added[h] = {v: interval((scores[h, v, "none"] - scores[s["id"], v, "none"])[:, 0]) for v in ("original", "typo", "phone", "mixed")}
     kinds = np.array([q["mixedKind"][i] or "" for i in ids])
     for v, group in (("mixed", "name"), ("mixed", "word")):
         c = changed[v] & (kinds == group)
@@ -135,6 +145,7 @@ def main() -> None:
         z = np.load(f)
         rel = [relevant[i] for i in z["rows"]]
         rerank = json.loads((a.work / "runs" / "rerank.json").read_text()) | {"questions": len(rel), "systems": {}}
+        rerank.pop("pairsPerSecond")
         for s in (k for k in z.files if k != "rows"):
             before, after = scores[s, "original", "none"][z["rows"]], score(z[s], rel)
             rerank["systems"][s] = {"before": row(before), "after": row(after), "change": interval(after[:, 0] - before[:, 0])}
@@ -159,6 +170,8 @@ def main() -> None:
         "systems": systems,
         "clean": clean,
         "typing": typing,
+        "behind": behind,
+        "added": added,
         "rerank": rerank,
         "speed": speed and {k: speed[k] for k in ("reference", "relative")} | {"referenceDrift": round(max(speed["referenceRuns"]) / min(speed["referenceRuns"]), 2)},
         "natural": natural,

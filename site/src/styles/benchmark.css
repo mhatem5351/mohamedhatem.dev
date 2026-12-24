@@ -1,0 +1,39 @@
+/* The Arabic retrieval chart (components/demo/EmbeddingBenchmark.astro). */
+.eb { display: grid; gap: 1.125rem; border: 1px solid var(--color-wire); background: var(--color-surface); padding: 1.25rem 1rem; }
+.eb__title { font: 600 var(--text-lg)/1.35 var(--font-display); color: var(--color-ink); }
+.eb__pick { max-width: 28rem; }
+.eb__habit { font-weight: 600; }
+.eb__ex { justify-self: start; padding: .625rem 1rem; border: 1px solid var(--color-line); background: var(--color-bg-subtle); font-family: var(--font-arabic); font-size: var(--text-md); line-height: 1.7; color: var(--color-ink); }
+.eb__key { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .375rem 1.5rem; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
+.eb__key li { display: flex; align-items: center; gap: .5rem; }
+.eb__k-bar { flex: none; width: 1.25rem; height: .625rem; border-radius: 0 .25rem .25rem 0; background: var(--color-accent-fill); }
+.eb__k-tick { flex: none; width: 2px; height: 1.125rem; background: var(--color-ink); }
+.eb__g { display: grid; gap: .25rem; }
+.eb__gt { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); padding-block-end: .25rem; border-block-end: 1px solid var(--color-line); }
+.eb__rows { list-style: none; padding: 0; }
+.eb__rows li { display: grid; grid-template-columns: minmax(0, 1fr) 3.25rem 3.75rem; gap: 0 .5rem; align-items: center; padding-block: .4375rem; }
+.eb__name { grid-column: 1 / -1; font-size: var(--text-sm); line-height: 1.4; color: var(--color-ink); }
+.eb__track { display: block; width: 100%; height: 1.25rem; overflow: visible; }
+/* Bars grow from the side the text starts on. */
+[dir="rtl"] .eb__track { transform: scaleX(-1); }
+.eb__line { fill: var(--color-line); }
+.eb__bar { fill: var(--color-accent-fill); transition: width var(--duration-slow) var(--ease-standard); }
+/* The mark carries a ring in the surface colour, so it stays visible on the bar. */
+.eb__ring { fill: var(--color-surface); transition: x var(--duration-slow) var(--ease-standard); }
+.eb__tick { fill: var(--color-ink); transition: x var(--duration-slow) var(--ease-standard); }
+.eb :is(.eb__v, .eb__c) { text-align: end; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.eb__v { font-weight: 600; color: var(--color-ink); }
+.eb__c { color: var(--color-muted); }
+@media (hover: hover) { .eb__rows li:hover { background: var(--color-surface-2); } }
+.eb__note { font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); }
+.eb__all summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--color-accent); cursor: pointer; }
+.eb__all .tbl-fig { margin: .5rem 0 0; }
+.eb__all .tbl { font-size: var(--text-sm); min-width: 72rem; }
+.eb__all .tbl thead .num { white-space: normal; }
+@media (min-width: 48rem) {
+  .eb { padding: 1.75rem; }
+  .eb__rows li { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 3.25rem 3.75rem; gap: 0 1rem; }
+  .eb__name { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .eb__bar, .eb__ring, .eb__tick { transition: none; } }
+@media (forced-colors: active) { .eb__bar { fill: Highlight; } .eb__tick { fill: CanvasText; } .eb__ring { fill: Canvas; } .eb__k-bar { background: Highlight; } .eb__k-tick { background: CanvasText; } }
