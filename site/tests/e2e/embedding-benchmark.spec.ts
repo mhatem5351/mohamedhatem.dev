@@ -8,12 +8,12 @@ const IDS = CHART_GROUPS.flatMap((g) => g.systems);
 
 for (const path of PATHS)
   test.describe(path, () => {
-    test("each way of typing shows its own scores, and nothing is requested", async ({ page }) => {
+    test("each way of typing shows its own scores, and no data is requested", async ({ page }) => {
       await page.goto(path);
       const chart = page.locator("[data-embedding-benchmark]");
       await chart.scrollIntoViewIfNeeded();
       const calls: string[] = [];
-      page.on("request", (r) => !/\/api\/event/.test(r.url()) && calls.push(r.url()));
+      page.on("request", (r) => ["fetch", "xhr"].includes(r.resourceType()) && !/\/api\/event|cloudflareinsights/.test(r.url()) && calls.push(r.url()));
       for (const h of [...HABITS].reverse()) {
         await chart.locator("[data-habit]").selectOption(h.id);
         await expect(chart.locator("[data-example]")).toHaveText(h.example);

@@ -23,6 +23,8 @@ export interface BenchmarkSystem {
   readonly dimensions?: number;
   readonly bytes?: number;
   readonly parameters?: number;
+  /** Without the parts for images and sound, where a model has them. */
+  readonly textParameters?: number;
   readonly maxTokens?: number;
 }
 type Scores = Readonly<Record<Metric, Estimate>>;
@@ -49,9 +51,9 @@ interface Results {
   /** nDCG@10 of a fused search minus that of the model alone. */
   readonly added: Readonly<Record<string, Readonly<Record<"original" | "typo" | "phone" | "mixed", Estimate>>>>;
   readonly rerank: { readonly questions: number; readonly depth: number; readonly systems: Readonly<Record<string, { readonly before: Scores; readonly after: Scores; readonly change: Estimate }>> } | null;
-  /** Speed on the passages relative to `reference`, all measured in one run. */
-  readonly speed: { readonly reference: string; readonly relative: Readonly<Record<string, number>>; readonly referenceDrift: number } | null;
   readonly checks: { readonly fullCollection: { readonly passages: number; readonly published: { readonly ndcg10: number; readonly source: string } } & Readonly<Record<"bm25-raw" | "bm25-fold" | "bm25-stem", Scores>> };
+  /** Speed on the passages relative to `reference`, all measured in one run; `referenceDrift`: its fastest over its slowest. */
+  readonly speed: { readonly reference: string; readonly relative: Readonly<Record<string, number>>; readonly referenceDrift: number };
   readonly natural: Readonly<Record<string, readonly [number, number]>>;
 }
 
