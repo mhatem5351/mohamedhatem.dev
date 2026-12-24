@@ -591,7 +591,7 @@ const dataEngineering: Service = {
       q: l("Will this slow down the systems we work on?", "هل يُبطئ ذلك الأنظمة التي نعمل عليها؟"),
       a: l(
         "It shouldn't. The pipeline reads and never writes to the original system, takes only what changed since the last run, and does the heavy part at a quiet hour or on a copy. My first job in data was on payment systems, tuning large queries and stored procedures to cut their run time, so I look at what a query costs before I schedule it.",
-        "لا، إذا صُمّم بعناية. فخط البيانات يقرأ من النظام الأصلي ولا يكتب فيه، ويأخذ ما تغيّر منذ آخر مرة فقط، ويؤجل العمل الثقيل إلى ساعة هادئة أو يجريه على نسخة. وكان أول عمل لي في البيانات على أنظمة مدفوعات، أحسّن استعلاماتها الكبيرة وإجراءاتها المخزّنة لتقليل زمن تنفيذها، ولهذا أنظر في كلفة الاستعلام قبل أن أجدوله.",
+        "لا، إذا صُمّم بعناية. فخط البيانات يقرأ من النظام الأصلي ولا يكتب فيه، ويأخذ ما تغيّر منذ آخر مرة فقط، ويؤجل العمل الثقيل إلى ساعة هادئة أو يجريه على نسخة. وكان أول عمل لي في البيانات على أنظمة مدفوعات، أحسّن استعلاماتها الكبيرة وإجراءاتها المخزّنة لتقليل زمن تنفيذها، ولهذا أنظر في تكلفة الاستعلام قبل أن أجدوله.",
       ),
     },
     {
