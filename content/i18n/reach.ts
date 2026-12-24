@@ -81,6 +81,9 @@ export const reach = {
   allGuides: { en: "All guides", ar: "كل الأدلة" },
 
   /* ---- related pages ---- */
+  allServices: { en: "All services", ar: "كل الخدمات" },
+  /** On the case studies of companies the career video speaks about: opens it at that part. */
+  caseFilm: { en: "This job in my career video", ar: "هذه الوظيفة في فيديو مسيرتي" },
   caseServices: { en: "Services this work shows", ar: "الخدمات التي يوضحها هذا العمل" },
   caseGuides: { en: "Guides on the same subject", ar: "أدلة في الموضوع نفسه" },
   guideMore: { en: "Related pages", ar: "صفحات ذات صلة" },

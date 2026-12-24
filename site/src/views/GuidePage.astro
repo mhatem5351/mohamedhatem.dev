@@ -21,7 +21,7 @@ import { extra } from "@content/i18n/extra.ts";
 import { reach } from "@content/i18n/reach.ts";
 import { formatDay } from "~/lib/dates-text";
 import { inlineHtml, inlineText } from "~/lib/inline";
-import { format, messages, type Locale } from "~/lib/i18n";
+import { format, localePath, messages, type Locale } from "~/lib/i18n";
 import { casesOfService, guidesNear, servicesOfGuide } from "~/lib/related";
 import { PATHS } from "~/lib/site";
 
@@ -104,7 +104,10 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
   {/* Never a dead end: the services this leads to, the work behind it, what to read next. */}
   <section class="section section--band section--tight" aria-labelledby="related-title">
     <div class="container">
-      <div class="head"><h2 id="related-title">{reach.guideMore[locale]}</h2></div>
+      <div class="head head--split">
+        <h2 id="related-title">{reach.guideMore[locale]}</h2>
+        <a class="go-link" href={localePath(PATHS.services, locale)}>{reach.allServices[locale]}</a>
+      </div>
       {related.length > 0 && <ServiceCells locale={locale} services={related} layout="row" />}
       <div class:list={["near", work.length > 0 && next.length > 0 && "near--two"]}>
         {next.length > 0 && <GuideList locale={locale} guides={next} title={p.next} row={work.length === 0} />}

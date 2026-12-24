@@ -37,7 +37,7 @@ import { dirOf, format, formatYears, localePath, messages, tr, type Locale } fro
 import { PATHS, nextCaseStudy } from "~/lib/site";
 import { caseStudyJsonLd } from "~/lib/jsonld";
 import { guidesOfCase, servicesOfCase } from "~/lib/related";
-import { inlineHtml } from "~/lib/inline";
+import { filmOfCase } from "~/lib/film";
 import { KIND_ACCENT, architectureText, companyOf, decisionOf, diagramsOf, edgesOf, nodesByKind, roleOf, sourcesText, stackGroups, stackLabel, techAccent, tocOf } from "~/lib/case";
 
 interface Props {
@@ -58,6 +58,7 @@ const toc = tocOf(cs, locale);
 /** What this work shows, for someone who arrived here first: its services, and the guides that explain them. */
 const shows = servicesOfCase(cs.slug).slice(0, 4);
 const guides = guidesOfCase(cs.slug, 4);
+const film = filmOfCase(cs, locale);
 const groups = nodesByKind(cs);
 const edges = edgesOf(cs, locale);
 const service = publishedServices.find((s) => s.slug === cs.service);
@@ -330,9 +331,13 @@ const ogAlt = format(m.meta.ogImageAltCase, {
     shows.length > 0 && (
       <section class="section section--tight" id="related" aria-labelledby="related-title">
         <div class="container">
-          <div class="head"><h2 id="related-title">{reach.caseServices[locale]}</h2></div>
+          <div class="head head--split">
+            <h2 id="related-title">{reach.caseServices[locale]}</h2>
+            <a class="go-link" href={localePath(PATHS.services, locale)}>{reach.allServices[locale]}</a>
+          </div>
           <ServiceCells locale={locale} services={shows} layout="row" />
           {guides.length > 0 && <div class="near"><GuideList locale={locale} guides={guides} title={reach.caseGuides[locale]} row /></div>}
+          {film && <p class="near__film"><a class="go-link" href={film}><Icon name="play" />{reach.caseFilm[locale]}</a></p>}
         </div>
       </section>
     )

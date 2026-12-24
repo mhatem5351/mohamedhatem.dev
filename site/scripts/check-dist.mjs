@@ -30,7 +30,7 @@
  *   robots meta      indexable pages allow large image and video previews, 404 pages are noindex
  *   Markdown copies  every page that is read (service, guide, case, about, story, glossary, hire) has its .md file in both
  *                    languages, links it, and the file names the page; its links resolve; _headers sends noindex with it
- *   way in           every page has at least three links from the main content of other pages in its language (the menu,
+ *   way in           every page (but the home and privacy pages) has at least three links from the main content of other pages in its language (the menu,
  *                    the footer and the trail above a title don't count)
  *   career video     the films, posters and sizes named in the VideoObject and the sitemap are in the build
  *   vCard            mohamed-hatem.vcf parses as a vCard 3.0 (BEGIN/END, VERSION, N, FN; CRLF, lines <= 75 octets, a
@@ -536,7 +536,10 @@ for (const f of htmlFiles) {
   }
 }
 const inLanguage = (a, b) => a.startsWith("/ar/") === b.startsWith("/ar/");
+/** The home page and the privacy page are where the menu and the footer lead; nobody has to come across them. */
+const ALWAYS_THERE = new Set(["/", "/ar/", "/privacy/", "/ar/privacy/"]);
 for (const [path, from] of linkedFrom) {
+  if (ALWAYS_THERE.has(path)) continue;
   const own = [...from].filter((p) => inLanguage(p, path));
   if (own.length < MIN_LINKS) fail(fileForPath(path), `only ${own.length} pages link here from their content (at least ${MIN_LINKS}): ${own.join(" ") || "none"}`);
 }

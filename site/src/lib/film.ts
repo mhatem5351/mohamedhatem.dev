@@ -38,6 +38,12 @@ export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:$
 /** 72 → "PT1M12S" (ISO 8601, for <time> and VideoObject). */
 export const isoDuration = (seconds: number): string => `PT${seconds >= 60 ? `${Math.floor(seconds / 60)}M` : ""}${seconds % 60 || seconds < 60 ? `${seconds % 60}S` : ""}`;
 
+/** Where the film speaks about a case study's company; the film's page when it only stands for the career as a whole. */
+export function filmOfCase(cs: CaseStudy, locale: Locale): string | undefined {
+  const part = filmChapters.find((c) => casesNamedIn(c).some((x) => x.slug === cs.slug));
+  return part ? filmMoment(locale, part.start) : cs.roleId ? localePath(PATHS.story, locale) : undefined;
+}
+
 /** The case studies of the companies a part of the film names, in the site's order. */
 export function casesNamedIn(chapter: StoryChapter): readonly CaseStudy[] {
   const said = `${chapter.title.en} ${chapter.text.en}`;

@@ -1,8 +1,9 @@
 ---
-/** Guides as a short list: name and one line (related pages). `row`: two columns from tablets up. */
+/** Guides as a short list: name and one line, then the way to all of them (related pages). `row`: two columns from tablets up. */
 import "~/styles/page.css";
 import type { Guide } from "@content/guides.ts";
 import BidiText from "~/components/ui/BidiText.astro";
+import { reach } from "@content/i18n/reach.ts";
 import { localePath, type Locale } from "~/lib/i18n";
 import { PATHS } from "~/lib/site";
 
@@ -26,4 +27,5 @@ const { locale, guides, title, row = false } = Astro.props;
       ))
     }
   </ul>
+  <a class="go-link near__all" href={localePath(PATHS.guides, locale)}>{reach.allGuides[locale]}</a>
 </div>

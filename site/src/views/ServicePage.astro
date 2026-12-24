@@ -179,7 +179,10 @@ const hasNeeds = Object.keys(s.needFromYou).length > 0;
     (related.length > 0 || guides.length > 0 || work.length > 0) && (
       <section class="section section--band section--tight" aria-labelledby="related-title">
         <div class="container">
-          <div class="head"><h2 id="related-title">{p.related}</h2></div>
+          <div class="head head--split">
+            <h2 id="related-title">{p.related}</h2>
+            <a class="go-link" href={localePath(PATHS.services, locale)}>{reach.allServices[locale]}</a>
+          </div>
           {related.length > 0 && <ServiceCells locale={locale} services={related} layout="row" />}
           {(guides.length > 0 || work.length > 0) && (
             <div class:list={["near", guides.length > 0 && work.length > 0 && "near--two"]}>

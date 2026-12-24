@@ -60,7 +60,7 @@ function blocks(items: readonly Block[], page: SitePage, l: Locale): Part[] {
       case "sources":
         return join([`## ${m.guidePage.sources}`, bullets(b.items.map((s) => `[${s.label}](${s.href}) (${format(m.guidePage.checked, { date: formatDay(s.checked, l) })})`))]);
       case "widget":
-        return `_${format(reach.mdInteractive[l], { url: to(page.path, l) })}_`;
+        return format(reach.mdInteractive[l], { url: `<${to(page.path, l)}>` });
     }
   });
 }
