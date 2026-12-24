@@ -191,7 +191,7 @@ export const adviceServices: readonly Service[] = [
         {
           type: "table",
           caption: "ابدأ مما لديك اليوم",
-          head: ["لديك", "اطلب", "تخرج بـ"],
+          head: ["لديك", "اطلب", "النتيجة"],
           rows: [
             ["فكرة، أو ضغط لعمل «أي شيء بالذكاء الاصطناعي»", "قرارًا", "ابنِ أو اشترِ أو انتظر، مع السبب والخطوة الأولى"],
             ["مشروع معتمد وفريق", "تصميمًا", "الأجزاء ومسار البيانات والنموذج، والاختبار الذي يجتازه كل جزء"],
@@ -330,7 +330,7 @@ export const adviceServices: readonly Service[] = [
       l("A supplier says the assistant is ready, and you want to check before you accept it.", "يقول المورّد إن المساعد جاهز، وتريد أن تتحقق قبل استلامه."),
     ],
     doesNotFit: [
-      l("There is no assistant yet. Its tests should be built with it, as part of the [chatbot](/services/ai-chatbots/) or the [agent](/services/ai-agents/).", "لا يوجد مساعد بعد. تُبنى اختباراته معه، ضمن [الشات بوت](/services/ai-chatbots/) أو [الوكيل](/services/ai-agents/)."),
+      l("There is no assistant yet. Its tests should be built with it, as part of the chatbot or the agent.", "لا يوجد مساعد بعد. تُبنى اختباراته معه، ضمن خدمة الشات بوت أو الوكيل."),
       l("You need a security certificate or a penetration test. That is another profession.", "تحتاج إلى شهادة أمنية أو اختبار اختراق. هذا تخصص آخر."),
     ],
     deliverables: [
@@ -398,7 +398,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("Report or repair", "تقرير أم إصلاح"), text: l("A list of causes is one job. Removing them is a second.", "قائمة الأسباب عمل، وإزالتها عمل آخر.") },
       { name: l("Answers or actions", "إجابات أم إجراءات"), text: l("An answer is easy to check. A booking or a refund needs a safe copy of the system.", "الإجابة يسهل فحصها، أما الحجز أو الاسترداد فيحتاج إلى نسخة آمنة من النظام.") },
     ],
-    related: { services: ["ai-agents", "ai-consulting"], guides: ["test-arabic-chatbot", "rag-or-text-to-sql"] },
+    related: { services: ["ai-chatbots", "ai-agents"], guides: ["test-arabic-chatbot", "rag-or-text-to-sql"] },
     body: {
       en: [
         { type: "h2", id: "symptoms", text: "Why does it answer wrongly?" },
@@ -584,7 +584,7 @@ export const adviceServices: readonly Service[] = [
     ],
     doesNotFit: [
       l("You have a few hundred items with clear names. Good categories and filters are enough.", "لديك بضع مئات من العناصر بأسماء واضحة. تكفيك أقسام وعوامل تصفية جيدة."),
-      l("People want an answer, not a list to choose from. That is an [assistant for company data](/services/company-data-assistants/).", "يريد الناس إجابة، لا قائمة يختارون منها. ذلك [مساعد لبيانات الشركة](/services/company-data-assistants/)."),
+      l("People want an answer, not a list to choose from. That is another service: company data assistants.", "يريد الناس إجابة، لا قائمة يختارون منها. تلك خدمة أخرى: مساعد لبيانات الشركة."),
     ],
     deliverables: [
       {
@@ -866,7 +866,7 @@ export const adviceServices: readonly Service[] = [
       l("You changed the model once, the answers got worse, and there was no quick way back.", "غيّرتَ النموذج مرة فساءت الإجابات، ولم يكن هناك طريق سريع للرجوع."),
     ],
     doesNotFit: [
-      l("You are still deciding whether your data may leave the company. Begin with [private Arabic AI](/services/private-arabic-ai/).", "ما زلت تقرر هل يجوز أن تغادر بياناتك الشركة. ابدأ بصفحة [الذكاء الاصطناعي على خوادمك](/services/private-arabic-ai/)."),
+      l("You are still deciding whether your data may leave the company. That question comes first, and has its own service: private Arabic AI.", "ما زلت تقرر هل يجوز أن تغادر بياناتك الشركة. هذا السؤال يسبق غيره، وله خدمة مستقلة: ذكاء اصطناعي على خوادمك."),
       l("A hosted model serves you well. Its provider already does this work.", "يكفيك نموذج يستضيفه مزوّده. فهو يقوم بهذا العمل عنك."),
     ],
     deliverables: [
