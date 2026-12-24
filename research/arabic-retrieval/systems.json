@@ -64,6 +64,7 @@
     },
     {
       "id": "qwen3-0.6b",
+      "foldPassages": false,
       "name": "Qwen3-Embedding-0.6B",
       "repo": "Qwen/Qwen3-Embedding-0.6B",
       "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
@@ -95,6 +96,7 @@
     },
     {
       "id": "embeddinggemma-2",
+      "foldPassages": false,
       "name": "EmbeddingGemma 2",
       "repo": "google/embeddinggemma-2",
       "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
@@ -149,6 +151,7 @@
     },
     {
       "id": "arctic-l-v2",
+      "foldPassages": false,
       "name": "snowflake-arctic-embed-l-v2.0",
       "repo": "Snowflake/snowflake-arctic-embed-l-v2.0",
       "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",

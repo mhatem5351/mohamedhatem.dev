@@ -61,6 +61,7 @@ def pieces(word: str) -> list[str]:
 
 ANALYSERS = {
     "raw": tokens,
+    "clean": lambda t: tokens(clean(t)),
     "fold": lambda t: tokens(fold(t)),
     "stem": lambda t: [_stem(w) for w in tokens(fold(t))],
     "pieces": lambda t: [p for w in tokens(fold(t)) for p in pieces(w)],

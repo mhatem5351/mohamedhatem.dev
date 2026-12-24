@@ -20,7 +20,8 @@ RESAMPLES, SEED = 10_000, 20261224
 METRICS = ("ndcg10", "recall5", "mrr10", "hit5")
 SETUPS = ("none", "clean", "question", "both")
 RRF_K = 60  # reciprocal rank fusion, the usual constant; not tuned here
-KEYWORD = {"raw": "bm25-raw", "fold": "bm25-fold", "stem": "bm25-stem", "pieces": "bm25-pieces"}
+LIGHT = 0.3  # a smaller vote for keyword search: the ratio BGE-M3's authors use for its word weights; not tuned here
+KEYWORD = {"raw": "bm25-raw", "clean": "bm25-clean", "fold": "bm25-fold", "stem": "bm25-stem", "pieces": "bm25-pieces"}
 
 
 def measure(ranking, relevant: set) -> tuple[float, float, float, float]:
@@ -32,14 +33,14 @@ def measure(ranking, relevant: set) -> tuple[float, float, float, float]:
     return dcg / ideal, sum(hits[:5]) / len(relevant), 0.0 if first is None else 1 / (first + 1), float(any(hits[:5]))
 
 
-def fuse(*rankings: np.ndarray) -> np.ndarray:
-    """Reciprocal rank fusion of several rankings of the same questions."""
+def fuse(*rankings: np.ndarray, weights: tuple[float, ...] = (1, 1)) -> np.ndarray:
+    """Reciprocal rank fusion of rankings of the same questions, each with its weight."""
     out = []
     for row in zip(*rankings):
         score: dict[int, float] = {}
-        for r in row:
+        for r, w in zip(row, weights):
             for i, d in enumerate(r.tolist()):
-                score[d] = score.get(d, 0) + 1 / (RRF_K + i + 1)
+                score[d] = score.get(d, 0) + w / (RRF_K + i + 1)
         out.append(sorted(score, key=lambda d: (-score[d], d))[:10])
     return np.array(out)
 
@@ -88,17 +89,18 @@ def main() -> None:
         keep = ("dimensions", "bytes", "parameters", "maxTokens", "halfVsFullPrecision", "cardScores")
         systems.append({"id": s["id"], "kind": "embedding", **{k: s[k] for k in ("name", "repo", "revision", "licence", "dtype")}, "arabicOnly": s.get("arabicOnly", False), **{k: info[k] for k in keep if k in info}})
         for v in text:
-            for setup in SETUPS:
+            for setup in (u for u in SETUPS if f"dense/{v}/{u}" in z.files):
                 dense = z[f"dense/{v}/{setup}"]
                 runs[s["id"], v, setup] = dense
                 runs[f"{s['id']}+bm25", v, setup] = fuse(dense, bm[f"stem/{v}"])
                 runs[f"{s['id']}+pieces", v, setup] = fuse(dense, bm[f"pieces/{v}"])
+                runs[f"{s['id']}+pieces-light", v, setup] = fuse(dense, bm[f"pieces/{v}"], weights=(1, LIGHT))
                 if s.get("sparse"):
                     runs[f"{s['id']}-words", v, setup] = z[f"words/{v}/{setup}"]
                     runs[f"{s['id']}+words", v, setup] = fuse(dense, z[f"words/{v}/{setup}"])
         if s.get("sparse"):
             systems += [{"id": f"{s['id']}-words", "kind": "keyword"}, {"id": f"{s['id']}+words", "kind": "hybrid"}]
-        systems += [{"id": f"{s['id']}+bm25", "kind": "hybrid"}, {"id": f"{s['id']}+pieces", "kind": "hybrid"}]
+        systems += [{"id": f"{s['id']}+{x}", "kind": "hybrid"} for x in ("bm25", "pieces", "pieces-light")]
     scores = {k: score(r) for k, r in runs.items()}
 
     clean, typing = {}, {v: {"questions": int(changed[v].sum()), "systems": {}} for v in habits}
@@ -108,7 +110,7 @@ def main() -> None:
         clean[s] = {u: row(scores[s, "original", u]) for u in setups}
         for v in habits:
             c, base = changed[v], scores[s, "original", "none"][:, 0]
-            e = {"original": round(float(base[c].mean()), 4)}
+            e = {"original": round(float(base[c].mean()), 4), "originalHit5": round(float(scores[s, "original", "none"][c, 3].mean()), 4)}
             for u in setups:
                 typed = scores[s, v, u][:, 0]
                 e[u] = {"ndcg10": round(float(typed[c].mean()), 4), "change": interval((typed - base)[c]), "hit5": round(float(scores[s, v, u][c, 3].mean()), 4)}

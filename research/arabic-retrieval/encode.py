@@ -141,9 +141,11 @@ def main() -> None:
     half = enc.encode(sample[:32])
     print(json.dumps(info), flush=True)
 
+    # Folding the passages means encoding all of them again; three models skip it (systems.json) to save time.
+    setups = {k: v for k, v in SETUPS.items() if spec.get("foldPassages", True) or not v[1]}
     vectors, weights = {}, {}
     t = time.time()
-    for folded in (False, True):
+    for folded in sorted({v[1] for v in setups.values()}):
         texts = [enc.passage({k: fold(v) if folded else v for k, v in x.items()}) for x in passages]
         vectors[folded] = enc.encode(texts, words)
         if words:
@@ -161,7 +163,7 @@ def main() -> None:
         weights = {k: word_matrix(v, len(passages)).T.tocsr() for k, v in weights.items()}
     save = {}
     for variant, texts in asked.items():
-        for setup, (treat, fold_d) in SETUPS.items():
+        for setup, (treat, fold_d) in setups.items():
             rows = np.array([where[treat(texts[i])] for i in ids])
             save[f"dense/{variant}/{setup}"] = ranked(lambda x: qv[rows[x]] @ vectors[fold_d].T, len(ids))
             if words:

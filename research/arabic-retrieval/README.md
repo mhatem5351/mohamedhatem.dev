@@ -14,8 +14,8 @@ peer reviewed.
   v1.0, written by native speakers, with passages judged right or wrong by people.
 - **Passages:** 50,000 from Arabic Wikipedia: all 25,881 passages judged for those questions (the wrong ones came from search
   results, so they are hard), plus 24,119 drawn at random from the 2,061,414 of the full collection.
-- **Systems:** nine embedding models (`systems.json`: exact revisions, prefixes, licences), BM25 with four ways of preparing
-  the text (as it is, folded, folded with light stemming, folded and cut into three-letter pieces), and combinations of the two by reciprocal rank fusion (k = 60).
+- **Systems:** nine embedding models (`systems.json`: exact revisions, prefixes, licences), BM25 with five ways of preparing
+  the text (as it is, cleaned, folded, folded with light stemming, folded and cut into three-letter pieces), and combinations of the two by reciprocal rank fusion (k = 60).
 - **Typing:** the same questions typed in ten ways (`variants.py`). Each habit is scored on the questions it changes.
 
 | Habit | What changes |
@@ -32,7 +32,8 @@ peer reviewed.
 
 - **Repairs** (`arabic.py`): `clean` removes short vowels, tatweel and invisible characters and writes digits one way.
   `fold` also makes look-alike letters the same (أ إ آ → ا, ى → ي, ة → ه). In the results, `none` is the text as it is,
-  `clean` and `question` treat the question only, `both` folds the question and the passages.
+  `clean` and `question` treat the question only, `both` folds the question and the passages. `both` means encoding every
+  passage a second time, so three models went without it to save time (`foldPassages` in `systems.json`).
 - **Scores:** nDCG@10, Recall@5, MRR@10 and `hit5` (a right passage among the first five), with 95 % bootstrap intervals.
 
 ## Limits
