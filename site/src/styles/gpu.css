@@ -38,6 +38,12 @@
 /* The smallest card that holds it alone: the row the reader is looking for. */
 .gpu__cards tr[data-one] > * { background: var(--color-accent-tint); color: var(--color-ink); }
 .gpu__cards tr[data-one] > [data-count] { font-weight: 600; }
+/* A 320 px phone, or a larger one with the page zoomed. */
+@container (max-width: 21rem) {
+  .gpu__cards :is(th, td) { padding-inline: .625rem; }
+  .gpu__cards :is(th, td):first-child, .gpu__cards caption { padding-inline-start: 1rem; }
+  .gpu__cards tbody th bdi { white-space: normal; }
+}
 @container (min-width: 40rem) {
   .gpu__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gpu__wide { grid-column: 1 / -1; }
