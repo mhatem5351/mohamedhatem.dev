@@ -84,8 +84,8 @@ export function bidiParts(text: string, locale: Locale): BidiPart[] {
 
 export type BidiUnit = BidiPart & { keep?: true };
 
-/** A number range anywhere in a run ("2021–2022", "98–100", "(2021–22)"). */
-const RANGE_IN_TEXT = /\d[\d,.]*[-\u2010-\u2015]\d[\d,.]*/g;
+/** A number range anywhere in a run ("2021–2022", "98–100", "(2021–22)"), but not the "3-32" inside a name such as "Qwen3-32B". */
+const RANGE_IN_TEXT = /(?<![A-Za-z\d][\d.,]*)\d[\d,.]*[-\u2010-\u2015]\d[\d,.]*/g;
 
 /**
  * The parts, ready to render with lines that break only between whole units (audit A-20, R7-HOME-03):
