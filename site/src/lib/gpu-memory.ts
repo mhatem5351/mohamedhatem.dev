@@ -105,7 +105,7 @@ export const kvBytesPerToken = (s: ModelShape): number => 2 * s.fullLayers * s.k
 /** KV cache of one request, in GiB, once `context` tokens (question, documents, history and answer) are in it. */
 export function kvPerRequest(s: ModelShape, context: number): number {
   const sliding = s.sliding ? 2 * s.sliding.layers * s.kvHeads * s.headDim * KV_BYTES * Math.min(context, s.sliding.window + BATCH_TOKENS) : 0;
-  // With prefix caching on (the default) vLLM keeps two copies of the state: its log for Qwen3.6-35B-A3B shows it.
+  // With prefix caching on, vLLM keeps two copies of the state: its log for Qwen3.6-35B-A3B shows it.
   return (kvBytesPerToken(s) * context + sliding + 2 * (s.stateBytes ?? 0)) / GIB;
 }
 
