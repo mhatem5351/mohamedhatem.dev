@@ -288,7 +288,8 @@ status 200 and the whole file; Safari asks for two bytes first and refuses a ser
   with a film of 15.3 MB: two bytes 1.4 ms; 1 MiB from the start 2.3 ms, from the middle 2.8 ms, at the end (14 MB
   skipped first) 4.6 ms; the whole film 6.9 ms. A page without a Worker is 1.2 ms in the same setup. Workers Free allows
   10 ms a request.
-- Requests: a visitor who watches a film of 8 MB makes 9 to 12 of them. Past the free daily quota the films answer 429
+- Requests, measured with the whole film played locally: 2 in Chromium (the first piece, then the rest) and 2 in WebKit
+  (two bytes, then everything); a jump to another part adds one or two. Past the free daily quota the films answer 429
   and the page shows the poster and the text; the rest of the site is not touched.
 
 ## Security model

@@ -3,7 +3,7 @@
  * Worker (handler.ts) and the local static server (site/scripts/serve.mjs) answer from the same rules.
  */
 
-/** The answer to an open-ended range ("bytes=0-"): about five seconds of film, so a visitor downloads what they watch. */
+/** The answer to an open-ended range ("bytes=0-"): the first seconds of a film, so a visitor who leaves at once has loaded no more. */
 export const PIECE_BYTES = 1024 * 1024;
 
 export type RangeAnswer =

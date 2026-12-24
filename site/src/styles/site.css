@@ -53,6 +53,7 @@ bdi.ltr { direction: ltr; unicode-bidi: isolate; }
 
 /* Footer */
 .footer__summary { max-width: 30ch; }
+@media (min-width: 48rem) { .footer__summary { max-width: 62ch; } }
 .footer__link-btn { font-size: var(--text-sm); color: var(--color-ink-2); text-align: start; }
 @media (hover: hover) { .footer__link-btn:hover { color: var(--color-accent); } }
 .footer__base--flush { margin-block-start: 0; border-block-start: 0; padding-block-start: 0; }
