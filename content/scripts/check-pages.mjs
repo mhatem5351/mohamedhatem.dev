@@ -19,11 +19,11 @@ const isL10n = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof 
 const repeated = (list) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
 
 /**
- * @param {{ services: any[], guides: any[], faqSets: Record<string, any[]>, bodies: Record<string, any>, brief: Record<string, any[]>,
+ * @param {{ services: any[], guides: any[], faqSets: Record<string, any[]>, bodies: Record<string, any>, copies?: Record<string, any>, brief: Record<string, any[]>,
  *   cases: any[], paths: string[], stages: readonly string[], evalCases: number, banned: RegExp, today: Date }} data
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export function checkPages({ services, guides, faqSets, bodies, brief, cases, paths, stages, evalCases, banned, today }) {
+export function checkPages({ services, guides, faqSets, bodies, copies = {}, brief, cases, paths, stages, evalCases, banned, today }) {
   const errors = [];
   const warnings = [];
   const fail = (m) => errors.push(m);
@@ -135,6 +135,8 @@ export function checkPages({ services, guides, faqSets, bodies, brief, cases, pa
     faqs(where, list);
   }
   for (const [where, b] of Object.entries(bodies)) body(where, b);
+  // Pages with a data file of their own (the glossary, the hiring page): the same words, digits, promises and links rules.
+  for (const [where, copy] of Object.entries(copies)) deep(where, copy);
 
   for (const [name, list] of Object.entries(brief)) {
     deep(`brief ${name}`, list);

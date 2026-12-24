@@ -16,7 +16,9 @@ import { profile } from "../profile.ts";
 import { en } from "../i18n/en.ts";
 import { ar } from "../i18n/ar.ts";
 import { STAGES, homeFaqs, services, servicesHubBody, servicesHubFaqs } from "../services.ts";
+import { glossary, glossaryDoubles, glossaryGroups, glossarySources, glossaryTerms } from "../glossary.ts";
 import { guides, guidesHubBody } from "../guides.ts";
+import { hire } from "../hire.ts";
 import { briefChannels, briefLanguages, briefNeeds, briefSources, briefTimings } from "../brief.ts";
 import { sitePages } from "../routes.ts";
 import { checkPages } from "./check-pages.mjs";
@@ -208,8 +210,9 @@ for (const rx of evalSet.globalChecks?.mustNotMatch ?? [])
 const pages = checkPages({
   services,
   guides,
-  faqSets: { homeFaqs, servicesHubFaqs },
+  faqSets: { homeFaqs, servicesHubFaqs, hireFaqs: hire.faqs },
   bodies: { servicesHubBody, guidesHubBody },
+  copies: { hire, glossary, glossaryGroups, glossaryTerms, glossaryDoubles, glossarySources },
   brief: { needs: briefNeeds, channels: briefChannels, sources: briefSources, languages: briefLanguages, timings: briefTimings },
   cases: profile.caseStudies,
   paths: sitePages.map((p) => p.path),
