@@ -27,7 +27,7 @@ describe("the career in the agent graph", () => {
 
   it("lights a part only when the role's own facts name it", () => {
     for (const r of graphRoles) {
-      const facts = JSON.stringify([r.bullets, r.stack, profile.caseStudies.filter((c) => c.roleId === r.id)]);
+      const facts = JSON.stringify([r.bullets, profile.caseStudies.filter((c) => c.roleId === r.id)]);
       expect(r.graph.parts.length, r.id).toBeGreaterThan(0);
       expect(new Set(r.graph.parts).size, r.id).toBe(r.graph.parts.length);
       for (const p of r.graph.parts) {
