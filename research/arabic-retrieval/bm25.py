@@ -15,6 +15,7 @@ import numpy as np
 from arabic import ANALYSERS
 
 K1, B = 0.9, 0.4
+FULL = ("raw", "fold", "stem")  # three-letter pieces would need far more memory on the full collection
 
 
 def passage_text(doc: dict) -> str:
@@ -85,12 +86,12 @@ def main() -> None:
     p.add_argument("--jobs", type=int, default=3)
     a = p.parse_args()
     q = json.loads((a.work / "questions.json").read_text(encoding="utf-8"))
-    vocab = {an: vocabulary(an, (s for t in q["text"].values() for s in t.values())) for an in ANALYSERS}
+    vocab = {an: vocabulary(an, (s for t in q["text"].values() for s in t.values())) for an in (FULL if a.full else ANALYSERS)}
     asked = lambda v: [q["text"][v][i] for i in q["ids"]]
     if a.full:
         with ProcessPoolExecutor(a.jobs) as pool:
             parts = list(pool.map(_part, [(a.work / "data", i, vocab) for i in range(5)]))
-        built = {an: merge([x[an] for x in parts]) for an in ANALYSERS}
+        built = {an: merge([x[an] for x in parts]) for an in FULL}
         out = {f"{an}/{v}": [[b[0][d] for d in top] for top, _ in search(b, an, asked(v), k=10)] for an, b in built.items() for v in q["text"]}
         (a.work / "bm25-full.json").write_text(json.dumps({"passages": len(built["raw"][0]), "rankings": out}))
     else:

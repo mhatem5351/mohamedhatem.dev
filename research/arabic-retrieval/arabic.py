@@ -3,6 +3,7 @@
 `clean` removes what carries no letters (short vowels, tatweel, invisible characters) and writes digits one way.
 `fold` also makes look-alike letters the same. It follows Lucene's ArabicNormalizationFilter (alef forms, final
 yaa, taa marbuta, tatweel, short vowels), plus the digits.
+`pieces` cuts words into three-letter pieces, as trigram search does.
 `light_stem` follows Lucene's ArabicStemFilter (Larkey's light stemming): one prefix, then the suffixes, by length rules.
 """
 
@@ -52,8 +53,15 @@ def _stem(word: str) -> str:
     return s
 
 
+def pieces(word: str) -> list[str]:
+    """The word cut into overlapping pieces of three letters, its start and end marked: "كتاب" → "_كت", "كتا", "تاب", "اب_"."""
+    w = f"_{word}_"
+    return [w[i : i + 3] for i in range(len(w) - 2)]
+
+
 ANALYSERS = {
     "raw": tokens,
     "fold": lambda t: tokens(fold(t)),
     "stem": lambda t: [_stem(w) for w in tokens(fold(t))],
+    "pieces": lambda t: [p for w in tokens(fold(t)) for p in pieces(w)],
 }

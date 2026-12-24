@@ -1,0 +1,7 @@
+# Python 3.13. Direct dependencies; requirements.lock has every package with its exact version.
+torch==2.16.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+numpy==2.5.5
+scipy==1.18.1
+mishkal==0.4.1

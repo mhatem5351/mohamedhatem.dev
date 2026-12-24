@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from arabic import ANALYSERS, clean, fold, light_stem, tokens
+from arabic import ANALYSERS, clean, fold, light_stem, pieces, tokens
 from bm25 import B, K1, index, search, vocabulary
 from evaluate import fuse, interval, measure
 from variants import VARIANTS, make, mixed_kind
@@ -25,6 +25,12 @@ class Text(unittest.TestCase):
 
     def test_marks_do_not_cut_words(self):
         self.assertEqual(tokens("مُحَمَّد ومدرسة"), ["مُحَمَّد", "ومدرسة"])
+
+    def test_pieces_share_most_of_a_mistyped_word(self):
+        self.assertEqual(pieces("كتاب"), ["_كت", "كتا", "تاب", "اب_"])
+        self.assertEqual(pieces("في"), ["_في", "في_"])
+        a, b = set(pieces("القاهره")), set(pieces("القاهرره"))
+        self.assertGreater(len(a & b) / len(a), 0.7)
 
     def test_light_stem_follows_lucene(self):
         # From the tests of Lucene's ArabicStemFilter.

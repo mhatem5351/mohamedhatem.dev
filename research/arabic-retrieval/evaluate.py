@@ -1,4 +1,4 @@
-"""Step 4. From the saved rankings to results/results.json.
+"""Step 5. From the saved rankings to results/results.json.
 
     python evaluate.py --work WORK
 
@@ -20,7 +20,7 @@ RESAMPLES, SEED = 10_000, 20261224
 METRICS = ("ndcg10", "recall5", "mrr10", "hit5")
 SETUPS = ("none", "clean", "question", "both")
 RRF_K = 60  # reciprocal rank fusion, the usual constant; not tuned here
-KEYWORD = {"raw": "bm25-raw", "fold": "bm25-fold", "stem": "bm25-stem"}
+KEYWORD = {"raw": "bm25-raw", "fold": "bm25-fold", "stem": "bm25-stem", "pieces": "bm25-pieces"}
 
 
 def measure(ranking, relevant: set) -> tuple[float, float, float, float]:
@@ -85,19 +85,20 @@ def main() -> None:
     for s in done:
         z = np.load(a.work / "runs" / f"{s['id']}.npz")
         info = json.loads((a.work / "runs" / f"{s['id']}.json").read_text())
-        keep = ("dimensions", "bytes", "parameters", "maxTokens", "passagesPerSecond", "questionMsOnCpu", "halfVsFullPrecision", "cardScores", "seconds")
+        keep = ("dimensions", "bytes", "parameters", "maxTokens", "halfVsFullPrecision", "cardScores")
         systems.append({"id": s["id"], "kind": "embedding", **{k: s[k] for k in ("name", "repo", "revision", "licence", "dtype")}, "arabicOnly": s.get("arabicOnly", False), **{k: info[k] for k in keep if k in info}})
         for v in text:
             for setup in SETUPS:
                 dense = z[f"dense/{v}/{setup}"]
                 runs[s["id"], v, setup] = dense
                 runs[f"{s['id']}+bm25", v, setup] = fuse(dense, bm[f"stem/{v}"])
+                runs[f"{s['id']}+pieces", v, setup] = fuse(dense, bm[f"pieces/{v}"])
                 if s.get("sparse"):
                     runs[f"{s['id']}-words", v, setup] = z[f"words/{v}/{setup}"]
                     runs[f"{s['id']}+words", v, setup] = fuse(dense, z[f"words/{v}/{setup}"])
         if s.get("sparse"):
             systems += [{"id": f"{s['id']}-words", "kind": "keyword"}, {"id": f"{s['id']}+words", "kind": "hybrid"}]
-        systems.append({"id": f"{s['id']}+bm25", "kind": "hybrid"})
+        systems += [{"id": f"{s['id']}+bm25", "kind": "hybrid"}, {"id": f"{s['id']}+pieces", "kind": "hybrid"}]
     scores = {k: score(r) for k, r in runs.items()}
 
     clean, typing = {}, {v: {"questions": int(changed[v].sum()), "systems": {}} for v in habits}
@@ -124,8 +125,9 @@ def main() -> None:
         full = json.loads(f.read_text())
         names = [set(q["relevant"][i]) for i in ids]
         fs = {k: score(r, names) for k, r in full["rankings"].items()}
-        checks["fullCollection"] = {"passages": full["passages"], "published": {"ndcg10": 0.4809, "source": "https://github.com/castorini/pyserini/blob/master/pyserini/2cr/miracl.yaml"}, **{sid: row(fs[f"{an}/original"]) for an, sid in KEYWORD.items()}}
-        checks["fullCollectionTyping"] = {v: {sid: interval((fs[f"{an}/{v}"] - fs[f"{an}/original"])[changed[v], 0]) for an, sid in KEYWORD.items()} for v in habits}
+        whole = {an: sid for an, sid in KEYWORD.items() if f"{an}/original" in fs}
+        checks["fullCollection"] = {"passages": full["passages"], "published": {"ndcg10": 0.4809, "source": "https://github.com/castorini/pyserini/blob/master/pyserini/2cr/miracl.yaml"}, **{sid: row(fs[f"{an}/original"]) for an, sid in whole.items()}}
+        checks["fullCollectionTyping"] = {v: {sid: interval((fs[f"{an}/{v}"] - fs[f"{an}/original"])[changed[v], 0]) for an, sid in whole.items()} for v in habits}
     rerank = None
     if (f := a.work / "runs" / "rerank.npz").exists():
         z = np.load(f)
@@ -134,6 +136,9 @@ def main() -> None:
         for s in (k for k in z.files if k != "rows"):
             before, after = scores[s, "original", "none"][z["rows"]], score(z[s], rel)
             rerank["systems"][s] = {"before": row(before), "after": row(after), "change": interval(after[:, 0] - before[:, 0])}
+
+    # Speeds are published only relative to one model measured in the same run (speed.py).
+    speed = json.loads(f.read_text()) if (f := a.work / "speed.json").exists() else None
 
     # How often the questions as MIRACL collected them already carry these habits.
     words = [w for i in ids for w in text["original"][i].replace("؟", " ").split()]
@@ -153,6 +158,7 @@ def main() -> None:
         "clean": clean,
         "typing": typing,
         "rerank": rerank,
+        "speed": speed and {k: speed[k] for k in ("reference", "relative")} | {"referenceDrift": round(max(speed["referenceRuns"]) / min(speed["referenceRuns"]), 2)},
         "natural": natural,
         "checks": checks,
     }
