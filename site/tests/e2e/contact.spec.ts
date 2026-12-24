@@ -5,6 +5,13 @@ import { ar } from "@content/i18n/ar.ts";
 import { expect, test, useTheme } from "./fixtures";
 
 const form = (page: Page) => page.locator("#contact form").first();
+/** Opens the page at its form. Phones fold the home page's form behind "Or send a message": WhatsApp and email come first. */
+async function openForm(page: Page, path: string, waitUntil: "load" | "networkidle" = "load") {
+  await page.goto(path, { waitUntil });
+  const fold = page.locator("#contact [data-disclose-toggle]");
+  if (await fold.isVisible()) await fold.click();
+  await expect(form(page)).toBeVisible();
+}
 /** The inline error under a field (the same text also appears in the error summary). */
 const inline = (page: Page, text: string) => form(page).locator("[id$='-err']").getByText(text, { exact: true });
 
@@ -25,7 +32,7 @@ test.describe("contact form", () => {
       posted++;
       return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"ref":"MH-TEST"}' });
     });
-    await page.goto("/#contact");
+    await openForm(page, "/#contact");
     await form(page).getByRole("button", { name: en.contact.form.submit }).click();
     expect(posted).toBe(0);
     const summary = page.getByText(/Please fix \d+ fields? below\./);
@@ -56,7 +63,7 @@ test.describe("contact form", () => {
       request = r.request();
       return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"ref":"MH-261010-TEST1"}' });
     });
-    await page.goto("/#contact");
+    await openForm(page, "/#contact");
     await fill(page, en, { name: "Sara Recruiter", email: "sara@example.com", company: "Acme AI", topic: "role", message: "We have a Senior AI Engineer role that fits your profile." });
     await expect(page.locator("#contact [data-turnstile-stub], #contact .turnstile-slot").first()).toBeAttached();
     await form(page).getByRole("button", { name: en.contact.form.submit }).click();
@@ -76,7 +83,7 @@ test.describe("contact form", () => {
     await page.route("**/api/contact", (r) =>
       status === 0 ? r.abort("internetdisconnected") : r.fulfill({ status, contentType: "application/json", body: JSON.stringify({ ok: false, error: status === 429 ? "rate_limited" : "send_failed" }) }),
     );
-    await page.goto("/#contact");
+    await openForm(page, "/#contact");
     await fill(page, en, { name: "Sara", email: "sara@example.com", topic: "project", message: "A project I would like to discuss with you." });
     const submit = form(page).getByRole("button", { name: en.contact.form.submit });
     await submit.click();
@@ -94,7 +101,7 @@ test.describe("contact form", () => {
   test("a non-JSON 429 or 5xx (Cloudflare answering, not the Worker) shows the form as unavailable, with the channels", async ({ page }) => {
     let status = 429;
     await page.route("**/api/contact", (r) => r.fulfill({ status, contentType: "text/plain", body: "error code: 1027" }));
-    await page.goto("/#contact");
+    await openForm(page, "/#contact");
     await fill(page, en, { name: "Sara", email: "sara@example.com", topic: "project", message: "A project I would like to discuss with you." });
     const submit = form(page).getByRole("button", { name: en.contact.form.submit });
     for (status of [429, 503]) {
@@ -113,7 +120,7 @@ test.describe("contact form", () => {
   });
 
   test("the error summary is an alert, named by its heading", async ({ page }) => {
-    await page.goto("/#contact");
+    await openForm(page, "/#contact");
     await form(page).getByRole("button", { name: en.contact.form.submit }).click();
     const summary = form(page).locator("[data-summary]");
     await expect(summary).toHaveAttribute("role", "alert");
@@ -123,7 +130,7 @@ test.describe("contact form", () => {
   for (const theme of ["dark", "light"] as const)
     test(`the errors can be read on the blue panel (${theme})`, async ({ page }) => {
       if (theme === "light") await useTheme(page, "light");
-      await page.goto("/#contact");
+      await openForm(page, "/#contact");
       await form(page).getByRole("button", { name: en.contact.form.submit }).click();
       await expect(inline(page, en.contact.errors.messageRequired)).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).include("#contact").withRules(["color-contrast"]).analyze();
@@ -135,7 +142,7 @@ test.describe("contact form", () => {
     });
 
   test("works in Arabic with Arabic messages", async ({ page }) => {
-    await page.goto("/ar/#contact");
+    await openForm(page, "/ar/#contact");
     await form(page).getByRole("button", { name: ar.contact.form.submit }).click();
     await expect(inline(page, ar.contact.errors.nameRequired)).toBeVisible();
   });
@@ -164,7 +171,7 @@ test.describe("contact form on narrow screens (audit VUX-07)", () => {
     test(`at ${width} px Turnstile fits the card and the page never scrolls sideways @desktop-only`, async ({ page }) => {
       await page.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: SIZED_TURNSTILE }));
       await page.setViewportSize({ width, height: 740 });
-      await page.goto("/#contact", { waitUntil: "networkidle" });
+      await openForm(page, "/#contact", "networkidle");
       await form(page).locator("#cf-name").focus();
       const widget = form(page).locator("[data-ts-size]");
       await expect(widget).toBeAttached();
@@ -188,7 +195,7 @@ test.describe("contact form on narrow screens (audit VUX-07)", () => {
 
   test("wide screens keep the flexible widget @desktop-only", async ({ page }) => {
     await page.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: SIZED_TURNSTILE }));
-    await page.goto("/#contact", { waitUntil: "networkidle" });
+    await openForm(page, "/#contact", "networkidle");
     await form(page).locator("#cf-name").focus();
     await expect(form(page).locator("[data-ts-size]")).toHaveAttribute("data-ts-size", "flexible");
   });
