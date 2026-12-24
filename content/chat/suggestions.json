@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "Suggested questions for the chat widget. `label` is the short chip text; `prompt` is what gets sent. Show the first 4 on small screens: three for clients, one for recruiters.",
+  "description": "Suggested questions for the chat widget. `label` is the short chip text; `prompt` is what gets sent. Show the first 4 on small screens: the first and third are for clients, the second for everyone, the fourth for recruiters.",
   "en": [
     {
       "id": "chatbot-business",
@@ -8,9 +8,9 @@
       "prompt": "Can Hatem build a chatbot for my business? What has he done that's close to it?"
     },
     {
-      "id": "end-to-end",
-      "label": "What has he delivered end to end?",
-      "prompt": "What has Hatem delivered end to end, from design to handover?"
+      "id": "career",
+      "label": "What did he build at each company?",
+      "prompt": "What did Hatem build at each company, from 2020 to today?"
     },
     {
       "id": "project-start",
@@ -33,9 +33,9 @@
       "prompt": "What changes the cost of an AI chatbot project?"
     },
     {
-      "id": "evaluation",
-      "label": "How does he test an Arabic assistant?",
-      "prompt": "How does Hatem test an assistant in Arabic and English before launch?"
+      "id": "services",
+      "label": "What services does he offer?",
+      "prompt": "What services does Hatem offer, and how do I know which one I need?"
     },
     {
       "id": "contact",
@@ -50,9 +50,9 @@
       "prompt": "هل يمكن لحاتم بناء شات بوت لشركتي؟ وما أقرب عمل أنجزه إلى ذلك؟"
     },
     {
-      "id": "end-to-end",
-      "label": "ما الذي سلّمه من البداية إلى النهاية؟",
-      "prompt": "ما الأعمال التي تولّاها حاتم من التصميم إلى التسليم؟"
+      "id": "career",
+      "label": "ماذا بنى في كل شركة؟",
+      "prompt": "ماذا بنى حاتم في كل شركة عمل فيها، من 2020 حتى اليوم؟"
     },
     {
       "id": "project-start",
@@ -75,9 +75,9 @@
       "prompt": "ما العوامل التي تغيّر تكلفة مشروع شات بوت بالذكاء الاصطناعي؟"
     },
     {
-      "id": "evaluation",
-      "label": "كيف يختبر مساعدًا يتحدث العربية؟",
-      "prompt": "كيف يختبر حاتم المساعد الذكي بالعربية والإنجليزية قبل إطلاقه؟"
+      "id": "services",
+      "label": "ما الخدمات التي يقدمها؟",
+      "prompt": "ما الخدمات التي يقدمها حاتم؟ وكيف أعرف أيها أحتاج؟"
     },
     {
       "id": "contact",
