@@ -88,7 +88,7 @@ export const briefNeeds: readonly BriefNeed[] = [
   },
   {
     id: "search",
-    label: l("Search that understands meaning", "بحث يفهم المعنى"),
+    label: l("Search by meaning", "بحث يفهم المعنى"),
     closest: "arabsstock-assistant",
     needFromYou: [
       l("A sample of what people search: products, files or images", "عيّنة مما يبحث فيه الناس: منتجات أو ملفات أو صور"),

@@ -1166,7 +1166,7 @@ export const services: readonly Service[] = [
   ...dataServices,
 ];
 
-/** What the services hub (/services/) says below its five cards. */
+/** What the services hub (/services/) says below its cards. */
 export const servicesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = {
   en: [
     { type: "h2", id: "problem", text: "Start from the problem" },
@@ -1179,6 +1179,16 @@ export const servicesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = 
         ["Staff wait for a number, or dig through old files", "[An assistant for company data](/services/company-data-assistants/)"],
         ["People copy information from one system to another", "[An AI agent](/services/ai-agents/) that asks before it changes anything"],
         ["The text may not leave our servers", "[Private AI](/services/private-arabic-ai/) on models you host"],
+        ["Two suppliers say opposite things", "[AI consulting](/services/ai-consulting/): an independent second opinion"],
+        ["The assistant we have gives wrong answers", "[AI testing and audit](/services/llm-evaluation/)"],
+        ["People search and find nothing", "[A search that understands meaning](/services/ai-search/)"],
+        ["Our own model is slow or keeps stopping", "[LLM serving and MLOps](/services/mlops-llm-serving/)"],
+        ["Staff use AI tools with no rules", "[AI training](/services/ai-training/) on your own tasks"],
+        ["We want to know who may leave, or whom to call first", "[A machine learning model](/services/machine-learning/)"],
+        ["The same record looks different in every system", "[Data engineering](/services/data-engineering/)"],
+        ["Thousands of Arabic messages nobody has time to read", "[Arabic text analysis](/services/arabic-nlp/)"],
+        ["Images, video or audio that nobody can find", "[Media AI](/services/media-ai/)"],
+        ["The same routine task, every day, with fixed rules", "[Automation](/services/business-automation/), often with no agent at all"],
         ["We need the site, shop or dashboard as well", "[A complete web product](/services/web-products/)"],
       ],
     },
@@ -1227,6 +1237,16 @@ export const servicesHubBody: Readonly<Record<"en" | "ar", readonly Block[]>> = 
         ["الموظفون ينتظرون رقمًا أو يبحثون في ملفات قديمة", "[مساعد لبيانات الشركة](/services/company-data-assistants/)"],
         ["هناك من ينقل المعلومات من نظام إلى آخر", "[وكيل ذكاء اصطناعي](/services/ai-agents/) يستأذن قبل أن يغيّر شيئًا"],
         ["لا يجوز أن تغادر النصوص خوادمنا", "[ذكاء اصطناعي خاص](/services/private-arabic-ai/) على نماذج تستضيفها"],
+        ["مورّدان يقترحان حلّين متعارضين", "[استشارة ذكاء اصطناعي](/services/ai-consulting/): رأي ثانٍ مستقل"],
+        ["مساعدنا الحالي يعطي إجابات خاطئة", "[اختبار النظام وإصلاحه](/services/llm-evaluation/)"],
+        ["يبحث الناس ولا يجدون شيئًا", "[بحث يفهم المعنى](/services/ai-search/)"],
+        ["نموذجنا بطيء أو يتوقف كثيرًا", "[تشغيل النماذج](/services/mlops-llm-serving/)"],
+        ["الموظفون يستخدمون أدوات الذكاء الاصطناعي بلا قواعد", "[تدريب](/services/ai-training/) على مهامكم أنتم"],
+        ["نريد أن نعرف من قد يتركنا، وبمن نتصل أولًا", "[نموذج تعلّم آلة](/services/machine-learning/)"],
+        ["السجل نفسه يختلف من نظام إلى آخر", "[هندسة البيانات](/services/data-engineering/)"],
+        ["آلاف الرسائل العربية ولا أحد لديه وقت لقراءتها", "[تحليل النصوص العربية](/services/arabic-nlp/)"],
+        ["صور أو فيديوهات أو أصوات لا يعثر عليها أحد", "[ذكاء اصطناعي للوسائط](/services/media-ai/)"],
+        ["مهمة روتينية تتكرر كل يوم بقواعد ثابتة", "[أتمتة](/services/business-automation/)، وكثيرًا ما تكفي دون وكيل"],
         ["نحتاج إلى الموقع أو المتجر أو لوحة التحكم أيضًا", "[منتج ويب متكامل](/services/web-products/)"],
       ],
     },
