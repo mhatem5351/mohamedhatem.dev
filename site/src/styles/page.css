@@ -9,8 +9,8 @@
 .txt > h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); margin-block-start: .75rem; }
 .txt > :is(p, ul, ol) { color: var(--color-ink-2); text-wrap: pretty; }
 .txt strong, .callout strong { color: var(--color-ink); font-weight: 600; }
-.txt :is(p, li, td, th, figcaption) a, .faq__a a, .rows dd a, .callout a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-@media (hover: hover) { .txt :is(p, li, td, th) a:hover, .faq__a a:hover, .rows dd a:hover, .callout a:hover { text-decoration-color: currentColor; } }
+.txt :is(p, li, td, th, figcaption) a, .faq__a a, .rows dd a, .callout a, .fits li a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+@media (hover: hover) { .txt :is(p, li, td, th) a:hover, .faq__a a:hover, .rows dd a:hover, .callout a:hover, .fits li a:hover { text-decoration-color: currentColor; } }
 .txt > ul, .txt > ol { list-style: none; padding: 0; display: grid; gap: .625rem; }
 .txt > ul > li, .txt > ol > li { position: relative; padding-inline-start: 1.625rem; }
 .txt > ul > li::before { content: ""; position: absolute; inset-inline-start: .125rem; inset-block-start: .6em; width: .4375rem; height: .4375rem; rotate: 45deg; background: var(--color-wire); }
