@@ -1,0 +1,23 @@
+/* The request for proposals to copy (components/demo/RfpTemplate.astro): a sheet with numbered clauses. */
+.rfp { border: 1px solid var(--color-wire); background: var(--color-surface); }
+.rfp__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: 1rem; border-block-end: 1px solid var(--color-line); }
+.rfp .rfp__title { flex: 1 1 16rem; margin: 0; font-weight: 600; color: var(--color-ink); }
+.rfp__copy { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--color-line-input); color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); }
+.rfp__copy:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.rfp__copy .icon { width: 1rem; height: 1rem; }
+.rfp__copy .i-check, .rfp__copy[data-state="copied"] .i-copy { display: none; }
+.rfp__copy[data-state="copied"] .i-check { display: block; color: var(--color-success); }
+@media (scripting: none) { .rfp__copy { display: none; } }
+.rfp ol { margin: 0; padding: 0; list-style: none; }
+.rfp__secs { counter-reset: sec; padding: .25rem 1rem 1.25rem; }
+.rfp__secs > li { counter-increment: sec; counter-reset: clause; padding-block-start: 1.25rem; }
+.rfp .rfp__secs h3 { margin: 0 0 .375rem; font-size: var(--text-base); font-weight: 600; line-height: 1.5; color: var(--color-ink); }
+.rfp__secs h3::before { content: counter(sec) ". "; font-variant-numeric: tabular-nums; }
+.rfp__secs ol > li { counter-increment: clause; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding-block: .25rem; line-height: 1.65; color: var(--color-ink-2); }
+.rfp__secs ol > li::before { content: counter(sec) "." counter(clause); font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--color-muted); direction: ltr; text-align: start; unicode-bidi: isolate; }
+[dir="rtl"] .rfp__secs ol > li::before { text-align: end; }
+.rfp__blank { color: var(--color-saffron); }
+@media (min-width: 48rem) {
+  .rfp__head { padding: 1.25rem 1.75rem; }
+  .rfp .rfp__secs { padding: .5rem 1.75rem 1.75rem; }
+}

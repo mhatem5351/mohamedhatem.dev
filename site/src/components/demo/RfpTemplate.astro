@@ -1,0 +1,39 @@
+---
+/**
+ * The request for proposals to copy (content/guides/rfp-template.ts). The whole text is on the page, so it can be
+ * selected and copied without JavaScript; the button (site.ts, [data-copy]) puts it in the clipboard with its numbers.
+ */
+import "~/styles/page.css";
+import "~/styles/rfp.css";
+import Icon from "~/components/ui/Icon.astro";
+import { rfpTemplate, rfpText, rfpWords } from "@content/guides/rfp-template.ts";
+import { inlineHtml } from "~/lib/inline";
+import { messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+/** `[…]` is a blank to fill in: marked, brackets kept, so it is found again after copying. */
+const line = (t: string): string =>
+  t
+    .split(/(\[[^\]]*\])/)
+    .filter(Boolean)
+    .map((part) => (part.startsWith("[") ? `<span class="rfp__blank">${inlineHtml(part, locale)}</span>` : inlineHtml(part, locale)))
+    .join("");
+---
+<div class="rfp" data-chat-avoid>
+  <div class="rfp__head">
+    <p class="rfp__title" set:html={line(rfpWords.title[locale])} />
+    <button class="rfp__copy" type="button" data-copy={rfpText(locale)} data-copied={rfpWords.copied[locale]} data-copy-failed={m.common.copyFailed}><Icon name="copy" class="i-copy" /><Icon name="check" class="i-check" />{rfpWords.copy[locale]}</button>
+  </div>
+  <ol class="rfp__secs">
+    {rfpTemplate[locale].map((s) => (
+      <li>
+        <h3>{s.title}</h3>
+        <ol>{s.lines.map((t) => <li><span set:html={line(t)} /></li>)}</ol>
+      </li>
+    ))}
+  </ol>
+</div>

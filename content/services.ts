@@ -46,7 +46,7 @@ export type NeedId = "chatbot" | "data" | "agent" | "private" | "search" | "ml" 
 /** The seven stages of a project, in order. */
 export type StageId = "discover" | "design" | "build" | "connect" | "test" | "launch" | "handover";
 /** Interactive pieces a body can place between its blocks. */
-export type WidgetId = "ask-assistant" | "grounded-demo" | "whatsapp-calculator" | "delivery-ledger" | "agent-graph" | "embedding-benchmark" | "gpu-calculator";
+export type WidgetId = "ask-assistant" | "grounded-demo" | "whatsapp-calculator" | "delivery-ledger" | "agent-graph" | "embedding-benchmark" | "gpu-calculator" | "rfp-template";
 
 export const STAGES: readonly StageId[] = ["discover", "design", "build", "connect", "test", "launch", "handover"];
 
