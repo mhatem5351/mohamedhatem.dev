@@ -23,7 +23,7 @@ const machineLearning: Service = {
   updated: "2026-12-24",
   name: l("Machine learning models", "نماذج تعلّم الآلة"),
   meta: {
-    title: l("Machine Learning: Churn & Lead Scoring · Mohamed Hatem", "تعلّم الآلة لشركتك: توقّع رحيل العملاء · محمد حاتم"),
+    title: l("Machine Learning: Churn & Lead Scoring · Mohamed Hatem", "تعلّم الآلة لشركتك: توقّع تسرّب العملاء · محمد حاتم"),
     description: l(
       "Models trained on your own records that show which customers may leave and which leads to call first, and that must beat a simple rule before you use them.",
       "نماذج تتعلم من سجلات شركتك، فتبيّن من قد يتركك من العملاء وبمن تبدأ الاتصال، ولا تعتمد عليها إلا بعد أن تتفوق على قاعدة بسيطة.",
@@ -74,8 +74,8 @@ const machineLearning: Service = {
     {
       case: "empoweromics-ml",
       fact: fact(
-        "At Empoweromics I built classification models that predict which of 7 lifecycle stages a client is in, so brokers could put high-value leads first.",
-        "في Empoweromics بنيتُ نماذج تصنيف تتوقع مرحلة العميل من بين 7 مراحل، ليبدأ الوسطاء بالعملاء المحتملين الأعلى قيمة.",
+        "The stage models were one part of the work at Empoweromics, beside unified data from more than 3,008 developers and the routing of WhatsApp messages. The company named me Best Engineer of the Year.",
+        "كانت نماذج المراحل جزءًا من عملي في Empoweromics، ومعها توحيد بيانات أكثر من 3,008 من المطوّرين العقاريين وتوجيه رسائل واتساب. ومنحتني الشركة جائزة أفضل مهندس للعام.",
         "cv",
         "linkedin",
         "github",
@@ -133,7 +133,7 @@ const machineLearning: Service = {
         ],
         numeric: [1],
       },
-      { type: "p", text: "A sentence with no intelligence in it scores 73%. The real model adds nine points and still misses half of the people you wanted to keep. So don't ask how accurate a model is. Ask how many real leavers are in the list your team will act on." },
+      { type: "p", text: "A sentence with no intelligence in it scores 73%. The real model adds nine points and still misses half of the people you wanted to keep. So don't ask how accurate a model is. Ask how many real leavers are in the list your team will act on. The usual name for this kind of model is churn prediction." },
       { type: "h2", id: "call-list", text: "From a score to fifty phone calls" },
       { type: "p", text: "Say you have 1,000 customers, 80 of them will leave this quarter, and your team has time for 50 calls. The numbers here are invented to show the arithmetic." },
       {
@@ -183,7 +183,7 @@ const machineLearning: Service = {
         head: ["السؤال", "يتعلم من", "ثم أنت"],
         rows: [
           ["بأي عميل محتمل نبدأ؟", "العملاء المحتملين السابقين، وكل تواصل معهم، وكيف انتهى أمر كل منهم", "تتصل بهم من أعلى القائمة إلى أسفلها"],
-          ["من قد يتركنا من العملاء؟", "الزيارات أو المشتريات بتواريخها، ومن توقف عنها", "تتصل أو تقدّم عرضًا قبل أن يرحل"],
+          ["من قد يتركنا من العملاء؟", "الزيارات أو المشتريات بتواريخها، ومن توقف عنها", "تتصل أو تقدّم عرضًا قبل أن يغادر"],
           ["في أي مرحلة هذا العميل فعلًا؟", "كل ما جرى معه حتى الآن", "تختار المتابعة المناسبة لمرحلته"],
         ],
       },
@@ -193,20 +193,20 @@ const machineLearning: Service = {
       {
         type: "table",
         caption: "توقّعان على البيانات نفسها",
-        head: ["التوقّع", "نسبة الصواب", "كم وجد من الراحلين؟"],
+        head: ["التوقّع", "نسبة الصواب", "كم وجد ممن غادروا؟"],
         rows: [
-          ["«لن يرحل أحد»", "73%", "لا أحد"],
+          ["«لن يغادر أحد»", "73%", "لا أحد"],
           ["أفضل النماذج الستة التي قارنتها", "81.8%", "نحو نصفهم"],
         ],
         numeric: [1],
       },
-      { type: "p", text: "جملة لا ذكاء فيها تصيب في 73% من الحالات. أما النموذج الحقيقي فيزيد عليها تسع نقاط، ويفوته مع ذلك نصف من أردتَ الاحتفاظ بهم. فلا تسأل عن دقة النموذج، بل اسأل: كم راحلًا حقيقيًا في القائمة التي سيعمل عليها فريقي؟" },
+      { type: "p", text: "جملة لا ذكاء فيها تصيب في 73% من الحالات. أما النموذج الحقيقي فيزيد عليها تسع نقاط، ويفوته مع ذلك نصف من أردتَ الاحتفاظ بهم. فلا تسأل عن دقة النموذج، بل اسأل: كم عميلًا سيغادر فعلًا في القائمة التي سيعمل عليها فريقي؟ ويُسمّى هذا النوع من النماذج توقّع تسرّب العملاء (churn)." },
       { type: "h2", id: "call-list", text: "من درجة على الشاشة إلى خمسين مكالمة" },
       { type: "p", text: "لنفترض أن لديك 1,000 عميل، سيتركك 80 منهم هذا الربع، ووقت فريقك يتسع لخمسين مكالمة. والأرقام هنا مفترضة لتوضيح الحساب فقط." },
       {
         type: "table",
         caption: "مثال: خمسون مكالمة تُختار بثلاث طرق",
-        head: ["طريقة الاختيار", "من وصلتَ إليهم من الراحلين", "المكالمات لكل واحد منهم"],
+        head: ["طريقة الاختيار", "من وصلتَ إليهم ممن سيغادرون", "المكالمات لكل واحد منهم"],
         rows: [
           ["عشوائيًا", "4", "12.5"],
           ["بقاعدة: لا شراء منذ 90 يومًا", "10", "5"],
@@ -223,12 +223,12 @@ const machineLearning: Service = {
           "**AestheticsPro، برمجيات رعاية صحية، الولايات المتحدة.** نظّفتُ البيانات وحمّلتها إلى SQL Server وبنيتُ لوحة معلومات لأصحاب القرار، ثم نماذج ترصد المرضى المرجَّح انقطاعهم ليُختار منهم من يتلقى عرضًا يشجعه على البقاء.",
         ],
       },
-      { type: "p", text: "أُكمل حاليًا ماجستير علم البيانات في جامعة القاهرة (والتخرج متوقع عام 2027)، وحصلتُ عام 2022 على شهادة AWS Certified Machine Learning – Specialty. وفي العام نفسه حاضرتُ في تعلّم الآلة لطلاب الماجستير في الجامعة البريطانية في دبي." },
+      { type: "p", text: "أدرس حاليًا ماجستير علم البيانات في جامعة القاهرة (والتخرج متوقع عام 2027)، وحصلتُ عام 2022 على شهادة AWS Certified Machine Learning – Specialty. وفي العام نفسه حاضرتُ في تعلّم الآلة لطلاب الماجستير في الجامعة البريطانية في دبي." },
       { type: "h2", id: "go-wrong", text: "كيف تفشل مشاريع التوقّع؟" },
       {
         type: "list",
         items: [
-          "**الإجابة مندسّة في البيانات.** عمود مثل «سبب المغادرة» لا يُملأ إلا بعد رحيل العميل. فإن تعلّم منه النموذج بدا الاختبار مثاليًا، ولم تنفعك القائمة في الواقع.",
+          "**الإجابة مندسّة في البيانات.** عمود مثل «سبب المغادرة» لا يُملأ إلا بعد مغادرة العميل. فإن تعلّم منه النموذج بدا الاختبار مثاليًا، ولم تنفعك القائمة في الواقع.",
           "**الواقع يتغير.** تتبدل الأسعار ويظهر منافس، فيضعف نموذج العام الماضي من غير أن تظهر أي رسالة خطأ.",
           "**بيانات لا يصح أن تؤثر.** قرّر مبكرًا، ومع محاميك إن لزم، أي البيانات الشخصية لا يجوز أن يتوقف عليها من يحصل على عرض.",
           "**قائمة بلا مسؤول.** الدرجة التي لا يتصرف أحد بناءً عليها لا تغيّر شيئًا. سمِّ الشخص المسؤول قبل بناء النموذج.",
@@ -237,8 +237,8 @@ const machineLearning: Service = {
       {
         type: "sources",
         items: [
-          { label: "Google: قواعد تعلّم الآلة، القاعدة 1 (الإطلاق من دونه) والقاعدة 10 (الأعطال الصامتة)، بالإنجليزية", href: "https://developers.google.com/machine-learning/guides/rules-of-ml", checked: READ },
-          { label: "مشروعي الدراسي على GitHub: توقّع رحيل عملاء الاتصالات بستة نماذج، بالإنجليزية", href: "https://github.com/mhatem5351/Telco-Customer-Churn", checked: READ },
+          { label: "Google: قواعد تعلّم الآلة، القاعدة 1 (الإطلاق من دونه) والقاعدة 10 (الأعطال الصامتة) (بالإنجليزية)", href: "https://developers.google.com/machine-learning/guides/rules-of-ml", checked: READ },
+          { label: "مشروعي الدراسي على GitHub: توقّع تسرّب عملاء الاتصالات بستة نماذج (بالإنجليزية)", href: "https://github.com/mhatem5351/Telco-Customer-Churn", checked: READ },
         ],
       },
     ],
@@ -249,7 +249,7 @@ const machineLearning: Service = {
       q: l("How much data do we need?", "كم نحتاج من البيانات؟"),
       a: l(
         "Count endings, not rows. A model learns from past cases whose result is known, and the rarer result sets the limit. With 50,000 customers and only 40 recorded departures, it has 40 examples of the thing you want to predict, and a simple rule is safer. Dates matter as much: without them nobody can tell what was known before the customer left.",
-        "عُدّ النهايات لا الصفوف. يتعلم النموذج من حالات سابقة عُرفت نتيجتها، والنتيجة الأندر هي التي تضع الحد. فإن كان لديك 50,000 عميل ولم يُسجَّل إلا رحيل 40 منهم، فليس أمامه سوى 40 مثالًا على ما تريد توقعه، والقاعدة البسيطة عندها أسلم. وللتواريخ الأهمية نفسها، فمن دونها لا يُعرف ما الذي كان معلومًا قبل الرحيل.",
+        "عُدّ النهايات لا الصفوف. يتعلم النموذج من حالات سابقة عُرفت نتيجتها، والنتيجة الأندر هي التي تضع الحد. فإن كان لديك 50,000 عميل ولم يُسجَّل إلا مغادرة 40 منهم، فليس أمامه سوى 40 مثالًا على ما تريد توقعه، والقاعدة البسيطة عندها أسلم. وللتواريخ الأهمية نفسها، فمن دونها لا يُعرف ما الذي كان معلومًا قبل أن يغادر العميل.",
       ),
     },
     {
@@ -273,7 +273,7 @@ const machineLearning: Service = {
       q: l("How often must the model be trained again?", "كم مرة يُعاد تدريب النموذج؟"),
       a: l(
         "When its list stops matching reality, not on a fixed date. Once a month, put last month's list beside the customers who really left. If the share it caught is falling, train it on newer records. For one business that comes after a few weeks, for another after a year. The comparison is a small table, and your own team can do it.",
-        "حين تبتعد قائمته عن الواقع، لا في موعد ثابت. ضع مرة كل شهر قائمة الشهر الماضي بجوار من رحل فعلًا، فإن تراجعت نسبة من رصدهم فأعد تدريبه على سجلات أحدث. قد يحدث ذلك في شركة بعد أسابيع، وفي أخرى بعد عام. والمقارنة جدول صغير يستطيع فريقك إعداده بنفسه.",
+        "حين تبتعد قائمته عن الواقع، لا في موعد ثابت. ضع مرة كل شهر قائمة الشهر الماضي بجوار من غادر فعلًا، فإن تراجعت نسبة من رصدهم فأعد تدريبه على سجلات أحدث. قد يحدث ذلك في شركة بعد أسابيع، وفي أخرى بعد عام. والمقارنة جدول صغير يستطيع فريقك إعداده بنفسه.",
       ),
     },
     {
@@ -406,11 +406,11 @@ const dataEngineering: Service = {
       { type: "p", text: "The idea is easier to see with made-up data. Three property developers describe the same kind of flat:" },
       {
         type: "table",
-        caption: "Example: three sources, one stored record (invented data)",
+        caption: "Example: three sources, one record",
         head: ["Field", "A sends", "B sends", "C sends", "Stored as"],
         rows: [
-          ["Area", "120", "1,292 sq ft", "120 م²", "120 m²"],
-          ["Price", "3.5M", "EGP 3,500,000", "3500 ألف", "EGP 3,500,000"],
+          ["Area", "120", "1,292 sq ft", "120 sqm", "120 m²"],
+          ["Price", "3.5M", "EGP 3,500,000", "3,500 (thousands)", "EGP 3,500,000"],
           ["Handover", "Q4 2027", "12/2027", "2027", "A and B: Q4 2027. C: 2027"],
         ],
       },
@@ -488,7 +488,7 @@ const dataEngineering: Service = {
       { type: "p", text: "تتضح الفكرة ببيانات متخيَّلة: ثلاثة مطوّرين عقاريين يصفون النوع نفسه من الشقق." },
       {
         type: "table",
-        caption: "مثال: ثلاثة مصادر وسجل واحد محفوظ (بيانات مفترضة)",
+        caption: "مثال: ثلاثة مصادر وسجل واحد",
         head: ["الحقل", "المطوّر الأول", "المطوّر الثاني", "المطوّر الثالث", "ما يُحفظ"],
         rows: [
           ["المساحة", "120", "1,292 قدمًا مربعة", "120 م²", "120 م²"],
@@ -574,8 +574,8 @@ const dataEngineering: Service = {
       id: "how-fresh",
       q: l("Do we need live data, or is once a night enough?", "هل نحتاج إلى بيانات لحظية أم يكفي التحديث كل ليلة؟"),
       a: l(
-        "Ask what you would do differently with a fresher number. If the decision is made in a Sunday meeting, a nightly copy is enough and much simpler to look after. Stock in a shop or a delivery on the road is another matter. There is a middle way too: for Al Majed Oud, today's sales are refreshed every 15 minutes while the rest waits.",
-        "اسأل نفسك: ما الذي سأفعله بطريقة مختلفة لو كان الرقم أحدث؟ إن كان القرار يُتخذ في اجتماع أسبوعي فالنسخة الليلية تكفي، وهي أسهل كثيرًا في المتابعة. أما مخزون المتجر أو شحنة في الطريق فأمر آخر. وبينهما حل وسط: في مشروع الماجد للعود تُحدَّث مبيعات اليوم كل 15 دقيقة، ولا يحتاج الباقي إلى ذلك.",
+        "Ask what you would do differently with a fresher number. If the decision is made in a Sunday meeting, a nightly copy is enough and much simpler to look after. Stock in a shop or a delivery on the road is another matter. There is a middle way too: in the system I delivered to Al Majed Oud, today's sales are refreshed every 15 minutes.",
+        "اسأل نفسك: ما الذي سأفعله بطريقة مختلفة لو كان الرقم أحدث؟ إن كان القرار يُتخذ في اجتماع أسبوعي فالنسخة الليلية تكفي، وهي أسهل كثيرًا في المتابعة. أما مخزون المتجر أو شحنة في الطريق فأمر آخر. وبينهما حل وسط: في النظام الذي سلّمته للماجد للعود تُحدَّث مبيعات اليوم كل 15 دقيقة.",
       ),
     },
     {
@@ -709,14 +709,14 @@ const arabicNlp: Service = {
         rows: [
           ["Classification", "وصلتني الفاتورة مرتين هذا الشهر (I was billed twice this month)", "Accounting"],
           ["Sentiment", "المنتج ممتاز لكن التوصيل تأخر (great product, late delivery)", "Product: positive. Delivery: negative"],
-          ["Extraction", "أريد إلغاء الطلب 4471 قبل الخميس (cancel order 4471 before Thursday)", "Order 4471, cancel, before Thursday"],
+          ["Extraction", "أريد إلغاء طلبي قبل الخميس (cancel my order before Thursday)", "Request: cancel. Deadline: Thursday"],
           ["Name matching", "محمد عبدالرحمن, Mohamed Abdel Rahman", "One client, two spellings"],
           ["Summary", "Forty comments on one product", "Three points, and how many people made each"],
         ],
       },
       { type: "p", text: "Finding an answer inside your documents is a different job, covered on the page about [assistants for company data](/services/company-data-assistants/)." },
       { type: "h2", id: "sentiment", text: "How far can you trust Arabic sentiment analysis?" },
-      { type: "p", text: "Here is a measurement instead of a promise. In 2022 I compared several models on about 455,000 Arabic tweets and reviews, each marked positive or negative. The notebook is public." },
+      { type: "p", text: "I measured it once. In 2022 I compared several models on about 455,000 Arabic tweets and reviews, each marked positive or negative. The notebook is public." },
       {
         type: "table",
         caption: "Share of held-out texts labelled correctly",
@@ -776,14 +776,14 @@ const arabicNlp: Service = {
         rows: [
           ["التصنيف", "«وصلتني الفاتورة مرتين هذا الشهر»", "قسم المحاسبة"],
           ["تحليل المشاعر", "«المنتج ممتاز لكن التوصيل تأخر»", "المنتج: إيجابي. التوصيل: سلبي"],
-          ["الاستخراج", "«أريد إلغاء الطلب 4471 قبل الخميس»", "الطلب 4471، إلغاء، قبل الخميس"],
+          ["الاستخراج", "«أريد إلغاء طلبي قبل الخميس»", "المطلوب: إلغاء. الموعد: الخميس"],
           ["مطابقة الأسماء", "«محمد عبدالرحمن» وMohamed Abdel Rahman", "عميل واحد بكتابتين"],
           ["التلخيص", "أربعون تعليقًا على منتج واحد", "ثلاث نقاط، وعدد من ذكر كلًّا منها"],
         ],
       },
       { type: "p", text: "أما العثور على إجابة داخل مستنداتك فمهمة مختلفة، تجدها في صفحة [مساعد بيانات الشركة](/services/company-data-assistants/)." },
       { type: "h2", id: "sentiment", text: "إلى أي حد تثق في تحليل المشاعر بالعربية؟" },
-      { type: "p", text: "إليك قياسًا بدل الوعود. قارنتُ عام 2022 عدة نماذج على نحو 455 ألف تغريدة ومراجعة عربية، كل منها موسومة بأنها إيجابية أو سلبية، والتجربة منشورة." },
+      { type: "p", text: "قستُ ذلك بنفسي مرة. ففي عام 2022 قارنتُ عدة نماذج على نحو 455 ألف تغريدة ومراجعة عربية، كل منها موسومة بأنها إيجابية أو سلبية، والتجربة منشورة." },
       {
         type: "table",
         caption: "نسبة النصوص المصنّفة تصنيفًا صحيحًا من نصوص الاختبار",
@@ -825,7 +825,7 @@ const arabicNlp: Service = {
       },
       { type: "p", text: "والأنظمة الجيدة تمزج بينها: قاعدة تلتقط رقم الطلب، ونموذج يختار القسم. ويمكن أن تعمل الثلاثة داخل شبكتك، على أن الثالث يحتاج إلى نموذج مفتوح ووحدة GPU، كما تشرح صفحة [الذكاء الاصطناعي على خوادمك](/services/private-arabic-ai/)." },
       { type: "h2", id: "labels", text: "من الذي يقرر أي التصنيفات صحيح؟" },
-      { type: "p", text: "موظفوك، وسيختلفون. لنفترض أن زميلين صنّفا الرسائل المئتين نفسها واتفقا على 170 منها. هذه 85%، ولا يصدق برنامج يدّعي أكثر منها قبل مناقشة الثلاثين الباقية وإعادة صياغة التصنيفات. وهذا النقاش في الغالب أرخص تحسين في المشروع كله، ومنه تعرف أيضًا أي تصنيفين ينبغي دمجهما في واحد." },
+      { type: "p", text: "موظفوك، وسيختلفون. لنفترض أن زميلين صنّفا الرسائل المئتين نفسها واتفقا على 170 منها. هذه 85%، ولا يصح أن يدّعي أي برنامج نسبة أعلى قبل مناقشة الثلاثين الباقية وإعادة صياغة التصنيفات. وهذا النقاش في الغالب أرخص تحسين في المشروع كله، ومنه تعرف أيضًا أي تصنيفين ينبغي دمجهما في واحد." },
       {
         type: "sources",
         items: [
@@ -958,7 +958,7 @@ const mediaAi: Service = {
   needFromYou: {
     discover: l("Fifty things people searched for last month, found or not.", "خمسون شيئًا بحث عنه الناس الشهر الماضي، وجدوه أو لم يجدوه."),
     design: l("Who may see which files, and what must never be shown.", "من يحق له أن يرى أي ملفات، وما الذي لا يجوز عرضه أبدًا."),
-    build: l("A sample of a few thousand files, the messy ones included.", "عيّنة من بضعة آلاف ملف، ومنها غير المرتّب."),
+    build: l("A few thousand files picked at random, not only the tidy ones.", "بضعة آلاف ملف تُختار عشوائيًا، لا المرتّب منها فقط."),
     connect: l("Where the files are stored, and how your site or tool reads them.", "أين تُحفظ الملفات، وكيف يقرؤها موقعك أو نظامك."),
     test: l("For each test search, the files you would have chosen.", "لكل عملية بحث في الاختبار، الملفات التي كنت ستختارها أنت."),
     launch: l("The old search kept beside the new one for a while.", "إبقاء البحث القديم بجوار الجديد لفترة."),
@@ -1011,7 +1011,7 @@ const mediaAi: Service = {
           ["palm", "A tree, or part of the hand", "نخلة (tree), راحة اليد (hand)"],
         ],
       },
-      { type: "p", text: "Arabic has its own traps: عود is a musical instrument and also a perfumed wood. Two routes avoid the problem. Either a model describes the picture in Arabic by looking at the picture, or people search in Arabic by meaning with no tags in between. Which one wins depends on the library, so I compare them on fifty real searches before choosing." },
+      { type: "p", text: "Arabic has its own traps: عود is a musical instrument and also a perfumed wood. Two routes avoid the problem. Either a model describes the picture in Arabic by looking at the picture, or people search in Arabic by meaning with no tags in between. Which one wins depends on the library, so I compare them on your own searches before choosing." },
       { type: "h2", id: "sound", text: "What can be done with sound?" },
       {
         type: "list",
@@ -1027,7 +1027,7 @@ const mediaAi: Service = {
       { type: "h2", id: "ready-made", text: "When is a ready-made tool enough?" },
       {
         type: "table",
-        caption: "Buy, wait or build",
+        caption: "Switch it on, buy it or build it",
         head: ["Your library", "My suggestion"],
         rows: [
           ["Files already in a digital asset management system", "Turn on its own tagging and try twenty Arabic searches"],
@@ -1082,7 +1082,7 @@ const mediaAi: Service = {
           ["palm", "راحة اليد", "نخلة"],
         ],
       },
-      { type: "p", text: "وللعربية مزالقها أيضًا: فالعود آلة موسيقية، وهو كذلك خشب يُتبخَّر به. وهناك طريقان لتجنب المشكلة: أن ينظر نموذج إلى الصورة ويصفها بالعربية مباشرة، أو أن يبحث الناس بالعربية وبالمعنى من غير وسوم بينهما. ويختلف الأفضل من مكتبة إلى أخرى، ولذلك أقارن بينهما في خمسين عملية بحث حقيقية قبل الاختيار." },
+      { type: "p", text: "وللعربية مزالقها أيضًا: فالعود آلة موسيقية، وهو كذلك خشب عطري يُتبخَّر به. وهناك طريقان لتجنب المشكلة: أن ينظر نموذج إلى الصورة ويصفها بالعربية مباشرة، أو أن يبحث الناس بالعربية وبالمعنى من غير وسوم بينهما. ويختلف الأفضل من مكتبة إلى أخرى، ولذلك أقارن بينهما بعمليات بحث من عندك قبل الاختيار." },
       { type: "h2", id: "sound", text: "ماذا يمكن أن نفعل بالصوت؟" },
       {
         type: "list",
@@ -1098,7 +1098,7 @@ const mediaAi: Service = {
       { type: "h2", id: "ready-made", text: "متى تكفيك أداة جاهزة؟" },
       {
         type: "table",
-        caption: "تشتري أم تنتظر أم تبني؟",
+        caption: "تفعّل أم تشتري أم تبني؟",
         head: ["مكتبتك", "ما أقترحه"],
         rows: [
           ["ملفاتك في نظام لإدارة الأصول الرقمية", "فعّل الوسم الآلي فيه، وجرّب عشرين عملية بحث بالعربية"],
@@ -1138,7 +1138,7 @@ const mediaAi: Service = {
       q: l("Can it find a moment inside a long video?", "هل يعثر على لحظة بعينها داخل فيديو طويل؟"),
       a: l(
         "Yes, if the video is indexed in pieces. Frames are taken every few seconds, speech is turned into text, and both are stored with their time, so a search can open the video at the right minute. It costs more than indexing one description for each file, so start with the videos people really search, and leave the rest with a title and a summary.",
-        "نعم، إذا فُهرس الفيديو مقاطعَ. تُؤخذ لقطة كل بضع ثوانٍ، ويُحوَّل الكلام إلى نص، ويُحفظ كلاهما مع توقيته، فيفتح البحث الفيديو عند الدقيقة المطلوبة. وتكلفة ذلك أعلى من فهرسة وصف واحد لكل ملف، فابدأ بالمقاطع التي يبحث الناس فيها فعلًا، واكتفِ للبقية بعنوان وملخص.",
+        "نعم، إذا قُسّم الفيديو إلى مقاطع قبل فهرسته. تُؤخذ لقطة كل بضع ثوانٍ، ويُحوَّل الكلام إلى نص، ويُحفظ كلاهما مع توقيته، فيفتح البحث الفيديو عند الدقيقة المطلوبة. وتكلفة ذلك أعلى من فهرسة وصف واحد لكل ملف، فابدأ بالمقاطع التي يبحث الناس فيها فعلًا، واكتفِ للبقية بعنوان وملخص.",
       ),
     },
     {
@@ -1247,7 +1247,7 @@ const businessAutomation: Service = {
   },
   costFactors: [
     { name: l("Ways into your systems", "الوصول إلى أنظمتك"), text: l("An API or a shared database makes it short. A program with neither makes it long.", "وجود API أو قاعدة بيانات مشتركة يختصر العمل، وغيابهما يطيله.") },
-    { name: l("Exceptions", "الاستثناءات"), text: l("The normal case is easy. The odd ones are the project.", "الحالة المعتادة سهلة، والحالات الغريبة هي المشروع.") },
+    { name: l("Exceptions", "الاستثناءات"), text: l("The normal case is easy. The odd ones take most of the time.", "الحالة المعتادة سهلة، والحالات الغريبة تأخذ معظم الوقت.") },
     { name: l("Reading or only moving", "قراءة أم نقل فقط"), text: l("Moving data needs no AI. Reading free text needs a model and a test set.", "نقل البيانات لا يحتاج إلى ذكاء اصطناعي، وقراءة النص الحر تحتاج إلى نموذج ومجموعة اختبار.") },
     { name: l("What a mistake costs", "ثمن الخطأ"), text: l("A message in the wrong queue is a small delay. A payment to the wrong person is not.", "رسالة في القسم الخطأ تأخير بسيط، ودفعة إلى الشخص الخطأ أمر آخر.") },
   ],
@@ -1334,7 +1334,7 @@ const businessAutomation: Service = {
       },
       { type: "p", text: "ولا يستطيع النموذج أن يخترع قسمًا سادسًا، لأن القائمة ثابتة. وكانت القائمة في [Empoweromics](/work/empoweromics-ml/): التقنية والموارد البشرية والمحاسبة والعمليات والتسويق، والرسائل نصوصًا وصورًا من واتساب." },
       { type: "h2", id: "what-first", text: "بأي عمل تبدأ الأتمتة؟" },
-      { type: "p", text: "اضرب قبل أن تختار. الأرقام التالية مثال لشهر فيه 22 يوم عمل:" },
+      { type: "p", text: "احسب قبل أن تختار. الأرقام التالية مثال لشهر فيه 22 يوم عمل:" },
       {
         type: "table",
         caption: "مثال: ثلاثة أعمال بحسب ما تستهلكه من ساعات",
@@ -1346,10 +1346,10 @@ const businessAutomation: Service = {
         ],
         numeric: [2, 3],
       },
-      { type: "p", text: "يشكو الجميع من التقرير لأنه يستهلك عصر يوم كامل، أما الفرز فيكلّف نحو تسعة أضعافه، دقيقةً بعد دقيقة. ثم اطرح الاستثناءات: إن بقيت رسالة من كل عشر تحتاج إلى موظف، صارت الساعات الأربع والأربعون نحو أربع ساعات ونصف، لا صفرًا." },
+      { type: "p", text: "يشكو الجميع من التقرير لأنه يلتهم نصف يوم دفعة واحدة، أما الفرز فيكلّف نحو تسعة أضعافه، دقيقةً بعد دقيقة. ثم اطرح الاستثناءات: إن بقيت رسالة من كل عشر تحتاج إلى موظف، صارت الساعات الأربع والأربعون نحو أربع ساعات ونصف، لا صفرًا." },
       { type: "h2", id: "reports", text: "تقرير يصل قبل الاجتماع" },
       { type: "p", text: "كثير من عمل الأسبوع لا نص فيه يُقرأ أصلًا. تجمع مهمة مجدولة الأرقام، ويحسب استعلام مجموعها، ويصل الجدول إلى بريدك صباح الأحد. وقد يكتب الذكاء الاصطناعي الجملتين اللتين فوق الجدول، لكن لا يصح أبدًا أن يحسب الجدول نفسه." },
-      { type: "p", text: "وهناك صفحتان تكملان هذه. فإن كانت الأرقام موزعة على أنظمة لا تتفق، فابدأ [بهندسة البيانات](/services/data-engineering/). وإن أردت قائمة مرتبة بحسب من يُرجَّح أن يشتري أو يرحل، فذلك عمل [نموذج تعلّم آلة](/services/machine-learning/)." },
+      { type: "p", text: "وهناك صفحتان تكملان هذه. فإن كانت الأرقام موزعة على أنظمة لا تتفق، فابدأ [بهندسة البيانات](/services/data-engineering/). وإن أردت قائمة مرتبة بحسب من يُرجَّح أن يشتري أو يغادر، فذلك عمل [نموذج تعلّم آلة](/services/machine-learning/)." },
       {
         type: "sources",
         items: [{ label: "Anthropic (شركة ذكاء اصطناعي): بناء وكلاء فعّالين، ديسمبر 2024 (بالإنجليزية)", href: "https://www.anthropic.com/engineering/building-effective-agents", checked: READ }],
@@ -1362,7 +1362,7 @@ const businessAutomation: Service = {
       q: l("What is AI automation for a business?", "ما المقصود بأتمتة الأعمال بالذكاء الاصطناعي؟"),
       a: l(
         "It is routine work done by software, where an AI model handles the part that rules can't: reading a message, a form or a photo and saying what it is. Everything around that step stays ordinary automation, such as saving, sending, counting and reminding. If your process has nothing to read, you want automation without the AI, and it will be simpler to build and to look after.",
-        "هي أن تؤدي البرمجيات العمل المتكرر، ويتولى نموذج ذكاء اصطناعي الجزء الذي تعجز عنه القواعد: قراءة رسالة أو نموذج أو صورة وتحديد ماهيتها. وما حول هذه الخطوة أتمتة عادية: حفظ وإرسال وعدّ وتذكير. فإن لم يكن في عملك ما يُقرأ، فأنت تحتاج إلى أتمتة بلا ذكاء اصطناعي، وهي أبسط في البناء والمتابعة.",
+        "هي أن تؤدي البرمجيات العمل المتكرر، ويتولى نموذج ذكاء اصطناعي الجزء الذي تعجز عنه القواعد: قراءة رسالة أو استمارة أو صورة ومعرفة ما فيها. وما حول هذه الخطوة أتمتة عادية: حفظ وإرسال وعدّ وتذكير. فإن لم يكن في عملك ما يُقرأ، فأنت تحتاج إلى أتمتة بلا ذكاء اصطناعي، وهي أبسط في البناء والمتابعة.",
       ),
     },
     {
