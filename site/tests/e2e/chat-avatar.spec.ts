@@ -23,9 +23,9 @@ const launcher = (page: Page, m: M) => page.getByRole("button", { name: m.chat.a
 async function ready(page: Page) {
   await expect(host(page)).toHaveAttribute("data-art", "on", { timeout: 10_000 });
 }
-/** On phones the launcher waits until the hero's ask bar has scrolled past. */
+/** On phones the launcher waits until the hero's ask bar and buttons have scrolled past. */
 async function pastHero(page: Page) {
-  await page.locator("[data-hero-ask]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
+  await page.locator("[data-dock-after]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
   await expect(host(page)).not.toHaveAttribute("data-dodge", "");
 }
 /** The speech bubble as rendered (it inherits the host's visibility while the launcher steps aside). */

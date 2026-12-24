@@ -112,10 +112,10 @@ test.describe("resilience", () => {
     expect(s.navPosition).toBe("static");
   });
 
-  test("a question button offers email and WhatsApp when the chat's code doesn't load @desktop-only", async ({ page }) => {
+  test("an Ask button offers email and WhatsApp when the chat's code doesn't load @desktop-only", async ({ page }) => {
     await page.route(/\/_astro\/ChatMount[^/]*\.js$/, (r) => r.abort());
     await page.goto("/");
-    const ask = page.locator(".try__q").first();
+    const ask = page.locator("#assistant button[data-open-chat]");
     await ask.click();
     const card = page.locator("[data-chat-fallback]");
     await expect(card).toBeVisible({ timeout: 8_000 });
@@ -130,7 +130,7 @@ test.describe("resilience", () => {
   test("the fallback stays away when the chat opens normally @desktop-only", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-mh-chat]")).toBeAttached({ timeout: 10_000 });
-    await page.locator(".try__q").first().click();
+    await page.locator("#assistant button[data-open-chat]").click();
     await expect(page.locator("[data-mh-chat]").locator('[role="dialog"]')).toBeVisible();
     await page.waitForTimeout(4500);
     await expect(page.locator("[data-chat-fallback]")).toBeHidden();
@@ -165,7 +165,7 @@ test.describe("motion and dismissal", () => {
 
 test.describe("Arabic periods (A-02)", () => {
   test("the M.Sc. row reads «سبتمبر 2023 – 2027», the coursework range 2021–2022 @desktop-only", async ({ page }) => {
-    await page.goto("/ar/about/");
+    await page.goto("/ar/");
     const order = await page.evaluate(() => {
       const xOf = (root: Element, word: string) => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

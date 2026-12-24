@@ -140,8 +140,9 @@ test.describe("structure", () => {
     await expect(page.locator("[data-menu-button]")).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("Latin and number runs keep their order on Arabic pages (365 Data Science, CV degree dates)", async ({ page }) => {
+  test("Latin and number runs keep their order on Arabic pages (365 Data Science, CV degree dates)", async ({ page, isMobile }) => {
     await page.goto("/ar/#education");
+    if (isMobile) await page.locator("#edu [data-disclose-toggle]").click(); // phones fold the other certificates
     // The label sits in the page direction; its Latin run is the isolated left-to-right part (lib/bidi.ts).
     const issuer = page.locator('#education .edu__sub bdi[dir="ltr"]', { hasText: "365 Data Science" });
     const order = await issuer.evaluate((el) => {

@@ -165,6 +165,7 @@ test.describe("contact form on narrow screens (audit VUX-07)", () => {
       await page.route("https://challenges.cloudflare.com/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: SIZED_TURNSTILE }));
       await page.setViewportSize({ width, height: 740 });
       await page.goto("/#contact", { waitUntil: "networkidle" });
+      await page.locator("#contact [data-disclose-toggle]").click(); // phones fold the form behind "Or send a message"
       await form(page).locator("#cf-name").focus();
       const widget = form(page).locator("[data-ts-size]");
       await expect(widget).toBeAttached();
