@@ -101,11 +101,11 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 });
 
 test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
-  test("/ar/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
+  test("/ar/: every year range in the hero, the work and the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
     await page.goto("/ar/");
     const pairs = await page.evaluate(() => {
       const out: { text: string; ok: boolean }[] = [];
-      for (const root of document.querySelectorAll("#experience, #education")) {
+      for (const root of document.querySelectorAll(".hero, #work, #experience, #education")) {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let n: Node | null; (n = walk.nextNode()); ) {
           const t = n as Text;

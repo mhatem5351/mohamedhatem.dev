@@ -35,7 +35,8 @@ const isLatin = (s: string) => !/[\u0600-\u06FF]/.test(s);
           <div class="notes__item" data-note={r.id}>
             <p class="notes__who">
               <b lang={isLatin(r.company[locale]) ? "en" : undefined}>{r.company[locale]}</b>
-              <bdi dir={dirOf(locale)}>{graphYears(r, locale)}</bdi>
+              {/* Two bare years read left to right in Arabic too; "2026 – حتى الآن" reads with the page. */}
+              <bdi dir={r.period.end === null ? dirOf(locale) : "ltr"}>{graphYears(r, locale)}</bdi>
             </p>
             <a class="go-link" href={r.graph.caseStudy ? localePath(PATHS.work(r.graph.caseStudy), locale) : `#role-${r.id}`}>
               {r.graph.caseStudy ? m.hero.graphLogos.project : m.hero.graphLogos.role}

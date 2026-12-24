@@ -481,7 +481,7 @@ export const en = {
     coursework: "Coursework",
     earned: "Earned {date}",
     /** Phones: the coursework and the smaller certificates sit behind this disclosure. */
-    more: "Show coursework and all certificates",
+    more: "Show coursework, certificates and awards",
     /** Appended to the end year of a degree in progress: "2023 – 2027 (expected)". */
     expected: "{year} (expected)",
     inProgress: "In progress",

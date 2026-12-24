@@ -466,7 +466,7 @@ export const ar: Messages = {
     languages: "اللغات",
     coursework: "المقررات",
     earned: "حصلت عليها في {date}",
-    more: "عرض المقررات وجميع الشهادات",
+    more: "عرض المقررات والشهادات والجوائز",
     expected: "{year} (متوقع)",
     inProgress: "قيد الدراسة",
   },
