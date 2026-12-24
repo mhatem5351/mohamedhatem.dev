@@ -21,6 +21,8 @@ test.describe("the glossary", () => {
       glossaryTerms.forEach((t, i) => {
         for (const s of [t.en, t.ar, t.def[locale], t.why[locale]]) expect(plain(shown[i]!), t.id).toContain(plain(s));
       });
+      // A label and the English word in its brackets stay one run of text.
+      for (const a of await page.locator(".gl-dbl a").all()) expect(await a.evaluate((el) => el.childElementCount)).toBe(1);
       for (const g of glossaryGroups) await expect(page.locator(`#${g.id}-title`)).toHaveText(g.name[locale]);
       // Every link inside the page lands on something.
       const dead = await page.locator('main a[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")!.slice(1)).filter((id) => !document.getElementById(id)));
@@ -122,6 +124,14 @@ test.describe("the hiring page", () => {
       await page.goto(`${prefix}/hire/`);
       const cases = await page.locator("#proof h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
       expect(cases).toEqual(hire.proof.items.map((p) => `${prefix}/work/${p.case}/`));
+      // On the page itself, not parked beside it: each row starts inside the window and has a size.
+      const width = page.viewportSize()!.width;
+      for (const row of await page.locator("#proof li").all()) {
+        const box = (await row.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.height).toBeGreaterThan(60);
+      }
       await expect(page.locator("#ten dt")).toHaveCount(hire.ten.items.length);
       await expect(page.locator("#fit tbody tr")).toHaveCount(hire.fit.rows.length);
       for (const s of hire.ways.steps) for (const who of [s.you, s.me]) await expect(page.locator(".steps")).toContainText(plain(who[locale]));

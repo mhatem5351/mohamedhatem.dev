@@ -48,7 +48,7 @@ const dirOther = other === "ar" ? "rtl" : "ltr";
               <li class="gl-dbl">
                 <p class="gl-dbl__w" lang="ar" dir="rtl">{d.word}</p>
                 {d.meanings.map((x) => (
-                  <a href={`#${x.term}`}><BidiText text={x.label[locale]} locale={locale} /></a>
+                  <a href={`#${x.term}`}><span><BidiText text={x.label[locale]} locale={locale} /></span></a>
                 ))}
               </li>
             ))
@@ -67,7 +67,7 @@ const dirOther = other === "ar" ? "rtl" : "ltr";
           <button class="gl-find__x" type="button" aria-label={g.find.clear[locale]} title={g.find.clear[locale]} data-gl-clear hidden><Icon name="close" size="sm" /></button>
         </div>
         <p class="gl-find__hint" id="gl-hint">{g.find.hint[locale]}</p>
-        <p class="gl-find__n" role="status" data-gl-status data-gl-all={g.count[locale]} data-gl-status={g.find.shown[locale]}>{g.count[locale]}</p>
+        <p class="gl-find__n" role="status" data-gl-status data-gl-all={g.count[locale]} data-gl-shown={g.find.shown[locale]}>{g.count[locale]}</p>
       </div>
       <nav aria-label={g.subjects[locale]}>
         <ul class="gl-subjects" role="list">
@@ -87,7 +87,7 @@ const dirOther = other === "ar" ? "rtl" : "ltr";
               <p aria-hidden="true">{x.letter}</p>
               <ul role="list">
                 {x.terms.map((t) => (
-                  <li><a href={`#${t.id}`}><BidiText text={t[locale]} locale={locale} /></a></li>
+                  <li><a href={`#${t.id}`}><span><BidiText text={t[locale]} locale={locale} /></span></a></li>
                 ))}
               </ul>
             </div>
@@ -124,7 +124,7 @@ const dirOther = other === "ar" ? "rtl" : "ltr";
                     )}
                     <p class="gt__see">
                       <span>{g.see[locale]}</span>
-                      {t.see.map((id) => <a href={`#${id}`}><BidiText text={byId.get(id)![locale]} locale={locale} /></a>)}
+                      {t.see.map((id) => <a href={`#${id}`}><span><BidiText text={byId.get(id)![locale]} locale={locale} /></span></a>)}
                     </p>
                   </div>
                 </div>

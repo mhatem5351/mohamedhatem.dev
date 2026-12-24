@@ -148,6 +148,12 @@ export const glossarySources: readonly GlossarySource[] = [
     checked: CHECKED,
   },
   {
+    name: l("SDAIA and the King Salman Academy: Dictionary of Data and AI, on the Siwar platform", "سدايا ومجمع الملك سلمان: معجم البيانات والذكاء الاصطناعي، على منصة سِوار"),
+    href: "https://siwar.ksaa.gov.sa/",
+    note: l("a far larger dictionary, for a term that isn't here", "معجم أكبر بكثير، لما لا تجده هنا"),
+    checked: CHECKED,
+  },
+  {
     name: l("Marchisio et al., 2024: How Does Quantization Affect Multilingual LLMs?", "Marchisio وآخرون، 2024: How Does Quantization Affect Multilingual LLMs?"),
     href: "https://arxiv.org/abs/2407.03211",
     note: l("the note on quantisation", "ما ورد عن التكميم"),

@@ -67,7 +67,7 @@ export const qualityTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "Without one, every change is a guess. Thirty good questions are enough to begin, and each mistake that a customer finds becomes a new one. The set for Al Majed Oud's assistant had 399, and 248 of them were in Arabic.",
-      ar: "من دونها يكون كل تعديل تخمينًا. وتكفي 30 سؤالًا جيدًا للبداية، ثم يصبح كل خطأ يكتشفه عميل سؤالًا جديدًا فيها. وقد ضمّت مجموعة مساعد الماجد للعود 399 سؤالًا، منها 248 بالعربية.",
+      ar: "من دونها يكون كل تعديل تخمينًا. ويكفي 30 سؤالًا جيدًا للبداية، ثم يصبح كل خطأ يكتشفه عميل سؤالًا جديدًا فيها. وقد ضمّت مجموعة مساعد الماجد للعود 399 سؤالًا، منها 248 بالعربية.",
     },
     links: [{ guide: "test-arabic-chatbot" }, { service: "llm-evaluation" }, { case: "almajed-sales-assistant" }],
     see: ["release-gate", "judge-model", "benchmark"],

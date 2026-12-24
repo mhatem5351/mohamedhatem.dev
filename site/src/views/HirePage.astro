@@ -51,6 +51,7 @@ const rows = h.fit.rows.map((r) => [r.when[locale], `**${r.best[locale]}**`, r.w
             <a class="btn btn--line" href={localePath(PATHS.cv, locale)}><Icon name="file-text" />{role.cv[locale]}</a>
             <a class="btn btn--line" href={mailtoHref(locale, "email", role.subject[locale])} data-track="email" data-at="hero"><Icon name="mail" />{role.email[locale]}</a>
           </div>
+          <a class="go-link door__more" href={localePath(PATHS.about, locale)}>{role.about[locale]}</a>
         </div>
       </section>
     </div>
@@ -62,7 +63,7 @@ const rows = h.fit.rows.map((r) => [r.when[locale], `**${r.best[locale]}**`, r.w
         <h2 id="proof-title">{h.proof.title[locale]}</h2>
         <p>{h.proof.lead[locale]}</p>
       </div>
-      <ul class="hp" role="list">
+      <ul class="did" role="list">
         {
           proofs.map(({ need, did, cs }) => {
             const logo = caseLogo(cs);
@@ -72,9 +73,9 @@ const rows = h.fit.rows.map((r) => [r.when[locale], `**${r.best[locale]}**`, r.w
             return (
               <li>
                 <h3><a href={localePath(PATHS.work(cs.slug), locale)}><BidiText text={need[locale]} locale={locale} /></a></h3>
-                <p class="hp__did"><BidiText text={did[locale]} locale={locale} /></p>
-                <p class="hp__who">
-                  <LogoTile file={logo.file} monogram={logo.monogram} size={40} class="hp__logo" />
+                <p class="did__what"><BidiText text={did[locale]} locale={locale} /></p>
+                <p class="did__who">
+                  <LogoTile file={logo.file} monogram={logo.monogram} size={40} class="did__logo" />
                   <span><b><BidiText text={by.company} locale={locale} /></b><span><BidiText text={part} locale={locale} /></span></span>
                 </p>
               </li>
@@ -82,7 +83,7 @@ const rows = h.fit.rows.map((r) => [r.when[locale], `**${r.best[locale]}**`, r.w
           })
         }
       </ul>
-      <p class="hp__more" set:html={inlineHtml(h.proof.more[locale], locale)} />
+      <p class="did__more" set:html={inlineHtml(h.proof.more[locale], locale)} />
     </div>
   </section>
 

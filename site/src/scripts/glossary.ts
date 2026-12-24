@@ -28,7 +28,7 @@ if (box && input && status && clear) {
     }
     if (none) none.hidden = !hits || hits.size > 0;
     clear.hidden = !input.value;
-    status.textContent = hits ? status.dataset.glStatus!.replace("{n}", String(hits.size)).replace("{total}", String(terms.length)) : status.dataset.glAll!;
+    status.textContent = hits ? status.dataset.glShown!.replace("{n}", String(hits.size)).replace("{total}", String(terms.length)) : status.dataset.glAll!;
   };
   const reset = () => {
     input.value = "";
