@@ -714,7 +714,7 @@ const arabicNlp: Service = {
           ["Summary", "Forty comments on one product", "Three points, and how many people made each"],
         ],
       },
-      { type: "p", text: "Finding an answer inside your documents is a different job, covered on the page about [assistants for company data](/services/company-data-assistants/)." },
+      { type: "p", text: "Finding an answer inside your documents is a different job, covered on the page about [assistants for company data](/services/company-data-assistants/) and in [the guide to RAG in Arabic](/guides/arabic-rag/)." },
       { type: "h2", id: "sentiment", text: "How far can you trust Arabic sentiment analysis?" },
       { type: "p", text: "I measured it once. In 2022 I compared several models on about 455,000 Arabic tweets and reviews, each marked positive or negative. The notebook is public." },
       {

@@ -1,0 +1,166 @@
+{
+  "models": [
+    {
+      "id": "minilm-l12",
+      "name": "paraphrase-multilingual-MiniLM-L12-v2",
+      "repo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "licence": "Apache-2.0",
+      "query": "",
+      "passage": "",
+      "dtype": "float16",
+      "batch": 128
+    },
+    {
+      "id": "e5-base",
+      "name": "multilingual-e5-base",
+      "repo": "intfloat/multilingual-e5-base",
+      "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+      "licence": "MIT",
+      "query": "query: ",
+      "passage": "passage: ",
+      "dtype": "float16",
+      "batch": 64
+    },
+    {
+      "id": "arabic-retrieval",
+      "name": "Arabic-Retrieval-v1.0",
+      "repo": "omarelshehy/Arabic-Retrieval-v1.0",
+      "revision": "899f6e1b765915a72d5e4ace6bb2b221715550d8",
+      "licence": "Apache-2.0",
+      "arabicOnly": true,
+      "query": "<query>: ",
+      "passage": "<passage>: ",
+      "dtype": "float16",
+      "batch": 64
+    },
+    {
+      "id": "gte-base",
+      "name": "gte-multilingual-base",
+      "repo": "Alibaba-NLP/gte-multilingual-base",
+      "revision": "6dde5e2ebcac02a5459a3cf310346901fa1dc8ff",
+      "licence": "Apache-2.0",
+      "query": "",
+      "passage": "",
+      "dtype": "float16",
+      "batch": 64,
+      "cardExample": {
+        "queries": [
+          "what is the capital of China?"
+        ],
+        "passages": [
+          "how to implement quick sort in python?",
+          "北京",
+          "快排算法介绍"
+        ],
+        "scores": [
+          [
+            0.3017,
+            0.7504,
+            0.3203
+          ]
+        ]
+      }
+    },
+    {
+      "id": "qwen3-0.6b",
+      "foldPassages": false,
+      "name": "Qwen3-Embedding-0.6B",
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "licence": "Apache-2.0",
+      "query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+      "passage": "",
+      "dtype": "bfloat16",
+      "batch": 32,
+      "cardExample": {
+        "queries": [
+          "What is the capital of China?",
+          "Explain gravity"
+        ],
+        "passages": [
+          "The capital of China is Beijing.",
+          "Gravity is a force that attracts two bodies towards each other. It gives weight to physical objects and is responsible for the movement of planets around the sun."
+        ],
+        "scores": [
+          [
+            0.7646,
+            0.1414
+          ],
+          [
+            0.1355,
+            0.6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "embeddinggemma-2",
+      "foldPassages": false,
+      "name": "EmbeddingGemma 2",
+      "repo": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "licence": "Apache-2.0",
+      "textParameters": 271002624,
+      "query": "task: search result | query: ",
+      "passage": "title: {title} | text: {text}",
+      "dtype": "bfloat16",
+      "batch": 64
+    },
+    {
+      "id": "bge-m3",
+      "name": "BGE-M3",
+      "repo": "BAAI/bge-m3",
+      "revision": "9a0624b896d81da7492a910ffa53731274b6cf3d",
+      "licence": "MIT",
+      "query": "",
+      "passage": "",
+      "dtype": "float16",
+      "batch": 32,
+      "sparse": true,
+      "cardExample": {
+        "queries": [
+          "What is BGE M3?",
+          "Defination of BM25"
+        ],
+        "passages": [
+          "BGE M3 is an embedding model supporting dense retrieval, lexical matching and multi-vector interaction.",
+          "BM25 is a bag-of-words retrieval function that ranks a set of documents based on the query terms appearing in each document"
+        ],
+        "scores": [
+          [
+            0.6265,
+            0.3477
+          ],
+          [
+            0.3499,
+            0.678
+          ]
+        ]
+      }
+    },
+    {
+      "id": "e5-large",
+      "name": "multilingual-e5-large",
+      "repo": "intfloat/multilingual-e5-large",
+      "revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+      "licence": "MIT",
+      "query": "query: ",
+      "passage": "passage: ",
+      "dtype": "float16",
+      "batch": 32
+    },
+    {
+      "id": "arctic-l-v2",
+      "foldPassages": false,
+      "name": "snowflake-arctic-embed-l-v2.0",
+      "repo": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+      "licence": "Apache-2.0",
+      "query": "query: ",
+      "passage": "",
+      "dtype": "float16",
+      "batch": 32
+    }
+  ]
+}

@@ -697,6 +697,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "both-together", text: "Letters and meaning together" },
         { type: "p", text: "Two searches run at the same moment. One counts shared words (its usual formula is called BM25). The other compares meanings with embeddings, which are lists of numbers that lie close together when two texts say similar things. The results are merged into a short list, and a language model can then read that list and put the best first." },
         { type: "p", text: "I built this chain at [Wakeb Data](/work/wakeb-bilingual-chatbot/) to feed a chatbot, and it serves a search box just as well. The last step adds time and cost to every search, so it stays only if the measurement shows a gain." },
+        { type: "p", text: "Both guides have figures from the same test: [which embedding model for Arabic](/guides/arabic-embedding-models/), and [what RAG needs in Arabic](/guides/arabic-rag/)." },
         { type: "h2", id: "is-it-better", text: "How do you know that the new search is better?" },
         { type: "p", text: "Take real searches, decide the right item for each, and see where it appears. Count how often it is among the first ten. An invented example with five searches:" },
         {
@@ -766,6 +767,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "both-together", text: "الحروف والمعنى معًا" },
         { type: "p", text: "يعمل بحثان في اللحظة نفسها. الأول يحسب الكلمات المشتركة، ومعادلته المعتادة اسمها BM25. والثاني يقارن المعاني بالتضمينات، وهي قوائم أرقام تتقارب كلما تقارب معنى النصين. ثم تُدمج النتائج في قائمة قصيرة، ويمكن أن يقرأها نموذج لغوي ويضع الأفضل في أولها." },
         { type: "p", text: "وقد بنيتُ هذه السلسلة في [Wakeb Data](/work/wakeb-bilingual-chatbot/) ليعتمد عليها شات بوت، وهي تصلح لخانة البحث أيضًا. لكن الخطوة الأخيرة تضيف وقتًا وتكلفة إلى كل عملية بحث، فلا تبقى إلا إذا أثبت القياس فائدتها." },
+        { type: "p", text: "وفي دليلين أرقام من اختبار واحد: [أي نموذج تضمين للعربية](/guides/arabic-embedding-models/)، و[ما الذي يحتاجه RAG بالعربية](/guides/arabic-rag/)." },
         { type: "h2", id: "is-it-better", text: "كيف تعرف أن البحث الجديد أفضل؟" },
         { type: "p", text: "خذ عمليات بحث حقيقية، وحدد لكل منها العنصر الصحيح، ثم انظر أين يظهر، واحسب كم مرة جاء بين النتائج العشر الأولى. وهذا مثال افتراضي بخمس عمليات:" },
         {

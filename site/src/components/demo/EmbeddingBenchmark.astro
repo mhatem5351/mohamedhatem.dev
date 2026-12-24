@@ -1,0 +1,82 @@
+---
+/**
+ * How each search copes with the way people type (guide "arabic-embedding-models"). One bar per system for the chosen
+ * habit, a mark where the same questions scored as first written, and every figure in a table under it. The first habit
+ * is in the HTML, with the table, so the chart stands without JavaScript; the menu then changes it
+ * (scripts/embedding-benchmark.ts). Figures: research/arabic-retrieval/results/results.json, read when the site is built.
+ */
+import "~/styles/page.css";
+import "~/styles/benchmark.css";
+import { CHART_GROUPS, CHART_WORDS, HABITS, SYSTEM_NAMES } from "@content/guides/arabic-retrieval-chart.ts";
+import { results } from "@content/guides/arabic-retrieval-results.ts";
+import DataTable from "~/components/page/DataTable.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import { bar, chartData, IDS, percent, tableRows } from "~/lib/embedding-benchmark";
+import { format, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const w = (k: keyof typeof CHART_WORDS) => CHART_WORDS[k][locale];
+const first = HABITS[0]!;
+const data = JSON.stringify(chartData()).replace(/</g, "\\u003c");
+const all = results.about.data.questions.toLocaleString("en-US");
+---
+<div class="eb" role="group" aria-labelledby="eb-title" data-embedding-benchmark data-count={w("count")} data-all={all} data-chat-avoid>
+  <p class="eb__title" id="eb-title">{w("title")}</p>
+  <div class="field eb__pick" data-js-only>
+    <label for="eb-habit">{w("pick")}</label>
+    <select class="input" id="eb-habit" data-habit>
+      {HABITS.map((h) => <option value={h.id}>{h.name[locale]}</option>)}
+    </select>
+  </div>
+  <noscript><p class="eb__habit"><BidiText text={first.name[locale]} locale={locale} /></p></noscript>
+  <p class="eb__ex" lang="ar" dir="rtl" data-example>{first.example}</p>
+  <ul class="eb__key">
+    <li><i class="eb__k-bar" aria-hidden="true"></i>{w("bar")}</li>
+    <li><i class="eb__k-tick" aria-hidden="true"></i>{w("tick")}</li>
+  </ul>
+  {
+    CHART_GROUPS.map((g) => (
+      <div class="eb__g">
+        <p class="eb__gt">{g.title[locale]}</p>
+        <ul class="eb__rows">
+          {g.systems.map((id) => {
+            const b = bar(id, first.id);
+            return (
+              <li data-i={IDS.indexOf(id)}>
+                <span class="eb__name"><BidiText text={SYSTEM_NAMES[id][locale]} locale={locale} /></span>
+                {/* Lengths are SVG attributes: the page's CSP allows no style="" attribute. Mirrored in Arabic (benchmark.css). */}
+                <svg class="eb__track" height="20" aria-hidden="true" focusable="false">
+                  <rect class="eb__line" y="17" width="100%" height="1" />
+                  <rect class="eb__bar" y="3" width={percent(b.typed)} height="14" rx="4" data-bar />
+                  <rect class="eb__bar" y="3" width="4" height="14" />
+                  <g transform="translate(-2.5)"><rect class="eb__ring" x={percent(b.original)} width="5" height="20" data-tick /></g>
+                  <g transform="translate(-1)"><rect class="eb__tick" x={percent(b.original)} width="2" height="20" data-tick /></g>
+                </svg>
+                <span class="eb__v"><span class="sr-only">{w("score")}: </span><bdi dir="ltr" data-value>{b.value}</bdi></span>
+                <span class="eb__c"><span class="sr-only">{w("change")}: </span><bdi dir="ltr" data-change>{b.change}</bdi></span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
+  <p class="eb__note" data-note><BidiText text={format(w("count"), { n: results.typing[first.id].questions.toLocaleString("en-US"), all })} locale={locale} /></p>
+  <details class="eb__all">
+    <summary>{w("all")}</summary>
+    <DataTable
+      locale={locale}
+      caption={w("tableCaption")}
+      head={[w("system"), w("written"), ...HABITS.map((h) => h.name[locale])]}
+      rows={tableRows(locale)}
+      numeric={[1, ...HABITS.map((_, i) => i + 2)]}
+    />
+  </details>
+</div>
+<script type="application/json" data-eb-data set:html={data} />
+<script>
+  import "~/scripts/embedding-benchmark.ts";
+</script>
