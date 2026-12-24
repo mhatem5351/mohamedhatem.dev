@@ -1,11 +1,11 @@
 ---
 /**
- * The top of /about/: who he is in the sentence every page and directory uses, where he works, and for a recruiter the
- * CV first. The figures and the companies follow; the portrait and the longer bio are in the About section below.
+ * The top of /about/: who he is in the sentence every page and directory uses, his portrait, where he works, and the CV
+ * first. The figures, the logos and the graph stay on the home page.
  */
+import { Image } from "astro:assets";
+import photo from "~/assets/photo/mh-square-480.jpg";
 import Icon from "~/components/ui/Icon.astro";
-import LogoRow from "~/components/home/LogoRow.astro";
-import MetricStrip from "~/components/home/MetricStrip.astro";
 import { localePath, messages, type Locale } from "~/lib/i18n";
 import { noBreakHtml } from "~/lib/nobreak";
 import { PATHS, profile, whatsappHref } from "~/lib/site";
@@ -15,21 +15,19 @@ interface Props {
 }
 const { locale } = Astro.props;
 const m = messages(locale);
+const b = profile.basics;
 ---
 <section class="phead" aria-labelledby="page-title">
-  <div class="container">
+  <div class="container career-top">
     <div class="phead__copy">
       <h1 class="phead__title" id="page-title">{m.aboutPage.title}</h1>
-      <p class="lead" set:html={noBreakHtml(profile.basics.entity[locale], "nowrap")} />
+      <p class="lead" set:html={noBreakHtml(b.entity[locale], "nowrap")} />
       <p class="phead__more">{m.aboutPage.globant} {m.aboutPage.team}</p>
       <div class="act" data-dock-after>
         <a class="btn btn--go" href={localePath(PATHS.cv, locale)}><Icon name="file-text" />{m.cta.cv}</a>
         <a class="btn btn--line" href={whatsappHref(locale)} data-track="whatsapp" data-at="about"><Icon name="whatsapp" />{m.cta.whatsapp}</a>
       </div>
     </div>
-    <div class="metrics-wrap">
-      <MetricStrip locale={locale} />
-      <LogoRow locale={locale} />
-    </div>
+    <Image src={photo} alt={b.photo.alt[locale]} width={240} height={240} densities={[1, 2]} loading="eager" decoding="async" class="career-top__photo" />
   </div>
 </section>

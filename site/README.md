@@ -79,14 +79,14 @@ site/
 │   ├── components/
 │   │   ├── Head.astro      meta, canonical + hreflang, fonts + preloads, OG/Twitter, JSON-LD, analytics beacon
 │   │   ├── nav/ Footer     nav + mobile menu sheet (+ scrim), the phone action dock (ActionDock), footer
-│   │   ├── home/           the home sections (Hero + hero/, Services, SelectedWork, Delivery, TryOne, Questions,
-│   │   │                   AboutStrip, Contact + contact/) and the /about/ ones (AboutHero, MetricStrip, ExperienceTrace,
-│   │   │                   About, Skills, Capabilities, OpenSource, Education, AssistantSection)
+│   │   ├── home/           the home sections (Hero + hero/, Story, SelectedWork, Capabilities, ExperienceTrace, About, OpenSource,
+│   │   │                   AssistantSection, Skills, Education, Contact + contact/) and the /about/ ones (AboutHero,
+│   │   │                   CareerRoles)
 │   │   ├── page/           service, guide and hub parts: Blocks (the text blocks of ../content), DataTable, ServiceCells,
 │   │   │                   GuideList, CaseList, GroupNav
 │   │   ├── story/          StoryVideo: the career video and its controls (see "The career video")
 │   │   ├── demo/           the change-the-data demo and the WhatsApp cost calculator
-│   │   ├── work/           WorkRow, DeliveryLedger, DateRun
+│   │   ├── work/           CaseCard, WorkRow, CaseOrg (whose work it was), ArchThumb, CaseDrawing, DeliveryLedger, DateRun
 │   │   ├── case/           case-study template parts (CaseTop, Decision, FigurePanel, ComponentView, ScreenGallery, the
 │   │   │                   enlarge dialog (ZoomDialog), Breadcrumbs)
 │   │   ├── cv/ notfound/   CV sheet + toolbar, 404 art
@@ -129,7 +129,7 @@ Dark is the default for every visitor, whatever the OS setting; light is the vis
 ## Motion: the living charts
 
 `src/scripts/motion.ts` (imported by the components that have charts) runs the architecture diagrams
-(case-study figures, the What I build feature on /about/), the experience trace and the skills matrix:
+(case-study figures, the work cards and the What I build feature), the experience trace and the skills matrix:
 - **Diagrams** (`[data-motion]` around an inlined `svg.dg`): one request per loop travels the diagram's main path as a
   comet, each node it reaches lights up, packets drift along async edges, the orchestrator's ring breathes (grammar in
   `diagram.css`, from `design/scripts/diagrams/lib.mjs`). The comets and packets are Web Animations built from the
@@ -152,7 +152,7 @@ Dark is the default for every visitor, whatever the OS setting; light is the vis
 The phone round (the audit's plan, `tests/e2e/mobile.spec.ts` locks each item in):
 - **First screen** (`Hero.astro`, components.css §21a): on a 375 × 667 phone the availability line sits above the H1,
   the H1 is 2rem, the lede is `profile.basics.introShort` (both ledes are static HTML, switched by CSS), so the ask bar,
-  both buttons and "Open to new roles" are on the first screen. Below 40rem the metric strip and the logos come before
+  the three buttons and the availability are on the first screen. Below 40rem the metric strip and the logos come before
   the graph. The ask field is ≥ 16 px (iOS never zooms into it); its typed examples run one pass on touch screens.
 - **CV on a phone:** on touch screens the hero's CV button opens `/cv/` (with a mouse it downloads the PDF); `/cv/`'s
   PDF button opens the PDF in the viewer (no `download`; "Save the PDF" under the sheet downloads it), Share (Web
@@ -190,13 +190,28 @@ The phone round (the audit's plan, `tests/e2e/mobile.spec.ts` locks each item in
   an Arabic manifest for `/ar/` pages, shortcuts (Ask my AI → `/?ask=1`, which opens the assistant once and drops the
   parameter; CV; Contact) and an iOS home-screen title.
 
+## The home page's agent graph and the logos
+
+`components/home/hero/HeroGraph.astro` renders the graph with one caption per company (`profile.experience[].graph`: the
+parts that job added, one line, its link); `LogoRow.astro` renders the logos as links to each job in the trace. After
+`load`, `hero/company-graph.ts` turns them into toggles that light those parts (hover, focus, tap; arrow keys; Escape),
+swaps the caption, and, while nobody has touched the graph, walks through the companies in time order, one per request
+loop, then rests. Reduced motion: no walk, the same toggles. To add a job: give its role a `graph` in `profile.ts` (only
+parts its own sourced facts name) and a logo in `brand.json`. How the graph itself works: `design/HANDOFF.md`, 4.1.
+
+## Folds on phones
+
+A long section ends in one button that names what it holds: `.disclose` around it, `.disclose__extra` on the parts that
+wait, a `data-disclose-toggle` button (`site.ts`). Below 40rem only; without JavaScript and on paper everything shows. A
+link to an id inside a fold opens it. The home page stays within 24 screens of an iPhone SE (`mobile.spec.ts`).
+
 ## Company logos
 
-- "Shipped at" (`components/home/LogoRow.astro`): official logos in their real colours from `src/assets/logos/brand/`
+- "Worked at" (`components/home/LogoRow.astro`): official logos in their real colours from `src/assets/logos/brand/`
   (copied from `design/assets/logos/brand/`, built by `design/scripts/brand/brand-logos.mjs`; sources and every change in
   `design/assets/logos/SOURCES.md`). One file per theme; the other is display:none and lazy, so it never downloads.
   Sizes come from `brand.json` (optically balanced).
-- Work cards and the next-case card show the company's tile (`LogoTile`) beside the eyebrow: the employer's (Wakeb Data
+- Work cards, the rows of /work/ and the case studies open with the company's tile (`CaseOrg`, `LogoTile`): the employer's (Wakeb Data
   for the government assistant), Logic Controls for the freelance site.
 
 ## Adding a case study
@@ -462,10 +477,9 @@ repo. The answer for case studies is no; the current set is the smallest that ke
 ## Budgets (`scripts/check-budgets.mjs`, part of `npm test`)
 
 - **JS:** ≤ 60 KB gzip loaded on first view of each page. The lazy chat panel and the launcher's avatar (loaded after
-  `load`, 7.1 KB gzip; design target ≤ 12 KB) and the hero graph's runtime (after `load` on idle, 8.4 KB) are
-  excluded; the loader counts. Today: home 13.8 KB, case studies with a diagram 11.3 KB (with the enlarge view), other
-  pages 7.6–8.1 KB.
-- **CSS:** ≤ 40 KB gzip per page. Today: 19.8–26.1 KB.
+  `load`, 8.1 KB gzip; design target ≤ 12 KB) and the hero graph's runtime (after `load` on idle, 9.3 KB) are
+  excluded; the loader counts. Today: home 21.3 KB, case studies 10.4–15.2 KB, other pages 10.4–18.1 KB.
+- **CSS:** ≤ 40 KB gzip per page. Today: home 35.3 KB, `/about/` 20.3 KB, case studies 32.5 KB.
 - **Fonts:** self-hosted woff2 only, with exactly the preloads listed under "Fonts".
 - **Images:** any high-priority image must be preloaded. The LCP element is text (the H1, or the lede on Arabic
   phones), so there are none today.
@@ -513,9 +527,10 @@ beacon's report, which logs a console error the live site doesn't have.
 - **CSP integration.**
 - **Bold receipts:** `emphasize()`, and every `Fact.strong` / `cv.summaryStrong` phrase occurs in its text in both
   languages, on word boundaries (a phrase starting inside an Arabic word would split it between two weights).
-- **Home work layout:** the Saudi Tourism Authority assistants are the feature card, then three equal cards led by the
-  14-agent assistant, then logic-controls.com as a wide card (a fifth card would sit alone); brief case studies sit in
-  "More work".
+- **Home work layout (`home-work.test.ts`):** the Saudi Tourism Authority assistants are the feature card, then the four
+  flagship products; shorter work sits in "More work", the sites built end to end last; every case study once.
+- **Career graph (`company-graph.test.ts`):** a company lights only parts its own role's facts name, and the walk is in
+  time order.
 - **Case studies:** the TOC lists Screens only where a case study has screens; the screens exist on disk, carry EN/AR
   alt text and captions, and keep their density (2x desktop, 1x phone and dialog); the gallery groups (lead across
   the grid, phone and dialog beside); the STA case study stays at the approved, light level (one agent, the one
@@ -561,6 +576,9 @@ running server such as `wrangler dev`.
   - The skip link is the first tab stop.
   - The trace works with ArrowUp/Down/Home/End and keeps one row open.
   - The hero graph is one tab stop, with arrow keys and a text alternative.
+- **The logos and the graph (`hero-graph.spec.ts`):** hover previews and a click or tap keeps a company; arrows, Enter,
+  Space and Escape; nothing on the page moves; each caption links to that job's work; the walk goes through the
+  companies in time order once and stops for good when a node, a logo or the pause button is used; links without JS.
 - **Motion (`motion.spec.ts`):**
   - The hero graph is a still frame under reduced motion, and no transform animation runs.
   - Its pause button works, the choice persists, and it pauses the living charts too.
@@ -568,7 +586,7 @@ running server such as `wrangler dev`.
     the drawing that shows, not its hidden twin. A hidden tab stops them.
   - One pause control: visible, named, keyboard operable; every chart's button agrees; the choice persists.
   - The trace grows in once and pings "now". Reduced motion: still drawings, no pause buttons, no chart animation.
-- **Logos (`logos.spec.ts`):** "Shipped at" shows the official logos for the page's theme (dark by default), named by
+- **Logos (`logos.spec.ts`):** "Worked at" shows the official logos for the page's theme (dark by default), named by
   alt text, loaded; one line on desktop, no overflow on phones; every work card has its company's tile (the employer's
   for client work).
 - **Preferences:** the language switch keeps the page; a first visit is dark whatever the OS setting (and without

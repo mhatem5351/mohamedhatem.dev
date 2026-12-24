@@ -6,8 +6,10 @@
  *   diagram.css          architecture-diagram grammar (inlined SVGs use it instead of their own <style>)
  *   inlay.css            the inlay: lapis plate, gold-wire cells, the seven-stage thread, the contact band
  *   site.css             build-only additions: classes that replace the prototypes' inline style="" (strict CSP)
- * Page styles are imported by the pages that use them: home, page (services, guides, hubs), about, case, screens, brief,
- * ledger, demo, cv, privacy, notfound. Anything only one page uses belongs there: this file is on every page.
+ * Page styles are imported by the pages and components that use them: home and sections (the home page), contact (the
+ * form), career (/about/), rows and case-bits (work rows, cells and drawings on several pages), page (services, guides,
+ * hubs), case, screens, brief, ledger, demo, cv, privacy, notfound. Anything only some pages use belongs there: this file
+ * is on every page.
  */
 @import "tailwindcss";
 @import "./tokens.tailwind.css";

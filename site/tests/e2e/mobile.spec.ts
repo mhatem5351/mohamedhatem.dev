@@ -17,6 +17,8 @@ const LOCALES = [
 const THEMES = ["dark", "light"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+/** Safari's visible height on a 375 × 667 iPhone SE with its toolbars showing. */
+const SE_SAFARI_VISIBLE = 548;
 
 async function load(page: Page, path: string, theme: "dark" | "light" = "dark") {
   if (theme === "light") await useTheme(page, "light");
@@ -125,21 +127,32 @@ async function smallTargets(page: Page): Promise<string[]> {
 test.describe("phones: the first screen", () => {
   for (const [locale, path] of LOCALES)
     for (const theme of THEMES)
-      test(`${locale} ${theme}: who he is, what he builds and both ways to start are on the first screen; the product follows`, async ({ page, isMobile }) => {
+      test(`${locale} ${theme}: who he is, the ask bar, the story, WhatsApp and the CV are on the first screen; the logos come before the graph`, async ({ page, isMobile }) => {
         test.skip(!isMobile, "phones");
         await load(page, path, theme);
         const h = await page.evaluate(() => innerHeight);
+        const status = await box(page, ".hero__status > a");
+        expect(status?.height, "availability above the headline, on one line").toBeLessThan(40);
         expect((await box(page, "#hero-title"))!.bottom).toBeLessThanOrEqual(h);
-        const buttons = await page.locator(".hero .act .btn:visible").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
-        expect(buttons).toHaveLength(2);
-        for (const b of buttons) expect(b).toBeLessThanOrEqual(h);
-        // A real screen starts before the second screen is half read.
-        const plate = (await box(page, ".hero__plate"))!;
-        expect(plate.top).toBeLessThan(1.4 * h);
-        // The line for recruiters stays in the hero, after both buttons.
-        const hiring = (await box(page, ".hero__hiring"))!;
-        expect(hiring.top).toBeGreaterThanOrEqual(Math.max(...buttons) - 1);
-        expect(hiring.height).toBeGreaterThanOrEqual(44);
+        const ask = (await box(page, ".ask-bar"))!;
+        expect(ask.bottom).toBeLessThanOrEqual(h);
+        const viewport = page.viewportSize()!;
+        if (viewport.width === 375 && viewport.height === 667) expect(ask.bottom, "ask bar inside Safari's visible area").toBeLessThanOrEqual(SE_SAFARI_VISIBLE);
+        const buttons = await page.locator(".hero__actions .btn:visible").evaluateAll((els) => els.map((e) => ({ href: e.getAttribute("href"), bottom: e.getBoundingClientRect().bottom })));
+        expect(buttons.map((b) => b.href)).toEqual(["#story", expect.stringMatching(/^https:\/\/wa\.me\//), `${path}cv/`]);
+        for (const b of buttons) expect(b.bottom).toBeLessThanOrEqual(h);
+        // The short lede and a 2rem headline.
+        await expect(page.locator(".hero__lede--short")).toBeVisible();
+        await expect(page.locator(".hero__lede--long")).toBeHidden();
+        expect(parseFloat(await page.locator(".hero__title").evaluate((e) => getComputedStyle(e).fontSize))).toBeLessThanOrEqual(32.5);
+        // The proof (metrics, then the logos that drive the graph) right before the graph, starting within the second screen.
+        const metrics = (await box(page, ".metrics"))!;
+        const logos = (await box(page, ".logos"))!;
+        const art = (await box(page, ".hero__art"))!;
+        expect(metrics.top).toBeLessThan(2 * h);
+        expect(logos.top).toBeGreaterThanOrEqual(metrics.bottom - 1);
+        expect(art.top).toBeGreaterThanOrEqual(logos.bottom - 1);
+        expect(art.top - logos.bottom).toBeLessThan(60);
       });
 
   test("the hero doesn't shift while it loads (CLS < 0.01)", async ({ page, isMobile }) => {
@@ -181,18 +194,32 @@ test.describe("phones: the first screen", () => {
 });
 
 test.describe("the desktop hero @desktop-only", () => {
-  test("the words beside the product, both ways to start and the proof line on the first screen; no dock", async ({ page }) => {
+  test("the words beside the graph; the long lede, the availability line, the CV as a PDF; no dock", async ({ page }) => {
     for (const [, path] of LOCALES) {
       await load(page, path);
       const h = await page.evaluate(() => innerHeight);
       const copy = (await box(page, ".hero__copy"))!;
-      const plate = (await box(page, ".hero__plate"))!;
-      if (path === "/") expect(plate.left).toBeGreaterThan(copy.right - 1);
-      else expect(plate.right).toBeLessThan(copy.left + 1);
-      expect((await box(page, ".hero .act"))!.bottom).toBeLessThanOrEqual(h);
-      expect((await box(page, ".proof"))!.bottom).toBeLessThanOrEqual(h);
+      const art = (await box(page, ".hero__art"))!;
+      if (path === "/") expect(art.left).toBeGreaterThan(copy.right - 1);
+      else expect(art.right).toBeLessThan(copy.left + 1);
+      expect((await box(page, ".hero__actions"))!.bottom).toBeLessThanOrEqual(h);
+      await expect(page.locator(".hero__status")).toBeHidden();
+      await expect(page.locator(".hero__lede--long")).toBeVisible();
+      await expect(page.locator(".hero__lede--short")).toBeHidden();
+      await expect(page.locator(".hero__meta .hero__open")).toBeVisible();
+      await expect(page.locator(".hero__cv--pdf")).toBeVisible();
+      await expect(page.locator(".hero__cv--pdf")).toHaveAttribute("download", /\.pdf$/);
+      await expect(page.locator(".hero__cv--page")).toBeHidden();
       await expect(page.locator(".dock")).toBeHidden();
     }
+  });
+
+  test("hover still lifts a card with a mouse", async ({ page }) => {
+    await load(page, "/");
+    await scrollToEl(page, "#work", "start");
+    const card = page.locator(".work-list > .work").nth(1);
+    await card.hover();
+    await expect.poll(() => card.evaluate((e) => getComputedStyle(e).transform)).not.toBe("none");
   });
 });
 
@@ -206,10 +233,23 @@ test.describe("phones: touch targets and feedback (ERGO-02, CONTACT-04, A11Y-02,
       expect(await smallTargets(page)).toEqual([]);
     });
 
+  test("a tapped card doesn't stay lifted (no sticky hover)", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones");
+    await load(page, "/");
+    await scrollToEl(page, "#work", "start");
+    const card = page.locator(".work-list > .work").nth(1);
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1000); // the card's reveal on scroll (a transform) has finished
+    await card.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), true));
+    await card.locator(".work__title").tap();
+    await page.waitForTimeout(400);
+    expect(await card.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+  });
+
   test("a button shows a pressed state while it is held, and nothing sticks after the tap", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     await load(page, "/");
-    const btn = page.locator(".hero .btn--go");
+    const btn = page.locator(".hero__story");
     await btn.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), true));
     const bg = () => btn.evaluate((e) => getComputedStyle(e).backgroundColor);
     const rest = await bg();
@@ -303,30 +343,29 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
     await expect(menu).toBeFocused();
     // a link
     await tapAt(page, "[data-menu-button]");
-    await sheet.getByRole("link").nth(1).tap();
+    await sheet.getByRole("link").first().tap();
     await expect(page).toHaveURL(/\/work\/$/);
     await expect(page.locator("[data-menu-sheet]")).toBeHidden();
   });
 
   for (const [locale, path] of LOCALES)
-    test(`${locale}: a row for recruiters lands on its section of the About page, title below the header`, async ({ page, isMobile }) => {
+    test(`${locale}: a company logo without its script, like any link to a job, opens that job below the header`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "phones");
-      await load(page, path);
-      await scrollToEl(page, "#experience", "center");
-      await page.locator("#experience a").tap();
-      await page.waitForURL(/\/about\/#experience$/);
+      await load(page, `${path}#role-wakeb`);
       await page.waitForTimeout(1200);
-      const h2 = (await box(page, "#exp-title"))!;
+      const row = page.locator("#role-wakeb");
+      await expect(row).toHaveAttribute("open", "");
+      const r = (await box(page, "#role-wakeb"))!;
       const nav = (await box(page, "[data-nav]"))!;
-      expect(h2.top).toBeLessThanOrEqual(140);
-      expect(h2.top).toBeGreaterThanOrEqual(nav.bottom);
+      expect(r.top).toBeGreaterThanOrEqual(Math.max(0, nav.bottom) - 1);
+      expect(r.top).toBeLessThanOrEqual(200);
     });
 
   test("switching language mid-page lands on the same section", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     for (const [from, to] of [
-      ["/about/", "/ar/about/"],
-      ["/ar/about/", "/about/"],
+      ["/", "/ar/"],
+      ["/ar/", "/"],
     ] as const) {
       await load(page, from);
       await scrollToEl(page, "#experience", "start");
@@ -361,6 +400,12 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
 test.describe("phones: the contact form (CONTACT-01..03, -05, -06, PERF-09)", () => {
   async function toForm(page: Page) {
     await load(page, "/");
+    // The home page folds the form on phones: WhatsApp and email first, the form one tap away.
+    const fold = page.locator("#contact [data-disclose-toggle]");
+    await expect(page.locator("[data-contact-form]")).toBeHidden();
+    await fold.scrollIntoViewIfNeeded();
+    await fold.tap();
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
     await scrollToEl(page, "[data-contact-form]", "start");
   }
   const fill = async (page: Page) => {
@@ -446,17 +491,21 @@ test.describe("phones: the contact form (CONTACT-01..03, -05, -06, PERF-09)", ()
 });
 
 test.describe("phones: the CV (CV-01..03)", () => {
-  test("the CV button on About opens the CV page, not a download", async ({ page, isMobile }) => {
+  test("the CV button in the hero and on the career page opens the CV page, not a download", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
     let downloads = 0;
     page.on("download", () => downloads++);
-    for (const [locale, path] of LOCALES) {
-      await load(page, `${path}about/`);
-      const cv = page.locator("[data-dock-after] .btn--go");
-      await expect(cv).not.toHaveAttribute("download");
-      await cv.tap();
-      await page.waitForURL(locale === "ar" ? /\/ar\/cv\/$/ : /\/cv\/$/);
-    }
+    for (const [locale, path] of LOCALES)
+      for (const [at, button] of [
+        [path, ".hero__actions .btn:visible >> nth=2"],
+        [`${path}about/`, "[data-dock-after] .btn--go"],
+      ] as const) {
+        await load(page, at);
+        const cv = page.locator(button);
+        await expect(cv).not.toHaveAttribute("download");
+        await cv.tap();
+        await page.waitForURL(locale === "ar" ? /\/ar\/cv\/$/ : /\/cv\/$/);
+      }
     expect(downloads).toBe(0);
   });
 
@@ -577,10 +626,11 @@ test.describe("phones: the action dock (ERGO-01)", () => {
     for (const theme of THEMES)
       test(`${locale} ${theme}: WhatsApp and the brief one tap away for a client, the CV and WhatsApp for a recruiter`, async ({ page, isMobile }) => {
         test.skip(!isMobile, "phones");
-        const start = new RegExp(`${path}start/$`);
+        const start = new RegExp(`${path}start/\\?need=chatbot$`); // the brief already knows the service
         for (const [at, ids, hrefs] of [
-          [path, ["#services", "#work", "#delivery"], [/^https:\/\/wa\.me\//, start]],
-          [`${path}about/`, ["#experience", "#skills"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
+          [path, ["#work", "#experience", "#skills"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
+          [`${path}about/`, ["#experience", "#about"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
+          [`${path}services/ai-chatbots/`, ["#get-title", "#faq-title"], [/^https:\/\/wa\.me\//, start]],
         ] as const) {
           await load(page, at, theme);
           expect(await shown(page), "not over the page's own buttons").toBe(false);
@@ -773,30 +823,47 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
       expect(r.share).toBeLessThan(0.1);
     });
 
-  test("About is shorter on phones: What I build is one swipeable row, the smaller repositories wait behind a button", async ({ page, isMobile }) => {
+  test("the home page is shorter on phones: the career stays, the long lists wait behind buttons", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    await load(page, "/about/");
+    await load(page, "/");
     const h = await page.evaluate(() => innerHeight);
     const bento = page.locator(".bento");
     expect(await bento.evaluate((b) => b.scrollWidth > b.clientWidth + 100)).toBe(true);
     expect((await page.locator("#what").boundingBox())!.height).toBeLessThan(1.3 * h);
     await expect(page.locator(".feature-art")).toBeHidden();
+    // Every company of the "Worked at" row is in the trace before anything is opened.
+    for (const id of ["globant", "wakeb", "arabsstock", "tabaqat", "empoweromics", "mdp"]) await expect(page.locator(`#role-${id}`)).toBeVisible();
     for (const [toggle, hidden] of [
-      ["#projects .repos__toggle", ".repo--small"],
+      ["#work [data-disclose-toggle]", "#more-work"],
+      ["#experience .trace__foot [data-disclose-toggle]", "#role-buid"],
+      ["#about [data-disclose-toggle]", ".about__text > p >> nth=1"],
+      ["#projects [data-disclose-toggle]", ".repo--small >> nth=0"],
+      ["#matrix-list [data-disclose-toggle]", ".matrix-list__group >> nth=1"],
+      ["#edu [data-disclose-toggle]", ".edu__courses >> nth=0"],
+      ["#contact [data-disclose-toggle]", "[data-contact-form]"],
     ] as const) {
       const btn = page.locator(toggle);
-      await expect(page.locator(hidden).first()).toBeHidden();
-      await expect(btn).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(hidden), hidden).toBeHidden();
+      await expect(btn, toggle).toHaveAttribute("aria-expanded", "false");
       await btn.scrollIntoViewIfNeeded();
       await btn.tap();
-      await expect(btn).toHaveAttribute("aria-expanded", "true");
-      await expect(page.locator(hidden).first()).toBeVisible();
+      await expect(btn, toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(hidden), hidden).toBeVisible();
+    }
+  });
+
+  test("the home page is at most 24 screens of an iPhone SE", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones");
+    test.skip(page.viewportSize()!.width !== 375, "iPhone SE");
+    for (const [, path] of LOCALES) {
+      await load(page, path);
+      expect((await page.evaluate(() => document.body.scrollHeight)) / 667, path).toBeLessThanOrEqual(24);
     }
   });
 
   test("the experience trace shows each role's dates and duration (no unlabelled lane)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones");
-    await load(page, "/about/");
+    await load(page, "/");
     await expect(page.locator(".span__lane").first()).toBeHidden();
     await expect(page.locator(".trace__head")).toBeHidden();
     await expect(page.locator(".span__dur").first()).toBeVisible();

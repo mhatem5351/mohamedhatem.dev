@@ -8,16 +8,21 @@
  *     per colour, each riding its own hops). The script only wakes once per hop, to move the coming pulse with the
  *     pointer parallax (desktop);
  *   - starts when the page is idle and runs only while 35% of the graph is on screen and the tab is visible;
- *     on touch screens it stops after 3 loops (the still frame) and plays 3 more when the graph comes back into
- *     view or is tapped; never runs under prefers-reduced-motion (the server markup already is the still frame);
- *   - pause control (WCAG 2.2.2), pointer parallax, hover / focus highlight,
- *     roving-tabindex keyboard model and a toggletip per node.
+ *     on every screen it stops after 3 loops (the still frame: SVG parts restyle on every frame while they move, so an
+ *     endless loop cost the main thread for as long as the first screen was read; audit R7-PERF-01) and plays 3 more
+ *     when the graph comes back into view, is tapped, hovered with a mouse or focused; never runs under
+ *     prefers-reduced-motion (the server markup already is the still frame);
+ *   - pause control (WCAG 2.2.2; the site-wide motion preference, shared with the living charts), pointer parallax,
+ *     hover / focus highlight,
+ *     roving-tabindex keyboard model and a toggletip per node;
+ *   - show(): a page can light some of the parts (the home page's company logos do; components/home/hero/company-graph.ts).
  * Usage: import "hero-graph.js" (auto-inits every [data-hero-graph]) or call mountHeroGraph(el).
  */
 import {
-  CAT, ORDER, ROUTE, ROUTE_TOOLS, VIEW, catOf, pathD, seg, segLen,
+  BASE, CAT, ORDER, ROUTE, ROUTE_TOOLS, VIEW, catOf, pathD, seg, segLen,
   type Cat, type Dir, type Id, type NodeId, type Pt, type Seg,
 } from "./graph-data";
+import { motionPaused, onMotionChange, setMotionPaused } from "./motion-pref";
 
 export interface HeroGraphOptions {
   dir?: Dir;
@@ -29,6 +34,12 @@ export interface HeroGraphController {
   play(): void;
   pause(): void;
   destroy(): void;
+  /** Lights these parts with the edges between them and dims the rest, less so the ones in `kept`; null lets go. */
+  show(parts: readonly string[] | null, kept?: readonly string[]): void;
+  /** Called as a request loop ends; true plays another one past the usual few. */
+  onLoop?: () => boolean;
+  /** Called when the visitor uses the graph itself: a node (pointer, focus, tap) or the pause button. */
+  onUse?: () => void;
 }
 
 interface Hop { a: Id; b: Id; t0: number; d: number; cmd?: NodeId }
@@ -37,7 +48,6 @@ interface Plan { hops: Hop[]; lit: [Id, number, number][]; arr: [Id, number][]; 
 /** ripple length, lead-in before the first loop, loops per run on touch screens, share of the graph that must show,
     how long before a hop its (still invisible) pulse is placed for the parallax */
 const RIPPLE = 640, LEAD = 700, LOOPS = 3, SHOWN = 0.35, DRESS = 120;
-const KEY = "hero-graph:paused";
 const IDS: Id[] = [...ORDER, "query", "answer"];
 const INST = new WeakMap<HTMLElement, HeroGraphController>();
 let closeOpenTip: (() => void) | null = null;
@@ -103,7 +113,12 @@ function plan(route: Id[], dir: Dir, k: number): Plan {
   for (let i = 1; i < arr.length; i++) {
     const [id, at] = arr[i]!;
     const next = hops[i];
-    if (id !== "orchestrator") lit.push([id, at, next ? next.t0 + 520 * k : end - 300 * k]);
+    if (id === "orchestrator") continue;
+    const until = next ? next.t0 + 520 * k : end - 300 * k;
+    lit.push([id, at, until]);
+    // the base layer answers its step: retrieval reads the data, the model runs on the GPUs
+    if (id === "retrieve") lit.push(["data", at + 160 * k, until]);
+    if (id === "generate") lit.push(["gpu", at + 160 * k, until]);
   }
   lit.push(["orchestrator", arr.find(x => x[0] === "orchestrator")![1], done]);
   return { hops, lit, arr, end };
@@ -117,27 +132,28 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
   const attr = (n: string): string => host.closest(`[${n}]`)?.getAttribute(n) || document.documentElement.getAttribute(n) || "";
   const mq = matchMedia("(prefers-reduced-motion: reduce)");
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
-  const coarse = matchMedia("(pointer: coarse)");
 
   let paused = false, live = false, isRun = false, running = false, inView = true, visible = true, destroyed = false;
-  /** touch screens: loops played since the graph last came into view (or was tapped); spent = stopped after LOOPS */
+  /** loops played since the graph last came into view (or was tapped, hovered, focused); spent = stopped after LOOPS */
   let done = 0, spent = false;
   let reduced = opts.reducedMotion ?? (host.dataset.motion === "reduce" || mq.matches);
-  try { paused = localStorage.getItem(KEY) === "1"; } catch { /* storage blocked */ }
+  // the site-wide motion preference: this button and the living charts' pause buttons share it
+  paused = motionPaused();
   let cancelIdle = (): void => {};
   let teardown = (): void => {};
   let sync = (): void => {};
 
-  const setPaused = (v: boolean): void => {
+  const setPaused = (v: boolean): void => setMotionPaused(v);
+  onMotionChange(v => {
     paused = v;
     // playing again asks for motion: a touch screen that had stopped after its loops plays a new run
     if (!v) { spent = false; done = 0; }
-    try { localStorage.setItem(KEY, v ? "1" : "0"); } catch { /* storage blocked */ }
     sync();
-  };
+  }, ac.signal);
   const ctl: HeroGraphController = {
     play: () => setPaused(false),
     pause: () => setPaused(true),
+    show: () => {},
     destroy() {
       destroyed = true;
       cancelIdle();
@@ -183,9 +199,9 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
     const tipT = q<HTMLElement>(".hg-tip-t"), tipId = q<HTMLElement>(".hg-tip-id"), tipP = q<HTMLElement>(".hg-tip-p");
     const live$ = q<HTMLElement>(".hg-sr[aria-live]");
     const comet = q<SVGGElement>(".hg-comet");
-    const satLayers = host.querySelectorAll<SVGGElement>(".hg-sl"), orcLayer = q<SVGGElement>(".hg-ol");
+    const satLayers = host.querySelectorAll<SVGGElement>(".hg-sl"), orcLayer = q<SVGGElement>(".hg-ol"), baseLayer = q<SVGGElement>(".hg-bl");
     const edges = host.querySelectorAll<SVGPathElement>(".hg-e,.hg-rt,.hg-rh,.hg-cmd");
-    const spokes = host.querySelectorAll<SVGPathElement>(".hg-spokes path");
+    const spokes = host.querySelectorAll<SVGPathElement>(".hg-spokes path,.hg-roots path");
     const el = {} as Record<Id, SVGGElement>;
     for (const id of IDS) el[id] = q<SVGGElement>(`[data-id="${id}"]`);
     const cls = svg.classList;
@@ -271,7 +287,8 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
       const aura = el[id].querySelector(".hg-aura");
       if (aura) parts.push([aura, fades(wins, 380, 380, 0.1)]);
       const g = id === "orchestrator" ? 0.5 : id === "query" || id === "answer" ? 1.7 : 0.8;
-      parts.push([el[id].querySelector(".hg-ripple")!, ripples(inCycle((P, at) => P.arr.filter(a => a[0] === id).map(a => at + a[1])), g)]);
+      const hits = inCycle((P, at) => P.arr.filter(a => a[0] === id).map(a => at + a[1]));
+      if (hits.length) parts.push([el[id].querySelector(".hg-ripple")!, ripples(hits, g)]);
     }
     // the coloured route edge under the pulse brightens while the pulse travels it
     host.querySelectorAll<SVGPathElement>(".hg-rh").forEach(p => parts.push([p, fades(inCycle((P, at) =>
@@ -312,20 +329,21 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
         const s0 = tr.at(0), s1 = tr.at(1), a0 = (Math.atan2(s1.y - s0.y, s1.x - s0.x) * 180) / Math.PI;
         const ang = chords.map(() => a0);
         for (let i = 0; i <= K; i++) {
-          const offset = (h.t0 + (h.d * i) / K) / CYCLE, s = ease(i / K) * L, p = tr.at(s);
+          const u = i / K, offset = (h.t0 + h.d * u) / CYCLE, s = ease(u) * L, p = tr.at(s);
+          // the tail is as long as the pulse is fast: it draws out of the node it leaves and closes up as it arrives
+          const w = clamp((ease(Math.min(1, u + 0.06)) - ease(Math.max(0, u - 0.06))) / 0.21, 0.02, 1);
           moves[0]!.push({ offset, transform: `translate(${r2(p.x)}px,${r2(p.y)}px)` });
-          // each chord runs from the point `f` behind the head back to `f + l`, clipped at the hop's start (the tail
-          // grows out of the node the pulse leaves)
+          // each chord runs from the point `f` behind the head back to `f + l`, clipped at the hop's start
           chords.forEach((ch, j) => {
-            const F = tr.at(s - ch.f), B = tr.at(s - ch.f - ch.l), dx = F.x - B.x, dy = F.y - B.y, len = Math.hypot(dx, dy);
+            const F = tr.at(s - ch.f * w), B = tr.at(s - (ch.f + ch.l) * w), dx = F.x - B.x, dy = F.y - B.y, len = Math.hypot(dx, dy);
             let a = len > 0.01 ? (Math.atan2(dy, dx) * 180) / Math.PI : ang[j]!;
             a += Math.round((ang[j]! - a) / 360) * 360; // the short way round from the previous keyframe
             ang[j] = a;
             moves[j + 1]!.push({ offset, transform: `translate(${r2(F.x)}px,${r2(F.y)}px) rotate(${r2(a)}deg) scale(${r2(len / ch.l)},1)` });
           });
         }
-        // in over the first 12% of the hop, out over the last 8%
-        for (const [u, opacity] of [[0, 0], [0.12, 1], [0.92, 1], [1, 0]] as const) fade.push({ offset: (h.t0 + u * h.d) / CYCLE, opacity });
+        // in over the first 12% of the hop, out over the last 10%, into the ripple of the node it reaches
+        for (const [u, opacity] of [[0, 0], [0.12, 1], [0.9, 1], [1, 0]] as const) fade.push({ offset: (h.t0 + u * h.d) / CYCLE, opacity });
       }
       fade.push({ offset: 1, opacity: 0 });
       parts.push([g, fade]);
@@ -337,9 +355,9 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
 
     // ---------------------------------------------------------------- parallax state
     let px = 0, py = 0, tx = 0, ty = 0, upp = 1;
-    let sat: Pt = { x: 0, y: 0 }, orc: Pt = { x: 0, y: 0 };
-    const off = (id: Id): Pt => (id === "orchestrator" ? orc : sat);
-
+    // three planes: the orchestrator nearest, the agents around it, the base layer furthest back
+    let sat: Pt = { x: 0, y: 0 }, orc: Pt = { x: 0, y: 0 }, bas: Pt = { x: 0, y: 0 };
+    const off = (id: Id): Pt => (id === "orchestrator" ? orc : BASE.includes(id as NodeId) ? bas : sat);
 
     /** A pulse rides with the parallax: by its edge's offset (on a spoke, the mean of the two ends' offsets). */
     const placed = new Map<SVGGElement, string>();
@@ -365,8 +383,9 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
       let P = plans[loop & 1]!;
       while (t >= P.end) {
         t -= P.end; base += P.end; loop++;
-        // touch screens: after LOOPS loops, settle on the still frame (a tap or the next visit plays more)
-        if (++done >= LOOPS && coarse.matches) { spent = true; sync(); return; }
+        // after LOOPS loops, settle on the still frame (the next visit, a tap, a hover or focus plays more)
+        done++;
+        if (!ctl.onLoop?.() && done >= LOOPS) { spent = true; sync(); return; }
         P = plans[loop & 1]!;
       }
       apply();
@@ -401,16 +420,18 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
       const ts = `translate(${r2(sat.x)} ${r2(sat.y)})`;
       satLayers.forEach(g => setA(g, "transform", ts));
       setA(orcLayer, "transform", `translate(${r2(orc.x)} ${r2(orc.y)})`);
+      setA(baseLayer, "transform", `translate(${r2(bas.x)} ${r2(bas.y)})`);
       spokes.forEach(p => setA(p, "d", pathD(seg(p.dataset.a as Id, p.dataset.b as Id, dir, off))));
       if (cur) place(cur);
     }
 
     function stepPar(dt: number): void {
-      const a = 1 - Math.exp(-dt / 130);
+      const a = 1 - Math.exp(-dt / 180);
       px += (tx - px) * a; py += (ty - py) * a;
       if (Math.abs(tx - px) + Math.abs(ty - py) < 0.002) { px = tx; py = ty; }
       sat = { x: -px * 6 * upp, y: -py * 6 * upp };
       orc = { x: -px * 2 * upp, y: -py * 2 * upp };
+      bas = { x: -px * 9 * upp, y: -py * 7 * upp };
       applyPar();
     }
 
@@ -455,21 +476,42 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
     const nodeOf = (t: EventTarget | null): SVGGElement | null =>
       t instanceof Element ? (t.closest(".hg-node") as SVGGElement | null) : null;
 
+    /** the parts a page has lit (show), and the ones it keeps at rest */
+    let shown: readonly string[] | null = null, keep: readonly string[] = [];
+
     function setActive(): void {
       const id = hover || focusId || openId;
       if (id === activeId) return;
       activeId = id;
-      cls.toggle("is-dim", !!id);
-      if (!id) return;
-      svg.style.setProperty("--hg-hl", getComputedStyle(el[id]).getPropertyValue("--hg-f"));
-      const near = new Set<string>([id]);
-      edges.forEach(e => {
-        const hit = e.dataset.a === id || e.dataset.b === id;
-        e.classList.toggle("is-near", hit);
-        if (hit) { near.add(e.dataset.a!); near.add(e.dataset.b!); }
-      });
-      for (const n of IDS) el[n].classList.toggle("is-near", near.has(n));
+      paint();
+      if (id) ctl.onUse?.();
     }
+
+    /** One node in use (its edges and neighbours) comes before the parts a page has lit. */
+    function paint(): void {
+      const id = activeId;
+      cls.toggle("is-dim", !!(id || shown));
+      cls.toggle("is-parts", !id && !!shown);
+      if (!id && !shown) return;
+      const near = new Set<string>(id ? [id] : shown!), rest = new Set<string>(id ? [] : [...shown!, ...keep]);
+      if (id) svg.style.setProperty("--hg-hl", getComputedStyle(el[id]).getPropertyValue("--hg-f"));
+      else svg.style.removeProperty("--hg-hl");
+      // lit parts own their spoke, port or root; a rim edge needs both of its ends
+      const free = (n: string): boolean => n === "orchestrator" || n === "query" || n === "answer";
+      const owned = (on: Set<string>, a: string, b: string): boolean => (on.has(a) || free(a)) && (on.has(b) || free(b)) && !(free(a) && free(b));
+      const ports = [...edges].flatMap(e => {
+        const a = e.dataset.a!, b = e.dataset.b!, hit = id ? a === id || b === id : owned(near, a, b);
+        e.classList.toggle("is-near", hit);
+        e.classList.toggle("is-kept", !hit && owned(rest, a, b));
+        return hit && (id || e.classList.contains("hg-pe")) ? [a, b] : [];
+      });
+      for (const n of ports) near.add(n);
+      for (const n of IDS) {
+        el[n].classList.toggle("is-near", near.has(n));
+        el[n].classList.toggle("is-kept", rest.has(n) && !near.has(n));
+      }
+    }
+    ctl.show = (p, k = []) => { shown = p; keep = k; paint(); };
 
     function announce(msg: string): void {
       live$.textContent = "";
@@ -584,11 +626,15 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
     host.addEventListener("pointerleave", () => { tx = ty = 0; kick(); }, on);
 
     // ---------------------------------------------------------------- lifecycle
-    btn.addEventListener("click", () => setPaused(!paused), on);
-    // touch screens: a tap on a graph that stopped after its loops plays it again (the tap still opens a toggletip)
-    host.addEventListener("click", e => {
+    btn.addEventListener("click", () => { ctl.onUse?.(); setPaused(!paused); }, on);
+    // a graph that stopped after its loops plays again on a tap (which still opens a toggletip), when a mouse comes
+    // over it, or when it takes keyboard focus: motion the visitor asked for
+    const again = (e: Event): void => {
       if (spent && !btn.contains(e.target as Node)) { spent = false; done = 0; sync(); }
-    }, on);
+    };
+    host.addEventListener("click", again, on);
+    host.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") again(e); }, on);
+    host.addEventListener("focusin", again, on);
     // run only while a meaningful part shows (a sliver at the bottom of a phone screen doesn't count); coming back into
     // view starts a new run of loops on touch screens
     const io = new IntersectionObserver(es => {
@@ -602,7 +648,7 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
     if (opts.reducedMotion === undefined && host.dataset.motion !== "reduce") {
       mq.addEventListener("change", () => {
         reduced = mq.matches;
-        if (reduced) { tx = ty = px = py = 0; sat = orc = { x: 0, y: 0 }; applyPar(); }
+        if (reduced) { tx = ty = px = py = 0; sat = orc = bas = { x: 0, y: 0 }; applyPar(); }
         sync();
       }, on);
     }
@@ -613,7 +659,7 @@ export function mountHeroGraph(host: HTMLElement, opts: HeroGraphOptions = {}): 
       closeTip();
       running = false;
       reset();
-      sat = orc = { x: 0, y: 0 };
+      sat = orc = bas = { x: 0, y: 0 };
       applyPar();
       for (const g of pulses.values()) if (g !== comet) g.remove();
       setA(comet, "class", "hg-comet hg-c-teal");

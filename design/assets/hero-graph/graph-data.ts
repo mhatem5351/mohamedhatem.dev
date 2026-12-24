@@ -1,12 +1,12 @@
 /*
  * Hero graph: the single source of truth for nodes, edges, geometry and copy.
- * Geometry is authored for LTR in a fixed 600 x 520 viewBox and mirrored for RTL.
+ * Geometry is authored for LTR in a fixed 600 x 580 viewBox and mirrored for RTL.
  * The runtime imports only the geometry (COPY is tree-shaken out of the client bundle;
  * it reaches the browser through the server-rendered markup).
  */
 
 export type Cat = "teal" | "saffron" | "coral" | "sky" | "sage" | "slate";
-export type NodeId = "orchestrator" | "guard" | "retrieve" | "rerank" | "generate" | "evaluate" | "tools";
+export type NodeId = "orchestrator" | "guard" | "retrieve" | "rerank" | "generate" | "evaluate" | "tools" | "data" | "gpu";
 export type PortId = "query" | "answer";
 export type Id = NodeId | PortId;
 /** label side: n = above, s = below, e = right (LTR), w = left (LTR) */
@@ -15,8 +15,10 @@ export type Dir = "ltr" | "rtl";
 export type Lang = "en" | "ar";
 export interface Pt { x: number; y: number }
 
-export const VIEW = { w: 600, h: 520 } as const;
+export const VIEW = { w: 600, h: 580 } as const;
 export const R_SAT = 25;
+/** the base layer's two foundations: smaller and quieter than the agents they carry */
+export const R_BASE = 17;
 export const R_ORC = 40;
 /** radius of the slowly turning dashed ring around the orchestrator */
 export const R_SPIN = 51;
@@ -26,7 +28,8 @@ interface Place { x: number; y: number; r: number; lab: Side }
 
 /**
  * LTR placement. Flow runs clockwise: guard (W) > orchestrator > retrieve (NW) > rerank (NE) > generate (E) > evaluate (SE);
- * the request enters at the top-left port and leaves at the bottom-right one. Label room is checked for the largest
+ * the request enters at the top-left port and leaves at the bottom-right one. Under it, the base layer: the data and the
+ * GPU serving the agents stand on, which no request visits as a step. Label room is checked for the largest
  * scale each placement is used at: e.g. generate's side label must end before x = 600 at 1.36x (graphs up to 440 px
  * wide; 382 px at a 1024 px window); on phones below 382 px, LABEL_PHONE takes over.
  */
@@ -38,6 +41,8 @@ export const PLACE: Record<Id, Place> = {
   generate: { x: 478, y: 242, r: R_SAT, lab: "e" },
   evaluate: { x: 410, y: 402, r: R_SAT, lab: "s" },
   tools: { x: 190, y: 402, r: R_SAT, lab: "s" },
+  data: { x: 190, y: 516, r: R_BASE, lab: "s" },
+  gpu: { x: 410, y: 516, r: R_BASE, lab: "s" },
   query: { x: 40, y: 98, r: R_PORT, lab: "n" },
   answer: { x: 560, y: 462, r: R_PORT, lab: "s" },
 };
@@ -64,6 +69,8 @@ export const CAT: Record<NodeId, Cat> = {
   generate: "coral",
   evaluate: "sky",
   tools: "slate",
+  data: "saffron",
+  gpu: "slate",
 };
 
 /** Latin mono identifiers, shown in both locales. */
@@ -75,14 +82,19 @@ export const LABEL: Record<Id, string> = {
   generate: "generate",
   evaluate: "evaluate",
   tools: "tools · mcp",
+  data: "data",
+  gpu: "gpu serving",
   query: "query",
   answer: "answer",
 };
 
-/** Keyboard / reading order (the request flow; tools is the optional detour). */
-export const ORDER: NodeId[] = ["guard", "orchestrator", "retrieve", "rerank", "generate", "evaluate", "tools"];
+/** The base layer (drawn on its own plane, under the agents). */
+export const BASE: NodeId[] = ["data", "gpu"];
 
-export type EdgeKind = "spoke" | "rim" | "port";
+/** Keyboard / reading order (the request flow; tools is the optional detour; then the base layer). */
+export const ORDER: NodeId[] = ["guard", "orchestrator", "retrieve", "rerank", "generate", "evaluate", "tools", ...BASE];
+
+export type EdgeKind = "spoke" | "rim" | "port" | "base";
 /** c = explicit control point (LTR); bend = outward bow (from the orchestrator) of a rim edge */
 export interface EdgeDef { a: Id; b: Id; k: EdgeKind; bend?: number; c?: [number, number] }
 
@@ -98,6 +110,9 @@ export const EDGES: EdgeDef[] = [
   { a: "rerank", b: "generate", k: "rim", bend: 16 },
   { a: "generate", b: "evaluate", k: "rim", bend: 16 },
   { a: "evaluate", b: "answer", k: "port", c: [560, 402] },
+  // two roots that join under the orchestrator
+  { a: "data", b: "orchestrator", k: "base", c: [300, 516] },
+  { a: "gpu", b: "orchestrator", k: "base", c: [300, 516] },
 ];
 
 /** The request route, and the variant used on every second loop (orchestrator calls tools before generate). */
@@ -125,8 +140,9 @@ export function edgeOf(a: Id, b: Id): EdgeDef | undefined {
   return EDGES.find(e => (e.a === a && e.b === b) || (e.a === b && e.b === a));
 }
 
-/** clearance between an edge end and the thing it connects to */
-function gap(id: Id): number {
+/** clearance between an edge end and the thing it connects to (a root stops under the orchestrator's name) */
+function gap(id: Id, k?: EdgeKind): number {
+  if (k === "base" && id === "orchestrator") return 92;
   return id === "orchestrator" ? R_SPIN + 6 : PLACE[id].r + (id === "query" || id === "answer" ? 5 : 6);
 }
 
@@ -145,8 +161,8 @@ export function seg(a: Id, b: Id, dir: Dir, off: Off = ZERO): Seg {
   A.x += oa.x; A.y += oa.y; B.x += ob.x; B.y += ob.y;
   let c: Pt;
   if (e && e.c) {
-    // explicit control points belong to port cables: they travel with the satellite layer
-    const o = off(e.a === "orchestrator" ? e.b : e.a);
+    // explicit control points belong to port cables and to the base layer's roots: they travel with the outer end
+    const o = off(e.a);
     c = { x: (dir === "rtl" ? VIEW.w - e.c[0] : e.c[0]) + o.x, y: e.c[1] + o.y };
   } else {
     c = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
@@ -157,7 +173,7 @@ export function seg(a: Id, b: Id, dir: Dir, off: Off = ZERO): Seg {
     }
   }
   const tA = unit(A, c), tB = unit(B, c);
-  const ga = gap(a), gb = gap(b);
+  const ga = gap(a, e?.k), gb = gap(b, e?.k);
   return { p0: { x: A.x + tA.x * ga, y: A.y + tA.y * ga }, c, p1: { x: B.x + tB.x * gb, y: B.y + tB.y * gb } };
 }
 
@@ -204,7 +220,7 @@ export const COPY: Record<Lang, Copy> = {
       "An illustration of the pattern behind the agent systems I build. guard screens the input; the orchestrator " +
       "routes the request to retrieve for hybrid search and to rerank to keep the best context; generate writes the " +
       "answer; evaluate checks its quality. When live data is needed, the orchestrator calls tools over MCP. " +
-      "Not every system uses every step.",
+      "Under them sit the data they answer from and the GPUs that serve the models. Not every system uses every step.",
     group: "Agent graph",
     hint: "Use the arrow keys to move between agents. Press Enter for details.",
     // One name for the one site-wide control, as on every chart's button (audit A11Y-09, M-14).
@@ -218,13 +234,16 @@ export const COPY: Record<Lang, Copy> = {
       generate: { title: "generate", text: "Writes the answer. At Wakeb Data: a self-hosted Qwen model served by vLLM on A100 GPUs." },
       evaluate: { title: "evaluate", text: "Checks answer quality: agent evaluation in production at ArabsStock, quality monitoring at Wakeb Data, and my staged-llm-evaluator (verdict computed in code)." },
       tools: { title: "tools · mcp", text: "Calls external tools over MCP, such as Brave Search for live web results at Wakeb Data." },
+      data: { title: "data", text: "What every answer stands on: SQL at Misria Digital Payments, ETL and search at Empoweromics, data pipelines in Prefect at Tabaqat." },
+      gpu: { title: "gpu serving", text: "Where the model runs: Qwen models served with vLLM on NVIDIA A100 GPUs at Wakeb Data." },
     },
   },
   ar: {
     caption:
       "توضيح للنمط الذي تقوم عليه أنظمة الوكلاء التي أبنيها: يفحص وكيل الحماية المدخلات، ثم يوجّه المنسّق الطلب إلى " +
       "وكيل الاسترجاع للبحث الهجين، وإلى وكيل إعادة الترتيب لإبقاء أنسب سياق، ثم يكتب وكيل التوليد الإجابة، ويتحقق وكيل " +
-      "التقييم من جودتها. وعند الحاجة إلى بيانات حية يستدعي المنسّق الأدوات عبر MCP. ولا يستخدم كل نظام هذه الخطوات جميعها.",
+      "التقييم من جودتها. وعند الحاجة إلى بيانات حية يستدعي المنسّق الأدوات عبر MCP. " +
+      "وتحت الوكلاء البيانات التي يجيبون منها ووحدات GPU التي تشغّل النماذج. ولا يستخدم كل نظام هذه الخطوات جميعها.",
     group: "مخطط الوكلاء",
     hint: "استخدم مفاتيح الأسهم للتنقل بين الوكلاء، واضغط Enter لعرض التفاصيل.",
     pause: "إيقاف الحركة مؤقتًا",
@@ -237,6 +256,8 @@ export const COPY: Record<Lang, Copy> = {
       generate: { title: "التوليد", text: "يكتب الإجابة. في Wakeb Data: نموذج Qwen ذاتي الاستضافة يعمل عبر vLLM على وحدات A100." },
       evaluate: { title: "التقييم", text: "يتحقق من جودة الإجابات: تقييم الوكلاء في بيئة الإنتاج في ArabsStock، ومراقبة الجودة في Wakeb Data، ومشروعي staged-llm-evaluator الذي يُحسب فيه الحكم برمجيًا." },
       tools: { title: "الأدوات", text: "يستدعي أدوات خارجية عبر MCP، مثل Brave Search لجلب نتائج الويب الحية في Wakeb Data." },
+      data: { title: "البيانات", text: "ما تقوم عليه كل إجابة: SQL في Misria Digital Payments، وخطوط ETL والبحث في Empoweromics، وخطوط البيانات على Prefect في Tabaqat." },
+      gpu: { title: "خدمة النماذج", text: "حيث يعمل النموذج: نماذج Qwen عبر vLLM على وحدات NVIDIA A100 في Wakeb Data." },
     },
   },
 };

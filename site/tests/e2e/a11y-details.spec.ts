@@ -66,10 +66,10 @@ test.describe("text spacing (WCAG 1.4.12) @desktop-only", () => {
       await page.waitForTimeout(100);
       const clipped = await page.evaluate(() => {
         const out: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>(".wrow *, .cells *, .thread *, .who *, .band *, .brief *, .ledger *, [data-trace] *")) {
+        for (const el of document.querySelectorAll<HTMLElement>(".work, .work *, .wrow *, .jobs *, .cells *, .thread *, .who *, .band *, .brief *, .ledger *, [data-trace] *")) {
           const cs = getComputedStyle(el);
           const clips = cs.overflowX !== "visible" || cs.webkitLineClamp !== "none";
-          if (clips && el.clientWidth > 1 && el.clientHeight > 1 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && !el.matches("svg *, .wrow__pic *, .sr-only, textarea, .ledger__scroll"))
+          if (clips && el.clientWidth > 1 && el.clientHeight > 1 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && !el.matches("svg *, .wrow__pic *, .drawing *, .sr-only, textarea, .ledger__scroll"))
             out.push(`${el.className}: ${el.scrollWidth}x${el.scrollHeight} > ${el.clientWidth}x${el.clientHeight}`);
         }
         return out;
@@ -101,12 +101,12 @@ test.describe("forced colors @chromium-only", () => {
 
 test.describe("structure", () => {
   test("each role in the experience trace is a heading", async ({ page }) => {
-    await page.goto("/about/");
+    await page.goto("/");
     for (const r of profile.experience.filter((x) => x.primary)) await expect(page.getByRole("heading", { level: 3, name: new RegExp(r.title.en.replace(/[&]/g, "\\$&")) }).first()).toBeAttached();
   });
 
   test("the skills table is a focusable scroll region only while it scrolls sideways @desktop-only", async ({ page }) => {
-    await page.goto("/about/");
+    await page.goto("/");
     const wrap = page.locator(".matrix-wrap");
     await expect(wrap).not.toHaveAttribute("tabindex", "0");
     await expect(wrap).not.toHaveAttribute("role", "region");
@@ -141,7 +141,7 @@ test.describe("structure", () => {
   });
 
   test("Latin and number runs keep their order on Arabic pages (365 Data Science, CV degree dates)", async ({ page }) => {
-    await page.goto("/ar/about/#education");
+    await page.goto("/ar/#education");
     // The label sits in the page direction; its Latin run is the isolated left-to-right part (lib/bidi.ts).
     const issuer = page.locator('#education .edu__sub bdi[dir="ltr"]', { hasText: "365 Data Science" });
     const order = await issuer.evaluate((el) => {

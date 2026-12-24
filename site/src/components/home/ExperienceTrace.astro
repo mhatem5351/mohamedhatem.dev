@@ -1,13 +1,15 @@
 ---
 /**
- * Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study
- * lanes as spans on one timeline from 2020 to the build year, with a dashed "now" line. Rows are <details>, so they
- * work without JS (the current role open); the script opens the two roles before it too on desktop (Wakeb Data,
- * ArabsStock: the agent work a reader looks for, audit HM-30), makes the rows a single-open accordion for the
- * visitor's own clicks, and adds ArrowUp/ArrowDown/Home/End between rows.
+ * 03 Experience as a trace view (DESIGN.md 12.12, HANDOFF.md 6.2): every role (newest first) and the two study lanes as
+ * spans on one timeline from 2020 to the build year, with a dashed "now" line. A row shows the company's logo, its name,
+ * his title and the dates; open, it shows the strongest lines of the job, the case studies that came out of it, and the
+ * rest of the lines one tap further ("5 more from this job"). Rows are <details>, so they work without JS (the current
+ * role open); the script opens the two roles before it too on desktop (Wakeb Data, ArabsStock: the agent work a reader
+ * looks for, audit HM-30), makes the rows a single-open accordion for the visitor's own clicks, opens the row a link names
+ * (#role-<id>, the agent graph's company captions) and adds ArrowUp/ArrowDown/Home/End between rows.
  * Bar positions come from src/lib/trace.ts as month "digit classes" that src/styles/home-a.css turns into
  * percentages (no style="": the CSP is hash-only).
- * Motion (src/scripts/motion.ts, about.css): the bars grow in row by row the first time the trace is on
+ * Motion (src/scripts/motion.ts, sections.css): the bars grow in row by row the first time the trace is on
  * screen, and while it is on screen the current role's bar ends in a "now" dot that pings (pause button in the foot).
  */
 import type { Role } from "@content/profile.ts";
@@ -18,7 +20,7 @@ import DateRun from "~/components/work/DateRun.astro";
 import Emph from "~/components/ui/Emph.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
 import { glueArabic } from "~/lib/nobreak";
-import { formatDuration, formatPeriod, localePath, messages, monthsInclusive, type Locale } from "~/lib/i18n";
+import { format, formatDuration, formatPeriod, localePath, messages, monthsInclusive, pluralize, type Locale } from "~/lib/i18n";
 import { PATHS, caseStudyBySlug, profile } from "~/lib/site";
 import { axis, axisClasses, digitClasses, nowIndex, traceRows, yearIndex, type TraceRow } from "~/lib/trace";
 import "~/styles/home-a.css";
@@ -32,6 +34,10 @@ const t = m.experience.trace;
 const now = new Date();
 const ax = axis(now);
 const rows = traceRows(now);
+/** A role's first lines are its strongest (profile.ts order); a single line left over is shown with them. */
+const SHOWN = 3;
+/** Phones: the teaching and freelance roles and the study lanes wait behind a button; the six companies stay. */
+const minor = (row: TraceRow) => row.role?.graph === undefined;
 
 const typeLine = (r: Role) => [m.experience.employmentType[r.employmentType], r.workMode ? m.experience.workMode[r.workMode] : null].filter(Boolean).join(locale === "ar" ? "، " : ", ");
 const firstPart = (s: string) => s.split(locale === "ar" ? "،" : ",")[0]!.trim();
@@ -50,13 +56,27 @@ const techItems = (r: Role) =>
  */
 const durationOf = (period: Role["period"]): string | undefined =>
   /-/.test(period.start) && period.end !== null ? formatDuration(monthsInclusive(period, now), locale) : undefined;
-function view(row: TraceRow): { title: string; org: string; dates: string; duration?: string | undefined; logo: { file: string | null; monogram: string }; srType: string | null; honors: typeof profile.honors[number][]; attrs: Attr[]; cases: NonNullable<ReturnType<typeof caseStudyBySlug>>[]; bullets: { text: string; strong?: string }[] } {
+interface View {
+  /** The row's first line: the company, or a degree. */
+  name: string;
+  /** The second: his title there, or the university. */
+  sub: string;
+  dates: string;
+  duration?: string | undefined;
+  logo: { file: string | null; monogram: string };
+  srType: string | null;
+  honors: (typeof profile.honors)[number][];
+  attrs: Attr[];
+  cases: NonNullable<ReturnType<typeof caseStudyBySlug>>[];
+  bullets: { text: string; strong?: string }[];
+}
+function view(row: TraceRow): View {
   if (row.role) {
     const r = row.role;
     const honors = profile.honors.filter((h) => r.honors.includes(h.id));
     return {
-      title: glueArabic(r.title[locale]),
-      org: r.company[locale],
+      name: r.company[locale],
+      sub: glueArabic(r.title[locale]),
       dates: formatPeriod(r.period, locale),
       duration: durationOf(r.period),
       logo: { file: r.logo.file ?? r.id, monogram: r.logo.monogram },
@@ -74,8 +94,8 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
   }
   const e = row.education!;
   return {
-    title: e.degree[locale],
-    org: firstPart(e.institution[locale]),
+    name: e.degree[locale],
+    sub: firstPart(e.institution[locale]),
     dates: formatPeriod(e.period, locale, { expected: e.status === "in-progress" }),
     logo: { file: e.logo.file, monogram: e.logo.monogram },
     srType: t.study,
@@ -92,15 +112,15 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
 ---
 <section class="section section--band" id="experience" aria-labelledby="exp-title">
   <div class="container">
-    <SectionHeader title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
-    <div class={`card trace ${axisClasses(now)}`} data-trace data-motion="is-live" data-motion-once>
+    <SectionHeader index="03" eyebrow={m.experience.eyebrow} title={m.experience.title} titleId="exp-title" lede={m.experience.lead} />
+    <div class={`card trace disclose ${axisClasses(now)}`} data-disclose data-trace data-motion="is-live" data-motion-once>
       <div class="trace__head">
         <span class="eyebrow">{t.roleColumn}</span>
         <div class="axis" aria-hidden="true">
           {ax.years.map((y) => <span class={digitClasses("p", yearIndex(y, ax))}>{y}</span>)}
         </div>
       </div>
-      <div class="trace__rows">
+      <div class="trace__rows" id="trace-rows">
         <div class="trace__grid" aria-hidden="true">
           <div></div>
           <div>
@@ -112,31 +132,38 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
           rows.map((row) => {
             const v = view(row);
             const g = row.geometry;
+            const head = v.bullets.length > SHOWN + 1 ? v.bullets.slice(0, SHOWN) : v.bullets;
+            const rest = v.bullets.slice(head.length);
             return (
               <details
-                class={`span span--${row.id} accent-${row.accent} ${row.classes}`}
+                id={row.role && `role-${row.id}`}
+                class={`span span--${row.id} accent-${row.accent} ${row.classes}${minor(row) ? " disclose__extra" : ""}`}
                 open={row.role?.period.end === null ? true : undefined}
                 data-open-wide={row.id === "wakeb" || row.id === "arabsstock" ? "" : undefined}
               >
                 <summary>
                   {/* One heading per role (h3 under the section's h2), so heading navigation lists the career. */}
                   <h3 class="span__who">
-                    <LogoTile file={v.logo.file} monogram={v.logo.monogram} size={36} class="span__logo" />
+                    <LogoTile file={v.logo.file} monogram={v.logo.monogram} size={44} class="span__logo" />
                     <span class="span__text">
-                      <span class="span__role">
-                        {v.title}
+                      <span class="span__name">
+                        {/* A role shared by two organisations names each on its own line. */}
+                        {v.name.split(" · ").map((part, k) => (
+                          <>
+                            {k > 0 && <span class="sr-only">{locale === "ar" ? "، " : ", "}</span>}
+                            <span class:list={["span__unit", k > 0 && "span__unit--next"]} lang={isLatin(part) ? "en" : undefined}>{part}</span>
+                          </>
+                        ))}
                         {v.honors.map((h) => (
                           <Icon name="award" class="span__award" label={`${m.experience.award}: ${h.title[locale]}`} />
                         ))}
                       </span>
                       <span class="span__org sep-list">
-                        {/* Each organisation name, the date range and the duration are unbreakable units ("Umm
-                            Al-Qura University", "Jan 2020 – Jan 2021"): lines break only between them (audit VUX-08),
-                            and the "·" between them never ends or starts a line (separator list; audit H-07). */}
+                        {/* The title, the date range and the duration are unbreakable units ("Jan 2020 – Jan 2021"): lines
+                            break only between them (audit VUX-08), and the "·" between them never ends or starts a line
+                            (separator list; audit H-07). */}
                         <span class="sep-list__in">
-                          {v.org.split(" · ").map((part) => (
-                            <span class="span__unit" lang={isLatin(part) ? "en" : undefined}>{part}</span>
-                          ))}
+                          <span class="span__unit">{v.sub}</span>
                           <span class="span__when"><DateRun text={v.dates} class="span__unit" /></span>
                           {v.duration && (
                             <span class="span__dur">
@@ -180,27 +207,44 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
                         </dd>
                       </div>
                     ))}
-                    {v.cases.length > 0 && (
-                      <div>
-                        <dt>{m.experience.caseStudy}</dt>
-                        <dd class="span__cases">
-                          {v.cases.map((c) => (
-                            <a class="link" href={localePath(PATHS.work(c.slug), locale)}>
-                              {c.shortTitle[locale]}
-                            </a>
-                          ))}
-                        </dd>
-                      </div>
-                    )}
                   </dl>
                   {v.bullets.length > 0 && (
-                    <ul class="span__bullets">
-                      {v.bullets.map((b) => (
-                        <li>
-                          <Emph text={b.text} strong={[b.strong]} />
-                        </li>
-                      ))}
-                    </ul>
+                    <div class="span__did">
+                      <ul class="span__bullets">
+                        {head.map((b) => (
+                          <li>
+                            <Emph text={b.text} strong={[b.strong]} />
+                          </li>
+                        ))}
+                      </ul>
+                      {rest.length > 0 && (
+                        <details class="span__more">
+                          <summary>
+                            {pluralize(m.experience.more, rest.length, locale)}
+                            <Icon name="chevron-down" size="sm" />
+                          </summary>
+                          <ul class="span__bullets">
+                            {rest.map((b) => (
+                              <li>
+                                <Emph text={b.text} strong={[b.strong]} />
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                      {v.cases.length > 0 && (
+                        <ul class="span__cases" role="list" aria-label={m.experience.caseStudies}>
+                          {v.cases.map((c) => (
+                            <li>
+                              <a href={localePath(PATHS.work(c.slug), locale)}>
+                                {c.shortTitle[locale]}
+                                <Icon name="arrow-right" size="sm" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   )}
                 </div>
               </details>
@@ -209,6 +253,10 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
         }
       </div>
       <div class="trace__foot">
+        <button class="btn btn--secondary btn--sm disclose__toggle" type="button" aria-expanded="false" aria-controls="trace-rows" data-disclose-toggle>
+          {format(m.experience.moreRows, { count: rows.filter(minor).length })}
+          <Icon name="chevron-down" class="disclose__chev" />
+        </button>
         <div class="trace__legend" aria-hidden="true">
           <span><i class="ft"></i>{t.fullTime}</span>
           <span><i class="pt"></i>{t.partTime}</span>
@@ -240,11 +288,6 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
     align-items: center;
     gap: 0.75rem;
     margin-inline-start: auto;
-  }
-  .span__cases {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
   }
   /* An in-progress degree: outlined (study) and fading into "now". */
   .span__bar--study.span__bar--live {
@@ -284,6 +327,13 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
     const sums = rows.map((r) => r.querySelector("summary")!);
     // Desktop: the roles marked data-open-wide open with the current one.
     if (matchMedia("(min-width: 64rem)").matches) for (const r of rows) if (r.hasAttribute("data-open-wide")) r.open = true;
+    // A link to a role (the agent graph's captions) opens its row.
+    const openNamed = () => {
+      const row = rows.find((r) => r.id && `#${r.id}` === location.hash);
+      if (row) row.open = true;
+    };
+    openNamed();
+    addEventListener("hashchange", openNamed);
     // Single-open accordion for the visitor's own opening (a click, or Enter / Space on a row): the others close. Rows
     // opened by default stay open until then.
     for (const [i, r] of rows.entries())
@@ -297,7 +347,13 @@ function view(row: TraceRow): { title: string; org: string; dates: string; durat
       const to = ({ ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: sums.length - 1 } as Record<string, number>)[e.key];
       if (to === undefined) return;
       e.preventDefault();
-      sums[Math.max(0, Math.min(sums.length - 1, to))]!.focus();
+      // On a narrow window the folded rows are skipped (nothing in them can take the focus).
+      const step = to < i ? -1 : 1;
+      for (let n = Math.max(0, Math.min(sums.length - 1, to)); n >= 0 && n < sums.length; n += e.key === "Home" || e.key === "End" ? -step : step)
+        if (sums[n]!.offsetParent) {
+          sums[n]!.focus();
+          break;
+        }
     });
   }
 </script>

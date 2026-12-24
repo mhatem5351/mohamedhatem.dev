@@ -1,15 +1,15 @@
 ---
 /**
- * About: the orchestrator portrait (photo in a teal ring with a dashed orbit of category nodes, DESIGN.md 9),
+ * 04 About: the orchestrator portrait (photo in a teal ring with a dashed orbit of category nodes, DESIGN.md 9),
  * the facts a recruiter scans for (based in, time zone with the live Cairo time, open to, work arrangements,
  * languages) and the three bio paragraphs from profile.basics.bio.
  * Added to the design's section list so the bio is on the page and the assistant's "about" jump has a target.
  */
-import "~/styles/home-b.css";
 import { noBreakHtml } from "~/lib/nobreak";
 import { Image } from "astro:assets";
 import photo from "~/assets/photo/mh-square-480.jpg";
 import orbitRaw from "~/assets/photo/orbit-ring.svg?raw";
+import Icon from "~/components/ui/Icon.astro";
 import SectionHeader from "~/components/ui/SectionHeader.astro";
 import Ltr from "~/components/ui/Ltr.astro";
 import { cairoTime, joinList, messages, type Locale } from "~/lib/i18n";
@@ -21,7 +21,7 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const b = profile.basics;
-// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from about.css tokens).
+// The overlay's own <style> and comment are dropped (hash-only style-src; colours come from sections.css tokens).
 const orbit = orbitRaw.replace(/<!--[\s\S]*?-->/g, "").replace(/<style>[\s\S]*?<\/style>/g, "").trim();
 const [timeBefore, timeAfter] = m.hero.localTime.split("{time}") as [string, string];
 /** The notice period beside "Open to" (round-7 decision; the copy and the fact arrive with the content round, so the
@@ -37,7 +37,7 @@ const roles = joinList(
 ---
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHeader title={m.about.title} titleId="about-title" />
+    <SectionHeader index="04" eyebrow={m.about.eyebrow} title={m.about.title} titleId="about-title" />
     <div class="about">
       <div class="about__aside">
         <div class="about__portrait">
@@ -65,7 +65,14 @@ const roles = joinList(
         </dl>
       </div>
       <div class="about__bio">
-        {b.bio.map((f) => <p set:html={noBreakHtml(f.text[locale], "nowrap")} />)}
+        {/* Phones: the first paragraph, and the rest one tap away (open from 40rem and without JS). */}
+        <div class="about__text disclose" data-disclose id="bio">
+          {b.bio.map((f, i) => <p class={i > 0 ? "disclose__extra" : undefined} set:html={noBreakHtml(f.text[locale], "nowrap")} />)}
+          <button class="btn btn--secondary btn--sm disclose__toggle" type="button" aria-expanded="false" aria-controls="bio" data-disclose-toggle>
+            {m.about.more}
+            <Icon name="chevron-down" class="disclose__chev" />
+          </button>
+        </div>
         <dl class="facts about__open" id="open-to">
           <div class="wide">
             <dt>{m.about.openTo}</dt>

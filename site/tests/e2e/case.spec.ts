@@ -116,24 +116,37 @@ test.describe("full case studies", () => {
 });
 
 test.describe("home: selected work", () => {
-  for (const [locale, prefix, m] of LOCALES)
-    test(`${prefix || "/"}: four finished products, each with a picture, whose it was, what they needed, and one link`, async ({ page }) => {
+  for (const [locale, prefix] of LOCALES)
+    test(`${prefix || "/"}: every case study once, by company, each naming whose it was, with one link`, async ({ page, isMobile }) => {
       await page.goto(`${prefix}/`);
-      const rows = page.locator("#work .wrow");
-      await expect(rows).toHaveCount(4);
-      // Al Majed Oud first: a contract client of his own, Arabic first, the full cycle.
-      await expect(rows.first().locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/almajed-sales-assistant/`);
-      for (const row of await rows.all()) {
-        const slug = (await row.locator("a.stretched").getAttribute("href"))!.split("/").at(-2)!;
-        const cs = profile.caseStudies.find((c) => c.slug === slug)!;
-        // A real screen, or (without one) a row set as text, never an empty frame.
-        await expect(row.locator(".wrow__pic img")).toHaveCount((await row.evaluate((r) => r.classList.contains("wrow--text"))) ? 0 : 1);
-        expect(plain(await row.locator(".wrow__need").innerText()), slug).toBe(plain(cs.needed[locale]));
-        // Work done in the Globant role says so where a client's name would stand.
-        if (cs.roleId === "globant") await expect(row.locator(".wrow__by")).toContainText(m.home.work.atGlobant);
-        await expect(row.locator("a")).toHaveCount(1);
+      const slugs = [...profile.caseStudies].sort((a, b) => a.order - b.order).map((c) => c.slug);
+      const hrefs = await page.locator("#work :is(article.work, .built__item) a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+      expect(hrefs).toEqual(slugs.map((slug) => `${prefix}/work/${slug}/`));
+      const feature = page.locator("#work article.work").first();
+      await expect(feature).toHaveClass(/work--feature/);
+      await expect(feature.locator(".org__name")).toHaveText("Globant");
+      // The summary on a card is the case study's own; phones fold the shorter lists behind one button.
+      for (const cs of profile.caseStudies.filter((c) => c.group !== "built"))
+        expect(plain((await page.locator(`#work-${cs.slug} .work__summary`).textContent())!), cs.slug).toBe(plain(cs.summary[locale]));
+      await expect(page.locator("#more-work")).toBeVisible({ visible: !isMobile });
+    });
+});
+
+test.describe("/work/: the list of all his work", () => {
+  for (const [locale, prefix] of LOCALES)
+    test(`${prefix || "/en"}: the home page's order, each with a picture or its drawing, what they needed, and one link`, async ({ page }) => {
+      await page.goto(`${prefix}/work/`);
+      const rows = page.locator("main .wrow");
+      await expect(rows).toHaveCount(profile.caseStudies.length);
+      const hrefs = await rows.locator("a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+      expect(hrefs).toEqual([...profile.caseStudies].sort((a, b) => a.order - b.order).map((c) => `${prefix}/work/${c.slug}/`));
+      for (const cs of profile.caseStudies) {
+        const row = rows.filter({ has: page.locator(`a[href="${prefix}/work/${cs.slug}/"]`) });
+        expect(plain((await row.locator(".wrow__need").textContent())!), cs.slug).toBe(plain(cs.needed[locale]));
+        // A real screen or an architecture drawing, or (the shorter list) a row set as text: never an empty frame.
+        await expect(row.locator(".wrow__pic :is(img, svg)").first(), cs.slug).toBeAttached({ attached: cs.group !== "more" });
+        await expect(row.locator(".org__name"), cs.slug).toHaveText(/\S/);
       }
-      await expect(page.locator("#craft")).toContainText("Logic Controls"); // the id older links open
     });
 });
 

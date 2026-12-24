@@ -1,31 +1,9 @@
-/*
- * Home page, sections 04–10 (open source, assistant, showcase, skills, education, about, contact): additions to the
- * ported prototype classes in components.css. Token-driven, logical properties only, motion only under
- * prefers-reduced-motion: no-preference.
- */
+/* The contact form (components/home/contact; DESIGN.md 12.17, 12.21): its messages, the spam check's slot, the
+   confirmation. Used by the home page and /start/; the band around it is inlay.css. */
 /* Layer order first: this file can load before global.css, and the first @layer statement decides the order. */
 @layer theme, base, components, utilities;
 @layer components {
-
-  /* ---------- 04 Open source ---------- */
-  /* 24 px tall targets even at 320 px (WCAG 2.5.8): the padding grows the hit area, not the line. */
-
-  /* ---------- 05 Assistant ---------- */
-
-  /* ---------- 07 Skills ---------- */
-  /* Tablets: an odd last group takes the row instead of sitting beside a hole (audit H-19). */
-  /* Two columns up to 80rem (in three, a long chip such as "AWS (SageMaker, EC2, S3, Athena, EKS)" wrapped inside
-     itself at 1024; audit H-31), three from 80rem. */
-
-  /* ---------- 08 Education ---------- */
-
-  /* ---------- 09 About ---------- */
-  /* The reading measure is the paragraphs'; the "Open to" card fills the column, level with the cards above (audit H-13). */
   :lang(en) .field label .opt { text-transform: lowercase; }
-
-  /* ---------- 10 Contact ---------- */
-  
-  
   .channel__copy .i-check { display: none; color: var(--color-success); }
   .channel__copy[data-state="copied"] .i-copy { display: none; }
   .channel__copy[data-state="copied"] .i-check { display: block; }
@@ -66,24 +44,14 @@
   .form-success h3 { font-size: var(--text-xl); line-height: var(--text-xl--line-height); }
   .form-success h3:focus-visible { outline-offset: 4px; }
   .form-success p { color: var(--color-ink-2); }
-}
-
-@layer components {
   /* The Worker's reference for a sent message (MH-YYMMDD-XXXXX), quotable in a follow-up. */
   .form-success__ref { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); }
   .form-success__ref[hidden] { display: none; }
-}
-
-@layer components {
-
-  /* Contact form: the "unavailable" / server-error status offers the direct channels as links. */
+  /* The "unavailable" / server-error status offers the direct channels as links. */
   .form__status-body { display: grid; gap: .375rem; }
   .form__status-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
   .form__status-links[hidden] { display: none; }
   .form__status-links a { display: inline-block; padding-block: .125rem; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-}
-
-@layer components {
   /* ---------- Contact on phones (the mobile round) ---------- */
   /* The error summary lands just under the header when it is scrolled into view (html scroll-padding clears the
      header; this is the air below it). */
@@ -97,5 +65,4 @@
   /* The compact Turnstile widget (under a 300 px slot) is 140 px tall: reserve it before it loads (form.ts sets
      data-size at once), so nothing moves under a visitor who is typing. */
   .turnstile-slot[data-size="compact"] { min-height: 140px; }
-  /* 360–375 px phones: a little less card padding gives the slot its 300 px, so the 65 px widget is used there. */
 }

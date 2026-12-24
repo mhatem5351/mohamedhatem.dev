@@ -1,0 +1,81 @@
+---
+/**
+ * A case-study card (DESIGN.md 12.10): 3 px accent bar, the architecture drawing, the company with his title and years,
+ * the title (a stretched link: the whole card is one link), the summary, the stack, an award where one belongs to the
+ * role, and the "Read the case study" cue.
+ *
+ * Variants: "feature" (5/7 split, the drawing on the end side, three results), "default" (grid card) and "compact"
+ * (no drawing: the "More work" list).
+ */
+import type { CaseStudy } from "@content/profile.ts";
+import Icon from "~/components/ui/Icon.astro";
+import CaseDrawing from "~/components/work/CaseDrawing.astro";
+import CaseOrg from "~/components/work/CaseOrg.astro";
+import { roleOf } from "~/lib/case";
+import { CASE_ACCENT } from "~/lib/home-work";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { PATHS, profile } from "~/lib/site";
+
+interface Props {
+  cs: CaseStudy;
+  locale: Locale;
+  variant?: "feature" | "default" | "compact";
+  /** data-reveal stagger index (0-5). */
+  i?: number;
+  headingLevel?: 3 | 4;
+  /** Anchor id on the card. */
+  id?: string;
+}
+const { cs, locale, variant = "default", i = 0, headingLevel = 3, id } = Astro.props;
+const m = messages(locale);
+const honors = profile.honors.filter((h) => h.roleId !== undefined && h.roleId === roleOf(cs)?.id);
+const feature = variant === "feature";
+const facts = feature ? cs.outcome.slice(0, 3) : [];
+const Heading = `h${headingLevel}` as "h3" | "h4";
+---
+<article
+  id={id}
+  class:list={["card card--link work", `accent-${CASE_ACCENT[cs.slug]}`, feature && "work--feature", variant === "compact" && "work--compact"]}
+  data-reveal
+  data-reveal-i={i ? String(i) : undefined}
+>
+  {variant !== "compact" && <div class="work__media"><CaseDrawing cs={cs} locale={locale} /></div>}
+  <div class="work__body">
+    <CaseOrg cs={cs} locale={locale} />
+    {/* Titles and copy never break inside a hyphenated compound ("6-agent"), a number range or a domain (lib/nobreak.ts). */}
+    <Heading class="work__title"><a class="stretched" href={localePath(PATHS.work(cs.slug), locale)} set:html={noBreakHtml(cs.title[locale], "nowrap")} /></Heading>
+    <p class="work__summary" set:html={noBreakHtml(cs.summary[locale], "nowrap")} />
+    {
+      facts.length > 0 && (
+        <ul class="work__facts">
+          {facts.map((f) => (
+            <li>
+              <span set:html={noBreakHtml(f.text[locale], "nowrap")} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="work__foot">
+      {
+        variant !== "compact" && (
+          <ul class="work__chips" role="list" aria-label={m.work.labels.stack}>
+            {cs.stack.slice(0, feature ? 5 : 4).map((s) => (
+              <li class="chip" lang="en">
+                {s}
+              </li>
+            ))}
+            {honors.map((h) => (
+              <li class="badge">
+                <Icon name="award" />
+                {h.title[locale]}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <span class="work__cta" aria-hidden="true">{cs.depth === "brief" ? m.work.readBrief : m.work.readCase}<Icon name="arrow-right" size="sm" /></span>
+    </div>
+  </div>
+</article>

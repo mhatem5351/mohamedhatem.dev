@@ -1,0 +1,12 @@
+---
+/** A home section's number and short name on a hairline (DESIGN.md 12.8): "01 — Selected work". */
+interface Props {
+  index: string;
+  label: string;
+}
+const { index, label } = Astro.props;
+---
+<div class="sec-head__rule">
+  <span class="sec-head__index">{index}</span>
+  <span class="eyebrow">{label}</span>
+</div>

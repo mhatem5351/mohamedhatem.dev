@@ -76,7 +76,7 @@ export function initContactForm(): void {
   // no token is held.
   const sizeFor = (): "flexible" | "compact" => (slot.clientWidth < 300 ? "compact" : "flexible");
   let size: "flexible" | "compact" | undefined;
-  // Reserve the right height before the widget loads (home-b.css: the compact widget is 140 px tall, flexible 65 px).
+  // Reserve the right height before the widget loads (contact.css: the compact widget is 140 px tall, flexible 65 px).
   slot.dataset.size = sizeFor();
   const render = (): void => {
     const ts = (window as TurnstileWindow).turnstile;
@@ -193,7 +193,7 @@ export function initContactForm(): void {
     }
     summary.hidden = false;
     if (focusSummary) {
-      // Scroll first (it may be far above on a phone), then focus without a second jump. scroll-margin in home-b.css.
+      // Scroll first (it may be far above on a phone), then focus without a second jump. scroll-margin in contact.css.
       summary.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       summary.focus({ preventScroll: true });
     }
@@ -261,6 +261,8 @@ export function initContactForm(): void {
     if (option) option.selected = true;
     const box = input("message");
     if (message && !box.value.includes(message)) box.value = box.value.trim() ? `${message}\n\n${box.value}` : message;
+    // Folded on the home page of a phone (Contact.astro): it opens to receive the text.
+    form.closest("[data-disclose]:not([data-open])")?.querySelector<HTMLButtonElement>("[data-disclose-toggle]")?.click();
     form.scrollIntoView({ block: "start", behavior: "auto" });
     input("name").focus({ preventScroll: true });
   });

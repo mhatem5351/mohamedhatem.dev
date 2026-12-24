@@ -1,31 +1,60 @@
 ---
 /**
  * The live agent graph (DESIGN.md 10.1; design/assets/hero-graph). Server-rendered SVG (visible without JS, zero CLS:
- * fixed 600 × 520 aspect ratio, no inline styles), enhanced by the runtime module, loaded after load on idle: request pulses, pause
- * button (persisted), hover/focus highlight, one tab stop with arrow keys, toggletips. Static frame under
+ * fixed 600 × 580 aspect ratio, no inline styles), enhanced by the runtime module, loaded after load on idle: request
+ * pulses, pause button (persisted), hover/focus highlight, one tab stop with arrow keys, toggletips. Static frame under
  * prefers-reduced-motion. The graph renders its own accessible description and flow caption; the visible caption
  * below invites interaction.
+ * On the home page (`companies`) the "Worked at" logos drive it (LogoRow.astro, company-graph.ts): one caption per
+ * company, all rendered here in one grid cell, so a swap never moves the page.
  */
 import "~/components/hero-graph/hero-graph.css";
 import { renderHeroGraph } from "~/components/hero-graph/render";
-import { dirOf, messages, type Locale } from "~/lib/i18n";
+import Icon from "~/components/ui/Icon.astro";
+import { graphRoles, graphYears } from "~/lib/company-graph";
+import { dirOf, localePath, messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { PATHS } from "~/lib/site";
 
 interface Props {
   locale: Locale;
+  companies?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, companies = false } = Astro.props;
 const m = messages(locale);
+const isLatin = (s: string) => !/[\u0600-\u06FF]/.test(s);
 ---
 <div class="hero__art">
   {/* The Arabic page names the nodes in Arabic (m.hero.graph; audit HM-37); English keeps the mono ids. */}
   <Fragment set:html={renderHeroGraph({ lang: locale, dir: dirOf(locale), labels: locale === "ar" ? m.hero.graph : undefined })} />
-  <p class="hero__caption"><span class="dot dot--live" aria-hidden="true"></span>{m.hero.graphCaption}</p>
+  {
+    companies ? (
+      <div class="notes">
+        <p class="notes__item notes__item--rest hero__caption" data-note="" data-on><span class="dot dot--live" aria-hidden="true" />{m.hero.graphCaptionLogos}</p>
+        {graphRoles.map((r) => (
+          <div class="notes__item" data-note={r.id}>
+            <p class="notes__who">
+              <b lang={isLatin(r.company[locale]) ? "en" : undefined}>{r.company[locale]}</b>
+              <bdi dir={dirOf(locale)}>{graphYears(r, locale)}</bdi>
+            </p>
+            <a class="go-link" href={r.graph.caseStudy ? localePath(PATHS.work(r.graph.caseStudy), locale) : `#role-${r.id}`}>
+              {r.graph.caseStudy ? m.hero.graphLogos.project : m.hero.graphLogos.role}
+              <Icon name="arrow-right" size="sm" />
+            </a>
+            <p class="notes__line" id={`note-${r.id}`} set:html={noBreakHtml(r.graph.line[locale], "nowrap")} />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <p class="hero__caption"><span class="dot dot--live" aria-hidden="true" />{m.hero.graphCaption}</p>
+    )
+  }
 </div>
 <script>
   // The runtime (8 KB gzip) loads once the page has loaded and the browser is idle: the server markup is the still
   // frame until then (the graph starts on idle anyway), so its bytes never compete with the first paint on a slow
   // phone connection, where the graph sits below the proof row anyway.
-  const start = () => void import("~/components/hero-graph/hero-graph.ts");
+  const start = () => void (document.querySelector("[data-graph-logos]") ? import("./company-graph.ts") : import("~/components/hero-graph/hero-graph.ts"));
   const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 300));
   if (document.readyState === "complete") idle();
   else addEventListener("load", idle, { once: true });

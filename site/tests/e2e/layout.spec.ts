@@ -31,19 +31,19 @@ test.describe("keyboard", () => {
 
   test("experience trace: the agent roles open on desktop; arrow keys move between rows; opening one closes the others", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard flows are desktop");
-    await page.goto("/about/#experience");
+    await page.goto("/#experience");
     const rows = page.locator("[data-trace] details.span");
     const count = await rows.count();
     expect(count).toBeGreaterThan(5);
     // Globant (current), Wakeb Data and ArabsStock open by default on desktop (audit HM-30).
     for (const id of ["globant", "wakeb", "arabsstock"]) await expect(page.locator(`[data-trace] details.span--${id}`)).toHaveAttribute("open", "");
     expect(await page.locator("[data-trace] details.span[open]").count()).toBe(3);
-    const first = rows.nth(0).locator("summary");
+    const first = rows.nth(0).locator(":scope > summary");
     await first.focus();
     await page.keyboard.press("ArrowDown");
-    await expect(rows.nth(1).locator("summary")).toBeFocused();
+    await expect(rows.nth(1).locator(":scope > summary")).toBeFocused();
     await page.keyboard.press("End");
-    await expect(rows.nth(count - 1).locator("summary")).toBeFocused();
+    await expect(rows.nth(count - 1).locator(":scope > summary")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(rows.nth(count - 1)).toHaveAttribute("open", "");
     expect(await page.locator("[data-trace] details.span[open]").count()).toBe(1);
@@ -51,9 +51,9 @@ test.describe("keyboard", () => {
     await expect(first).toBeFocused();
   });
 
-  test("the agent graph is one tab stop with arrow-key navigation and an accessible text alternative", async ({ page, isMobile }) => {
+  for (const path of ["/", "/services/ai-agents/"]) test(`${path}: the agent graph is one tab stop with arrow-key navigation and an accessible text alternative`, async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard flows are desktop");
-    await page.goto("/services/ai-agents/");
+    await page.goto(path);
     const graph = page.locator("[data-hero-graph], .hg").first();
     await graph.scrollIntoViewIfNeeded();
     await expect(graph).toBeVisible();
@@ -108,25 +108,61 @@ test.describe("the header between 64 and 80rem (audit L-03) @desktop-only", () =
 
 test.describe("home: the order of the page (DESIGN.md 10.0)", () => {
   for (const path of ["/", "/ar/"])
-    test(`${path}: what he builds, the products, how it runs, the assistant, questions, about, contact`, async ({ page }) => {
+    test(`${path}: the story right after the hero, then the work, then the career, numbered 01 to 09`, async ({ page }) => {
       await page.goto(path);
       const ids = await page.evaluate(() => [...document.querySelectorAll("main > section[id]")].map((s) => s.id));
-      expect(ids).toEqual(["top", "services", "work", "delivery", "assistant", "questions", "about", "contact"]);
-      // The ids that older links, the CV and the assistant open still land somewhere on this page.
-      for (const id of ["experience", "projects", "skills", "education", "open-to", "craft"]) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
-      // Phones reach the products within the first few screens; one filled button before the contact band.
-      expect(await page.locator("main .btn--go").count()).toBe(2);
+      expect(ids).toEqual(["top", "story", "work", "what", "experience", "about", "projects", "assistant", "skills", "education", "contact"]);
+      expect(await page.locator("main .sec-head__index").allTextContents()).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09"]);
+      // No services, delivery steps, questions or guides on the home page: they have their own pages.
+      await expect(page.locator('main a[href*="/services/"], main a[href*="/guides/"]')).toHaveCount(0);
+      // The ids that older links, the CV and the assistant open still land somewhere on this page, once each.
+      const cases = ["sta-tourism-assistants", "arabsstock-assistant", "wakeb-bilingual-chatbot", "empoweromics-ml", "gov-bilingual-assistant", "aip-semantic-search", "tabaqat-gis", "almajed-sales-assistant", "bloom-store", "logic-controls-website"];
+      for (const id of ["open-to", "craft", ...cases.map((c) => `work-${c}`)]) await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
     });
+
+  test("the header leads with the work and the career, then services, guides and the CV", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the links are in the menu there");
+    for (const [path, base] of [["/", "/"], ["/ar/", "/ar/"]] as const) {
+      await page.goto(path);
+      const hrefs = await page.locator(".nav__links a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+      expect(hrefs).toEqual([`${base}work/`, `${base}about/`, `${base}services/`, `${base}guides/`, `${base}cv/`]);
+      await expect(page.locator(".nav__actions a[href^='https://wa.me/']")).toBeVisible();
+    }
+  });
 });
 
-test.describe("titles in the work rows @desktop-only", () => {
-  test("a title never splits a domain or a hyphenated compound", async ({ page }) => {
-    for (const path of ["/", "/ar/", "/work/", "/ar/work/"])
+test.describe("work cards (audit H-01, H-02) @desktop-only", () => {
+  test("every drawing fits its frame, at every width, on the home page and on /work/", async ({ page }) => {
+    for (const path of ["/", "/work/"])
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
+        const out = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".drawing")].flatMap((m) => {
+            const box = m.getBoundingClientRect();
+            const svg = m.querySelector<SVGSVGElement>(":scope > svg")!;
+            if (!box.width) return []; // folded on phones
+            // The drawing as painted: the viewBox letterboxed into the svg's box (preserveAspectRatio meet).
+            const s = svg.getBoundingClientRect();
+            const vb = svg.viewBox.baseVal;
+            const k = Math.min(s.width / vb.width, s.height / vb.height);
+            const left = s.left + (s.width - vb.width * k) / 2;
+            const top = s.top + (s.height - vb.height * k) / 2;
+            const inside = left >= box.left - 0.5 && top >= box.top - 0.5 && left + vb.width * k <= box.right + 0.5 && top + vb.height * k <= box.bottom + 0.5;
+            return inside ? [] : [m.closest("article, li, div[id]")?.textContent?.trim().slice(0, 40)];
+          }),
+        );
+        expect(out, `${path} ${width}px`).toEqual([]);
+      }
+  });
+
+  test("a title never splits a domain or a hyphenated compound", async ({ page }) => {
+    for (const path of ["/", "/ar/", "/work/", "/ar/work/"])
+      for (const width of [320, 390, 768, 1024, 1180, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
         const split = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLElement>(".wrow .nowrap")]
+          [...document.querySelectorAll<HTMLElement>(".wrow .nowrap, #work .work__title .nowrap")]
             .filter((n) => {
               const r = document.createRange();
               r.selectNodeContents(n);

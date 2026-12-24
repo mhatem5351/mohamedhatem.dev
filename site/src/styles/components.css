@@ -150,9 +150,6 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .nav__wa { --btn-h: 2.5rem; flex: none; font-size: var(--text-sm); border-color: var(--color-line-input); border-radius: var(--radius-md); color: var(--color-ink); }
 @media (hover: hover) { .nav__wa:hover { border-color: var(--color-ink); background: var(--color-surface-2); } }
 @media (pointer: coarse) { .nav__wa { --btn-h: 2.75rem; } }
-/* Pages for a client, then the pages about him: a wider step and a hairline between the two groups. */
-.nav__links-gap { margin-inline-start: 1.25rem; }
-.nav__links-gap::before { content: ""; position: absolute; inset-inline-start: -.75rem; inset-block: .75rem; width: 1px; background: var(--color-line-strong); }
 .nav__menu { display: inline-grid; }
 @media (min-width: 64rem) { .nav__links { display: flex; } .nav__menu { display: none; } }
 @media (max-width: 47.99rem) { .brand__role, .nav__actions > .lang-switch, .nav__actions > .theme-toggle { display: none; } }
@@ -195,33 +192,10 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .segmented button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-sm); }
 @media (min-width: 64rem) { .menu-sheet { display: none !important; } }
 
-/* ---------- 8. Section header ---------- */
-
-/* ---------- 9. Hero ---------- */
-.hero { position: relative; isolation: isolate; padding-block: clamp(2rem, 1.25rem + 2.5vw, 3.75rem) clamp(2.5rem, 2rem + 2vw, 4rem); overflow: clip; }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 1rem + 3vw, 3rem); align-items: center; }
+/* ---------- 9. Shared hero parts: the ask bar and the agent graph (home and service pages; the rest is home.css) ---------- */
 /* Keeps a short run ("multi-agent", "logic-controls.com:") on one line, but as an inline block that may still wrap
    inside itself when it is wider than its line (user text spacing, WCAG 1.4.12), instead of overflowing or clipping. */
 .nowrap { display: inline-block; max-width: 100%; }
-.hero__copy { display: grid; gap: 1.375rem; justify-items: start; }
-/* The H1 holds the person chip (name, role) and the tagline; each keeps the look it had as a separate element. */
-.hero__h1 { display: grid; gap: 1.375rem; justify-items: start; }
-.hero__title { display: block; font-size: var(--text-display); line-height: var(--text-display--line-height); letter-spacing: var(--text-display--letter-spacing); max-width: 15.5ch; }
-.hero__title em { font-style: normal; color: var(--color-accent); }
-.hero__lede { font-size: var(--text-md); line-height: var(--text-md--line-height); color: var(--color-ink-2); max-width: 35rem; }
-.hero__lede strong { color: var(--color-ink); font-weight: 600; }
-.person-chip { display: inline-flex; align-items: center; gap: .625rem; padding: .3125rem .875rem .3125rem .3125rem; border-radius: var(--radius-full); background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: var(--shadow-xs); font-size: var(--text-sm); line-height: 1.2; }
-.hero__h1 .person-chip { font-family: var(--font-sans); font-weight: 400; letter-spacing: normal; text-wrap: wrap; }
-.person-chip img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; background: var(--color-surface-2); }
-.person-chip b { font-weight: 600; color: var(--color-ink); }
-.person-chip span { color: var(--color-muted); }
-/* Phones: the chip shows the role only; the name stays in the H1's text (visually hidden, not display: none). */
-@media (max-width: 29.99rem) {
-  .person-chip .div { display: none; }
-  .person-chip b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-.person-chip .div { width: 1px; height: 1rem; background: var(--color-line-strong); }
-/* Ask bar: a button styled as an input, opens the chat with focus in its composer */
 .ask-bar { position: relative; display: flex; align-items: center; gap: .75rem; width: 100%; max-width: 34rem; min-height: 3.5rem; padding: .5rem .5rem .5rem 1rem; border-radius: .875rem;
   background: var(--color-surface); border: 1px solid var(--color-line-strong); box-shadow: var(--shadow-md), var(--inset-highlight); color: var(--color-muted); text-align: start; font-size: var(--text-base);
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard); }
@@ -236,66 +210,14 @@ main > .section--band:last-child { border-block-end-color: transparent; }
 .ask-bar__go .icon { width: 1.125rem; height: 1.125rem; }
 .ask-bar__kbd { display: none; }
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .ask-bar__kbd { display: inline-grid; } }
-.suggests { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 36rem; }
 
 .hero__art { position: relative; justify-self: center; width: 100%; max-width: 36rem; }
 @media (min-width: 64rem) { .hero__art { margin-inline-end: calc(var(--space-gutter) * -0.5); } }
 .hero__caption { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-block-start: .25rem; font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--color-muted); letter-spacing: .02em; }
 :lang(ar) .hero__caption { font-family: var(--font-arabic); font-size: var(--text-xs); letter-spacing: 0; }
 @media (max-width: 63.99rem) { .hero__art { max-width: 30rem; } }
-/* Tablets: the home strip sets 3 + 2 (five columns left one label six lines tall under its number; R7-HOME-07). */
-.logos { display: grid; gap: 1rem; padding-block: 1.75rem .25rem; }
-@media (min-width: 64rem) { .logos { grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; } }
-.logos__list { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; }
-/* Below 64rem: even rows (three across, two on a phone), each logo centred in its cell, so none sits alone on a ragged
-   last row (audit H-18). */
-@media (max-width: 63.99rem) {
-  .logos__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 1.25rem 1rem; }
-  .logos__list > li { max-width: 100%; }
-  .logos__list .brand-logo__img { max-width: 100%; }
-}
-@media (max-width: 29.99rem) { .logos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .logos__list { justify-content: space-between; flex-wrap: nowrap; gap: 1.5rem; } }
-/* Official logos in their real colours (LogoRow.astro), sized by the image's own width/height (optically balanced in
-   design/assets/logos/brand/brand.json). One file per theme: dark is the default page, light the visitor's choice. */
-.brand-logo { display: inline-flex; align-items: center; gap: .5rem; flex: none; }
-.brand-logo__img { display: block; flex: none; height: auto; }
-.brand-logo__light { display: none; }
-:root[data-theme="light"] .brand-logo__light { display: block; }
-:root[data-theme="light"] .brand-logo__dark { display: none; }
-.brand-logo__name { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1; letter-spacing: -.02em; color: var(--color-ink); white-space: nowrap; }
-@media (max-width: 29.99rem) { .logos__list { gap: 1.125rem 1rem; zoom: .84; } }
 
-/* ---------- 11. Capabilities (bento) ---------- */
-
-/* ---------- 12. Case-study cards ---------- */
-
-/* A card's media keeps its 16:10 box and the body takes any extra height (a taller neighbour must not stretch the
-   media and push this card's text down). */
-
-/* Cards in a row line up: eyebrows, titles, summaries and the "Read" cue share the row's tracks (subgrid), so
-   ragged copy never staggers the baselines (audit VUX-05). Feature / wide cards and the tablet's full-width odd
-   card keep their own layout. */
-/* 64-80rem: three cards share a narrow row; one step smaller keeps a domain ("logic-controls.com:") on one line. The
-   wide card (media first) shares its row evenly there and steps down too, so its domain title never splits at the
-   hyphen (audit H-02; lib/nobreak.ts). */
-
-/* 64-80rem: the feature card shares its row evenly, so the title sets in fewer lines, and its drawing fills more of
-   the media column (it filled 40 % of it, between bands of empty grid; audit R7-HOME-06). */
-
-/* ---------- 13. Experience: trace view ---------- */
-/* dates live next to the bar only where the lane is wide enough; below 64rem they sit in the org line */
-
-/* ---------- 14. Open source cards ---------- */
-/* Cards in a row share their tracks (audit H-14): head, description, credit and the chips line up across the row
-   whatever a name's or a description's length (subgrid, as the work cards). */
-
-/* ---------- 14b. Assistant section: how it works + chat preview ---------- */
-/* One row of four joined steps from 40rem, except at 64-80rem, where the section's two columns leave each step
-   ~160 px: there a 2 × 2 grid of separate cards (audit H-15). */
-/* The number disc sits on the title's first line, whatever its wrapping (H-15). */
-
-/* about facts in contact */
+/* the form's select (contact) */
 select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23485164' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right .75rem center; background-size: 1rem; background-repeat: no-repeat; padding-inline-end: 2.5rem; }
 /* the chevron is drawn in --color-muted (a data URI can't read tokens): the dark theme's value */
 :root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ADB6C9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
@@ -307,8 +229,6 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .browser img { width: 100%; aspect-ratio: 1440 / 828; object-fit: cover; object-position: top; }
 .phone { position: absolute; inset-inline-end: 0; inset-block-end: 0; width: 30%; max-width: 12rem; border-radius: 1.75rem; padding: .375rem; background: #0A0F1A; border: 1px solid color-mix(in srgb, var(--color-line-strong) 60%, #0A0F1A); box-shadow: var(--shadow-xl); }
 .phone img { border-radius: 1.4rem; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
-
-/* ---------- 16. Skills matrix ("skills with receipts") ---------- */
 
 /* ---------- 17. Education & certifications ---------- */
 .cert-feature { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; padding: 1.125rem; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--color-saffron-tint), transparent 70%); border: 1px solid var(--color-saffron-tint-line); margin-block-end: 1.25rem; }
@@ -558,9 +478,7 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
   .brand > span:not(.brand__mark) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 16rem) {
-  .brand-logo__name, .nowrap { white-space: normal; }
-  .logos__list { zoom: 1; gap: .75rem 1.25rem; }
-  .brand-logo__img { max-width: 100%; }
+  .nowrap { white-space: normal; }
   .btn { white-space: normal; }
 }
 

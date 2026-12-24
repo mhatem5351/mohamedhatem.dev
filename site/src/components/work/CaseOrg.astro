@@ -1,0 +1,32 @@
+---
+/**
+ * Whose work it was, at the top of a case card or row: the company's logo tile, its name in the ink colour, his title
+ * there (or "Freelance") under it, and the years at the end of the line. For work dated only by its role, the years are
+ * the role's and stand beside the role's title, so they never pass for the project's own (audit FC-7).
+ */
+import "~/styles/case-bits.css";
+import Ltr from "~/components/ui/Ltr.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import { caseLogo, eyebrowParts } from "~/lib/case";
+import type { Locale } from "~/lib/i18n";
+import type { CaseStudy } from "@content/profile.ts";
+
+interface Props {
+  cs: CaseStudy;
+  locale: Locale;
+}
+const { cs, locale } = Astro.props;
+const { company, role, years } = eyebrowParts(cs, locale);
+const logo = caseLogo(cs);
+/** The one site without a client on record starts its context with "Freelance": its own name stands there instead. */
+const name = company === role ? cs.shortTitle[locale].split(":")[0]! : company;
+const latin = !/[\u0600-\u06FF]/.test(name);
+---
+<div class="org">
+  <LogoTile file={logo.file} monogram={logo.monogram} size={40} class="org__logo" />
+  <p class="org__who">
+    <b class="org__name" lang={latin ? "en" : undefined}>{name}</b>
+    <span class="org__role">{role}</span>
+  </p>
+  <span class="org__years"><Ltr>{years}</Ltr></span>
+</div>

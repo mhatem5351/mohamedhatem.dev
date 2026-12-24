@@ -6,13 +6,16 @@
  * The pause button, toggletip and live region are added by the runtime (they only make sense with JS).
  */
 import {
-  CAT, COPY, EDGES, LABEL, LABEL_PHONE, ORDER, PLACE, R_SPIN, ROUTE, VIEW,
+  BASE, CAT, COPY, EDGES, LABEL, LABEL_PHONE, ORDER, PLACE, R_SPIN, ROUTE, VIEW,
   catOf, pathD, pos, seg, sideOf, type Dir, type Id, type Lang, type NodeId,
 } from "./graph-data";
 
 export interface RenderOptions {
   dir?: Dir;
   lang?: Lang;
+  /** Visible node and port labels in the page's language (the Arabic page: m.hero.graph); the rest keep their Latin
+      ids. The ports ("query", "answer") and the tools node follow when the copy has them (audit R7-AR-12). */
+  labels?: Partial<Record<NodeId | "query" | "answer", string>>;
   /** id prefix, only needed if two graphs share a page */
   id?: string;
 }
@@ -35,6 +38,8 @@ const GLYPH: Record<NodeId, string> = {
   generate: '<path d="M4.5 6.5h15M4.5 12h11M4.5 17.5h6.5M14.8 14.8v5.4"/>',
   evaluate: '<path d="M6 18.5A8.5 8.5 0 1 1 18 18.5M8.7 12.7l2.3 2.3 4.4-4.6"/>',
   tools: '<path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0zM12 16v4.5"/>',
+  data: '<ellipse cx="12" cy="5.8" rx="7" ry="2.8"/><path d="M5 5.8v12.4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V5.8M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  gpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
 };
 /* the pulse's tail: TAIL units long, drawn as chords: [class, chord length, count] for the soft halo (its front 32
    units, drawn first) and the line itself */
@@ -51,15 +56,16 @@ const MIRROR: Partial<Record<NodeId, true>> = { rerank: true, generate: true };
    copy lives in the <use>'s own shadow tree, so a node's text is its label once and still matches its accessible name
    (WCAG 2.5.3). A label with a phone placement (LABEL_PHONE) gets that second position too; a container query shows
    one of the two (the other is display: none). */
-function label(id: Id, dir: Dir, r: number, pfx: string): string {
-  const t = esc(LABEL[id]), side = sideOf(id, dir), g = r + 10;
+function label(id: Id, dir: Dir, r: number, pfx: string, text: string = LABEL[id]): string {
+  const t = esc(text), side = sideOf(id, dir), g = r + 10;
+  const tcls = text === LABEL[id] ? "hg-lbl" : "hg-lbl hg-lbl--loc";
   const [x, y, at] =
     side === "n" ? [0, -g, 'text-anchor="middle"'] :
     side === "s" ? [0, g, 'dy=".8em" text-anchor="middle"'] :
     side === "e" ? [g, 0, 'dy=".34em" text-anchor="start"'] :
     [-g, 0, 'dy=".34em" text-anchor="end"'];
   const at2 = (cls: string, x: number, y: number, a: string, lid: string): string =>
-    `<g class="${cls}" transform="translate(${x} ${y})"><g class="hg-off"><text class="hg-lbl" id="${lid}" ${a}>${t}</text></g>` +
+    `<g class="${cls}" transform="translate(${x} ${y})"><g class="hg-off"><text class="${tcls}" id="${lid}" ${a}>${t}</text></g>` +
     `<use class="hg-lbl-on hg-on" href="#${lid}" aria-hidden="true"/></g>`;
   const lid = `${pfx}-l-${id}`;
   const ph = LABEL_PHONE[id];
@@ -75,26 +81,27 @@ function glyph(id: NodeId, dir: Dir, scale: number): string {
   return `<g class="hg-glyph" transform="translate(${m ? h : -h} ${-h}) scale(${m ? -scale : scale} ${scale})">${GLYPH[id]}</g>`;
 }
 
-function node(id: NodeId, dir: Dir, lang: Lang, pfx: string): string {
+function node(id: NodeId, dir: Dir, lang: Lang, pfx: string, labels: RenderOptions["labels"] = {}): string {
   const p = pos(id, dir), r = PLACE[id].r, c = COPY[lang].nodes[id];
-  // WCAG 2.5.3: the accessible name starts with the visible (Latin) label, in both locales
-  const name = lang === "ar" ? `${LABEL[id]}، ${c.title}` : LABEL[id];
-  const o = id === "orchestrator";
+  const text = labels[id] ?? LABEL[id];
+  // WCAG 2.5.3: the accessible name starts with the visible label (a Latin id on the Arabic page adds the title)
+  const name = lang === "ar" && text === LABEL[id] ? `${LABEL[id]}، ${c.title}` : text;
+  const o = id === "orchestrator", base = BASE.includes(id);
   let inner =
-    `<circle class="hg-hit" r="${r + 12}"/>` +
+    `<circle class="hg-hit" r="${base ? 37 : r + 12}"/>` +
     `<circle class="hg-aura" r="${r + 7}"/>` +
     `<circle class="hg-ripple" r="${r}"/>` +
     `<circle class="hg-focus" r="${r + 6}"/>`;
   if (o) {
-    const cw = Math.round(LABEL[id].length * 7.8 + 18), cy = R_SPIN + 9;
+    const cw = Math.round(text.length * 7.8 + 18), cy = R_SPIN + 9;
     inner +=
       `<circle class="hg-spin" r="${R_SPIN}" pathLength="288"/>` +
       `<circle class="hg-disc hg-off" r="${r}"/><circle class="hg-disc hg-on" r="${r}"/><circle class="hg-ring2" r="${r - 6}"/>` +
       glyph(id, dir, 1.25) +
       `<g transform="translate(0 ${cy})"><g class="hg-chip"><rect x="${-cw / 2}" y="0" width="${cw}" height="22" rx="6"/>` +
-      `<text x="0" y="15.5" text-anchor="middle">${esc(LABEL[id])}</text></g></g>`;
+      `<text x="0" y="15.5" text-anchor="middle"${text === LABEL[id] ? "" : ' class="hg-lbl--loc"'}>${esc(text)}</text></g></g>`;
   } else {
-    inner += `<circle class="hg-disc hg-off" r="${r}"/><circle class="hg-disc hg-on" r="${r}"/>` + glyph(id, dir, 0.88) + label(id, dir, r, pfx);
+    inner += `<circle class="hg-disc hg-off" r="${r}"/><circle class="hg-disc hg-on" r="${r}"/>` + glyph(id, dir, base ? 0.66 : 0.88) + label(id, dir, r, pfx, text);
   }
   return (
     `<g class="hg-node hg-c-${CAT[id]}" data-id="${id}" data-title="${esc(c.title)}" data-label="${esc(LABEL[id])}" ` +
@@ -103,14 +110,14 @@ function node(id: NodeId, dir: Dir, lang: Lang, pfx: string): string {
   );
 }
 
-function port(id: "query" | "answer", dir: Dir, pfx: string): string {
+function port(id: "query" | "answer", dir: Dir, pfx: string, text?: string): string {
   const p = pos(id, dir), r = PLACE[id].r;
   return (
     `<g class="hg-port hg-c-${catOf(id)}" data-id="${id}" transform="translate(${p.x} ${p.y})">` +
     `<circle class="hg-ripple" r="${r + 2}"/>` +
     `<rect class="hg-term hg-off" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="3.5"/>` +
     `<rect class="hg-term hg-on" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="3.5"/>` +
-    `<circle class="hg-gd hg-off" r="1.9"/><circle class="hg-gd hg-on" r="1.9"/>${label(id, dir, r, pfx)}</g>`
+    `<circle class="hg-gd hg-off" r="1.9"/><circle class="hg-gd hg-on" r="1.9"/>${label(id, dir, r, pfx, text)}</g>`
   );
 }
 
@@ -120,16 +127,17 @@ export function renderHeroGraphSVG(o: SvgOptions = {}): string {
   const pfx = o.id || "hg";
   const copy = COPY[lang];
 
-  let rimPort = "", spokes = "", cmds = "", routeRim = "", routeSpoke = "", hotRim = "", hotSpoke = "";
+  let roots = "", rimPort = "", spokes = "", cmds = "", routeRim = "", routeSpoke = "", hotRim = "", hotSpoke = "";
   for (const e of EDGES) {
     const sp = e.k === "spoke";
-    const cls = sp ? "hg-e hg-sp" : e.k === "rim" ? "hg-e hg-rim" : "hg-e hg-pe";
+    const cls = sp ? "hg-e hg-sp" : e.k === "rim" ? "hg-e hg-rim" : e.k === "base" ? "hg-e hg-be" : "hg-e hg-pe";
     const d = `data-a="${e.a}" data-b="${e.b}" d="${pathD(seg(e.a, e.b, dir))}"`;
     if (sp) {
       spokes += `<path class="${cls}" ${d}/>`;
       // the spoke in the accent, shown while the orchestrator commands a hop along the rim
       cmds += `<path class="hg-cmd" ${d}/>`;
-    } else rimPort += `<path class="${cls}" ${d}/>`;
+    } else if (e.k === "base") roots += `<path class="${cls}" ${d}/>`;
+    else rimPort += `<path class="${cls}" ${d}/>`;
   }
   // the request route, drawn faintly in category colours for the still frame; its "hot" twin lights the hop the pulse
   // travels (an opacity cross-fade, so it never repaints the graph)
@@ -153,8 +161,8 @@ export function renderHeroGraphSVG(o: SvgOptions = {}): string {
       tail += `<path class="${cls}" data-f="${len * i}" data-l="${len}" d="M${-len} 0H0" stroke="url(#${gid})"/>`;
     }
   }
-  // DOM order = reading / keyboard order (guard, orchestrator, retrieve, ...); the orchestrator keeps its own layer
-  const sats = (ids: NodeId[]): string => ids.map(id => node(id, dir, lang, pfx)).join("");
+  // DOM order = reading / keyboard order (guard, orchestrator, retrieve, ...); the orchestrator and the base keep their own planes
+  const sats = (ids: NodeId[]): string => ids.map(id => node(id, dir, lang, pfx, o.labels)).join("");
   // node descriptions (aria-describedby targets) live outside the buttons so they never count as their visible text
   const descs = ORDER.map(id => `<text id="${pfx}-d-${id}">${esc(copy.nodes[id].text)}</text>`).join("");
 
@@ -164,13 +172,15 @@ export function renderHeroGraphSVG(o: SvgOptions = {}): string {
     `data-dir="${dir}" data-lang="${lang}" data-pause="${esc(copy.pause)}" data-play="${esc(copy.play)}">` +
     `<desc id="${pfx}-desc">${esc(o.describe === false ? copy.hint : copy.caption + " " + copy.hint)}</desc>` +
     `<g class="hg-descs" display="none" aria-hidden="true">${descs}</g>` +
+    `<g class="hg-roots" aria-hidden="true">${roots}</g>` +
     `<g class="hg-sl" aria-hidden="true">${rimPort}${routeRim}${hotRim}</g>` +
     `<g class="hg-spokes" aria-hidden="true">${spokes}${cmds}${routeSpoke}${hotSpoke}</g>` +
     `<g class="hg-comet hg-c-teal" aria-hidden="true">${grads}${tail}` +
     `<g class="hg-hd"><circle class="hg-head-h" r="8"/><circle class="hg-head" r="3.4"/></g></g>` +
-    `<g class="hg-sl"><g aria-hidden="true">${port("query", dir, pfx)}${port("answer", dir, pfx)}</g>${sats(["guard"])}</g>` +
-    `<g class="hg-ol">${node("orchestrator", dir, lang, pfx)}</g>` +
-    `<g class="hg-sl">${sats(ORDER.slice(2))}</g>` +
+    `<g class="hg-sl"><g aria-hidden="true">${port("query", dir, pfx, o.labels?.query)}${port("answer", dir, pfx, o.labels?.answer)}</g>${sats(["guard"])}</g>` +
+    `<g class="hg-ol">${node("orchestrator", dir, lang, pfx, o.labels)}</g>` +
+    `<g class="hg-sl">${sats(ORDER.slice(2).filter(id => !BASE.includes(id)))}</g>` +
+    `<g class="hg-bl">${sats(BASE)}</g>` +
     `</svg>`
   );
 }

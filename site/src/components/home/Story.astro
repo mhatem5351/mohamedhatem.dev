@@ -1,0 +1,24 @@
+---
+/**
+ * "My story in one minute" (#story), right under the hero, where its play button lands: the career film with its player
+ * (components/story/StoryVideo.astro). The film's room is kept from the first paint, 16:9, and 4:5 on phones.
+ */
+import "~/styles/home.css";
+import StoryVideo from "~/components/story/StoryVideo.astro";
+import { messages, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+---
+<section class="story-sec" id="story" aria-labelledby="story-title">
+  <div class="container">
+    <div class="story-sec__head">
+      <h2 id="story-title">{m.story.title}</h2>
+      <p>{m.story.lead}</p>
+    </div>
+    <div class="story-sec__film"><StoryVideo locale={locale} at="home" /></div>
+  </div>
+</section>

@@ -1,31 +1,71 @@
 ---
 /**
- * Four finished products, each with a real screen: Al Majed Oud large (his contract, end to end), the Saudi Tourism
- * Authority assistants marked as work done at Globant, then the two web products. The other case studies are one tap
- * away on /work/. Anchors: every row keeps its "#work-<slug>", and logic-controls.com the older "#craft".
+ * 01 Selected work (DESIGN.md 12.10): what he built at each company, with its architecture. The Saudi Tourism Authority
+ * assistants (Globant) across the page, then ArabsStock, Wakeb Data, Empoweromics and the government assistant two by two,
+ * the compact "More work", and his own products last, as plain rows. Order and place come from content/profile.ts.
+ * Every card links to its case study and keeps its "#work-<slug>" anchor (logic-controls.com the older "#craft" too).
+ * Phones: everything after the five cards sits behind "Show more work (n)" (with JS; open without it).
  */
 import "~/styles/home.css";
-import type { CaseStudySlug } from "@content/profile.ts";
-import WorkRow from "~/components/work/WorkRow.astro";
-import { localePath, messages, type Locale } from "~/lib/i18n";
-import { PATHS, caseStudyBySlug } from "~/lib/site";
+import Icon from "~/components/ui/Icon.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import SectionHeader from "~/components/ui/SectionHeader.astro";
+import CaseCard from "~/components/work/CaseCard.astro";
+import { caseLogo } from "~/lib/case";
+import { workAnchor, workLayout } from "~/lib/home-work";
+import { format, localePath, messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { PATHS } from "~/lib/site";
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const m = messages(locale);
-const SHOWN: readonly CaseStudySlug[] = ["almajed-sales-assistant", "sta-tourism-assistants", "bloom-store", "logic-controls-website"];
-const cases = SHOWN.map((s) => caseStudyBySlug(s)).filter((c) => c !== undefined);
+const { feature, grid, more, built } = workLayout();
 ---
 <section class="section section--band" id="work" aria-labelledby="work-title">
   <div class="container">
-    <div class="head head--split">
-      <h2 id="work-title">{m.home.work.title}</h2>
-      <a class="go-link" href={localePath(PATHS.workIndex, locale)}>{m.home.work.all}</a>
+    <SectionHeader index="01" eyebrow={m.work.eyebrow} title={m.work.title} titleId="work-title" lede={m.work.lead} />
+    <div class="work-list">
+      {feature && <CaseCard cs={feature} locale={locale} variant="feature" id={workAnchor(feature)} />}
+      {grid.map((cs, i) => <CaseCard cs={cs} locale={locale} i={(i % 2) + 1} id={workAnchor(cs)} />)}
     </div>
-    <div class="wrows">
-      {cases.map((cs, i) => <WorkRow cs={cs} locale={locale} large={i === 0} n={i === 0 ? 1 : 0} id={cs.slug === "logic-controls-website" ? "craft" : `work-${cs.slug}`} />)}
+    <div class="more-work disclose" data-disclose>
+      <button class="btn btn--secondary disclose__toggle" type="button" aria-expanded="false" aria-controls="more-work" data-disclose-toggle>
+        {format(m.work.moreToggle, { count: more.length + built.length })}
+        <Icon name="chevron-down" class="disclose__chev" />
+      </button>
+      <div class="more-work__body disclose__body" id="more-work">
+        <div class="stack">
+          <h3 class="eyebrow more-work__title">{m.work.moreTitle}</h3>
+          <div class="more-work__list">
+            {more.map((cs, i) => <CaseCard cs={cs} locale={locale} variant="compact" i={i + 1} headingLevel={4} id={workAnchor(cs)} />)}
+          </div>
+        </div>
+        <div class="stack">
+          <h3 class="eyebrow more-work__title">{m.work.builtTitle}</h3>
+          <ul class="built__list" role="list">
+            {
+              built.map((cs) => {
+                const logo = caseLogo(cs);
+                return (
+                  <li class="built__item" id={workAnchor(cs)}>
+                    <LogoTile file={logo.file} monogram={logo.monogram} size={32} class="org__logo" />
+                    <p id={cs.slug === "logic-controls-website" ? "craft" : undefined}>
+                      <a href={localePath(PATHS.work(cs.slug), locale)} set:html={noBreakHtml(cs.shortTitle[locale], "nowrap")} />
+                      <br />
+                      <Fragment set:html={noBreakHtml(cs.summary[locale], "nowrap")} />
+                    </p>
+                    <Icon name="arrow-right" size="sm" />
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+      </div>
     </div>
+    <p class="more-work__all"><a class="go-link" href={localePath(PATHS.workIndex, locale)}>{m.work.allWork}<Icon name="arrow-right" size="sm" /></a></p>
   </div>
 </section>

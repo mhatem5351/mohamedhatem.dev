@@ -2,22 +2,24 @@
 /**
  * Metric strip (DESIGN.md 12.6): five sourced facts from profile.metrics, featured first. Value over label (the
  * label is the <dt>, the value the <dd>, shown first with CSS order). No count-up: numbers are content.
- * Each number is a quiet link to the work that proves it (audit H-33): the experience trace, or the
- * case study. The whole cell is the link's hit area; the label describes it.
+ * Each number is a quiet link to the work that proves it (audit H-33): the experience section, or the case (its card on
+ * the home page, its case study elsewhere). The whole cell is the link's hit area; the label describes it.
  */
 import BidiText from "~/components/ui/BidiText.astro";
 import type { CaseStudySlug } from "@content/profile.ts";
+import { workAnchor } from "~/lib/home-work";
 import { localePath, type Locale } from "~/lib/i18n";
 import { PATHS, profile } from "~/lib/site";
 
 interface Props {
   locale: Locale;
+  /** The home page: the proof is a card further down the same page. */
+  home?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, home = false } = Astro.props;
 const metrics = [...profile.metrics.filter((x) => x.featured), ...profile.metrics.filter((x) => !x.featured)].slice(0, 5);
 const latinOnly = (s: string) => !/[؀-ۿ]/.test(s);
-/** Where each fact is shown at work: the career trace on this page, or the case study. */
-const work = (slug: CaseStudySlug) => localePath(PATHS.work(slug), locale);
+const work = (slug: CaseStudySlug) => (home ? `#${workAnchor({ slug })}` : localePath(PATHS.work(slug), locale));
 const PROOF: Record<string, string> = {
   years: "#experience",
   "sta-tools": work("sta-tourism-assistants"),

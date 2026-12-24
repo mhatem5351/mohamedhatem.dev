@@ -9,7 +9,7 @@
   display: block;
   width: 100%;
   margin: 0;
-  aspect-ratio: 600 / 520;
+  aspect-ratio: 600 / 580;
   container: hg / inline-size;
   -webkit-tap-highlight-color: transparent;
 }
@@ -43,6 +43,9 @@
   transition: opacity .16s var(--hg-ease), stroke .24s var(--hg-ease);
 }
 .hg-sp { stroke-width: calc(1.5px * var(--hg-k)); stroke-dasharray: 1 5 }
+/* the base layer: two thin roots that join under the orchestrator, and two small, quiet nodes */
+.hg-be { stroke-width: calc(1.25px * var(--hg-k)) }
+.hg-bl .hg-disc, .hg-bl .hg-disc.hg-on { stroke-width: calc(1.5px * var(--hg-k)) }
 /* a spoke in the accent while the orchestrator commands a hop along the rim (a twin path; the runtime fades it) */
 .hg-cmd {
   fill: none; stroke: var(--color-teal-fill, #038586); stroke-width: calc(1.5px * var(--hg-k)); stroke-dasharray: 1 5;
@@ -103,6 +106,11 @@
 .hg-svg.is-dim .hg-e.is-near { stroke: var(--hg-hl, var(--color-line-input, #6E7482)) }
 .hg-svg.is-dim .hg-rt:not(.is-near) { opacity: .12 }
 .hg-svg.is-dim .hg-rh:not(.is-near), .hg-svg.is-dim .hg-cmd { visibility: hidden }
+/* the parts a page lights (a company's work): theirs in full, what was there before at rest, the rest waiting */
+.hg-svg.is-parts :is(.hg-node, .hg-port, .hg-e), .hg-svg.is-parts .hg-rt { transition-duration: .5s }
+.hg-svg.is-parts .hg-rt.is-near { opacity: 1 }
+.hg-svg.is-parts :is(.hg-node, .hg-e).is-kept { opacity: .7 }
+.hg-svg.is-parts .hg-rt.is-kept { opacity: .4 }
 
 /* ---------------------------------------------------------------- pulse (comet) */
 /* the runtime moves the head and the tail's chords with transform keyframes and fades the whole pulse in and out */

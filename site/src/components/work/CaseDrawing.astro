@@ -1,0 +1,31 @@
+---
+/**
+ * A case study's architecture as a small drawing: its designed diagram (moving while it is on screen, with its pause
+ * button; scripts/motion.ts), or one drawn from the case's own data. Decorative: the case study has it with its text.
+ */
+import "~/styles/case-bits.css";
+import type { CaseStudy } from "@content/profile.ts";
+import MotionToggle from "~/components/ui/MotionToggle.astro";
+import ArchThumb from "~/components/work/ArchThumb.astro";
+import { CASE_DIAGRAMS, diagramSvg } from "~/lib/diagrams";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  cs: CaseStudy;
+  locale: Locale;
+}
+const { cs, locale } = Astro.props;
+const id = CASE_DIAGRAMS[cs.slug]?.[0];
+---
+<div class="drawing" dir="ltr" data-motion={id ? "dg-play" : undefined}>
+  {
+    id ? (
+      <>
+        <Fragment set:html={diagramSvg(id, "thumb", { locale, decorative: true, idSuffix: `card-${cs.slug}` })} />
+        <MotionToggle locale={locale} variant="corner" />
+      </>
+    ) : (
+      <ArchThumb cs={cs} />
+    )
+  }
+</div>

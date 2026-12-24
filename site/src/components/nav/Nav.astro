@@ -1,8 +1,8 @@
 ---
 /**
- * Sticky site nav (DESIGN.md 12.1) + the mobile menu sheet (12.2): Services · Work · Guides for a client, About · CV for
- * a recruiter, and an outlined WhatsApp button (outlined: the page's one filled button is its own lead action). The menu
- * ends with both ways to start a project.
+ * Sticky site nav (DESIGN.md 12.1) + the mobile menu sheet (12.2): Work and Career first, then what a client reads
+ * (Services, Guides), the CV, and an outlined WhatsApp button (outlined: the page's one filled button is its own lead
+ * action). The menu ends with both ways to start a project.
  * Behaviour lives in src/scripts/site.ts: hairline after 8 px of scroll, menu open/close (Escape, outside click,
  * link click; focus returns to the button), theme toggle (dark by default ↔ light).
  * While the menu is open it is modal: the page behind is locked and inert, and the scrim under the sheet closes it on
@@ -39,14 +39,12 @@ const link = (href: string, label: string, kinds: readonly string[]) => ({
   current: path === href ? ("page" as const) : kinds.includes(kind ?? "") ? ("true" as const) : undefined,
 });
 const links = [
-  link(PATHS.services, m.nav.services, ["service"]),
   link(PATHS.workIndex, m.nav.work, ["case"]),
-  ...(publishedGuides.length ? [link(PATHS.guides, m.nav.guides, ["guide"])] : []),
   link(PATHS.about, m.nav.about, []),
+  link(PATHS.services, m.nav.services, ["service"]),
+  ...(publishedGuides.length ? [link(PATHS.guides, m.nav.guides, ["guide"])] : []),
   link(PATHS.cv, m.nav.cv, []),
 ];
-/** Clients first, then the pages about him: the gap between the two groups. */
-const personal = links.length - 2;
 const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
 ---
 <header class="nav" data-nav>
@@ -59,8 +57,8 @@ const themeLabel = (mode: string) => `${m.theme.label}: ${mode}`;
     {
       variant === "full" && (
         <nav class="nav__links" aria-label={m.a11y.mainNav}>
-          {links.map((l, i) => (
-            <a href={l.href} class:list={[i === personal && "nav__links-gap"]} aria-current={l.current}>
+          {links.map((l) => (
+            <a href={l.href} aria-current={l.current}>
               {l.label}
             </a>
           ))}

@@ -174,17 +174,16 @@ Classes refer to `design/prototypes/proto.css` (port them into components with T
 
 ### 2.2 Home (`src/pages/index.astro`, `src/pages/ar/index.astro`)
 
-Order and bands (P = plain `bg`, B = `bg-subtle` band): Hero (P) · 01 What I build (P) · 02 Selected work (B) ·
-03 Experience (P) · 04 About (B) · 05 Open source (P) · 06 AI assistant (B) · 07 Skills (P) · 08 Education (B) ·
-09 Contact (P) · Footer. (The former 06 Front-end craft section is figure 1 of the logic-controls.com case study;
-`/#craft` lands on its card in Selected work.)
+Order: Hero · Story · 01 Selected work · 02 What I build · 03 Experience · 04 About · 05 Open source · 06 AI assistant ·
+07 Skills · 08 Education · 09 Contact · Footer; bands alternate from 01 on (DESIGN.md, section 1). `/#craft` lands on the
+logic-controls.com entry in Selected work.
 
 | Astro component | Prototype (selector) | Data | JS |
 |---|---|---|---|
 | `home/Hero.astro` | `.hero` (`.hero__bg`, `.hero__grid`, `.person-chip`, `.hero__title`, `.hero__lede`, `.ask-bar`, `.hero__actions`, `.hero__meta`) | `basics.name/headline/tagline/intro`, `i18n.hero.*` (availability, localTime, ctaWork), photo `mh-square-96` | ask-bar typed examples (stops under reduced motion / hidden tab), "/" shortcut, Cairo clock (`Intl.DateTimeFormat`, `timeZone: "Africa/Cairo"`) |
-| `home/HeroGraph.astro` | `.hero__art` + `.hero__art-frame` (aspect 600/520) + `.hero__caption` | graph copy from `assets/hero-graph/graph-data.ts` (or `i18n.hero.graph`) | `assets/hero-graph` module (see 4.1) |
+| `home/hero/HeroGraph.astro` | `.hero__art` + `.hero__art-frame` (aspect 600/580) + `.hero__caption` | graph copy from `assets/hero-graph/graph-data.ts`; with `companies`, one caption per role from `profile.experience[].graph` | `assets/hero-graph` module (see 4.1); `home/hero/company-graph.ts` |
 | `home/MetricStrip.astro` | `.metrics` / `.metric` (`<dl>`) | `profile.metrics` featured first, max 5 | none |
-| `home/LogoRow.astro` | `.logos` / `.logo-mark` (mask + name) | `experience[].logo` + `assets/logos/logos.json` (monoWidth/monoHeight) | none |
+| `home/LogoRow.astro` | `.logos` / `.logo-mark` (mask + name) | `experience[].logo` + `assets/logos/logos.json` (monoWidth/monoHeight) | links to `#role-<id>`; `company-graph.ts` makes them the graph's toggles |
 | `home/Capabilities.astro` + `CapabilityCard.astro` | `.bento`, `.bento__feature`, `.cap`, `.feature-art` | `profile.skills` groups or i18n capability copy; feature art = `assets/diagrams/wakeb-multi-agent-chatbot-thumb.svg` | none |
 | `home/SelectedWork.astro` + `CaseCard.astro` | `.work-list`, `.work`, `.work--feature`, `.work__media/body/meta/title/summary/facts/foot/cta` | `profile.caseStudies` (feature = first), thumbs `assets/diagrams/*-thumb.svg` | none |
 | `home/ExperienceTrace.astro` + `TraceRow.astro` | `.trace`, `.trace__head`, `.axis`, `.trace__grid`, `details.span`, `.span__lane`, `.span__bar(--pt/--study/--live)`, `.span__dates(--before)`, `.span__detail`, `.trace__foot` | `profile.experience` + `profile.education` (study lanes), tiles `assets/logos/tiles/*-96.webp` | arrow keys + single-open (section 6.2) |
@@ -302,7 +301,7 @@ Files: `graph-data.ts` (nodes, edges, geometry, EN/AR copy: single source), `ren
 (`?theme=dark&lang=ar&motion=reduce&chrome=0`). `bundle/` holds the built `hero-graph.js`, the lazy
 `hero-graph.render.js` (only fetched when a host is empty), `hero-graph.css` and static `hero-graph.{en,ar}.svg|html`.
 
-Measured gzip (site build): JS 8.4 KB, loaded after `load` on idle (the SSR markup is the still frame until then) +
+Measured gzip (site build): JS 9.3 KB, loaded after `load` on idle (the SSR markup is the still frame until then) +
 CSS ≈ 3 KB; budget 15 KB. The SSR markup has no inline styles (strict CSP friendly). Every moving part is a long-running
 transform / opacity animation (compositor), so a graph on screen costs ≈ 30 ms of main thread per 10 s on a Pixel 7
 at 4× CPU (it was ≈ 750 ms). Phones (< 64rem): labels step up by container width so every label reads ≥ 11 px down to
@@ -320,7 +319,9 @@ const dir = lang === "ar" ? "rtl" : "ltr";
 ```
 The module auto-mounts every `[data-hero-graph]` after idle; API `mountHeroGraph(host, { lang, dir }) → { play, pause,
 destroy }` (also the default export) and `initHeroGraphs(root)` (call on `astro:page-load` if view transitions are
-used). Behaviour: 9 s loop (every second loop adds the tools detour, ≈ 11.9 s at the same pulse speed; length from
+used). The controller also has `show(parts, kept?)` (light these node ids and dim the rest; `null` lets go; `kept`
+marks a choice that stays), `onLoop(fn)` (each time a request loop ends) and `onUse(fn)` (the visitor used a node or the
+pause button): `home/hero/company-graph.ts` drives the home page's graph with them. Behaviour: 9 s loop (every second loop adds the tools detour, ≈ 11.9 s at the same pulse speed; length from
 `--duration-graph-loop`), runs only while ≥ 35 % of it is on screen, pauses in a hidden tab and with the pause button
 (persisted); on touch screens it rests on the still frame after 3 loops and plays 3 more on re-entry or a tap; static
 frame under reduced motion

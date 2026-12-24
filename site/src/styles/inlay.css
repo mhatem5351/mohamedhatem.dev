@@ -202,7 +202,7 @@ main:has(> .band:last-child) + .footer, body:has(main > .band:last-child) .foote
   .cell:not(.lapis):active { background-color: var(--color-surface-2); }
   .cell.lapis:active { background-color: color-mix(in srgb, var(--color-lapis) 90%, var(--color-gold)); }
   .wrow:active .wrow__pic { border-color: var(--color-accent); }
-  :is(.go-link, .try__q, .who__rows a, .glist h3 a, .reach a):active { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+  :is(.go-link, .try__q, .glist h3 a, .reach a):active { background-color: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 }
 
 /* Paper: the lapis becomes ink on white with a rule round it (printers drop backgrounds, and light ink with them). */
@@ -216,7 +216,7 @@ main:has(> .band:last-child) + .footer, body:has(main > .band:last-child) .foote
   .band.lapis { border-block-start: 1px solid #BDB8AE; padding-block: 1.5rem; }
   .btn--go, .btn--line { background: none; color: #131D36; border: 1px solid #6E7482; }
   .cell, .wrow, .thread__step, .faq > *, .case-facts, .case-nums, .plate-fig, .shot, .rows > div { break-inside: avoid; }
-  .try__qs, .contact-card, .hero__hiring, .jump { display: none !important; }
+  .try__qs, .contact-card, .jump { display: none !important; }
   /* One column of plain blocks: grids break badly across pages (a tall figure ran over the next section). */
   .two, .svc-top, .proofs__lead, .txt, .txt__sec, .gd-layout, .case-top__copy { display: block; }
   :is(.two, .svc-top, .proofs__lead, .txt, .txt__sec) > * + * { margin-block-start: 1.125rem; }

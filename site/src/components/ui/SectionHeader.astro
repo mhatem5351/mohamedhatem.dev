@@ -1,16 +1,23 @@
 ---
 /**
- * Section header (DESIGN.md 12.8): the H2 and an optional lede in a 7/5 grid. No number and no mono label: the title says
- * it (DESIGN.md 10.0). Slot "action" renders an optional link at the end; slot "lede" replaces the plain lede text.
+ * Section header (DESIGN.md 12.8): the H2 and an optional lede in a 7/5 grid. The home page numbers its sections: with
+ * `index` and `eyebrow` a mono label on a hairline stands above the title. Slot "action" renders an optional link at the
+ * end; slot "lede" replaces the plain lede text.
  */
+import Eyebrow from "./Eyebrow.astro";
+
 interface Props {
   title: string;
   titleId: string;
   lede?: string;
+  /** "01" … "09" and the section's short name: the home page only. */
+  index?: string;
+  eyebrow?: string;
 }
-const { title, titleId, lede } = Astro.props;
+const { title, titleId, lede, index, eyebrow } = Astro.props;
 ---
 <header class="sec-head">
+  {index && eyebrow && <Eyebrow index={index} label={eyebrow} />}
   <div class="sec-head__row">
     <h2 class="sec-head__title" id={titleId}>{title}</h2>
     {lede && <p class="sec-head__lede">{lede}</p>}
