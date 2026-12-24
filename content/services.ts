@@ -1272,8 +1272,8 @@ export const servicesHubFaqs: readonly Faq[] = [
     id: "not-sure",
     q: l("I know the problem but not which service I need. Where do I start?", "أعرف المشكلة ولا أعرف أي خدمة أحتاج إليها. من أين أبدأ؟"),
     a: l(
-      "Describe the problem, not the solution. Choose \"Not sure yet\" in the [five-question brief](/start/?need=unsure) and write one thing that wastes time or money today. I will say which of the five fits, and whether you need custom work at all. Quite often the first useful step is smaller than the idea that started it.",
-      "صف المشكلة لا الحل. اختر «لم أحدد بعد» في [الملخص ذي الأسئلة الخمسة](/start/?need=unsure)، واكتب شيئًا واحدًا يضيّع الوقت أو المال اليوم. وسأخبرك أي الخدمات الخمس أنسب، وهل تحتاج إلى بناء مخصص أصلًا. وكثيرًا ما تكون الخطوة الأولى النافعة أصغر من الفكرة التي بدأت بها.",
+      "Describe the problem, not the solution. Choose \"Not sure yet\" in the [five-question brief](/start/?need=unsure) and write one thing that wastes time or money today. I will say which service fits, and whether you need custom work at all. Quite often the first useful step is smaller than the idea that started it.",
+      "صف المشكلة لا الحل. اختر «لم أحدد بعد» في [الملخص ذي الأسئلة الخمسة](/start/?need=unsure)، واكتب شيئًا واحدًا يضيّع الوقت أو المال اليوم. وسأخبرك أي خدمة أنسب، وهل تحتاج إلى بناء مخصص أصلًا. وكثيرًا ما تكون الخطوة الأولى النافعة أصغر من الفكرة التي بدأت بها.",
     ),
   },
   {

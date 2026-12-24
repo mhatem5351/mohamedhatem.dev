@@ -6,7 +6,7 @@ nothing user-facing is hard-coded elsewhere.
 ```
 content/
 ├── profile.ts              typed profile: facts + their Arabic, every fact tagged with its source
-├── services.ts             the five service pages, the services hub, the home page's questions
+├── services.ts             the first five service pages (the other ten: services/), the services hub, the home page's questions
 ├── guides.ts               the guides, their hub and Meta's WhatsApp rates
 ├── brief.ts                the project brief (/start/): options, what each need takes, what moves its cost
 ├── routes.ts               the one list of the site's pages (titles, descriptions, dates, share images)

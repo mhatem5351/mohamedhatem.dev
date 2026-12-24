@@ -1703,9 +1703,9 @@ const CASE_PLACE: Readonly<Record<CaseStudySlug, Pick<CaseStudy, "service" | "gr
   "arabsstock-assistant": { service: "ai-agents", group: "ai" },
   "wakeb-bilingual-chatbot": { service: "private-arabic-ai", group: "ai" },
   "gov-bilingual-assistant": { service: "ai-chatbots", group: "ai" },
-  "empoweromics-ml": { service: "company-data-assistants", group: "data" },
-  "aip-semantic-search": { service: "company-data-assistants", group: "data" },
-  "tabaqat-gis": { service: "company-data-assistants", group: "data" },
+  "empoweromics-ml": { service: "machine-learning", group: "data" },
+  "aip-semantic-search": { service: "ai-search", group: "data" },
+  "tabaqat-gis": { service: "data-engineering", group: "data" },
   "bloom-store": { service: "web-products", group: "web" },
   "logic-controls-website": { service: "web-products", group: "web" },
 };
