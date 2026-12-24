@@ -102,8 +102,6 @@
   .hero__status-detail { display: none; }
   .hero__copy, .hero__h1 { gap: .75rem; }
 }
-/* Phones: eleven sections on one page, so a little less air between them. */
-@media (max-width: 39.99rem) { main { --space-section: 3rem; } }
 /* Below 40rem the figures and the company logos come before the graph they drive: one graph, reordered (DOM order kept). */
 @media (max-width: 39.99rem) {
   .hero { display: flex; flex-direction: column; }
@@ -128,6 +126,8 @@
 
 /* ---------- my story ---------- */
 .story-sec { padding-block: clamp(1rem, .5rem + 2vw, 2.5rem) var(--space-section); }
+/* It has less air above its title than the other sections, so "Watch my story" lands it lower: clear of the header. */
+main > #story.story-sec[id] { scroll-margin-block-start: -1rem; }
 .story-sec__head { display: grid; gap: .75rem 2rem; margin-block-end: clamp(1.25rem, 1rem + 1vw, 2rem); }
 .story-sec__head h2 { font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); letter-spacing: var(--text-2xl--letter-spacing); }
 .story-sec__head p { color: var(--color-ink-2); max-width: 36rem; text-wrap: pretty; }
@@ -190,8 +190,9 @@
   .work__chips .chip { display: none; }
   .work__foot { justify-content: flex-start; }
   /* The page is long there: a little less air between its sections (and the same landing under the header). */
-  main:has(> .hero) > .section { padding-block: 3rem; }
-  main:has(> .hero) > section[id]:not(#top) { scroll-margin-block-start: -3rem; }
+  main:has(> .hero) > :is(.section, .band) { padding-block: 2.75rem; }
+  main:has(> .hero) > section[id]:not(#top, #story) { scroll-margin-block-start: -2.75rem; }
+  .story-sec { padding-block-end: 2.75rem; }
   .assist-flow, .chat-preview-wrap, .repo__meta .chip:not(.chip--text) { display: none; }
 }
 @media (hover: none) { .work:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); } }
