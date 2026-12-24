@@ -110,7 +110,7 @@ function chipCategory(tech) {
 }
 
 /* ------------------------------------------------------------------ cards from content */
-const { profile, messages, sitePages, services, guides } = await loadContent();
+const { profile, messages, reach, sitePages, services, guides } = await loadContent();
 /** "Arabic and English" / «العربية والإنجليزية», from the profile's languages. */
 const spoken = (locale) => new Intl.ListFormat(locale === "ar" ? "ar" : "en-GB", { style: "long", type: "conjunction" }).format(profile.basics.languages.map((l) => l.name[locale]));
 
@@ -126,6 +126,8 @@ function pageCard(page, locale) {
   const b = profile.basics;
   const service = services.find((x) => page.kind === "service" && x.slug === page.slug);
   const guide = guides.find((x) => page.kind === "guide" && x.slug === page.slug);
+  // The page's title without the " · Mohamed Hatem" at its end (src/lib/page-meta.ts → ownTitle).
+  const own = page.title[locale].replace(/\s+·\s+[^·]+$/, "");
   const [eyebrow, title, summary] = {
     services: () => [m.nav.services, m.servicesHub.title, page.description[locale]],
     guides: () => [m.nav.guides, m.guidesHub.title, page.description[locale]],
@@ -134,6 +136,9 @@ function pageCard(page, locale) {
     start: () => [m.nav.start, m.start.title, page.description[locale]],
     service: () => [m.nav.services, service.h1[locale], service.card[locale]],
     guide: () => [m.nav.guides, guide.h1[locale], guide.card[locale]],
+    story: () => [reach.nameStory[locale], own, page.description[locale]],
+    glossary: () => [reach.nameGlossary[locale], own, page.description[locale]],
+    hire: () => [reach.nameHire[locale], own, page.description[locale]],
   }[page.kind]();
   return { key: page.ogKey, kind: "case", eyebrow, title, summary, chips: [], meta: [b.name[locale], spoken(locale), b.location.city[locale]] };
 }

@@ -13,7 +13,7 @@ import { services, type Service } from "./services.ts";
 import { en } from "./i18n/en.ts";
 import { ar } from "./i18n/ar.ts";
 
-export type PageKind = "home" | "cv" | "privacy" | "about" | "start" | "services" | "service" | "guides" | "guide" | "work" | "case";
+export type PageKind = "home" | "cv" | "privacy" | "about" | "start" | "services" | "service" | "guides" | "guide" | "work" | "case" | "story" | "glossary" | "hire";
 
 export interface SitePage {
   readonly kind: PageKind;
@@ -21,7 +21,7 @@ export interface SitePage {
   readonly slug?: string;
   /** English path, with a trailing slash. */
   readonly path: string;
-  /** Share-image key: home, cv, privacy, about, start, services, service-<slug>, guides, guide-<slug>, work, work-<slug>. */
+  /** Share-image key: home, cv, privacy, about, start, story, glossary, hire, services, service-<slug>, guides, guide-<slug>, work, work-<slug>. */
   readonly ogKey: string;
   /** At most 60 and 155 characters, unique. */
   readonly title: L10n;

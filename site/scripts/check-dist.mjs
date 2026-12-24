@@ -181,7 +181,8 @@ if (fileSet.has("_redirects")) {
     need(`${lang}/projects/`, `${lang}/work/`);
     need(`${lang}/portfolio/`, `${lang}/work/`);
   }
-  if ([...rules.keys()].some((from) => /^(\/ar)?\/hire\/?$/.test(from))) fail("_redirects", "/hire/ must answer 404, not redirect");
+  // Until the page exists, /hire/ answers 404 instead of sending people somewhere else.
+  if (!fileSet.has("hire/index.html") && [...rules.keys()].some((from) => /^(\/ar)?\/hire\/?$/.test(from))) fail("_redirects", "/hire/ must answer 404, not redirect");
   need("/en", "/");
   need("/en/*", "/:splat");
   const dynamic = [...rules.keys()].filter((from) => from.includes("*") || from.includes("/:"));
