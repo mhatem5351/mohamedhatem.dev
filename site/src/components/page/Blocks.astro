@@ -9,6 +9,7 @@ import DataTable from "~/components/page/DataTable.astro";
 import HeroGraph from "~/components/home/hero/HeroGraph.astro";
 import TryOne from "~/components/home/TryOne.astro";
 import GroundedDemo from "~/components/demo/GroundedDemo.astro";
+import EmbeddingBenchmark from "~/components/demo/EmbeddingBenchmark.astro";
 import WhatsAppCalculator from "~/components/demo/WhatsAppCalculator.astro";
 import DeliveryLedger from "~/components/work/DeliveryLedger.astro";
 import { formatDay } from "~/lib/dates-text";
@@ -110,6 +111,8 @@ const headHtml = (t: string) => (locale === "en" ? noBreakHtml(t, "nowrap") : ht
                 <GroundedDemo locale={locale} />
               ) : b.id === "whatsapp-calculator" ? (
                 <WhatsAppCalculator locale={locale} />
+              ) : b.id === "embedding-benchmark" ? (
+                <EmbeddingBenchmark locale={locale} />
               ) : (
                 <DeliveryLedger locale={locale} />
               )}
