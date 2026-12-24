@@ -26,7 +26,7 @@ export const rfpTemplate: { readonly en: readonly RfpSection[]; readonly ar: rea
       lines: [
         "Channels: [website / WhatsApp / internal portal].",
         "Conversations a month: about [number], and [number] in the busiest hour.",
-        "Languages: Arabic and English. The assistant answers in the language of the question, and understands the Arabic our customers write, including [dialects].",
+        "Languages: Arabic and English. The assistant answers in the language of the question, and understands Arabic as our customers write it.",
       ],
     },
     {
@@ -116,7 +116,7 @@ export const rfpTemplate: { readonly en: readonly RfpSection[]; readonly ar: rea
       lines: [
         "القنوات: [الموقع / واتساب / البوابة الداخلية].",
         "عدد المحادثات في الشهر نحو [عدد]، وفي أكثر الساعات ازدحامًا [عدد].",
-        "اللغتان: العربية والإنجليزية. يجيب المساعد بلغة السؤال، ويفهم العربية كما يكتبها عملاؤنا، ومنها [اللهجات].",
+        "اللغتان: العربية والإنجليزية. يجيب المساعد بلغة السؤال، ويفهم العربية كما يكتبها عملاؤنا.",
       ],
     },
     {

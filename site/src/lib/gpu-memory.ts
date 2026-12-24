@@ -13,8 +13,13 @@ export const GIB = 2 ** 30;
 const KV_BYTES = 2;
 /** Activations, CUDA graphs and the driver, per card. Startup logs in vLLM's issues show 2.2 to 6 GiB; most are near 3. */
 export const WORKSPACE_GIB = 3;
-/** Sliding-window layers hold the window plus one batch of new tokens (vLLM's default is 2,048). */
-const BATCH_TOKENS = 2048;
+/**
+ * The share of a card these sums fill. vLLM stops at 92% by default before version 0.34 and wherever it can't measure
+ * the free memory; newer versions use the whole card, and there the rest is room for a larger working space.
+ */
+export const USABLE = 0.92;
+/** The larger of the batches below: for a result that isn't about one card. */
+const MAX_BATCH = 8192;
 /** Tensor parallelism splits the attention heads evenly, so cards come in these numbers. */
 export const CARD_COUNTS = [1, 2, 4, 8] as const;
 
@@ -74,14 +79,20 @@ export interface Card {
   readonly sold: number;
   /** What the driver reports, from published vLLM startup logs: some cards keep part of the memory for error correction. */
   readonly gib: number;
+  /**
+   * `max_num_batched_tokens` when nobody sets it (vLLM 0.35's API server): 8,192 from 70 GiB up, 2,048 below that and
+   * on an A100. The A100 / H100 entry takes the H100's, which needs more memory. Sliding-window layers hold the window
+   * plus one such batch: on an H100, gpt-oss keeps all of a request under 8,192 tokens in every layer.
+   */
+  readonly batch: number;
 }
 export const CARDS: readonly Card[] = [
-  { id: "l4", name: "L4", sold: 24, gib: 22.0 },
-  { id: "rtx5090", name: "RTX 5090", sold: 32, gib: 31.4 },
-  { id: "l40s", name: "L40S", sold: 48, gib: 44.4 },
-  { id: "a100-h100", name: "A100 / H100", sold: 80, gib: 79.1 },
-  { id: "rtxpro6000", name: "RTX PRO 6000", sold: 96, gib: 94.9 },
-  { id: "h200", name: "H200", sold: 141, gib: 139.7 },
+  { id: "l4", name: "L4", sold: 24, gib: 22.0, batch: 2048 },
+  { id: "rtx5090", name: "RTX 5090", sold: 32, gib: 31.4, batch: 2048 },
+  { id: "l40s", name: "L40S", sold: 48, gib: 44.4, batch: 2048 },
+  { id: "a100-h100", name: "A100 / H100", sold: 80, gib: 79.1, batch: 8192 },
+  { id: "rtxpro6000", name: "RTX PRO 6000", sold: 96, gib: 94.9, batch: 8192 },
+  { id: "h200", name: "H200", sold: 141, gib: 139.7, batch: 8192 },
 ];
 
 /** Bytes per parameter of the quantised layers: FP8 files hold one byte; AWQ and GPTQ files hold 4 bits and a scale. */
@@ -103,8 +114,8 @@ export function weightsGib(model: Pick<GpuModel, "params" | "kept16" | "files">,
 export const kvBytesPerToken = (s: ModelShape): number => 2 * s.fullLayers * s.kvHeads * s.headDim * KV_BYTES;
 
 /** KV cache of one request, in GiB, once `context` tokens (question, documents, history and answer) are in it. */
-export function kvPerRequest(s: ModelShape, context: number): number {
-  const sliding = s.sliding ? 2 * s.sliding.layers * s.kvHeads * s.headDim * KV_BYTES * Math.min(context, s.sliding.window + BATCH_TOKENS) : 0;
+export function kvPerRequest(s: ModelShape, context: number, batch = MAX_BATCH): number {
+  const sliding = s.sliding ? 2 * s.sliding.layers * s.kvHeads * s.headDim * KV_BYTES * Math.min(context, s.sliding.window + batch) : 0;
   // With prefix caching on, vLLM keeps two copies of the state: its log for Qwen3.6-35B-A3B shows it.
   return (kvBytesPerToken(s) * context + sliding + 2 * (s.stateBytes ?? 0)) / GIB;
 }
@@ -117,8 +128,8 @@ export interface Need {
   readonly total: number;
   readonly perRequest: number;
 }
-export function memoryNeed(shape: ModelShape, weights: number, context: number, requests: number): Need {
-  const perRequest = kvPerRequest(shape, context);
+export function memoryNeed(shape: ModelShape, weights: number, context: number, requests: number, batch = MAX_BATCH): Need {
+  const perRequest = kvPerRequest(shape, context, batch);
   const kv = perRequest * requests;
   return { weights, kv, workspace: WORKSPACE_GIB, total: weights + kv + WORKSPACE_GIB, perRequest };
 }
@@ -129,13 +140,35 @@ export function memoryNeed(shape: ModelShape, weights: number, context: number, 
  */
 const copies = (count: number, kvHeads: number): number => Math.max(1, count / kvHeads);
 
-/** The fewest cards (1, 2, 4 or 8) that hold the weights and the cache, each keeping its own working space. */
+/** Room for weights and cache on `count` cards, each keeping its own working space. */
+const room = (card: Card, count: number): number => count * (card.gib * USABLE - WORKSPACE_GIB);
+
+/** The fewest cards (1, 2, 4 or 8) that hold the weights and the cache. */
 export const cardsNeeded = (card: Card, need: Need, kvHeads: number): number | undefined =>
-  CARD_COUNTS.find((n) => need.weights + need.kv * copies(n, kvHeads) <= n * (card.gib - WORKSPACE_GIB));
+  CARD_COUNTS.find((n) => need.weights + need.kv * copies(n, kvHeads) <= room(card, n));
 
 /** Requests of this length that `count` cards can hold at the same moment. */
 export const requestsThatFit = (card: Card, count: number, need: Need, kvHeads: number): number =>
-  Math.max(0, Math.floor((count * (card.gib - WORKSPACE_GIB) - need.weights) / (need.perRequest * copies(count, kvHeads))));
+  Math.max(0, Math.floor((room(card, count) - need.weights) / (need.perRequest * copies(count, kvHeads))));
+
+export interface Plan {
+  /** On the smallest card that holds it alone, else with the larger batch. */
+  readonly need: Need;
+  readonly smallest?: Card;
+  /** `count` is undefined when eight cards aren't enough. */
+  readonly rows: readonly { readonly card: Card; readonly count?: number; readonly fits?: number }[];
+}
+/** What the calculator shows: the need of each card with its own batch, and the total of the row it marks. */
+export function plan(shape: ModelShape, weights: number, context: number, requests: number): Plan {
+  const on = (card?: Card) => memoryNeed(shape, weights, context, requests, card?.batch);
+  const rows = CARDS.map((card) => {
+    const need = on(card);
+    const count = cardsNeeded(card, need, shape.kvHeads);
+    return { card, count, fits: count && requestsThatFit(card, count, need, shape.kvHeads) };
+  });
+  const smallest = rows.find((r) => r.count === 1)?.card;
+  return { need: on(smallest), smallest, rows };
+}
 
 /** A number as people type it (Arabic digits, separators, a decimal comma or point), within limits; else undefined. */
 export function parseNumber(input: string, min: number, max: number, whole = true): number | undefined {
