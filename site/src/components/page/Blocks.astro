@@ -10,6 +10,7 @@ import HeroGraph from "~/components/home/hero/HeroGraph.astro";
 import TryOne from "~/components/home/TryOne.astro";
 import GroundedDemo from "~/components/demo/GroundedDemo.astro";
 import WhatsAppCalculator from "~/components/demo/WhatsAppCalculator.astro";
+import GpuCalculator from "~/components/demo/GpuCalculator.astro";
 import DeliveryLedger from "~/components/work/DeliveryLedger.astro";
 import { formatDay } from "~/lib/dates-text";
 import { inlineHtml } from "~/lib/inline";
@@ -110,6 +111,8 @@ const headHtml = (t: string) => (locale === "en" ? noBreakHtml(t, "nowrap") : ht
                 <GroundedDemo locale={locale} />
               ) : b.id === "whatsapp-calculator" ? (
                 <WhatsAppCalculator locale={locale} />
+              ) : b.id === "gpu-calculator" ? (
+                <GpuCalculator locale={locale} />
               ) : (
                 <DeliveryLedger locale={locale} />
               )}
