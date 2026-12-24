@@ -72,8 +72,8 @@ site/
 │   ├── verify-csp.mjs      CSP check with the real third-party scripts
 │   └── screenshots.mjs     visual review renders
 ├── src/
-│   ├── pages/              thin routes: one per page type (+ ar/), robots.txt, llms.txt, llms-full.txt; which pages exist
-│   │                       is decided in ../content/routes.ts
+│   ├── pages/              thin routes: one per page type (+ ar/), robots.txt, llms.txt, llms-full.txt, feed.xml, the
+│   │                       pages' Markdown copies ([...copy].md.ts); which pages exist is decided in ../content/routes.ts
 │   ├── views/              one view per page type, shared by both locales (HomePage, CaseStudyPage, CvPage, …)
 │   ├── layouts/            Base (site chrome) and Document (the CV: own toolbar); both use components/Head.astro
 │   ├── components/
@@ -82,7 +82,9 @@ site/
 │   │   ├── home/           the home sections (Hero + hero/, Services, SelectedWork, Delivery, TryOne, Questions,
 │   │   │                   AboutStrip, Contact + contact/) and the /about/ ones (AboutHero, MetricStrip, ExperienceTrace,
 │   │   │                   About, Skills, Capabilities, OpenSource, Education, AssistantSection)
-│   │   ├── page/           service, guide and hub parts: Blocks (the text blocks of ../content), DataTable, ServiceCells
+│   │   ├── page/           service, guide and hub parts: Blocks (the text blocks of ../content), DataTable, ServiceCells,
+│   │   │                   GuideList, CaseList, GroupNav
+│   │   ├── story/          StoryVideo: the career video and its controls (see "The career video")
 │   │   ├── demo/           the change-the-data demo and the WhatsApp cost calculator
 │   │   ├── work/           WorkRow, DeliveryLedger, DateRun
 │   │   ├── case/           case-study template parts (CaseTop, Decision, FigurePanel, ComponentView, ScreenGallery, the
@@ -95,10 +97,12 @@ site/
 │   │                       seven stages), FaqList, MotionToggle (the charts' pause button)
 │   ├── lib/                pure helpers (unit-tested): i18n, site, trace, skills-matrix, contact-form, case,
 │   │                       cta, brief, inline (bold and links in the page texts), grounded-demo, whatsapp-cost, ledger,
-│   │                       diagrams, jsonld, page-meta (a page's head from the page list), llms, icons, analytics, env
+│   │                       diagrams, jsonld + jsonld-nodes (video, dataset), page-meta (a page's head from the page list),
+│   │                       llms, markdown, feed, related (which pages belong together), film, icons, analytics, env
 │   ├── scripts/            site.ts (theme, menu, header, language switch, scroll-spy, reveal, copy, Cairo clock, "/",
 │   │                       data-open-chat and ?ask=1), dock.ts (the phone action dock), zoom-dialog.ts (enlarge view),
-│   │                       track.ts (counts contact actions, see below), chat.ts (mounts the widget), motion.ts + motion-pref.ts (the living charts, see "Motion")
+│   │                       track.ts (counts contact actions, see below), film-loader.ts + film.ts (the career video),
+│   │                       chat.ts (mounts the widget), motion.ts + motion-pref.ts (the living charts, see "Motion")
 │   ├── styles/             global.css (Tailwind + tokens + layers), base/components (ported from
 │   │                       design/prototypes/proto.css), diagram.css, site.css (CSP-safe additions), page CSS
 │   └── assets/             fonts (subset), photo, logo tiles and brand logos (design/assets/logos), showcase
@@ -271,7 +275,8 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
     stay in the per-page meta, so the header can't weaken them. Its violations are reported to the Worker
     (`report-to csp` + `Reporting-Endpoints: csp="/api/csp-report"`, and `report-uri` for older browsers), which keeps
     an anonymous counter (directive, blocked host, page path; worker/README.md).
-  - A `<meta>` policy can't report, so `postbuild/early-hints.mjs` gives every page a rule with a
+  - A `<meta>` policy can't report, so `postbuild/early-hints.mjs` gives every page a rule (services, guides and case
+    studies share one per section and language, `/services/:slug/`: Cloudflare allows 100 rules) with a
     `Content-Security-Policy-Report-Only` copy of its `<meta>` policy (same hashes, minus `base-uri`, `form-action` and
     `object-src`, which the header policy reports already). The browser reports whatever the `<meta>` blocks, from the
     first byte and without any script: violations while the HTML is parsed, an injected inline script, even the
@@ -280,7 +285,7 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
   - `Cross-Origin-Resource-Policy: same-origin` on `/_astro/*` (scripts, styles, fonts, images) and `/logos/*`, so
     other sites can't embed them. The sharing cards, icons, the photo and the CV PDFs stay embeddable.
   - HSTS, Referrer-Policy, Permissions-Policy, `nosniff`, `X-Frame-Options: DENY` and COOP.
-  - Immutable caching for `/_astro/*`.
+  - Immutable caching for `/_astro/*` and `/media/*`.
   - `Content-Type: text/plain; charset=utf-8` for `robots.txt`, `llms.txt`, `llms-full.txt` and
     `.well-known/security.txt` (Workers send `.txt` without a charset; one rule each, so the value replaces the
     default).
@@ -300,12 +305,33 @@ more, and phone or dialog captures sit beside the rest (`screenGroups()` in `lib
 - **Turnstile site key:** `0x4AAAAAAFSgKXNi27pxPG5n` in production builds, and Cloudflare's test key in `astro dev`.
   `PUBLIC_TURNSTILE_SITE_KEY` overrides both.
 
+## The career video
+
+`components/story/StoryVideo.astro` shows it on the home page (`at="home"`) and on `/story/` (`at="story"`); the films,
+posters, parts and their text are `content/story.ts` and `public/media/` (names with a content hash: `/media/` is cached
+for a year). Two shapes per language: 16:9, and 4:5 under 40rem.
+
+- The page carries the poster and a loader of under 1 KB. `scripts/film.ts` is fetched one screen away; the film only
+  when most of its place is on screen. It then runs without sound, unless the visitor asked for less motion or data, or
+  paused the site's motion. "Play with sound" starts it from the beginning; out of view it pauses.
+- Nothing lies over a running film: the controls and the sound button are under the picture (the film's own career line
+  is at its bottom edge). They run left to right in both languages.
+- A link or button anywhere on the page with `data-film-part="<seconds>"` starts the film there, with sound, and brings
+  it into view: `<a href="#story" data-film-part="0">`. `/story/?t=12` opens the page at that second.
+- Without JavaScript it is the browser's own player. A film that doesn't load leaves its poster and a sentence.
+- Safari needs `Range` answers, which plain Workers assets don't give: the Worker serves `/media/*.mp4`
+  (worker/README.md), and `scripts/serve.mjs` does the same locally with the Worker's own rules.
+- A new film: new file names, `bytes`, `duration` and the parts in `content/story.ts`. `check-dist.mjs --deploy` refuses
+  names without a hash, sizes that don't match and placeholder parts.
+
 ## Counting enquiries (`scripts/track.ts`)
 
 One anonymous request per contact action (a WhatsApp or email click, the form started, sent or failed, the brief, the
 chat opened and its first question) to `POST /api/event`, which adds one to a daily total. Nothing is sent for loading or
-scrolling a page, and nothing identifies a visitor: see worker/README.md for the fields, the limits and the report
+reading a page (a career video that starts by itself is the one exception), and nothing identifies a visitor: see worker/README.md for the fields, the limits and the report
 (`npm run leads`).
+- The career video sends at most three a page view, with the place `story`: `video_play` (it began to run, often by
+  itself), `video_sound` and `video_end`. The privacy page says so.
 - Label a link or button with `data-track="<action>" data-at="<place>"`; from a script, `track(action, place)`. The
   allowed values are in `worker/src/event/names.ts`.
 - A WhatsApp, email, LinkedIn, CV or contact-card link without a label still counts, with the place `other`.
@@ -315,8 +341,20 @@ scrolling a page, and nothing identifies a visitor: see worker/README.md for the
 ## Search engines
 
 - **Sitemap and robots:** `robots.txt` points to `/sitemap-index.xml` (`/sitemap.xml` redirects there); every URL has
-  a `<lastmod>` from the content dates. Indexable pages carry `<meta name="robots" content="max-image-preview:large">`
+  a `<lastmod>` from the content dates. Indexable pages carry `<meta name="robots" content="max-image-preview:large, max-video-preview:-1">`
   (large previews in Search and Discover; the default is a thumbnail); the 404 pages are `noindex`.
+- **The way in:** every page has at least three links from the main content of other pages in its language
+  (`check-dist.mjs`; the menu, the footer and breadcrumbs don't count). They come from the content (`lib/related.ts`): a
+  service's `proofs` and a case's `service`, a service's `related` and a guide's `service`. A new service or guide goes
+  into a group in `content/routes.ts` (the hubs and the footer read it), or the build stops.
+- **Structured data** (`lib/jsonld.ts`): one Person and one WebSite, the same on every page; the services as an
+  `OfferCatalog` without offers (no prices are published); guides with their sources as `citation`; the career video as a
+  `VideoObject` with its parts, and a video entry in the sitemap. Google's rules for a video result: one page about the
+  video, a stable file and thumbnail, a date with its time zone.
+- **For AI assistants:** `/llms.txt`, `/llms-full.txt`, `/ar/llms.txt`, and every page that is read as Markdown at its own
+  address with `.md` (`lib/markdown.ts`; `noindex`, linked with `rel="alternate"`). Cheap to keep because they are built
+  from the same content; no search engine or assistant has promised to use them.
+- **Feeds:** the guides as Atom, `/feed.xml` and `/ar/feed.xml` (`lib/feed.ts`).
 - **IndexNow** (Bing, Yandex, Naver, Seznam; Bing's index also feeds Copilot and ChatGPT search). The key file is
   `public/a3a5da423a6558a83a702446932679c6.txt`: public by design, served at `/<key>.txt` and holding exactly the key
   (`check-dist.mjs` checks it). After a deploy, from the repo root:
@@ -496,7 +534,7 @@ beacon's report, which logs a console error the live site doesn't have.
     sitemap URL; CSP violation reporting and CORP in `_headers`.
   - **security.txt and IndexNow:** a contact on the site's domain and an `Expires` 30–366 days away; exactly one
     IndexNow key file, holding its own name.
-  - **Robots meta:** `max-image-preview:large` on indexable pages, `noindex` on the 404 pages.
+  - **Robots meta:** `max-image-preview:large, max-video-preview:-1` on indexable pages, `noindex` on the 404 pages.
   - **Structured data:** the Person and WebSite are identical on every page; a WebSite node wherever `#website` is
     referenced; Articles have full ISO `datePublished` / `dateModified`; `codeRepository` only on `SoftwareSourceCode`;
     each page's `og:image:alt` is its own.

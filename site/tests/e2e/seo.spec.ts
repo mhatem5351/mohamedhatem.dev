@@ -103,7 +103,7 @@ test.describe("URLs @desktop-only", () => {
 
   test("indexable pages allow large image previews; 404 pages stay noindex", async ({ request }) => {
     for (const path of ["/", "/ar/", "/work/sta-tourism-assistants/", "/ar/cv/"])
-      expect(await (await request.get(path)).text(), path).toContain('<meta name="robots" content="max-image-preview:large">');
+      expect(await (await request.get(path)).text(), path).toContain('<meta name="robots" content="max-image-preview:large, max-video-preview:-1">');
     expect(await (await request.get("/no-such-page/")).text()).toContain('<meta name="robots" content="noindex">');
   });
 
