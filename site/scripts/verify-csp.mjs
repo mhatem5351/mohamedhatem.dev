@@ -20,7 +20,7 @@ const baseArg = args.includes("--base") ? args[args.indexOf("--base") + 1] : nul
 const server = baseArg ? null : await startServer({ dir: fileURLToPath(new URL("../../dist", import.meta.url)), port: 0, quiet: true });
 const BASE = baseArg ?? `http://127.0.0.1:${server.address().port}`;
 const TEST_KEY = "1x00000000000000000000AA";
-const PATHS = ["/", "/ar/", "/work/arabsstock-assistant/", "/cv/", "/privacy/"];
+const PATHS = ["/", "/ar/", "/story/", "/work/arabsstock-assistant/", "/cv/", "/privacy/"];
 
 let failures = 0;
 for (const [name, engine] of [["chromium", chromium], ["webkit", webkit]]) {
