@@ -207,7 +207,6 @@ function compactKnowledge(text, budget) {
     { sec: /open.source/i },
     { sec: /this website/i },
     { sub: /^### 4\./ },
-    { sub: /Timeline/ },
   ];
   const chosen = new Set();
   let size = head.length;
