@@ -677,9 +677,9 @@ export const adviceServices: readonly Service[] = [
           caption: "The same name to a reader, two different words to a computer",
           head: ["Typed", "Saved as", "What closes the gap"],
           rows: [
-            ["احمد", "أحمد", "A letter rule: أ is read as ا"],
-            ["فاطمه", "فاطمة", "A letter rule: ة is read as ه"],
-            ["مصطفي", "مصطفى", "A letter rule: ى is read as ي"],
+            ["احمد", "أحمد", "A letter rule: أ = ا"],
+            ["فاطمه", "فاطمة", "A letter rule: ة = ه"],
+            ["مصطفي", "مصطفى", "A letter rule: ى = ي"],
             ["ابراهبم", "إبراهيم", "The letter rules, then one wrong letter allowed"],
             ["عبدالرحمن", "عبد الرحمن", "A rule for spaces. The letter rules don't see the gap"],
             ["Mostafa", "مصطفى", "A step between the two alphabets"],
@@ -745,9 +745,9 @@ export const adviceServices: readonly Service[] = [
           caption: "اسم واحد في عين القارئ، وكلمتان مختلفتان عند الحاسوب",
           head: ["كتب الباحث", "المحفوظ", "ما يجمع بينهما"],
           rows: [
-            ["احمد", "أحمد", "قاعدة حروف: تُقرأ أ مثل ا"],
-            ["فاطمه", "فاطمة", "قاعدة حروف: تُقرأ ة مثل ه"],
-            ["مصطفي", "مصطفى", "قاعدة حروف: تُقرأ ى مثل ي"],
+            ["احمد", "أحمد", "قاعدة حروف: أ = ا"],
+            ["فاطمه", "فاطمة", "قاعدة حروف: ة = ه"],
+            ["مصطفي", "مصطفى", "قاعدة حروف: ى = ي"],
             ["ابراهبم", "إبراهيم", "قواعد الحروف، ثم السماح بحرف خاطئ واحد"],
             ["عبدالرحمن", "عبد الرحمن", "قاعدة للمسافات، فقواعد الحروف لا تعالجها"],
             ["Mostafa", "مصطفى", "خطوة تربط بين الأبجديتين"],
@@ -959,8 +959,8 @@ export const adviceServices: readonly Service[] = [
         { type: "p", text: "Left alone, vLLM takes the memory it finds free. Its limit applies to one instance and knows nothing about a neighbour on the same card. So two services on one GPU need their shares written down:" },
         {
           type: "table",
-          caption: "An example plan for one card",
-          head: ["Service", "Share of memory", "When it is busy"],
+          caption: "An example plan for one card, as shares of its memory",
+          head: ["Service", "Share", "When it is busy"],
           rows: [
             ["Chat model", "0.60", "A short queue, then \"please try again\""],
             ["Embeddings for search", "0.20", "New documents wait, questions don't"],
@@ -1038,8 +1038,8 @@ export const adviceServices: readonly Service[] = [
         { type: "p", text: "إذا تُرك vLLM لإعداداته أخذ ما يجده خاليًا من الذاكرة. والحد الذي تضعه له يخص نسخة واحدة منه، ولا يعرف شيئًا عن جارتها على الوحدة نفسها. ولذلك تحتاج الخدمتان على وحدة واحدة إلى أنصبة مكتوبة:" },
         {
           type: "table",
-          caption: "مثال لتقسيم وحدة GPU واحدة",
-          head: ["الخدمة", "نصيبها من الذاكرة", "عند الازدحام"],
+          caption: "مثال لتقسيم ذاكرة وحدة GPU واحدة",
+          head: ["الخدمة", "النصيب", "عند الازدحام"],
           rows: [
             ["نموذج المحادثة", "0.60", "طابور قصير، ثم «حاول بعد قليل»"],
             ["تضمينات البحث", "0.20", "تتأخر فهرسة المستندات الجديدة، ولا تتأخر الأسئلة"],
