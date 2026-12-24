@@ -74,7 +74,7 @@ async function ready(page: Page) {
 async function emptyStage(page: Page) {
   await page.evaluate(() => {
     const s = new CSSStyleSheet();
-    s.replaceSync("main, body > footer { visibility: hidden !important; }");
+    s.replaceSync("main, main *, body > footer, body > footer * { visibility: hidden !important; }"); // * : the graph's caption sets its own visibility
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, s];
   });
 }
