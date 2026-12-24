@@ -12,9 +12,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Only /api/* invokes the Worker (100,000 requests/day on Free); every page and file is served free from assets.
+    // Only these invoke the Worker (100,000 requests/day on Free); every page and any other file is served free from assets.
     // The 404 pages' own URLs too, so they answer 404 instead of 200 (worker/src/index.ts → NOT_FOUND_PAGES).
-    "run_worker_first": ["/api/*", "/404", "/ar/404"],
+    // And the films, because assets ignore Range requests, which Safari needs to play a video (worker/src/media/handler.ts).
+    "run_worker_first": ["/api/*", "/404", "/ar/404", "/media/*.mp4"],
     "not_found_handling": "404-page",
   },
   // Bundles content/chat/* (or the test fixtures until they exist) into worker/src/generated/content.ts.
