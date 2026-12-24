@@ -23,5 +23,7 @@ export interface Confidential {
   containsKey?: (text: string) => boolean;
 }
 export declare function loadConfidential(opts?: { root?: string; env?: Env; optional?: boolean; cacheSize?: number }): Confidential;
+/** What people wrote in a file: the whole text, or the readable runs of a film (its picture data matches short names by chance). */
+export declare function writtenText(rel: string, text: string): string;
 export declare function redactConfidential(text: string, matcher: Matcher | null, mark?: string): string;
 export declare function scanTree(conf: Confidential, opts?: { root?: string }): { files: number; problems: string[] };
