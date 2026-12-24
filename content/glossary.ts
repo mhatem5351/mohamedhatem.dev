@@ -103,7 +103,7 @@ export const glossaryDoubles: readonly GlossaryDouble[] = [
     word: "تصنيف البيانات",
     meanings: [
       { term: "data-labelling", label: l("labelling: marking examples", "وسم الأمثلة للتدريب (labelling)") },
-      { term: "classification", label: l("classification: sorting into groups", "وضعها في مجموعات (classification)") },
+      { term: "classification", label: l("classification: sorting it, often by confidentiality", "ترتيبها في فئات، وكثيرًا ما يكون بحسب سرّيتها (classification)") },
     ],
   },
 ];
@@ -154,6 +154,12 @@ export const glossarySources: readonly GlossarySource[] = [
     checked: CHECKED,
   },
   {
+    name: l("Google: What's new in Gemini 3.6, sampling parameters", "Google: الجديد في Gemini 3.6، معاملات توليد النص"),
+    href: "https://aistudio.google.com/docs/whats-new-gemini-3.6",
+    note: l("the note on temperature", "ما ورد عن درجة الحرارة"),
+    checked: CHECKED,
+  },
+  {
     name: l("Marchisio et al., 2024: How Does Quantization Affect Multilingual LLMs?", "Marchisio وآخرون، 2024: How Does Quantization Affect Multilingual LLMs?"),
     href: "https://arxiv.org/abs/2407.03211",
     note: l("the note on quantisation", "ما ورد عن التكميم"),
@@ -176,14 +182,14 @@ export const glossary = {
   meta: {
     title: l("AI Glossary in Arabic and English · Mohamed Hatem", "معجم مصطلحات الذكاء الاصطناعي عربي إنجليزي · محمد حاتم"),
     description: l(
-      `${n} AI terms in plain words: what RAG, agents and embeddings mean, the Arabic name people really use for each, and why it matters in a project.`,
+      `${n} AI terms in plain words: what RAG, agents and embeddings mean, the Arabic names in use for each, and why it matters in a project.`,
       `${n} مصطلحًا بالعربية والإنجليزية: ما معنى RAG والوكيل والتضمين؟ لكل مصطلح تعريف واضح، وتسمياته الأخرى، ولماذا يهمك في مشروع حقيقي.`,
     ),
   },
   h1: l("AI glossary in Arabic and English", "معجم مصطلحات الذكاء الاصطناعي بالعربية والإنجليزية"),
   answer: l(
     `${n} AI terms in plain words, for the people who buy, manage and build it. Each has its Arabic and English name, the other names you will meet, a one-sentence definition, and why it matters in a real project, often one of mine. Every term has its own link, so you can send one to a colleague.`,
-    `${n} مصطلحًا بلغة واضحة لمن يشتري الذكاء الاصطناعي ومن يديره ومن يبنيه. لكل مصطلح اسمه بالعربية والإنجليزية، وتسمياته الأخرى، وتعريف في جملة واحدة، وسبب أهميته في مشروع حقيقي، وكثير منها مشاريع عملت عليها. ولكل مصطلح رابط خاص ترسله إلى زميلك.`,
+    `${n} مصطلحًا بلغة واضحة لمن يشتري الذكاء الاصطناعي ومن يديره ومن يبنيه. لكل مصطلح اسمه بالعربية والإنجليزية، وتسمياته الأخرى، وتعريف في جملة واحدة، وسبب أهميته في المشاريع الحقيقية، وكثير منها مشاريع عملت عليها. ولكل مصطلح رابط خاص ترسله إلى زميلك.`,
   ),
   count: l(`${n} terms`, `${n} مصطلحًا`),
   doubles: {

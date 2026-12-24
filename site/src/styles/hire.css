@@ -57,8 +57,6 @@
 }
 
 /* ---------- the rest ---------- */
-/* Beside a long list the heading stays in view. */
-@media (min-width: 64rem) { :is(#fit, #handover, #ten) .head { position: sticky; inset-block-start: calc(var(--nav-h) + 2rem); align-self: start; } }
 .hire-fit .tbl-fig { margin: 0; }
 .hire-fit .tbl strong { font-weight: 600; color: var(--color-ink); }
 .hire-ex { margin-block-start: 1.75rem; max-width: none; }

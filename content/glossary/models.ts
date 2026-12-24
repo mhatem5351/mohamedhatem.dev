@@ -15,7 +15,7 @@ export const modelTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It writes well whether or not it is right, so it needs your own content or data behind it before customers see it. Choose one by testing it on your questions, in your languages, not by its fame. I have built on hosted models and on Qwen models that we served ourselves.",
-      ar: "يكتب بأسلوب جيد سواء أصاب أم أخطأ، ولذلك يحتاج إلى محتواك أو بياناتك من ورائه قبل أن يراه عملاؤك. واختره بتجربته على أسئلتك وبلغاتك، لا بشهرته. وقد بنيت على نماذج مستضافة لدى مزوّديها، وعلى نماذج Qwen شغّلناها بأنفسنا.",
+      ar: "يكتب بأسلوب جيد سواء أصاب أم أخطأ، ولذلك يجب أن يستند إلى محتواك أو بياناتك قبل أن يراه عملاؤك. واختره بتجربته على أسئلتك وبلغاتك، لا بشهرته. وقد بنيت على نماذج مستضافة لدى مزوّديها، وعلى نماذج Qwen شغّلناها بأنفسنا.",
     },
     links: [{ service: "private-arabic-ai" }, { case: "wakeb-bilingual-chatbot" }],
     see: ["token", "hallucination", "open-weight-model"],
@@ -100,8 +100,8 @@ export const modelTerms: readonly GlossaryTerm[] = [
       ar: "درجة الحرارة إعداد يحدد مقدار التنوع في صياغة النموذج: المنخفضة تعطي الإجابة نفسها تقريبًا كل مرة، والمرتفعة تعطي تنوعًا أكبر.",
     },
     why: {
-      en: "Use a low value for answers from documents and data, and a higher one for slogans and ideas. Low makes answers repeatable, not correct: a wrong answer simply comes back the same.",
-      ar: "اختر قيمة منخفضة للإجابات المأخوذة من المستندات والبيانات، وقيمة أعلى للشعارات والأفكار. والقيمة المنخفضة تجعل الإجابة متكررة لا صحيحة: فالإجابة الخاطئة تعود كما هي.",
+      en: "Where the model lets you set it, use a low value for answers from documents and data, and a higher one for slogans and ideas. Some newer models ignore it. Low makes answers more repeatable, not more correct: a wrong answer simply comes back the same.",
+      ar: "إن كان النموذج يتيح ضبطها، فاختر قيمة منخفضة للإجابات المأخوذة من المستندات والبيانات، وقيمة أعلى للشعارات والأفكار. وبعض النماذج الحديثة يتجاهلها. والقيمة المنخفضة تجعل الإجابة أكثر ثباتًا لا أكثر صحة: فالإجابة الخاطئة تعود كما هي.",
     },
     links: [],
     see: ["llm", "evaluation-set"],
@@ -151,8 +151,8 @@ export const modelTerms: readonly GlossaryTerm[] = [
       ar: "النموذج مفتوح الأوزان نموذج يستطيع أي أحد أن ينزّل ملفاته المدرّبة ويشغّلها، ضمن شروط رخصته.",
     },
     why: {
-      en: "It is what makes AI on your own servers possible. Many people call it open source, but the two differ: the training data and code may stay closed, and a licence can limit commercial use, so read it before you build. At Wakeb Data we ran Qwen, a family of such models.",
-      ar: "هو ما يجعل تشغيل الذكاء الاصطناعي على خوادمك ممكنًا. ويسميه كثيرون مفتوح المصدر، وبينهما فرق: فقد تبقى بيانات التدريب وشيفرته مغلقة، وقد تقيّد الرخصة الاستخدام التجاري، فاقرأها قبل البناء. وفي Wakeb Data شغّلنا نماذج Qwen، وهي من هذا النوع.",
+      en: "It is what makes AI on your own servers possible. Many people call it open source, but the two differ: the training data and code may stay closed, and a licence can limit commercial use, so read it before you build. At Wakeb Data we ran open-weight Qwen models.",
+      ar: "هو ما يجعل تشغيل الذكاء الاصطناعي على خوادمك ممكنًا. ويسميه كثيرون مفتوح المصدر، وبينهما فرق: فقد تبقى بيانات التدريب وشيفرته مغلقة، وقد تقيّد الرخصة الاستخدام التجاري، فاقرأها قبل البناء. وفي Wakeb Data شغّلنا نماذج Qwen مفتوحة الأوزان.",
     },
     links: [{ service: "private-arabic-ai" }, { case: "wakeb-bilingual-chatbot" }],
     see: ["on-premise", "vllm"],
@@ -169,7 +169,7 @@ export const modelTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "More parameters need more GPU memory and usually answer more slowly. If a smaller model passes your tests, it is the better buy. Ask how a model does on your questions before you ask how big it is.",
-      ar: "كلما زاد العدد احتاج النموذج إلى ذاكرة أكبر في وحدة المعالجة، وتباطأت إجاباته غالبًا. وإن اجتاز نموذج أصغر اختباراتك فهو الصفقة الأفضل. فاسأل عن نتيجته في أسئلتك قبل أن تسأل عن حجمه.",
+      ar: "كلما زاد العدد احتاج النموذج إلى ذاكرة أكبر في وحدة GPU، وتباطأت إجاباته غالبًا. وإن اجتاز نموذج أصغر اختباراتك فهو الخيار الأفضل. فاسأل عن نتيجته في أسئلتك قبل أن تسأل عن حجمه.",
     },
     links: [{ guide: "llm-gpu-calculator" }],
     see: ["quantisation", "gpu"],
@@ -221,8 +221,8 @@ export const modelTerms: readonly GlossaryTerm[] = [
       ar: "الاستدلال هو تشغيل نموذج مدرَّب للحصول على إجابة منه، في مقابل تدريبه.",
     },
     why: {
-      en: "Training is paid for once. Inference is paid for with every question, for as long as the product lives, so it is the cost to estimate first. In Arabic «الاستدلال» is also the word for reasoning: ask which one a supplier means.",
-      ar: "تكلفة التدريب تُدفع مرة، أما تكلفة الاستدلال فتُدفع مع كل سؤال ما دام المنتج يعمل، فهي أول ما ينبغي تقديره. والكلمة نفسها تُستخدم للتفكير خطوة خطوة (reasoning)، فاسأل المورّد أي المعنيين يقصد.",
+      en: "Training is an occasional cost, often paid by the model's maker. Inference is paid for with every question, for as long as the product lives, so it is the cost to estimate first. In Arabic «الاستدلال» is also the word for reasoning: ask which one a supplier means.",
+      ar: "تكلفة التدريب تُدفع بين حين وآخر، وكثيرًا ما يتحملها صانع النموذج. أما تكلفة الاستدلال فتُدفع مع كل سؤال ما دام المنتج يعمل، فهي أول ما ينبغي تقديره. والكلمة نفسها تُستخدم للتفكير خطوة خطوة (reasoning)، فاسأل المورّد أي المعنيين يقصد.",
     },
     links: [{ service: "private-arabic-ai" }, { service: "mlops-llm-serving" }],
     see: ["reasoning-model", "gpu", "latency"],
@@ -253,7 +253,7 @@ export const modelTerms: readonly GlossaryTerm[] = [
     arAlso: ["خادم النماذج vLLM"],
     def: {
       en: "vLLM is open-source software that serves language models from GPUs and answers many people at the same time.",
-      ar: "محرّك vLLM برنامج مفتوح المصدر يشغّل النماذج اللغوية على وحدات المعالجة، ويجيب أشخاصًا كثيرين في وقت واحد.",
+      ar: "محرّك vLLM برنامج مفتوح المصدر يشغّل النماذج اللغوية على وحدات معالجة الرسومات (GPU)، ويجيب أشخاصًا كثيرين في وقت واحد.",
     },
     why: {
       en: "Serving is what turns a model file into something a whole company can use. vLLM speaks the same interface as many hosted models, so an application can move between the two with little change. I ran Qwen on it at Wakeb Data, across several production servers.",
@@ -271,11 +271,11 @@ export const modelTerms: readonly GlossaryTerm[] = [
     arAlso: ["ذاكرة المفاتيح والقيم"],
     def: {
       en: "The KV cache is memory in which a model keeps its work on the text so far, so that it doesn't start again for each new word.",
-      ar: "ذاكرة KV المؤقتة هي الذاكرة التي يحفظ فيها النموذج ما أنجزه من النص، فلا يبدأ من جديد مع كل كلمة.",
+      ar: "ذاكرة KV المؤقتة هي الذاكرة التي يحفظ فيها النموذج نتائج ما عالجه من النص، فلا يبدأ من جديد مع كل كلمة.",
     },
     why: {
-      en: "It is the reason long conversations fill a GPU: each open chat holds a share of its own. When you size a server, count the people who will talk at the same time and the length of their texts, not only the size of the model.",
-      ar: "هي سبب امتلاء وحدة المعالجة حين تطول المحادثات، فلكل محادثة مفتوحة نصيبها منها. وعند تقدير حجم الخادم احسب عدد من يتحدثون في وقت واحد وطول نصوصهم، لا حجم النموذج وحده.",
+      en: "It is the reason long conversations fill a GPU's memory: each answer in progress holds a share of its own. When you size a server, count the answers it must write at the same moment and the length of their texts, not only the size of the model.",
+      ar: "هي سبب امتلاء ذاكرة وحدة GPU حين تطول المحادثات، فلكل إجابة قيد الكتابة نصيبها منها. وعند تقدير حجم الخادم احسب عدد الإجابات التي يكتبها في اللحظة نفسها وطول نصوصها، لا حجم النموذج وحده.",
     },
     links: [{ guide: "llm-gpu-calculator" }],
     see: ["gpu", "context-window", "vllm"],
@@ -293,7 +293,7 @@ export const modelTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It can bring a model onto a smaller and cheaper GPU. The loss is not the same for every language: a 2024 study found that languages written in non-Latin scripts were harmed most. So run your Arabic tests before and after, and don't rely on an English score.",
-      ar: "قد يتيح تشغيل النموذج على وحدة معالجة أصغر وأرخص. لكن أثره لا يتساوى بين اللغات: فقد وجدت دراسة نُشرت عام 2024 أن اللغات المكتوبة بغير الحروف اللاتينية كانت الأشد تضررًا. فأجرِ اختباراتك العربية قبله وبعده، ولا تعتمد على نتيجة بالإنجليزية.",
+      ar: "قد يتيح تشغيل النموذج على وحدة GPU أصغر وأرخص. لكن أثره لا يتساوى بين اللغات: فقد وجدت دراسة نُشرت عام 2024 أن اللغات المكتوبة بغير الحروف اللاتينية كانت الأشد تضررًا. فأجرِ اختباراتك العربية قبله وبعده، ولا تعتمد على نتيجة بالإنجليزية.",
     },
     links: [{ guide: "llm-gpu-calculator" }, { service: "private-arabic-ai" }],
     see: ["parameters", "gpu", "evaluation-set"],
@@ -338,16 +338,16 @@ export const modelTerms: readonly GlossaryTerm[] = [
     id: "on-premise",
     group: "running",
     en: "On-premises AI",
-    enAlso: ["on-prem", "self-hosted AI"],
+    enAlso: ["on-prem"],
     ar: "الاستضافة المحلية",
-    arAlso: ["الاستضافة الذاتية", "التشغيل على خوادم الشركة"],
+    arAlso: ["التشغيل على خوادم الشركة"],
     def: {
-      en: "On-premises AI runs on servers that your company controls, instead of on an outside provider's service.",
-      ar: "الاستضافة المحلية هي تشغيل الذكاء الاصطناعي على خوادم تتحكم فيها شركتك، بدلًا من خدمة مزوّد خارجي.",
+      en: "On-premises AI runs on servers in your company's own building or data centre, instead of on an outside provider's service.",
+      ar: "الاستضافة المحلية هي تشغيل الذكاء الاصطناعي على خوادم في مقر شركتك أو مركز بياناتها، بدلًا من خدمة مزوّد خارجي.",
     },
     why: {
-      en: "It keeps the text inside your network, and it makes updates, monitoring and recovery your job. Choose it because a rule or a contract requires it, not out of a general worry: a private cloud account is sometimes enough. The service page compares the three options.",
-      ar: "تُبقي النصوص داخل شبكتك، وتجعل التحديث والمراقبة والاستعادة بعد العطل من مسؤوليتك. اخترها حين يفرضها نظام أو عقد، لا بدافع القلق العام، فقد يكفي حساب سحابي خاص. وتجد في صفحة الخدمة مقارنة بين الخيارات الثلاثة.",
+      en: "It keeps the text inside your network, and it makes updates, monitoring and recovery your job. Choose it because a rule or a contract requires it, not out of a general worry: a private cloud account is sometimes enough. The service page compares an outside service, your cloud account and your own servers.",
+      ar: "تُبقي النصوص داخل شبكتك، وتجعل التحديث والمراقبة والاستعادة بعد العطل من مسؤوليتك. اخترها حين يفرضها قانون أو عقد، لا بدافع القلق العام، فقد يكفي حساب سحابي خاص. وتجد في صفحة الخدمة مقارنة بين الخدمة الخارجية وحسابك السحابي وخوادمك.",
     },
     links: [{ service: "private-arabic-ai" }, { case: "wakeb-bilingual-chatbot" }],
     see: ["open-weight-model", "data-residency"],
@@ -377,8 +377,8 @@ export const modelTerms: readonly GlossaryTerm[] = [
     ar: "عمليات تعلّم الآلة",
     arAlso: ["عمليات التعلم الآلي"],
     def: {
-      en: "MLOps is the work that keeps models running well after launch: versions, releases, monitoring and recovery.",
-      ar: "عمليات تعلّم الآلة (MLOps) هي العمل الذي يُبقي النماذج سليمة بعد الإطلاق: الإصدارات والنشر والمراقبة والاستعادة بعد العطل.",
+      en: "MLOps is the work that takes models from training into daily use and keeps them running well: versions, releases, monitoring and recovery.",
+      ar: "عمليات تعلّم الآلة (MLOps) هي العمل الذي ينقل النماذج من التدريب إلى الاستخدام اليومي ويُبقيها سليمة: الإصدارات والنشر والمراقبة والاستعادة بعد العطل.",
     },
     why: {
       en: "A model that was right at launch can go wrong quietly when your products or customers change. Decide who watches it, and how yesterday's version comes back. At Wakeb Data this meant health checks, automated restarts and a version for every model.",

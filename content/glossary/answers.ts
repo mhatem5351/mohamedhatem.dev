@@ -14,8 +14,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "التوليد المعزّز بالاسترجاع (RAG) طريقة تبحث أولًا في مستنداتك عن المقاطع المناسبة، ثم تعطيها للنموذج ليجيب منها.",
     },
     why: {
-      en: "It lets an assistant answer from your own content, show its source and follow tomorrow's changes without new training. Most of its mistakes begin in the search, so test what it finds before you test how it writes. For a figure that has to be added up, use text-to-SQL.",
-      ar: "يتيح للمساعد أن يجيب من محتواك، ويعرض مصدره، ويتابع تغييرات الغد من دون تدريب جديد. ومعظم أخطائه تبدأ من البحث، فاختبر ما يجده قبل أن تختبر ما يكتبه. أما الرقم الذي يحتاج إلى جمع وحساب فمكانه تحويل السؤال إلى SQL.",
+      en: "It lets an assistant answer from your own content, show its source, and pick up a changed document without new training. Most of its mistakes begin in the search, so test what it finds before you test how it writes. For a figure that has to be added up, use text-to-SQL.",
+      ar: "يتيح للمساعد أن يجيب من محتواك، ويعرض مصدره، ويأخذ بالمستند المعدَّل من دون تدريب جديد. ومعظم أخطائه تبدأ من البحث، فاختبر ما يجده قبل أن تختبر ما يكتبه. أما الرقم الذي يحتاج إلى جمع وحساب فمكانه تحويل السؤال إلى SQL.",
     },
     links: [{ guide: "rag-or-text-to-sql" }, { guide: "arabic-rag" }, { service: "company-data-assistants" }],
     see: ["embedding", "chunking", "grounding"],
@@ -86,7 +86,7 @@ export const answerTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It helps most where customers and documents use different words for the same thing. It is weaker on codes, names and numbers, so it is often paired with keyword search. I built it for ArabsStock, and designed the second version of the one in Wakeb Data's AIP project.",
-      ar: "يفيد أكثر ما يفيد حين يسمّي العملاء والمستندات الشيء نفسه باسمين مختلفين. وهو أضعف مع الرموز والأسماء والأرقام، ولذلك يُقرن كثيرًا بالبحث بالكلمات. وقد بنيته لمنصة ArabsStock، وصمّمت الإصدار الثاني منه لمشروع AIP في Wakeb Data.",
+      ar: "يفيد أكثر ما يفيد حين يسمّي العملاء والمستندات الشيء نفسه باسمين مختلفين. وهو أضعف مع رموز المنتجات والأسماء والأرقام، ولذلك يُقرن كثيرًا بالبحث بالكلمات. وقد بنيته لمنصة ArabsStock، وصمّمت الإصدار الثاني منه لمشروع AIP في Wakeb Data.",
     },
     links: [{ service: "ai-search" }, { case: "arabsstock-assistant" }, { case: "aip-semantic-search" }],
     see: ["embedding", "hybrid-search"],
@@ -137,8 +137,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "الاستناد إلى المصادر هو ربط كل إجابة بمصدر يستطيع الإنسان مراجعته: مقطع أو صف في جدول أو صفحة.",
     },
     why: {
-      en: "It lets people check instead of trusting. The Saudi Tourism Authority's two assistants show their sources, and Al Majed Oud's never states a figure that isn't in the rows it fetched. In any demo, ask to see where the answer came from. Arabic has no agreed word for this yet.",
-      ar: "يتيح للناس أن يتحققوا بدلًا من أن يثقوا فقط. فمساعدا الهيئة السعودية للسياحة يعرضان مصادرهما، ومساعد الماجد للعود لا يذكر رقمًا ليس في الصفوف التي جلبها. فاطلب في أي عرض أن ترى من أين جاءت الإجابة. ولم يستقر لهذا المعنى مصطلح عربي واحد بعد.",
+      en: "It lets people check instead of trusting. The Saudi Tourism Authority's two assistants show their sources, and Al Majed Oud's was built never to state a figure that wasn't in the rows it fetched. In any demo, ask to see where the answer came from. Arabic has no agreed word for this yet.",
+      ar: "يتيح للناس أن يتحققوا بدلًا من أن يثقوا فقط. فمساعدا الهيئة السعودية للسياحة يعرضان مصادرهما، ومساعد الماجد للعود بُني على ألّا يذكر رقمًا ليس في الصفوف التي جلبها. فاطلب في أي عرض أن ترى من أين جاءت الإجابة. ولم يستقر لهذا المعنى مصطلح عربي واحد بعد.",
     },
     links: [{ case: "sta-tourism-assistants" }, { case: "almajed-sales-assistant" }],
     see: ["hallucination", "rag"],
@@ -155,7 +155,7 @@ export const answerTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "An assistant is only as right as the text behind it: two price lists in one folder become two different answers. Before any code is written, remove the old versions and name one person who keeps the rest up to date.",
-      ar: "لا يكون المساعد أصدق من النص الذي وراءه: فقائمتا أسعار في مجلد واحد تعنيان إجابتين مختلفتين. فقبل كتابة أي شيفرة، احذف النسخ القديمة وسمِّ شخصًا واحدًا يُبقي ما تبقى محدّثًا.",
+      ar: "لا يكون المساعد أصدق من النص الذي وراءه: فقائمتا أسعار في مجلد واحد تعنيان إجابتين مختلفتين. فقبل كتابة أي شيفرة، احذف النسخ القديمة وكلّف شخصًا واحدًا بتحديث الباقي.",
     },
     links: [{ service: "ai-chatbots" }, { service: "company-data-assistants" }],
     see: ["rag", "chunking"],
@@ -186,7 +186,7 @@ export const answerTerms: readonly GlossaryTerm[] = [
     arAlso: ["تطبيع النص العربي"],
     def: {
       en: "Arabic text normalisation treats the different ways of writing a word as one: أ, إ and ا, ة and ه, ى and ي, with or without vowel marks.",
-      ar: "توحيد الحروف العربية هو معاملة الكتابات المختلفة للكلمة على أنها واحدة: أ وإ وا، وة وه، وى وي، بالتشكيل أو من دونه.",
+      ar: "توحيد الحروف العربية هو معاملة الكتابات المختلفة للكلمة على أنها واحدة: «أ» و«إ» و«ا»، و«ة» و«ه»، و«ى» و«ي»، بالتشكيل أو من دونه.",
     },
     why: {
       en: "Without it, a customer who types «احمد» may never find «أحمد». Apply the same rules to the question and to the stored text, and keep the original spelling for display. The filter on this page works this way: try it with and without the hamza.",
@@ -203,8 +203,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
     ar: "المطابقة التقريبية",
     arAlso: ["البحث التقريبي"],
     def: {
-      en: "Fuzzy matching finds the right record even when the name is misspelt or incomplete.",
-      ar: "المطابقة التقريبية تجد السجل الصحيح حتى إن كُتب الاسم ناقصًا أو بخطأ إملائي.",
+      en: "Fuzzy matching finds the closest records even when the name is misspelt or incomplete.",
+      ar: "المطابقة التقريبية تجد أقرب السجلات حتى إن كُتب الاسم ناقصًا أو بخطأ إملائي.",
     },
     why: {
       en: "Names are where searches fail: one person can be Mohamed, Mohammed and محمد in the same system. Show the likely matches and let a person choose, rather than guessing. At Empoweromics I built a client search that accepts partial and misspelt names in both languages.",
@@ -243,8 +243,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "وكيل الذكاء الاصطناعي برنامج يقرر فيه النموذج الخطوة التالية بنفسه، ويستخدم أدوات لتنفيذها، كالبحث عن طلب أو حجز قاعة.",
     },
     why: {
-      en: "It earns its place where people copy information from one system to another all day. Reading is low risk; changing something is not. So before you ask what it can do, write down what it may never do alone.",
-      ar: "يستحق مكانه حيث ينقل الناس المعلومات من نظام إلى آخر طوال اليوم. والقراءة قليلة الخطر، أما التغيير فليس كذلك. فقبل أن تسأل عمّا يستطيعه، اكتب ما لا يجوز أن يفعله وحده أبدًا.",
+      en: "It earns its place where people copy information from one system to another all day. Reading can expose the wrong record; a wrong change can be hard to undo. So before you ask what it can do, write down what it may never do alone.",
+      ar: "يستحق مكانه حيث ينقل الناس المعلومات من نظام إلى آخر طوال اليوم. والقراءة قد تكشف ما لا يجوز كشفه، أما التغيير الخاطئ فقد يصعب التراجع عنه. فقبل أن تسأل عمّا يستطيعه، اكتب ما لا يجوز أن يفعله وحده أبدًا.",
     },
     links: [{ service: "ai-agents" }, { case: "sta-tourism-assistants" }],
     see: ["tool-calling", "human-in-the-loop", "workflow-automation"],
@@ -296,8 +296,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "المنسّق هو الجزء الذي يستقبل كل طلب في نظام الذكاء الاصطناعي، ويقرر أي وكيل أو خطوة تتولاه، ثم يجمع النتائج.",
     },
     why: {
-      en: "When an answer is wrong, the first question is whether the right part received the request. So record the routing and test it on its own. At ArabsStock one orchestrator sent every request to the right one of 14 agents, and we measured that in production.",
-      ar: "حين تخطئ الإجابة يكون السؤال الأول: هل وصل الطلب إلى الجزء الصحيح؟ فسجّل التوجيه واختبره وحده. وفي ArabsStock كان منسّق واحد يوجّه كل طلب إلى الوكيل المناسب من بين 14 وكيلًا، وكنا نقيس ذلك في بيئة الإنتاج.",
+      en: "When an answer is wrong, the first question is whether the right part received the request. So record the routing and test it on its own. At ArabsStock one orchestrator routed every request to one of 14 agents, and we measured the routing in production.",
+      ar: "حين تخطئ الإجابة يكون السؤال الأول: هل وصل الطلب إلى الجزء الصحيح؟ فسجّل التوجيه واختبره وحده. وفي ArabsStock كان منسّق واحد يوجّه كل طلب إلى واحد من 14 وكيلًا، وكنا نقيس جودة التوجيه في بيئة الإنتاج.",
     },
     links: [{ guide: "multi-agent-design" }, { case: "arabsstock-assistant" }],
     see: ["multi-agent-system", "observability"],
@@ -329,8 +329,8 @@ export const answerTerms: readonly GlossaryTerm[] = [
       ar: "ذاكرة الوكيل هي ما يحتفظ به بين الرسائل أو بين الزيارات، كالطلب الذي يدور عنه الحديث أو اللغة التي يفضّلها العميل.",
     },
     why: {
-      en: "Short memory makes a conversation work. Long memory is personal data: decide what is kept, for how long, and how a customer can have it deleted. Keep less than you could.",
-      ar: "الذاكرة القصيرة هي ما يجعل المحادثة ممكنة. أما الطويلة فبيانات شخصية: قرّر ما الذي يُحفظ، وإلى متى، وكيف يطلب العميل حذفه. واحفظ أقل مما تستطيع.",
+      en: "Short memory makes a conversation work. Long memory usually holds personal data: decide what is kept, for how long, and how a customer can have it deleted. Keep less than you could.",
+      ar: "الذاكرة القصيرة هي ما يجعل المحادثة ممكنة. أما الطويلة فتحمل غالبًا بيانات شخصية: قرّر ما الذي يُحفظ، وإلى متى، وكيف يطلب العميل حذفه. واحفظ أقل مما تستطيع.",
     },
     links: [{ service: "ai-agents" }],
     see: ["context-window", "data-residency"],
@@ -366,7 +366,7 @@ export const answerTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "Judge a chatbot by how it gives up. Agree on the signals, such as a complaint, a refund or a second failed answer, and on who receives the conversation outside working hours. The customer should not have to explain it all again.",
-      ar: "احكم على الشات بوت من طريقته في التوقف. واتفقوا على العلامات، كشكوى أو طلب استرداد أو إجابة تفشل للمرة الثانية، وعلى من يستلم المحادثة خارج ساعات العمل. ولا ينبغي أن يضطر العميل إلى شرح كل شيء من جديد.",
+      ar: "احكم على الشات بوت من تصرّفه حين يعجز عن الإجابة. واتفق مع فريقك على العلامات، كشكوى أو طلب استرداد أو تعثّره للمرة الثانية، وعلى من يستلم المحادثة خارج ساعات العمل. ولا ينبغي أن يضطر العميل إلى شرح كل شيء من جديد.",
     },
     links: [{ service: "ai-chatbots" }, { guide: "test-arabic-chatbot" }],
     see: ["chatbot", "human-in-the-loop"],
@@ -379,7 +379,7 @@ export const answerTerms: readonly GlossaryTerm[] = [
     arAlso: ["أتمتة المهام"],
     def: {
       en: "Workflow automation is software that carries out a fixed series of steps, such as copying an order from a form into the accounts system.",
-      ar: "أتمتة سير العمل برنامج ينفّذ سلسلة ثابتة من الخطوات، كنقل طلب من نموذج إلى نظام الحسابات.",
+      ar: "أتمتة سير العمل برنامج ينفّذ سلسلة ثابتة من الخطوات، كنقل طلب من استمارة إلى نظام الحسابات.",
     },
     why: {
       en: "If the steps never change, you need automation and not an agent: it is cheaper, faster and the same every time. Add a language model only at the step that has to understand free text.",

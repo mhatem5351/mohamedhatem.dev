@@ -70,7 +70,7 @@ export const hire = {
   },
   h1: l("A freelance AI engineer for your project, or a lead for your team", "مهندس ذكاء اصطناعي مستقل لمشروعك، أو قائد لفريقك"),
   answer: l(
-    "I'm Mohamed Hatem, an AI engineer in Cairo and AI Team Lead at Globant. Beside that job I take client projects: chatbots, agents and assistants in Arabic and English, from the first question to the handover. I work remotely, and have done so with teams in the Gulf and the US. Hiring for your own team? Start here too.",
+    "I'm Mohamed Hatem, an AI engineer in Cairo and AI Team Lead at Globant. Alongside that job I take client projects: chatbots, agents and assistants in Arabic and English, from the first question to the handover. I work remotely, and have done so with teams in the Gulf and the US. Hiring for your own team? Start here too.",
     "أنا محمد حاتم، مهندس ذكاء اصطناعي في القاهرة وقائد فريق في Globant. وإلى جانب وظيفتي أنفّذ مشاريع للعملاء: شات بوت ووكلاء ومساعدات ذكية بالعربية والإنجليزية، من أول سؤال إلى التسليم. أعمل عن بُعد، وسبق أن عملت هكذا مع فرق في الخليج والولايات المتحدة. وإن كنت توظّف لفريقك، فهذه الصفحة لك أيضًا.",
   ),
 
@@ -79,8 +79,8 @@ export const hire = {
     project: {
       name: l("I have a project", "لديّ مشروع"),
       text: l(
-        "You need an AI product built, repaired or reviewed. Send two lines on WhatsApp, or answer five short questions and send the brief they write for you.",
-        "تريد بناء منتج يعمل بالذكاء الاصطناعي، أو إصلاح منتج قائم أو مراجعته. أرسل سطرين على واتساب، أو أجب عن خمسة أسئلة قصيرة تكتب لك ملخص المشروع.",
+        "You need an AI product built, repaired or reviewed. Send two lines on WhatsApp, or answer five short questions and send the brief that the page writes from them.",
+        "تريد بناء منتج يعمل بالذكاء الاصطناعي، أو إصلاح منتج قائم أو مراجعته. أرسل سطرين على واتساب، أو أجب عن خمسة أسئلة قصيرة، وأرسل الملخص الذي تكتبه الصفحة من إجاباتك.",
       ),
     },
     /** Its text is profile.basics.openTo.line: the roles, the arrangements and the notice period live there. */
@@ -149,7 +149,7 @@ export const hire = {
         need: l("One engineer for a whole product, on contract", "مهندس واحد لمنتج كامل، بعقد"),
         did: l(
           "For Al Majed Oud, a Saudi house of oud and perfume, I was the only engineer: data, 9 agents, server, interface and cloud. It was tested on 399 questions, 248 of them in Arabic, and handed over in August 2026.",
-          "كنت المهندس الوحيد لدى الماجد للعود، وهي دار سعودية للعود والعطور: البيانات، و9 وكلاء، والخادم، والواجهة، والسحابة. واختُبر المساعد بـ399 سؤالًا، منها 248 بالعربية، وسُلِّم في أغسطس 2026.",
+          "في مشروع الماجد للعود، وهي دار سعودية للعود والعطور، كنت المهندس الوحيد: البيانات، و9 وكلاء، والخادم، والواجهة، والسحابة. واختُبر المساعد بـ399 سؤالًا، منها 248 بالعربية، وسُلِّم في أغسطس 2026.",
         ),
       },
     ] satisfies readonly HireProof[],
@@ -219,7 +219,7 @@ export const hire = {
         id: "tests",
         name: l("Tests", "الاختبار"),
         you: l("Read the answers and mark the wrong ones.", "تقرأ الإجابات وتحدد الخاطئ منها."),
-        me: l("Every mistake becomes a test case, and the whole set runs before each release.", "أحوّل كل خطأ إلى حالة اختبار، وتُشغَّل المجموعة كاملة قبل كل إصدار."),
+        me: l("Every mistake becomes a test case, and a release goes out only after it passes its tests.", "أحوّل كل خطأ إلى حالة اختبار، ولا يُنشر إصدار قبل أن يجتاز اختباراته."),
       },
       {
         id: "handover",
@@ -267,7 +267,7 @@ export const hire = {
         id: "core",
         when: l("AI is what your company sells, and it changes every week", "الذكاء الاصطناعي هو ما تبيعه شركتك، ويتغير كل أسبوع"),
         best: l("An employee", "موظف"),
-        why: l("The knowledge should stay in the company. I am open to the right role; the second door above is for that.", "ينبغي أن تبقى المعرفة داخل الشركة. وأنا أرحّب بالوظيفة المناسبة، ولها الباب الثاني في أعلى الصفحة."),
+        why: l("The knowledge should stay in the company. I am open to the right role; the second door above is for that.", "ينبغي أن تبقى المعرفة داخل شركتك. وأنا أرحّب بالوظيفة المناسبة، ولها الباب الثاني في أعلى الصفحة."),
       },
       {
         id: "ready-made",
@@ -335,8 +335,8 @@ export const hire = {
         id: "similar",
         name: l("Can I try something similar?", "هل أستطيع أن أجرب عملًا مشابهًا؟"),
         text: l(
-          "Yes: the assistant on this website is one I built, so ask it something hard. The [case studies](/work/) show the tests of the others.",
-          "نعم. مساعد هذا الموقع من عملي، فاسأله سؤالًا صعبًا. وتجد نتائج اختبار غيره في [دراسات الحالة](/work/).",
+          "Yes: the assistant on this website is one I built, so ask it something hard. The [Al Majed Oud case study](/work/almajed-sales-assistant/) shows how another one was tested.",
+          "نعم. مساعد هذا الموقع من عملي، فاسأله سؤالًا صعبًا. وتجد في [دراسة حالة الماجد للعود](/work/almajed-sales-assistant/) كيف اختُبر مساعد آخر.",
         ),
       },
       {
@@ -364,16 +364,16 @@ export const hire = {
         id: "model",
         name: l("Which model, and can we change it?", "أي نموذج؟ وهل نستطيع تغييره؟"),
         text: l(
-          "The one that passes your tests at a cost you accept. I have built on hosted models and on Qwen on our own servers. To change it later, run the same tests on the new one first.",
-          "النموذج الذي يجتاز اختباراتك بتكلفة تقبلها. وقد بنيت على نماذج مستضافة، وعلى Qwen على خوادمنا. ولتغييره لاحقًا، شغّل الاختبارات نفسها على النموذج الجديد أولًا.",
+          "The one that passes your tests at a cost you accept. I have built on hosted models, and on Qwen models that we ran ourselves at Wakeb Data. To change it later, run the same tests on the new one first.",
+          "النموذج الذي يجتاز اختباراتك بتكلفة تقبلها. وقد بنيت على نماذج مستضافة، وعلى نماذج Qwen شغّلناها بأنفسنا في Wakeb Data. ولتغييره لاحقًا، شغّل الاختبارات نفسها على النموذج الجديد أولًا.",
         ),
       },
       {
         id: "update",
         name: l("How do we update an answer?", "كيف نحدّث إجابة؟"),
         text: l(
-          "You change the document or the record behind it, not the chatbot. How soon it shows is set with you: for Al Majed Oud, today's sales arrive every 15 minutes.",
-          "تغيّر المستند أو السجل الذي وراءها، لا الشات بوت نفسه. ونحدد معًا متى يظهر التغيير: ففي الماجد للعود تصل مبيعات اليوم كل 15 دقيقة.",
+          "You change the document or the record behind it, not the chatbot. How soon it shows is set with you: in Al Majed Oud's assistant, the day's sales arrived every 15 minutes.",
+          "تغيّر المستند أو السجل الذي وراءها، لا الشات بوت نفسه. ونحدد معًا متى يظهر التغيير: ففي مساعد الماجد للعود كانت مبيعات اليوم تصل كل 15 دقيقة.",
         ),
       },
       {
@@ -391,7 +391,7 @@ export const hire = {
         name: l("Who helps us after launch?", "من يساعدنا بعد الإطلاق؟"),
         text: l(
           "Ask me before we start, and we will agree on it with the other terms. Name one person on your side in any case: content goes out of date, and someone has to notice.",
-          "اسألني قبل أن نبدأ، ونتفق على ذلك مع بقية الشروط. وسمِّ على أي حال شخصًا من فريقك، فالمحتوى يتقادم ولا بد أن ينتبه إليه أحد.",
+          "اسألني قبل أن نبدأ، ونتفق على ذلك مع بقية الشروط. وحدّد على أي حال شخصًا من فريقك، فالمحتوى يتقادم ولا بد أن ينتبه إليه أحد.",
         ),
       },
     ] satisfies readonly HireItem[],
@@ -403,16 +403,16 @@ export const hire = {
       id: "globant",
       q: l("You have a job at Globant. Can you take my project?", "تعمل في Globant، فهل تستطيع أن تأخذ مشروعي؟"),
       a: l(
-        "Yes. I take client projects beside my work at Globant, and they are separate from it: you work with me, not with Globant. The fair question is time. Put your date in the first message and ask me about it directly. If I can't meet it, I will say so then, because a late project costs you more than a different engineer does.",
-        "نعم. أنفّذ مشاريع للعملاء إلى جانب عملي في Globant، وهي منفصلة عنه: تتعامل معي أنا لا مع Globant. والسؤال المنصف هو الوقت، فاكتب موعدك في أول رسالة واسألني عنه صراحةً. وإن لم أستطع الالتزام به قلت لك ذلك فورًا، فالمشروع المتأخر يكلّفك أكثر مما يكلّفك اختيار مهندس آخر.",
+        "Yes. I take client projects alongside my work at Globant, and they are separate from it: you work with me, not with Globant. The fair question is time. Put your date in the first message and ask me about it directly. If I can't meet it, I will say so then, because a late project costs you more than a different engineer does.",
+        "نعم. أنفّذ مشاريع للعملاء إلى جانب عملي في Globant، وهي منفصلة عنه: تتعامل معي أنا لا مع Globant. ومن حقك أن تسأل عن الوقت، فاكتب موعدك في أول رسالة واسألني عنه صراحةً. وإن لم أستطع الالتزام به قلت لك ذلك قبل أن نبدأ، فالمشروع المتأخر يكلّفك أكثر مما يكلّفك اختيار مهندس آخر.",
       ),
     },
     {
       id: "countries",
-      q: l("Do you work with companies in Dubai, Saudi Arabia or Europe?", "هل تعمل مع شركات في السعودية أو الإمارات أو أوروبا؟"),
+      q: l("Can you work with companies in Dubai, Saudi Arabia or Europe?", "هل تستطيع العمل مع شركات في السعودية أو الإمارات أو أوروبا؟"),
       a: l(
-        "Yes, remotely from Cairo. I have worked with teams in the Gulf and the US, in Arabic and English. In summer Cairo keeps the same time as Riyadh and is one hour behind Dubai; in winter add an hour to each. Berlin and Paris are one hour behind Cairo for nearly all of the year. So our working days overlap almost entirely, and a call is easy to arrange.",
-        "نعم، عن بُعد من القاهرة. عملت مع فرق في الخليج والولايات المتحدة بالعربية والإنجليزية. وتوقيت القاهرة في الصيف هو توقيت الرياض، ويتأخر عن دبي ساعة واحدة، ويزيد الفرق ساعة في الشتاء. أما برلين وباريس فتتأخران عن القاهرة ساعة واحدة معظم السنة. ولذلك تتطابق ساعات العمل كلها تقريبًا، ويسهل ترتيب أي مكالمة.",
+        "Yes, remotely from Cairo. I have worked with teams in the Gulf and the US, in Arabic and English. In summer Cairo keeps the same time as Riyadh and is one hour behind Dubai; in winter add an hour to each. Berlin and Paris are one hour behind Cairo for nearly all of the year. So a time that suits us both is easy to find.",
+        "نعم، عن بُعد من القاهرة. عملت مع فرق في الخليج والولايات المتحدة بالعربية والإنجليزية. وتوقيت القاهرة في الصيف هو توقيت الرياض، ويتأخر عن دبي ساعة واحدة، ويزيد الفرق ساعة في الشتاء. أما برلين وباريس فتتأخران عن القاهرة ساعة واحدة معظم السنة. ولذلك يسهل أن نجد وقتًا يناسبنا معًا.",
       ),
     },
     {

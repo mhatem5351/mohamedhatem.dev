@@ -55,7 +55,7 @@ describe("the hiring page", () => {
   });
 
   it("states nothing he hasn't confirmed: no price, hours, start date, reply time, ownership or support term", () => {
-    expect(all("en")).not.toMatch(/\$|\bUSD\b|\bEGP\b|\bper hour\b|hourly|hours a week|working days?\b(?! overlap)|within \d|\bbusiness day|warranty|free support|one project at a time|you own the code|code is yours/i);
+    expect(all("en")).not.toMatch(/\$|\bUSD\b|\bEGP\b|\bper hour\b|hourly|hours a week|working days?\b|within \d|\bbusiness day|warranty|free support|one project at a time|you own the code|code is yours/i);
     expect(all("ar")).not.toMatch(/دولار|جنيه|ريال|درهم|بالساعة|ساعة في الأسبوع|يوم عمل|أيام عمل|خلال \d|ملكك|ملكًا لك|دعم مجاني/);
     // Every question of that kind is sent to the agreement before the work, not answered with a guess.
     const answer = (id: string) => hire.ten.items.find((x) => x.id === id)!.text.en;

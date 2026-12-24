@@ -24,11 +24,11 @@ export const qualityTerms: readonly GlossaryTerm[] = [
     group: "quality",
     en: "Guardrail",
     enAlso: ["guardrails"],
-    ar: "ضوابط الحماية",
-    arAlso: ["الضوابط الوقائية", "حواجز الحماية"],
+    ar: "حواجز الحماية",
+    arAlso: ["الضوابط الوقائية", "ضوابط الحماية"],
     def: {
       en: "A guardrail is a check around the model that blocks or corrects a request or an answer which breaks a rule.",
-      ar: "ضوابط الحماية فحوص تحيط بالنموذج، تمنع الطلب أو الإجابة التي تخالف قاعدة أو تصححها.",
+      ar: "حواجز الحماية فحوص تحيط بالنموذج، فتمنع كل طلب أو إجابة تخالف القواعد، أو تصحّح الخطأ فيها.",
     },
     why: {
       en: "A sentence in the prompt is a wish; a check in the code is a rule. At Al Majed Oud every query could only read, could touch only its permitted tables, and stopped at a row limit and a time limit.",
@@ -120,7 +120,7 @@ export const qualityTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It misleads when one result is rare. If 2 customers in 100 leave, a model that says nobody ever leaves is 98% accurate, and useless. Ask for precision and recall beside it.",
-      ar: "تخدعك حين تكون إحدى النتيجتين نادرة. فإن كان عميلان من كل 100 يتركانك، فالنموذج الذي يقول إن أحدًا لن يترك دقته 98%، ولا فائدة منه. فاطلب معها نسبة أخرى أو اثنتين: precision وrecall.",
+      ar: "تخدعك حين تكون إحدى النتيجتين نادرة. فإن كان عميلان من كل 100 يتركانك، فالنموذج الذي يقول إن أحدًا لن يترك دقته 98%، ولا فائدة منه. فاطلب معها نسبتين أخريين: precision وrecall.",
     },
     links: [{ service: "machine-learning" }],
     see: ["precision-recall", "classification"],
@@ -132,7 +132,7 @@ export const qualityTerms: readonly GlossaryTerm[] = [
     ar: "الدقة والاستدعاء",
     arAlso: ["الإحكام والاستدعاء", "الضبط والاسترجاع"],
     def: {
-      en: "Precision is how much of what a system returned is right; recall is how much of what is right the system returned.",
+      en: "Precision is the share of a system's results that are right; recall is the share of all the right results that the system found.",
       ar: "الدقة بمعنى precision هي نسبة الصحيح مما أعاده النظام، والاستدعاء (recall) هو نسبة ما أعاده النظام من كل ما هو صحيح.",
     },
     why: {

@@ -15,7 +15,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "Chatbots are only one part of it. Much of the value is in quieter work: sorting messages, finding names, summarising long files. Arabic needs its own care, because prepositions and pronouns join the word, and people write without vowel marks and in dialect.",
-      ar: "الشات بوت جزء واحد منها فقط. وكثير من فائدتها في أعمال أهدأ: تصنيف الرسائل، واستخراج الأسماء، وتلخيص الملفات الطويلة. وللعربية عناية خاصة، فحروف الجر والضمائر تتصل بالكلمة، والناس يكتبون بلا تشكيل وباللهجات.",
+      ar: "الشات بوت جزء واحد منها فقط. وكثير من فائدتها في أعمال أهدأ: تصنيف الرسائل، واستخراج الأسماء، وتلخيص الملفات الطويلة. وتحتاج العربية إلى عناية خاصة، فحروف الجر والضمائر تتصل بالكلمة، والناس يكتبون بلا تشكيل وباللهجات.",
     },
     links: [{ service: "arabic-nlp" }, { case: "empoweromics-ml" }],
     see: ["ner", "sentiment-analysis", "llm"],
@@ -29,11 +29,11 @@ export const dataTerms: readonly GlossaryTerm[] = [
     arAlso: ["التعرف البصري على الحروف", "التعرف الآلي على الحروف"],
     def: {
       en: "Optical character recognition (OCR) turns a scan or a photo of text into text that a computer can search and edit.",
-      ar: "التعرف الضوئي على الحروف (OCR) يحوّل صورة النص أو نسخته الممسوحة إلى نص يستطيع الحاسوب أن يبحث فيه ويعدّله.",
+      ar: "التعرف الضوئي على الحروف (OCR) يحوّل صورة النص أو نسخته الممسوحة ضوئيًا إلى نص يستطيع الحاسوب أن يبحث فيه ويعدّله.",
     },
     why: {
       en: "If your contracts are scans, this comes before any assistant, and its errors travel into every answer. Arabic is hard for it: joined letters, dots that decide the word, stamps over the text. Test it on your twenty worst pages, not on the clean ones.",
-      ar: "إن كانت عقودك صورًا ممسوحة فهذه الخطوة تسبق أي مساعد، وأخطاؤها تنتقل إلى كل إجابة. والعربية صعبة عليها: حروف متصلة، ونقاط تغيّر الكلمة، وأختام فوق النص. فاختبرها على أسوأ عشرين صفحة لديك، لا على الصفحات النظيفة.",
+      ar: "إن كانت عقودك صورًا ممسوحة ضوئيًا فهذه الخطوة تسبق أي مساعد، وأخطاؤها تنتقل إلى كل إجابة. والعربية صعبة عليها: حروف متصلة، ونقاط تغيّر الكلمة، وأختام فوق النص. فاختبرها على أسوأ عشرين صفحة لديك، لا على الصفحات النظيفة.",
     },
     links: [{ service: "media-ai" }, { service: "arabic-nlp" }],
     see: ["computer-vision", "chunking"],
@@ -44,7 +44,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     en: "Speech recognition",
     enAlso: ["ASR", "speech to text"],
     ar: "التعرف على الكلام",
-    arAlso: ["تحويل الكلام إلى نص"],
+    arAlso: ["تحويل الصوت إلى نص", "تحويل الكلام إلى نص"],
     def: {
       en: "Speech recognition turns spoken words into written text.",
       ar: "التعرف على الكلام هو تحويل الكلام المنطوق إلى نص مكتوب.",
@@ -69,7 +69,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It fills in forms and files documents without retyping. Arabic has no capital letters to give a name away, and many names are ordinary words: «أمل» is a person, and also means hope. So test it on your own documents before you trust it.",
-      ar: "يملأ النماذج ويصنّف المستندات من دون إعادة كتابتها. وليس في العربية حروف كبيرة تكشف الاسم، وكثير من الأسماء كلمات عادية: فقد تكون «أمل» شخصًا وقد تكون الرجاء. فاختبره على مستنداتك قبل أن تعتمد عليه.",
+      ar: "يملأ الاستمارات ويصنّف المستندات من دون إدخال يدوي. وليس في العربية حروف كبيرة تكشف الاسم، وكثير من الأسماء كلمات عادية: فقد تكون «أمل» شخصًا وقد تكون الرجاء. فاختبره على مستنداتك قبل أن تعتمد عليه.",
     },
     links: [{ service: "arabic-nlp" }],
     see: ["nlp", "classification"],
@@ -122,8 +122,8 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "تعلّم الآلة هو بناء برنامج يستخلص القاعدة من الأمثلة، بدلًا من أن يكتبها إنسان بيده.",
     },
     why: {
-      en: "It needs enough past examples with known results, and a decision that will change because of the prediction. If ten lines of rules do the job, use the rules. At Empoweromics such models told brokers which clients to follow first.",
-      ar: "يحتاج إلى أمثلة سابقة كافية نتائجها معروفة، وإلى قرار سيتغير بسبب التوقّع. وإن كانت عشرة أسطر من القواعد تكفي فاستخدم القواعد. وفي Empoweromics كانت هذه النماذج تخبر الوسطاء بمن يتابعونه أولًا من العملاء.",
+      en: "To predict something, it needs enough past examples with known results, and a decision that will change because of the prediction. If ten lines of rules do the job, use the rules. At Empoweromics such models told brokers which clients to follow first.",
+      ar: "لكي يتوقّع شيئًا، يحتاج إلى أمثلة سابقة كافية نتائجها معروفة، وإلى قرار سيتغير بسبب التوقّع. وإن كانت عشرة أسطر من القواعد تكفي فاستخدم القواعد. وفي Empoweromics كانت هذه النماذج تخبر الوسطاء بمن يتابعونه أولًا من العملاء.",
     },
     links: [{ service: "machine-learning" }, { case: "empoweromics-ml" }],
     see: ["training-data", "classification", "generative-ai"],
@@ -173,7 +173,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "It is slow work, and the quality of everything after it depends on it. Write one page of rules with examples, have two people label the same hundred items, and settle where they differ. «تصنيف البيانات» can mean this, or grading data by how confidential it is, so check which.",
-      ar: "عمل بطيء تتوقف عليه جودة كل ما بعده. فاكتب صفحة واحدة من القواعد مع أمثلة، واطلب من شخصين وسم المئة نفسها، ثم احسموا ما اختلفا فيه. وقد يعني «تصنيف البيانات» هذا العمل، وقد يعني ترتيبها بحسب سرّيتها، فتأكد من المقصود.",
+      ar: "عمل بطيء تتوقف عليه جودة كل ما بعده. فاكتب صفحة واحدة من القواعد مع أمثلة، واطلب من شخصين وسم الأمثلة المئة نفسها، ثم احسم ما اختلفا فيه. وقد يعني «تصنيف البيانات» هذا العمل، وقد يعني ترتيبها بحسب سرّيتها، فتأكد من المقصود.",
     },
     links: [{ service: "arabic-nlp" }],
     see: ["training-data", "classification"],
@@ -186,7 +186,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     arAlso: ["الإفراط في التخصيص", "الإفراط في التعلّم"],
     def: {
       en: "Overfitting is when a model has learned its training examples by heart and fails on new ones.",
-      ar: "فرط التخصيص هو أن يحفظ النموذج أمثلة التدريب عن ظهر قلب، ثم يفشل مع الجديد منها.",
+      ar: "فرط التخصيص هو أن يحفظ النموذج أمثلة التدريب عن ظهر قلب، ثم يفشل مع أمثلة لم يرها من قبل.",
     },
     why: {
       en: "The sign is an excellent result in the report and a poor one in daily use. Ask which data the result was measured on, and whether the model had seen any of it before.",
@@ -244,7 +244,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
     },
     why: {
       en: "With few visitors, start from the items, since behaviour takes time to collect. Bloom Store's scent finder works this way: plain rules and no model, and it tells the shopper which notes matched. I have also lectured on the subject to master's students in Dubai.",
-      ar: "إن كان زوارك قليلين فابدأ من صفات العناصر، لأن جمع السلوك يحتاج إلى وقت. وهكذا يعمل مساعد اختيار العطر في Bloom Store: قواعد بسيطة بلا نموذج، ويذكر للمتسوق النوتات التي طابقت إجاباته. وقد حاضرت في هذا الموضوع لطلاب ماجستير في دبي.",
+      ar: "إن كان زوارك قليلين فابدأ من صفات العناصر، لأن جمع السلوك يحتاج إلى وقت. وهكذا يعمل مساعد اختيار العطر في Bloom Store: قواعد بسيطة بلا نموذج، ويذكر للمتسوق النوتات التي طابقت إجاباته. وقد ألقيت محاضرات في هذا الموضوع على طلاب ماجستير في دبي.",
     },
     links: [{ service: "machine-learning" }, { case: "bloom-store" }],
     see: ["embedding", "machine-learning"],
@@ -261,7 +261,7 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "الاستخراج والتحويل والتحميل (ETL) هو أخذ البيانات من مصدرها، وتنظيفها في شكل موحّد، ثم وضعها حيث ستُستخدم.",
     },
     why: {
-      en: "Nobody sees it, and everything else depends on it: an assistant on top of broken data gives wrong numbers in perfect Arabic. At Empoweromics I merged data from 3,008+ developers, each in its own format. At Tabaqat I ran all the pipelines, including map data from Saudi government sources.",
+      en: "Nobody sees it, and everything else depends on it: an assistant on top of broken data gives wrong numbers in perfect Arabic. At Empoweromics I merged data from 3,008+ real-estate developers, each in its own format. At Tabaqat I ran all the pipelines, including map data from Saudi government sources.",
       ar: "لا يراه أحد، ويعتمد عليه كل ما بعده: فالمساعد القائم على بيانات معطوبة يعطي أرقامًا خاطئة بلغة سليمة. وقد دمجتُ في Empoweromics بيانات أكثر من 3,008 من المطوّرين العقاريين، لكل منهم صيغته. وأدرتُ في Tabaqat جميع خطوط البيانات، ومنها بيانات خرائط من مصادر حكومية سعودية.",
     },
     links: [{ service: "data-engineering" }, { case: "tabaqat-gis" }, { case: "empoweromics-ml" }],
@@ -277,8 +277,8 @@ export const dataTerms: readonly GlossaryTerm[] = [
       ar: "مستودع البيانات قاعدة واحدة تجمع بيانات أنظمة الشركة للتقارير والتحليل، بعيدًا عن الأنظمة التي تنشئها.",
     },
     why: {
-      en: "It gives an assistant one place to ask, and its heavy questions don't slow down the tills. For Al Majed Oud I kept a copy of the company's warehouse arranged for the assistant's questions, with today's sales refreshed every 15 minutes.",
-      ar: "يمنح المساعد مكانًا واحدًا يسأله، فلا تُبطئ أسئلته الثقيلة نقاط البيع. وفي مشروع الماجد للعود احتفظت بنسخة من مستودع الشركة مرتّبة لأسئلة المساعد، تُحدَّث فيها مبيعات اليوم كل 15 دقيقة.",
+      en: "It gives an assistant one place to ask, and its heavy questions don't slow down the tills. Al Majed Oud's assistant read from a copy of the company's warehouse, arranged for its questions, with the day's sales refreshed every 15 minutes.",
+      ar: "يمنح المساعد مكانًا واحدًا يسأله، فلا تُبطئ أسئلته الثقيلة نقاط البيع. وفي مشروع الماجد للعود كان المساعد يقرأ من نسخة من مستودع الشركة مهيّأة لأسئلته، تُحدَّث فيها مبيعات اليوم كل 15 دقيقة.",
     },
     links: [{ service: "data-engineering" }, { case: "almajed-sales-assistant" }],
     see: ["etl", "text-to-sql"],
