@@ -5,8 +5,8 @@ type? This folder holds the code, the exact versions and the results behind two 
 [Which embedding model works best for Arabic?](https://mohamedhatem.dev/guides/arabic-embedding-models/) and
 [Why retrieval fails in Arabic](https://mohamedhatem.dev/guides/arabic-rag/).
 
-It is a test by one person on one laptop, published so that you can check it and run it on your own text. It has not been
-peer reviewed.
+It is a small test, run on one laptop (Apple M5 Pro, 24 GB) on 24 December 2026 and published so that you can check it and
+run it on your own text. It has not been peer reviewed.
 
 ## What it measures
 
@@ -27,7 +27,7 @@ peer reviewed.
 | `joined`, `split` | one space missing between two words; one extra space inside a word |
 | `typo` | one slip in one word: a neighbouring key, a lost, doubled or swapped letter |
 | `digits` | Arabic-Indic digits instead of Western ones (43 questions only) |
-| `mixed` | one word replaced by its English word, or a name by its Latin spelling (`mixed-words.tsv`, written by hand) |
+| `mixed` | one word replaced by its English word, or a name by its Latin spelling (a fixed list, `mixed-words.tsv`) |
 | `phone` | no hamza, ه for ة, ى for ي, and one typo, all at once |
 
 - **Repairs** (`arabic.py`): `clean` removes short vowels, tatweel and invisible characters and writes digits one way.
@@ -35,6 +35,10 @@ peer reviewed.
   `clean` and `question` treat the question only, `both` folds the question and the passages. `both` means encoding every
   passage a second time, so three models went without it to save time (`foldPassages` in `systems.json`).
 - **Scores:** nDCG@10, Recall@5, MRR@10 and `hit5` (a right passage among the first five), with 95 % bootstrap intervals.
+  Differences are taken question by question: `change` (typed this way minus as written), `added` (model with keyword search
+  minus the model alone) and `behind` (each model minus the best one).
+- **Reranking** (`rerank.py`): gte-multilingual-reranker-base orders the first 20 results of BM25 and of BGE-M3 again, for
+  1,000 of the questions as written.
 
 ## Limits
 
@@ -46,13 +50,16 @@ peer reviewed.
 - Formal Arabic questions about encyclopedia facts. No dialect, no long documents, no scanned text.
 - The typing variants are made by rules, one habit at a time. Real messages mix them.
 - Speed was measured on a laptop doing other work, so the results give it only relative to one model measured in the same run
-  (`speed.py`; `referenceDrift` is how much that model's own speed varied from the start of the run to its end).
+  (`speed.py`, on the GPU). `referenceDrift` is how much that model's own speed varied during the run: 1.11, so ratios close to
+  1 mean nothing.
 
 ## Checks
 
 - The BM25 here gives the same scores and the same first result as the `bm25s` library (400 questions), and close to MIRACL's
   published score on the full collection (`checks.fullCollection`).
 - Where a model card prints the scores of its example, `cardScores` holds the card's numbers and the ones obtained here.
+- EmbeddingGemma 2 was run whole. Loaded with its text part alone, as its page describes (271 million parameters of 744), it
+  gave the same vectors in full precision for 24 passages.
 - `halfVsFullPrecision`: the lowest cosine between a vector made in half precision on the GPU and in full precision on the
   processor, over 32 passages.
 

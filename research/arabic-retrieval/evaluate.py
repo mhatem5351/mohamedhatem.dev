@@ -87,7 +87,7 @@ def main() -> None:
         z = np.load(a.work / "runs" / f"{s['id']}.npz")
         info = json.loads((a.work / "runs" / f"{s['id']}.json").read_text())
         keep = ("dimensions", "bytes", "parameters", "maxTokens", "halfVsFullPrecision", "cardScores")
-        systems.append({"id": s["id"], "kind": "embedding", **{k: s[k] for k in ("name", "repo", "revision", "licence", "dtype")}, "arabicOnly": s.get("arabicOnly", False), **{k: info[k] for k in keep if k in info}})
+        systems.append({"id": s["id"], "kind": "embedding", **{k: s[k] for k in ("name", "repo", "revision", "licence", "dtype")}, "arabicOnly": s.get("arabicOnly", False), **{k: info[k] for k in keep if k in info}, **({"textParameters": s["textParameters"]} if "textParameters" in s else {})})
         for v in text:
             for setup in (u for u in SETUPS if f"dense/{v}/{u}" in z.files):
                 dense = z[f"dense/{v}/{setup}"]

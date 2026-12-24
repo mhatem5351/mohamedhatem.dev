@@ -1,5 +1,5 @@
 # kind	arabic word in the question	what replaces it
-# Written by hand from the frequent words of the questions. Names: the usual Latin spelling. Words: the plain English word.
+# A fixed list, made from the frequent words of the questions. Names: the usual Latin spelling. Words: the plain English word.
 name	مصر	Egypt
 name	لبنان	Lebanon
 name	العراق	Iraq
