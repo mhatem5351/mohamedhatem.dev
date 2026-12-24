@@ -68,6 +68,7 @@ export function startFilm(root: HTMLElement): void {
     root.dataset.state = next;
     const running = next === "preview" || next === "playing";
     playBtn.setAttribute("aria-label", (running ? playBtn.dataset.pause : playBtn.dataset.play)!);
+    if (running !== root.hasAttribute("data-running")) document.dispatchEvent(new CustomEvent("mh:film", { detail: { running } }));
     root.toggleAttribute("data-running", running);
     if (running) frame ||= requestAnimationFrame(tick);
   };

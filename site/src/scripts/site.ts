@@ -460,6 +460,8 @@ if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
   const onScreen = new Set<HTMLElement>(avoidEls);
   const PAD = 12;
   let chatOpen = false;
+  /** The career film is running, so it is on screen (it stops when it leaves): nothing lies on it or on its parts. */
+  let film = false;
   let frame = 0;
   const hostEl = () => document.querySelector<HTMLElement>("[data-mh-chat]");
   const update = () => {
@@ -471,7 +473,7 @@ if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
     // The avatar's speech bubble (chat-avatar.ts), measured whether it is showing or not.
     const bub = host.shadowRoot?.querySelector(".bub")?.getBoundingClientRect();
     // While the mobile menu is open the launcher (and its greeting) step away too: the page behind is inert.
-    let hide = launcherOff || (!!afterEl && phone.matches && afterEl.getBoundingClientRect().bottom > 0) || menuOpen();
+    let hide = launcherOff || film || (!!afterEl && phone.matches && afterEl.getBoundingClientRect().bottom > 0) || menuOpen();
     let hush = false;
     for (const el of onScreen) {
       const r = el.getBoundingClientRect();
@@ -506,6 +508,10 @@ if (avoidEls.length || hushEls.length || afterEl || launcherOff) {
   document.addEventListener("mh:chat-art", schedule); // the avatar and its bubble have just been added
   document.addEventListener("mh:dock", schedule); // the dock has just come or gone
   document.addEventListener("mh:menu", schedule);
+  document.addEventListener("mh:film", (e) => {
+    film = !!(e as CustomEvent<{ running?: boolean }>).detail?.running;
+    schedule();
+  });
   document.addEventListener("mh:chat-state", (e) => {
     chatOpen = !!(e as CustomEvent<{ open?: boolean }>).detail?.open;
     // At once, not on the next frame: the panel focuses its composer right after this event, and a hidden host

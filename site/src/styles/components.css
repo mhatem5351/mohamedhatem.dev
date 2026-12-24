@@ -324,6 +324,8 @@ textarea.input { min-height: 8.5rem; resize: vertical; }
 .mo-i-pause { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .mo-i-play { fill: currentColor; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
 .mo-btn[aria-pressed="true"] .mo-i-pause, .mo-btn[aria-pressed="false"] .mo-i-play { display: none; }
+/* A finger's hit area around the 32 px button. */
+@media (pointer: coarse) { .mo-btn::before { content: ""; position: absolute; inset: -.4375rem; } }
 .mo-btn::after {
   content: attr(data-pause); position: absolute; z-index: 3; top: calc(100% + 6px); inset-inline-end: 0;
   padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none;
@@ -427,6 +429,10 @@ main > section[id]:not(#top) { scroll-margin-block-start: calc(.25rem - var(--sp
 @media (max-width: 39.99rem) and (prefers-reduced-motion: no-preference) {
   .dock { transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s; }
   .dock[data-away] { transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
+}
+@media (max-width: 39.99rem) {
+  .nav__wa { transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s; }
+  :root[data-dock-on] .nav__wa:not(:focus-visible) { opacity: 0; visibility: hidden; transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
 }
 .dock__btn { flex: 1 1 auto; min-width: 0; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; gap: .375rem; padding-inline: .625rem; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; line-height: 1; white-space: nowrap; color: var(--color-ink); }
 .dock__btn .icon { width: 1.125rem; height: 1.125rem; color: var(--color-ink-2); }
