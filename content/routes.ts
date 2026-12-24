@@ -8,7 +8,9 @@
  * fails the build checks; an unpublished service or guide is left out here and nowhere else.
  */
 import { profile, type L10n } from "./profile.ts";
+import { glossary } from "./glossary.ts";
 import { guides, type Guide } from "./guides.ts";
+import { hire } from "./hire.ts";
 import { services, type Service } from "./services.ts";
 import { en } from "./i18n/en.ts";
 import { ar } from "./i18n/ar.ts";
@@ -171,6 +173,8 @@ export const sitePages: readonly SitePage[] = [
       ...arabicDate(g),
     }),
   ),
+  { kind: "glossary", path: "/glossary/", ogKey: "glossary", ...glossary.meta, published: glossary.published, updated: glossary.updated },
+  { kind: "hire", path: "/hire/", ogKey: "hire", ...hire.meta, published: hire.published, updated: hire.updated },
   { kind: "start", path: "/start/", ogKey: "start", ...meta("start"), published: CLIENT_PAGES_PUBLISHED, updated: START_UPDATED },
   { kind: "story", path: "/story/", ogKey: "story", title: reach.storyMetaTitle, description: reach.storyMetaDescription, published: story.published, updated: story.updated },
   { kind: "about", path: "/about/", ogKey: "about", ...meta("about"), published: CLIENT_PAGES_PUBLISHED, updated: newest([ABOUT_UPDATED, profile.cv.updated]) },

@@ -1,0 +1,180 @@
+/** Glossary terms: quality and safety. Rules in ../glossary.ts. */
+import type { GlossaryTerm } from "../glossary.ts";
+
+export const qualityTerms: readonly GlossaryTerm[] = [
+  {
+    id: "hallucination",
+    group: "quality",
+    en: "Hallucination",
+    ar: "الهلوسة",
+    arAlso: ["الاختلاق"],
+    def: {
+      en: "A hallucination is an answer that sounds right and is wrong, because the model filled a gap instead of saying that it didn't know.",
+      ar: "الهلوسة إجابة تبدو صحيحة وهي خاطئة، لأن النموذج ملأ فراغًا بدلًا من أن يقول إنه لا يعرف.",
+    },
+    why: {
+      en: "You can't switch it off, but you can leave it less room: answer only from your content, check figures against the data, and let the system say that it doesn't know. At Al Majed Oud, 64 test cases check only that it asks or declines when it should.",
+      ar: "لا يمكنك إيقافها، لكنك تستطيع أن تضيّق عليها: أن يجيب من محتواك فقط، وأن تُراجع الأرقام على البيانات، وأن يُسمح للنظام بأن يقول «لا أعرف». وفي الماجد للعود تتحقق 64 حالة اختبار من أمر واحد: أن يسأل أو يعتذر حين يجب ذلك.",
+    },
+    links: [{ guide: "test-arabic-chatbot" }, { case: "almajed-sales-assistant" }],
+    see: ["grounding", "guardrail"],
+  },
+  {
+    id: "guardrail",
+    group: "quality",
+    en: "Guardrail",
+    enAlso: ["guardrails"],
+    ar: "حواجز الحماية",
+    arAlso: ["الضوابط الوقائية", "ضوابط الحماية"],
+    def: {
+      en: "A guardrail is a check around the model that blocks or corrects a request or an answer which breaks a rule.",
+      ar: "حواجز الحماية فحوص تحيط بالنموذج، فتمنع كل طلب أو إجابة تخالف القواعد، أو تصحّح الخطأ فيها.",
+    },
+    why: {
+      en: "A sentence in the prompt is a wish; a check in the code is a rule. At Al Majed Oud every query could only read, could touch only its permitted tables, and stopped at a row limit and a time limit.",
+      ar: "الجملة المكتوبة للنموذج أمنية، أما الفحص المكتوب في الشيفرة فقاعدة. ففي الماجد للعود كان كل استعلام للقراءة فقط، ولا يصل إلا إلى الجداول المسموحة، ويتوقف عند حد أقصى للصفوف ومهلة زمنية.",
+    },
+    links: [{ case: "almajed-sales-assistant" }, { service: "ai-agents" }],
+    see: ["prompt-injection", "tool-calling"],
+  },
+  {
+    id: "prompt-injection",
+    group: "quality",
+    en: "Prompt injection",
+    ar: "حقن الأوامر",
+    arAlso: ["حقن الموجّهات", "حقن المطالبات"],
+    def: {
+      en: "Prompt injection is an attack in which text sent by a user, or hidden in a document, gives the model new instructions.",
+      ar: "حقن الأوامر هجوم يحمل فيه نص أرسله مستخدم، أو أُخفي في مستند، تعليمات جديدة إلى النموذج.",
+    },
+    why: {
+      en: "No prompt stops it for certain, so limit what the model can reach: an assistant that has no access to staff data cannot leak it. Put such attacks in your test set before strangers try them on you.",
+      ar: "لا يوقفه نص التعليمات وحده بصورة مؤكدة، فضيّق ما يستطيع النموذج الوصول إليه: فالمساعد الذي لا يصل إلى بيانات الموظفين لا يستطيع أن يسرّبها. وأضف هذه الهجمات إلى اختباراتك قبل أن يجربها غرباء على نظامك.",
+    },
+    links: [{ service: "ai-chatbots" }, { case: "sta-tourism-assistants" }],
+    see: ["guardrail", "prompt"],
+  },
+  {
+    id: "evaluation-set",
+    group: "quality",
+    en: "Evaluation set",
+    enAlso: ["test set", "evals"],
+    ar: "مجموعة الاختبار",
+    arAlso: ["مجموعة التقييم"],
+    def: {
+      en: "An evaluation set is a list of real questions with agreed right answers, run against an AI system to measure how good it is.",
+      ar: "مجموعة الاختبار قائمة أسئلة حقيقية اتُّفق على إجاباتها الصحيحة، تُشغَّل على نظام الذكاء الاصطناعي لقياس جودته.",
+    },
+    why: {
+      en: "Without one, every change is a guess. Thirty good questions are enough to begin, and each mistake that a customer finds becomes a new one. The set for Al Majed Oud's assistant had 399, and 248 of them were in Arabic.",
+      ar: "من دونها يكون كل تعديل تخمينًا. ويكفي 30 سؤالًا جيدًا للبداية، ثم يصبح كل خطأ يكتشفه عميل سؤالًا جديدًا فيها. وقد ضمّت مجموعة مساعد الماجد للعود 399 سؤالًا، منها 248 بالعربية.",
+    },
+    links: [{ guide: "test-arabic-chatbot" }, { service: "llm-evaluation" }, { case: "almajed-sales-assistant" }],
+    see: ["release-gate", "judge-model", "benchmark"],
+  },
+  {
+    id: "release-gate",
+    group: "quality",
+    en: "Release gate",
+    enAlso: ["evaluation gate"],
+    ar: "بوابة الإصدار",
+    arAlso: ["بوابة التقييم", "بوابة الجودة"],
+    def: {
+      en: "A release gate is a rule that keeps a new version from going out until it passes a set of tests.",
+      ar: "بوابة الإصدار قاعدة تمنع نشر أي نسخة جديدة قبل أن تجتاز مجموعة من الاختبارات.",
+    },
+    why: {
+      en: "It turns quality from an opinion into a condition. At Al Majed Oud, 155 cases had to pass before every release, and one failure stopped it. Keep this set small enough to run every time, and run the full one at night.",
+      ar: "تحوّل الجودة من رأي إلى شرط. ففي الماجد للعود كان لا بد أن تنجح 155 حالة قبل كل إصدار، وكان فشل واحدة يوقفه. واجعل هذه المجموعة صغيرة تكفي لتشغيلها كل مرة، وشغّل المجموعة الكاملة ليلًا.",
+    },
+    links: [{ guide: "llm-release-tests" }, { guide: "test-arabic-chatbot" }, { case: "almajed-sales-assistant" }],
+    see: ["evaluation-set", "mlops"],
+  },
+  {
+    id: "judge-model",
+    group: "quality",
+    en: "LLM as a judge",
+    enAlso: ["judge model"],
+    ar: "التقييم بنموذج لغوي",
+    arAlso: ["النموذج الحَكَم"],
+    def: {
+      en: "LLM as a judge means using one language model to score the answers of another, by written rules.",
+      ar: "التقييم بنموذج لغوي هو استخدام نموذج لغوي لتقييم إجابات نموذج آخر وفق قواعد مكتوبة.",
+    },
+    why: {
+      en: "It reads the thousands of answers that nobody has time to read. It also makes mistakes of its own, so compare its scores with a person's on a sample first. Check figures with code and never with a model.",
+      ar: "يقرأ آلاف الإجابات التي لا يجد أحد وقتًا لقراءتها. لكنه يخطئ هو أيضًا، فقارن أحكامه أولًا بأحكام إنسان على عيّنة. أما الأرقام فتُراجع بالشيفرة لا بنموذج.",
+    },
+    links: [{ service: "llm-evaluation" }, { guide: "llm-release-tests" }],
+    see: ["evaluation-set", "accuracy"],
+  },
+  {
+    id: "accuracy",
+    group: "quality",
+    en: "Accuracy",
+    ar: "الدقة",
+    arAlso: ["الصحة", "الدقة الإجمالية"],
+    def: {
+      en: "Accuracy is the share of all answers or predictions that were right.",
+      ar: "الدقة (accuracy) هي نسبة الإجابات أو التوقعات الصحيحة من مجموعها كله.",
+    },
+    why: {
+      en: "It misleads when one result is rare. If 2 customers in 100 leave, a model that says nobody ever leaves is 98% accurate, and useless. Ask for precision and recall beside it.",
+      ar: "تخدعك حين تكون إحدى النتيجتين نادرة. فإن كان عميلان من كل 100 يتركانك، فالنموذج الذي يقول إن أحدًا لن يترك دقته 98%، ولا فائدة منه. فاطلب معها نسبتين أخريين: precision وrecall.",
+    },
+    links: [{ service: "machine-learning" }],
+    see: ["precision-recall", "classification"],
+  },
+  {
+    id: "precision-recall",
+    group: "quality",
+    en: "Precision and recall",
+    ar: "الدقة والاستدعاء",
+    arAlso: ["الإحكام والاستدعاء", "الضبط والاسترجاع"],
+    def: {
+      en: "Precision is the share of a system's results that are right; recall is the share of all the right results that the system found.",
+      ar: "الدقة بمعنى precision هي نسبة الصحيح مما أعاده النظام، والاستدعاء (recall) هو نسبة ما أعاده النظام من كل ما هو صحيح.",
+    },
+    why: {
+      en: "Improving one often costs the other, so decide which mistake hurts more. A search for risky contracts must not miss any, so it needs recall; an alert that wakes someone at night needs precision. Arabic often uses «الدقة» for both accuracy and precision: ask which one a report means.",
+      ar: "تحسين أحدهما يأتي غالبًا على حساب الآخر، فقرّر أي الخطأين أشد ضررًا. فالبحث عن العقود الخطرة لا يجوز أن يفوّت شيئًا، فيحتاج إلى الاستدعاء. والتنبيه الذي يوقظ موظفًا ليلًا يحتاج إلى الدقة. ولأن «الدقة» تعني accuracy أيضًا، يسمّيها بعضهم هنا «الإحكام»، فاسأل أي المعنيين يقصد التقرير.",
+    },
+    links: [{ service: "machine-learning" }, { service: "ai-search" }],
+    see: ["accuracy", "classification", "semantic-search"],
+  },
+  {
+    id: "benchmark",
+    group: "quality",
+    en: "Benchmark",
+    ar: "اختبار معياري",
+    arAlso: ["معيار مرجعي", "مقارنة معيارية"],
+    def: {
+      en: "A benchmark is a public test with a fixed set of questions, used to compare models with each other.",
+      ar: "الاختبار المعياري اختبار منشور بأسئلة ثابتة، يُستخدم للمقارنة بين النماذج.",
+    },
+    why: {
+      en: "Use it to make a short list, and never to decide. Many of these tests are in English, and none of them knows your products. The model that comes third there may come first on your own questions.",
+      ar: "استخدمه لإعداد قائمة قصيرة لا لاتخاذ القرار. فكثير من هذه الاختبارات بالإنجليزية، ولا يعرف أي منها منتجاتك. والنموذج الذي يحل ثالثًا هناك قد يكون الأول في أسئلتك أنت.",
+    },
+    links: [{ guide: "arabic-embedding-models" }, { service: "llm-evaluation" }],
+    see: ["evaluation-set", "llm"],
+  },
+  {
+    id: "observability",
+    group: "quality",
+    en: "Observability",
+    enAlso: ["tracing", "monitoring"],
+    ar: "قابلية الملاحظة",
+    arAlso: ["قابلية المراقبة", "المراقبة والتتبّع"],
+    def: {
+      en: "Observability is keeping a record of each step an AI system took, so that you can see why it gave an answer.",
+      ar: "قابلية الملاحظة هي الاحتفاظ بسجل لكل خطوة قام بها نظام الذكاء الاصطناعي، لتعرف لماذا أعطى إجابته.",
+    },
+    why: {
+      en: "When a customer reports a wrong answer, you need the question, the passages it found, the time and the cost, not a guess. At Al Majed Oud every request was traced with Langfuse, and a dashboard showed slow answers, quality scores and bad ratings.",
+      ar: "حين يبلّغك عميل عن إجابة خاطئة تحتاج إلى السؤال والمقاطع التي وجدها والوقت والتكلفة، لا إلى التخمين. وفي الماجد للعود سُجّل كل طلب خطوة بخطوة عبر Langfuse، وعرضت لوحة المتابعة الإجابات البطيئة ودرجات الجودة والتقييمات السلبية.",
+    },
+    links: [{ case: "almajed-sales-assistant" }, { case: "gov-bilingual-assistant" }],
+    see: ["evaluation-set", "latency", "mlops"],
+  },
+];

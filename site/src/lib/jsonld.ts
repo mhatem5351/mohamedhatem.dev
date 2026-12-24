@@ -10,7 +10,7 @@
  *   case study:            Article (genre "case study", about the system: its producer, the employer or freelance client,
  *                          and its sponsor, the client where it approved being named)
  *   start, privacy, story: WebPage
- *   glossary:              WebPage
+ *   glossary:              WebPage whose mainEntity is a DefinedTermSet: every term, its names and its one-sentence definition
  *   hire:                  WebPage about the Person
  * and, except the home page, a BreadcrumbList. `pageJsonLd(page, locale)` is the entry point (layouts/Base.astro).
  *
@@ -39,6 +39,7 @@
 import type { CaseStudy, Certification, Client, Locale, Period } from "@content/profile.ts";
 import { datedByRole } from "./case";
 import { reach } from "@content/i18n/reach.ts";
+import { glossary, glossaryTerms } from "@content/glossary.ts";
 import { format, localePath, messages, parseIso } from "./i18n";
 import { PATHS, absolute, caseStudies, caseStudyBySlug, contact, byLocale, link, ogImage, profile } from "./site";
 import { versioned } from "./og-version";
@@ -199,6 +200,29 @@ function webPage(type: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage
   };
 }
 
+/** The glossary's terms. `name` is the page's language; the other language's name and every other name are alternates. */
+function termSet(page: SitePage, locale: Locale): Record<string, unknown> {
+  const url = at(page.path, locale);
+  const set = `${url}#terms`;
+  return {
+    "@type": "DefinedTermSet",
+    "@id": set,
+    url,
+    name: glossary.h1[locale],
+    inLanguage: ["ar", "en"],
+    author: { "@id": PERSON_ID },
+    hasDefinedTerm: glossaryTerms.map((t) => ({
+      "@type": "DefinedTerm",
+      "@id": `${url}#${t.id}`,
+      url: `${url}#${t.id}`,
+      name: t[locale],
+      alternateName: [t[locale === "ar" ? "en" : "ar"], ...(t.enAlso ?? []), ...(t.arAlso ?? [])],
+      description: t.def[locale],
+      inDefinedTermSet: { "@id": set },
+    })),
+  };
+}
+
 /** The pages that are about him. */
 const personPage = (type: "ProfilePage" | "AboutPage", page: SitePage, locale: Locale): Record<string, unknown> =>
   webPage(type, page, locale, {
@@ -352,7 +376,7 @@ export function pageJsonLd(page: SitePage, locale: Locale): object[] {
     case "story":
       return [...shared, webPage("WebPage", page, locale, { mainEntity: { "@id": `${at(page.path, locale)}#video` }, about: { "@id": PERSON_ID } }), videoObject(locale, author()), crumbsTo(locale, { name: reach.nameStory[locale], path: page.path })];
     case "glossary":
-      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: reach.nameGlossary[locale], path: page.path })];
+      return [...shared, webPage("WebPage", page, locale, { mainEntity: termSet(page, locale) }), crumbsTo(locale, { name: reach.nameGlossary[locale], path: page.path })];
     case "hire":
       return [...shared, webPage("WebPage", page, locale, { about: { "@id": PERSON_ID } }), crumbsTo(locale, { name: reach.nameHire[locale], path: page.path })];
     case "services":

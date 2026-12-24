@@ -46,6 +46,11 @@ export interface HeadProps {
    * fonts.
    */
   preloadFonts?: { sans?: boolean; arabicWeights?: readonly (400 | 600 | 700)[] };
+  /**
+   * An English page that shows real Arabic words (the glossary) needs the Arabic face too: the one-word label font of
+   * global.css has only a few letters. The Arabic pages always have it.
+   */
+  arabicFace?: boolean;
   /** Extra <link rel="preload"> for this page's LCP image, if any. */
   preload?: readonly { href: string; as: "image"; type?: string; imagesrcset?: string; imagesizes?: string }[];
 }
@@ -63,6 +68,7 @@ const {
   jsonLd = [],
   themeColor = { light: "#F7F6F3", dark: "#080E1C" },
   preloadFonts = {},
+  arabicFace = false,
   preload = [],
 } = Astro.props as HeadProps;
 
@@ -152,6 +158,7 @@ const alternates = indexable
 )}
 <Font cssVariable="--font-face-mono" />
 {locale === "ar" && <Font cssVariable="--font-face-arabic" preload={arabicPreload} />}
+{locale === "en" && arabicFace && <Font cssVariable="--font-face-arabic" preload={[{ weight: 600 }]} />}
 {preload.map((p) => <link rel="preload" {...p} fetchpriority="high" />)}
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

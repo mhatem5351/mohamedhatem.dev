@@ -1,0 +1,156 @@
+---
+/**
+ * The glossary (/glossary/): a two-language dictionary of AI terms, by subject. The page's own language leads, the other
+ * one stands under it. Everything is in the HTML; the filter (scripts/glossary.ts) only hides. Each term's id is its
+ * address, so an entry can be sent to a colleague; the opened one is marked with the gold wire.
+ */
+import Base from "~/layouts/Base.astro";
+import "~/styles/page.css";
+import "~/styles/glossary.css";
+import Contact from "~/components/home/Contact.astro";
+import BidiText from "~/components/ui/BidiText.astro";
+import Icon from "~/components/ui/Icon.astro";
+import { glossary as g, glossaryDoubles, glossaryGroups, glossarySources, glossaryTerms, type GlossaryTerm } from "@content/glossary.ts";
+import { formatDay } from "~/lib/dates-text";
+import { alphabet, deeperLinks } from "~/lib/glossary";
+import { format, messages, otherLocale, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const other = otherLocale(locale);
+const groups = glossaryGroups.map((x) => ({ ...x, terms: glossaryTerms.filter((t) => t.group === x.id) }));
+const byId = new Map(glossaryTerms.map((t) => [t.id, t]));
+/** The other names in the page's language stand by the headword; those of the other language by its name. */
+const own = (t: GlossaryTerm) => (locale === "ar" ? t.arAlso : t.enAlso) ?? [];
+const theirs = (t: GlossaryTerm) => (locale === "ar" ? t.enAlso : t.arAlso) ?? [];
+const dirOther = other === "ar" ? "rtl" : "ltr";
+---
+<Base locale={locale} path={PATHS.glossary} bodyClass="page-tight" arabicFace>
+  <header class="phead">
+    <div class="container gl-top">
+      <div class="phead__copy" data-dock-after>
+        <h1 class="phead__title" id="page-title">{g.h1[locale]}</h1>
+        <p class="lead"><BidiText text={g.answer[locale]} locale={locale} /></p>
+        <p class="gmeta">
+          <time datetime={g.updated}>{format(m.guidePage.updated, { date: formatDay(g.updated, locale) })}</time>
+        </p>
+      </div>
+      <section class="gl-two lapis fan" aria-labelledby="two-title">
+        <h2 id="two-title">{g.doubles.title[locale]}</h2>
+        <p>{g.doubles.text[locale]}</p>
+        <ul role="list">
+          {
+            glossaryDoubles.map((d) => (
+              <li class="gl-dbl">
+                <p class="gl-dbl__w" lang="ar" dir="rtl">{d.word}</p>
+                {d.meanings.map((x) => (
+                  <a href={`#${x.term}`}><span><BidiText text={x.label[locale]} locale={locale} /></span></a>
+                ))}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </header>
+
+  <div class="container gl">
+    <aside class="gl-side" aria-label={g.subjects[locale]}>
+      <div class="gl-find" data-gl-find data-js-only role="search">
+        <label for="gl-q">{g.find.label[locale]}</label>
+        <div class="gl-find__box">
+          <input class="input" id="gl-q" type="search" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="gl-hint" />
+          <button class="gl-find__x" type="button" aria-label={g.find.clear[locale]} title={g.find.clear[locale]} data-gl-clear hidden><Icon name="close" size="sm" /></button>
+        </div>
+        <p class="gl-find__hint" id="gl-hint">{g.find.hint[locale]}</p>
+        <p class="gl-find__n" role="status" data-gl-status data-gl-all={g.count[locale]} data-gl-shown={g.find.shown[locale]}>{g.count[locale]}</p>
+      </div>
+      <nav aria-label={g.subjects[locale]}>
+        <ul class="gl-subjects" role="list">
+          {groups.map((x) => (
+            <li><a href={`#${x.id}-terms`} data-gl-subject={`${x.id}-terms`}><span>{x.name[locale]}</span><span class="tnum">{x.terms.length}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="gl-main">
+      <details class="gl-az">
+        <summary>{g.az[locale]}</summary>
+        <div class="gl-az__cols">
+          {alphabet(glossaryTerms, locale).map((x) => (
+            <div class="gl-az__l">
+              <p aria-hidden="true">{x.letter}</p>
+              <ul role="list">
+                {x.terms.map((t) => (
+                  <li><a href={`#${t.id}`}><span><BidiText text={t[locale]} locale={locale} /></span></a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      <p class="gl-none" data-gl-none hidden>{g.find.none[locale]}</p>
+
+      {
+        groups.map((x) => (
+          <section class="gl-group" id={`${x.id}-terms`} aria-labelledby={`${x.id}-title`} data-gl-group>
+            <div class="gl-group__h">
+              <h2 id={`${x.id}-title`}>{x.name[locale]}</h2>
+              <p>{x.about[locale]}</p>
+            </div>
+            {x.terms.map((t) => {
+              const deeper = deeperLinks(t, locale);
+              return (
+                <div class="gt" id={t.id} data-gl-term>
+                  <div class="gt__names">
+                    <h3><a href={`#${t.id}`}><dfn data-n><BidiText text={t[locale]} locale={locale} /></dfn></a></h3>
+                    {own(t).length > 0 && <p class="gt__also">{g.also[locale]} {own(t).map((a) => <span data-n><BidiText text={a} locale={locale} /></span>)}</p>}
+                    <p class="gt__other"><bdi lang={other} dir={dirOther} data-n>{t[other]}</bdi></p>
+                    {theirs(t).length > 0 && <p class="gt__also">{g.also[locale]} {theirs(t).map((a) => <span><bdi lang={other} dir={dirOther} data-n>{a}</bdi></span>)}</p>}
+                  </div>
+                  <div class="gt__text">
+                    <p class="gt__def" data-gl-def><BidiText text={t.def[locale]} locale={locale} /></p>
+                    <p class="gt__why"><BidiText text={t.why[locale]} locale={locale} /></p>
+                    {deeper.length > 0 && (
+                      <ul class="gt__deeper" role="list">
+                        {deeper.map((d) => <li><a class="go-link" href={d.href}><BidiText text={d.text} locale={locale} /></a></li>)}
+                      </ul>
+                    )}
+                    <p class="gt__see">
+                      <span>{g.see[locale]}</span>
+                      {t.see.map((id) => <a href={`#${id}`}><span><BidiText text={byId.get(id)![locale]} locale={locale} /></span></a>)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        ))
+      }
+
+      <section class="sources-list gl-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">{g.sources.title[locale]}</h2>
+        <p>{g.sources.text[locale]}</p>
+        <ol role="list">
+          {glossarySources.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener"><BidiText text={s.name[locale]} locale={locale} /></a>
+              <span>{s.note[locale]}, <time datetime={s.checked}>{format(g.sources.checked[locale], { date: formatDay(s.checked, locale) })}</time></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <Contact locale={locale} at="other" title={g.contactTitle[locale]} lead={g.contactLead[locale]} />
+  <script>
+    import "~/scripts/glossary";
+  </script>
+</Base>

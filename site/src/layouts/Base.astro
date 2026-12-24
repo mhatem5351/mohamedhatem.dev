@@ -37,6 +37,8 @@ interface Props {
   jsonLd?: readonly object[];
   bodyClass?: string;
   variant?: "full" | "minimal";
+  /** Loads the Arabic face on an English page that shows Arabic words (Head.astro). */
+  arabicFace?: boolean;
   /** Extra <link rel="preload"> for this page's LCP image, if any. */
   preload?: readonly { href: string; as: "image"; type?: string; imagesrcset?: string; imagesizes?: string }[];
 }
@@ -54,6 +56,7 @@ const {
   jsonLd = listed?.jsonLd ?? [],
   bodyClass,
   variant = "full",
+  arabicFace,
   preload = [],
 } = Astro.props;
 // Dates have one source: a listed page's win over the prop (the Arabic page may have its own).
@@ -78,6 +81,7 @@ const dir = dirOf(locale);
       article={article}
       jsonLd={jsonLd}
       preload={preload}
+      arabicFace={arabicFace}
     />
   </head>
   <body class={bodyClass}>
