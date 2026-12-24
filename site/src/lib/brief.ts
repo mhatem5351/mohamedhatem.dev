@@ -20,7 +20,7 @@ export interface BriefAnswers {
   critical?: string;
 }
 
-const NEED: Record<NeedId, keyof typeof extra> = { chatbot: "briefNeedChatbot", data: "briefNeedData", agent: "briefNeedAgent", private: "briefNeedPrivate", web: "briefNeedWeb", unsure: "briefNeedUnsure" };
+const NEED: Record<NeedId, keyof typeof extra> = { chatbot: "briefNeedChatbot", data: "briefNeedData", agent: "briefNeedAgent", private: "briefNeedPrivate", search: "briefNeedSearch", ml: "briefNeedMl", quality: "briefNeedQuality", advice: "briefNeedAdvice", web: "briefNeedWeb", unsure: "briefNeedUnsure" };
 const LANGUAGE: Record<BriefLanguageId, keyof typeof extra> = { ar: "briefLangAr", en: "briefLangEn", both: "briefLangBoth", other: "briefLangOther" };
 const CHANNEL: Record<ChannelId, keyof typeof extra> = { website: "briefChannelWebsite", whatsapp: "briefChannelWhatsapp", staff: "briefChannelStaff", mobile: "briefChannelMobile", undecided: "briefChannelUndecided" };
 const SOURCE: Record<DataSourceId, keyof typeof extra> = { documents: "briefSourceDocuments", database: "briefSourceDatabase", catalogue: "briefSourceCatalogue", none: "briefSourceNone" };

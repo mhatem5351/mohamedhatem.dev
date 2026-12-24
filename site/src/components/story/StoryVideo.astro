@@ -1,0 +1,15 @@
+---
+/** The career video with its player (stub: the platform stream builds it). `at`: where the player stands. */
+import { story } from "@content/story.ts";
+import type { Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+  at: "home" | "story";
+}
+const { locale, at } = Astro.props;
+const f = story.files[locale].wide;
+---
+<div class="story" data-story data-at={at}>
+  <video src={f.src} poster={f.poster} width={f.width} height={f.height} controls playsinline preload="none"></video>
+</div>

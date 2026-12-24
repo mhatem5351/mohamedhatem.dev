@@ -87,6 +87,66 @@ export const briefNeeds: readonly BriefNeed[] = [
     ],
   },
   {
+    id: "search",
+    label: l("Search that understands meaning", "بحث يفهم المعنى"),
+    closest: "arabsstock-assistant",
+    needFromYou: [
+      l("A sample of what people search: products, files or images", "عيّنة مما يبحث فيه الناس: منتجات أو ملفات أو صور"),
+      l("Twenty searches that fail today, with what they should find", "عشرون عملية بحث لا تنجح اليوم، وما كان يجب أن تعثر عليه"),
+      l("How often the content changes", "كم مرة يتغير المحتوى"),
+    ],
+    costFactors: [
+      l("How many items there are, and of what kind", "عدد العناصر وأنواعها"),
+      l("Text only, or images, video and sound too", "نصوص فقط، أو صور وفيديو وصوت أيضًا"),
+      l("The languages people search in", "اللغات التي يبحث بها الناس"),
+    ],
+  },
+  {
+    id: "ml",
+    label: l("Predictions or data pipelines", "توقعات أو خطوط بيانات"),
+    closest: "empoweromics-ml",
+    needFromYou: [
+      l("The decision the result should help you make", "القرار الذي ستساعدك النتيجة على اتخاذه"),
+      l("A sample of the data, with private details removed", "عيّنة من البيانات بعد حذف التفاصيل الخاصة"),
+      l("Where the data comes from, and who owns it", "من أين تأتي البيانات، ومن المسؤول عنها"),
+    ],
+    costFactors: [
+      l("How many sources there are, and how clean they are", "عدد المصادر ومدى نظافتها"),
+      l("How often the result must be refreshed", "كم مرة يجب تحديث النتيجة"),
+      l("Whether past outcomes were recorded", "هل سُجّلت النتائج السابقة"),
+    ],
+  },
+  {
+    id: "quality",
+    label: l("Test or fix an AI system we have", "اختبار نظام ذكاء اصطناعي لدينا أو إصلاحه"),
+    closest: "almajed-sales-assistant",
+    needFromYou: [
+      l("Examples of answers that went wrong", "أمثلة على إجابات خاطئة"),
+      l("Access to a test copy of the system", "وصول إلى نسخة اختبار من النظام"),
+      l("Someone who knows the right answers", "شخص يعرف الإجابات الصحيحة"),
+    ],
+    costFactors: [
+      l("The number of subjects and languages to test", "عدد الموضوعات واللغات المطلوب اختبارها"),
+      l("Whether the code and the logs are available", "هل الشيفرة والسجلات متاحة"),
+      l("A report only, or the fixes too", "تقرير فقط، أو إصلاح أيضًا"),
+    ],
+  },
+  {
+    id: "advice",
+    label: l("Advice or training for our team", "استشارة أو تدريب لفريقنا"),
+    closest: "sta-tourism-assistants",
+    needFromYou: [
+      l("The decision or the skill you need", "القرار أو المهارة التي تحتاج إليها"),
+      l("Who will be in the room, and what they do", "من سيحضر، وما عملهم"),
+      l("What you have tried so far", "ما الذي جرّبتموه حتى الآن"),
+    ],
+    costFactors: [
+      l("One session, or following the project over time", "جلسة واحدة، أو متابعة المشروع على مدى الوقت"),
+      l("How much preparation your own data needs", "مقدار التحضير الذي تحتاج إليه بياناتكم"),
+      l("Remote or in person", "عن بُعد أو حضوريًا"),
+    ],
+  },
+  {
     id: "web",
     label: l("A website, shop or dashboard", "موقع أو متجر أو لوحة تحكم"),
     closest: "bloom-store",

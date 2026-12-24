@@ -4,6 +4,8 @@
  */
 import type { L10n } from "./profile.ts";
 import type { Block, GuideSlug, PageBase, ServiceSlug } from "./services.ts";
+import { retrievalGuides } from "./guides/arabic-retrieval.ts";
+import { engineeringGuides } from "./guides/engineering.ts";
 
 export type { GuideSlug } from "./services.ts";
 
@@ -934,6 +936,8 @@ export const guides: readonly Guide[] = [
       },
     ],
   },
+  ...retrievalGuides,
+  ...engineeringGuides,
 ];
 
 /** The guides hub, under its cards: which guide to read first. */

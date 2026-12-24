@@ -6,15 +6,47 @@
  * - `published: false` keeps a service out of the menu, the sitemap, the llms files and the build (./routes.ts).
  */
 import type { CaseStudySlug, Fact, L10n } from "./profile.ts";
+import { adviceServices } from "./services/advice.ts";
+import { dataServices } from "./services/data.ts";
 
-export type ServiceSlug = "ai-chatbots" | "company-data-assistants" | "ai-agents" | "private-arabic-ai" | "web-products";
-export type GuideSlug = "whatsapp-ai-chatbot-cost" | "ai-chatbot-cost" | "rag-or-text-to-sql" | "test-arabic-chatbot";
+export type ServiceSlug =
+  | "ai-chatbots"
+  | "company-data-assistants"
+  | "ai-agents"
+  | "private-arabic-ai"
+  | "web-products"
+  // ./services/advice.ts
+  | "ai-consulting"
+  | "llm-evaluation"
+  | "ai-search"
+  | "mlops-llm-serving"
+  | "ai-training"
+  // ./services/data.ts
+  | "machine-learning"
+  | "data-engineering"
+  | "arabic-nlp"
+  | "media-ai"
+  | "business-automation";
+export type GuideSlug =
+  | "whatsapp-ai-chatbot-cost"
+  | "ai-chatbot-cost"
+  | "rag-or-text-to-sql"
+  | "test-arabic-chatbot"
+  // ./guides/arabic-retrieval.ts
+  | "arabic-embedding-models"
+  | "arabic-rag"
+  // ./guides/engineering.ts
+  | "multi-agent-design"
+  | "llm-release-tests"
+  | "llm-gpu-calculator"
+  | "ai-data-law-saudi-egypt"
+  | "chatbot-rfp-checklist";
 /** What a visitor needs: the first question of the project brief (/start/?need=<id>). */
-export type NeedId = "chatbot" | "data" | "agent" | "private" | "web" | "unsure";
+export type NeedId = "chatbot" | "data" | "agent" | "private" | "search" | "ml" | "quality" | "advice" | "web" | "unsure";
 /** The seven stages of a project, in order. */
 export type StageId = "discover" | "design" | "build" | "connect" | "test" | "launch" | "handover";
 /** Interactive pieces a body can place between its blocks. */
-export type WidgetId = "ask-assistant" | "grounded-demo" | "whatsapp-calculator" | "delivery-ledger" | "agent-graph";
+export type WidgetId = "ask-assistant" | "grounded-demo" | "whatsapp-calculator" | "delivery-ledger" | "agent-graph" | "embedding-benchmark" | "gpu-calculator";
 
 export const STAGES: readonly StageId[] = ["discover", "design", "build", "connect", "test", "launch", "handover"];
 
@@ -1130,6 +1162,8 @@ export const services: readonly Service[] = [
       },
     ],
   },
+  ...adviceServices,
+  ...dataServices,
 ];
 
 /** What the services hub (/services/) says below its five cards. */
