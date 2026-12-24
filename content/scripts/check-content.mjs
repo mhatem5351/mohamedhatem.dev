@@ -159,6 +159,21 @@ const knowledge = readFileSync(join(root, "chat/knowledge.md"), "utf8");
 const systemPrompt = readFileSync(join(root, "chat/system-prompt.md"), "utf8");
 for (const needle of ["hatem@mohamedhatem.dev", "+20 114 207 0946", "https://wa.me/201142070946", "mhatem5351@gmail.com", "AI Team Lead", "7 years"])
   if (!knowledge.includes(needle)) fail(`knowledge.md is missing "${needle}"`);
+// The assistant knows every page of the site: each published page is linked, and its glossary ids are the glossary's own.
+// A new guide without its line under "### Guides" is a warning, so the guide can be merged before the assistant learns it.
+for (const p of sitePages) {
+  if (p.kind === "home" || p.kind === "privacy" || knowledge.includes(`](https://mohamedhatem.dev${p.path})`)) continue;
+  const note = `knowledge.md doesn't link ${p.path}`;
+  if (p.kind === "guide") console.warn(process.env.GITHUB_ACTIONS ? `::warning title=Content::${note}` : `content check: ${note}`);
+  else fail(note);
+}
+{
+  const listed = /The ids: ([\s\S]+?)\./.exec(knowledge)?.[1].split(/,\s*/).map((id) => id.trim()) ?? [];
+  const ids = glossaryTerms.map((t) => t.id);
+  const wrong = [...listed.filter((id) => !ids.includes(id)), ...ids.filter((id) => !listed.includes(id))];
+  if (wrong.length) fail(`knowledge.md: glossary ids missing or unknown: ${wrong.join(", ")}`);
+  if (!knowledge.includes(`explains ${ids.length} terms`)) fail(`knowledge.md: the glossary has ${ids.length} terms`);
+}
 if (knowledge.includes("MH-SP-CANARY")) fail("knowledge.md must not contain the system-prompt canary");
 if (!systemPrompt.includes("MH-SP-CANARY-4F1D")) fail("system-prompt.md lost its canary");
 if (BANNED_EN.test(knowledge.replace(/"passionate"[^)]*\)/g, ""))) fail(`knowledge.md: banned word ${knowledge.match(BANNED_EN)[0]}`);
@@ -176,6 +191,7 @@ for (const loc of ["en", "ar"]) {
 }
 
 const evalSet = JSON.parse(readFileSync(join(root, "chat/eval-set.json"), "utf8"));
+if (!knowledge.includes(`evaluation set of ${evalSet.cases.length} cases`)) fail(`knowledge.md must state the eval set's real size, ${evalSet.cases.length}`);
 const evalIds = evalSet.cases.map((c) => c.id);
 if (new Set(evalIds).size !== evalIds.length) fail("eval-set: duplicate ids");
 for (const c of evalSet.cases) {

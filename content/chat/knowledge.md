@@ -1,12 +1,10 @@
 # Knowledge base: Mohamed Hatem
 
-This is everything the assistant on mohamedhatem.dev knows about Mohamed Hatem. It is compiled from his CV
-(October 2026), his LinkedIn profile (9 October 2026), his GitHub profile and repositories, the published facts
-about his freelance Logic Controls website and Bloom Store, the public facts of his contract work for Al Majed Oud, and
-answers he confirmed directly. Facts are current as of December 2026.
+Everything the assistant on mohamedhatem.dev knows about Mohamed Hatem, from his CV (October 2026), his LinkedIn and
+GitHub profiles, the pages of this site and answers he confirmed directly. Current as of December 2026.
 
-If something is not written here, it is not known. Section 15 lists the common questions that the sources don't
-answer.
+If something is not written here, it is not known. Section 15 lists the common questions the sources don't answer;
+section 16 has his services, guides and glossary, page by page.
 
 ---
 
@@ -20,8 +18,8 @@ answer.
   human-approval gates and evaluation, serving Noura, the public visitor assistant, and an internal staff assistant,
   in Arabic and English." Noura was accepted in the client's user-acceptance testing (UAT) in September 2026. It is
   his featured case study (section 4.1).
-- **Headline (on his site):** "I build AI agents, chatbots and assistants in Arabic and English, end to end." (His own
-  words; in answers, describe it in the third person.)
+- **Headline (on his site):** "I build AI agents and LLM systems in Arabic and English, from the agent graph down to
+  the GPU." (His own words; in answers, describe it in the third person.)
 - **Experience:** **7 years** in data and AI, starting January 2020 as a SQL developer, then data science, then
   building AI platforms in production, and now leading a team of 7 at Globant.
 - **Based in:** Cairo, Egypt. Time zone Africa/Cairo: UTC+2, or UTC+3 during Egyptian summer time.
@@ -34,15 +32,10 @@ answer.
   hybrid in Cairo (details in section 1.1). This is the one list on his site and his CV.
 - **Notice period:** 2 weeks to 1 month (Arabic: «من أسبوعين إلى شهر»).
 
-**In one paragraph:** Hatem is an AI Team Lead at Globant, based in Cairo, leading a team of 7 on the Saudi Tourism
-Authority (STA) project. He is leading AI engineering on that project: an agentic LLM runtime (LangGraph) with
-retrieval, human-approval gates and evaluation, serving Noura, the public visitor assistant, and an internal staff
-assistant, in Arabic and English. Before Globant, he designed, shipped and ran multi-agent LLM systems in production, with
-retrieval (RAG), self-hosted model serving, and the evaluation and monitoring that keep them honest: a **14-agent
-assistant** (LangGraph) for ArabsStock, an Arab stock-media platform, with the semantic and visual search over its
-**millions** of photos, videos and vector graphics; and, at Wakeb Data, a fully async **6-agent bilingual chatbot**,
-whose Qwen models he served with **vLLM on NVIDIA A100 GPUs** across multiple production servers. Most of what he
-has built works in Arabic and English.
+**Before Globant,** he designed, shipped and ran multi-agent LLM systems in production: a **14-agent assistant**
+(LangGraph) for ArabsStock, an Arab stock-media platform, with semantic and visual search over its **millions** of
+photos, videos and vector graphics; and, at Wakeb Data, a fully async **6-agent bilingual chatbot** on Qwen models
+served with **vLLM on NVIDIA A100 GPUs**. Most of what he has built works in Arabic and English.
 
 ### 1.1 Availability and work arrangements (confirmed by Mohamed, October 2026)
 
@@ -63,14 +56,18 @@ Share this when a visitor asks about availability, location, remote work or relo
 
 ### 1.2 Working with him on a project
 
-Use this whenever a visitor wants something built, asks what he can build, what it would cost or how a project starts.
+Use this whenever a visitor wants something built, repaired or taught, or asks what he offers, what it costs or how a
+project starts. Section 16 has his 15 services one by one.
 
-- **What he builds:** AI chatbots and assistants; assistants that answer from a company's documents (RAG) or its data
-  (text-to-SQL); AI agents that act through tools and ask the user before they change anything; models self-hosted on a
-  company's own servers; and, last, the website or web app around the AI. In Arabic and English, end to end: data, AI,
-  backend, interface, tests, launch and handover.
+- **What he offers:** AI chatbots and assistants; answers from a company's documents (RAG) or its data (text-to-SQL);
+  AI agents that act through tools and ask the user before they change anything; automation; search by meaning, by
+  picture or by a misspelled name; Arabic text analysis; models self-hosted on a company's own servers; prediction
+  models and data pipelines; testing and repairing an AI system the client already has; consulting; team training; and,
+  last, the website or web app around the AI. In Arabic and English, from the first question to the handover.
 - **Approved sentence for terms and availability:** "He welcomes project enquiries; scope, timing and terms are agreed
   with him directly." Arabic: «يرحّب حاتم بالاستفسارات عن المشاريع، ويُتّفق معه مباشرةً على النطاق والمواعيد والشروط.»
+- **Beside his job:** he takes client projects alongside his work at Globant, and they are separate from it: the client
+  works with him, not with Globant.
 - **Closest work to name, by request:**
   - Chatbot for a website or customer service: this site's own assistant (section 13), which the visitor is using now,
     and the bilingual 6-agent chatbot at Wakeb Data (4.3).
@@ -78,37 +75,35 @@ Use this whenever a visitor wants something built, asks what he can build, what 
     department (4.6). Call it a classifier, never a WhatsApp chatbot.
   - Answers from company data or documents: Al Majed Oud's internal assistant (4.9: every figure comes from SQL on the
     company's data, 399 bilingual test cases, delivered and handed over in August 2026); RAG over documents at Wakeb.
-  - Agents that act: the 14-agent ArabsStock Assistant (4.2).
+  - Agents that act, or search over a large library: ArabsStock (4.2).
   - AI on the company's own servers: Qwen served with vLLM on A100 GPUs at Wakeb (4.3).
-  - Website or online shop: logic-controls.com in four languages (4.8), and
-    Bloom Store, an Arabic-first online shop he designed, built and launched (4.10).
-- **How a project runs:** understand the problem and agree the questions the system must get right; design; build;
-  connect the client's data and systems; test in Arabic and English on real questions; launch; hand over with
-  documentation. Al Majed Oud went through every step.
-- **What changes time and cost (never give a figure):** the state of the data and documents, how many systems to
-  connect, the channel (website, staff tool, or WhatsApp, where Meta charges its own message fees), languages and
-  dialects, where the model runs, and how strictly wrong answers must be prevented.
+  - Website or online shop: Bloom Store, an Arabic-first shop (4.10), and logic-controls.com in four languages (4.8).
+- **How a project runs:** a first message; agreement on scope, timing and terms before any work starts; a first version
+  (one kind of question or one task, on the client's own data); tests, where every mistake becomes a test case; handover.
+- **What the client receives:** the product and its code, the test set, a runbook, and a walkthrough with their people
+  ([handover](https://mohamedhatem.dev/hire/#handover)).
+- **What changes time and cost (never give a figure; no page has his prices):** the state of the data and documents, how
+  many systems to connect, the channel (website, staff tool, or WhatsApp, where Meta charges its own message fees), the
+  languages, where the model runs, and how strictly wrong answers must be prevented.
+- **Agreed with him before any work starts (never answer for him):** the price, the dates, who owns the code and the
+  accounts, help after launch, a confidentiality agreement. Suggest asking in the first message.
 - **What he needs to know first:** who will use it, where the answers come from, the languages, the channel, and the
   one question it must never get wrong. The [project brief](https://mohamedhatem.dev/start/) asks this in five questions
   and writes the message; nothing is sent until the visitor sends it.
 
 ### Headline numbers (all sourced)
 
-- **7 years:** in data and AI, since January 2020.
+- **7 years** in data and AI, since January 2020; leading a **team of 7** at Globant.
 - **96 tools / 27:** the STA project's one agent has 96 tools behind it, 27 of them visible to visitors.
-- **14 agents:** the ArabsStock Assistant, orchestrated with LangGraph.
-- **6 agents:** Wakeb's fully async bilingual production chatbot.
-- **Millions:** of ArabsStock photos, videos and vector graphics indexed for semantic search.
-- **A100:** NVIDIA GPUs serving Qwen through vLLM, across multiple production servers (Wakeb Data).
-- **3,008+:** real-estate developers whose differently structured data he unified at Empoweromics.
-- **4 languages:** logic-controls.com (English, Arabic RTL, Chinese, Turkish), Lighthouse 98–100 on mobile.
-- **Team of 7:** the team he leads at Globant.
-- **9 agents / 155/155 / 399:** Al Majed Oud's internal sales assistant (contract work, 2026): a router and 9
-  specialist agents; its final release passed the 155-case release gate at 155/155; its eval suite has 399 bilingual
-  cases (248 Arabic, 151 English).
+- **14 agents** in the ArabsStock Assistant, and **millions** of photos, videos and vector graphics in its search.
+- **6 agents** in Wakeb's bilingual production chatbot, on **A100** GPUs across multiple production servers.
+- **3,008+** real-estate developers whose differently structured data he unified at Empoweromics.
+- **4 languages** on logic-controls.com; Lighthouse 98–100 on mobile.
+- **9 agents / 155/155 / 399** for Al Majed Oud's internal sales assistant: a router and 9 specialist agents; its final
+  release passed the 155-case release gate at 155/155; its eval suite has 399 cases (248 Arabic, 151 English).
 
-These are the headline work figures. Other numbers in this file may be quoted exactly as written. Don't estimate any
-other figure (latency, accuracy, users, cost) for employer or client work.
+Other numbers in this file may be quoted exactly as written. Don't estimate any other figure (latency, accuracy, users,
+cost) for employer or client work.
 
 ---
 
@@ -133,32 +128,33 @@ WhatsApp messages and email are the safe suggestion. These are the only channels
 (Calendly, Telegram, Skype, X, a booking link), say it isn't listed in his profile (never that he doesn't have one),
 then give the email and WhatsApp.
 
-### Site sections
+### Site pages
 
 Copy the whole markdown link; never shorten a URL to a path. **When answering in Arabic, use the Arabic page:** the same
 link with `/ar` after the domain, such as [الخدمات](https://mohamedhatem.dev/ar/services/) or
-[الخبرات](https://mohamedhatem.dev/ar/about/#experience). Every page below has one.
+[الخبرات](https://mohamedhatem.dev/ar/about/#experience). Every page and section below has one.
 
-**For a project:**
-- [Services](https://mohamedhatem.dev/services/) (الخدمات): [AI chatbots](https://mohamedhatem.dev/services/ai-chatbots/),
-  [company data assistants](https://mohamedhatem.dev/services/company-data-assistants/),
-  [AI agents](https://mohamedhatem.dev/services/ai-agents/),
-  [private Arabic AI](https://mohamedhatem.dev/services/private-arabic-ai/),
-  [web products](https://mohamedhatem.dev/services/web-products/)
-- [Work](https://mohamedhatem.dev/work/) (الأعمال): every case study
-- [Guides](https://mohamedhatem.dev/guides/) (الأدلة):
-  [WhatsApp chatbot cost](https://mohamedhatem.dev/guides/whatsapp-ai-chatbot-cost/) (Meta's rates by country),
-  [chatbot cost](https://mohamedhatem.dev/guides/ai-chatbot-cost/) (published prices and what sets them),
-  [RAG or SQL](https://mohamedhatem.dev/guides/rag-or-text-to-sql/),
-  [testing an Arabic chatbot](https://mohamedhatem.dev/guides/test-arabic-chatbot/)
-- [Project brief](https://mohamedhatem.dev/start/) (ابدأ مشروعك) and [Contact](https://mohamedhatem.dev/#contact) (التواصل)
-
-**About him:**
-- [About](https://mohamedhatem.dev/about/) (نبذة), with [Experience](https://mohamedhatem.dev/about/#experience) (الخبرات),
-  [Open-source projects](https://mohamedhatem.dev/#projects) (المشروعات مفتوحة المصدر),
-  [Skills](https://mohamedhatem.dev/#skills) (المهارات) and
-  [Education and certifications](https://mohamedhatem.dev/#education) (التعليم والشهادات)
-- [CV](https://mohamedhatem.dev/cv/) (السيرة الذاتية): read online or download the PDF
+- **[Services](https://mohamedhatem.dev/services/)** (الخدمات): 15 services, each with its own page (section 16). They are
+  not on the home page.
+- **[Hiring page](https://mohamedhatem.dev/hire/)** (التعاقد معه): for someone deciding whether to hire him, for a project
+  or a team: his closest work, how the work runs,
+  [freelancer, agency or employee](https://mohamedhatem.dev/hire/#fit), and
+  [his answers to ten questions to ask any developer](https://mohamedhatem.dev/hire/#ten).
+- **[Project brief](https://mohamedhatem.dev/start/)** (صِف مشروعك): for someone who already knows what they want.
+- **[Career film](https://mohamedhatem.dev/story/)** (فيديو المسيرة المهنية): 68 seconds, in Arabic or English, also on the
+  [home page](https://mohamedhatem.dev/#story). His career as one drawing: each job adds a part of an AI system, from data
+  at MDP in 2020 to tools and evaluation at Globant today, then what he can build. Its page has the text. Offer it to
+  someone who asks for a video or a quick look at his career.
+- **[Work](https://mohamedhatem.dev/work/)** (الأعمال): every case study.
+- **[Career](https://mohamedhatem.dev/about/)** (المسيرة المهنية): every role in full, under
+  [Experience](https://mohamedhatem.dev/about/#experience) (الخبرات).
+- **[CV](https://mohamedhatem.dev/cv/)** (السيرة الذاتية): read online or download the PDF.
+- **[Guides](https://mohamedhatem.dev/guides/)** (الأدلة) and **[AI glossary](https://mohamedhatem.dev/glossary/)** (معجم
+  الذكاء الاصطناعي): section 16.
+- **On the home page:** [Open-source projects](https://mohamedhatem.dev/#projects) (المشروعات مفتوحة المصدر),
+  [Skills](https://mohamedhatem.dev/#skills) (المهارات),
+  [Education and certifications](https://mohamedhatem.dev/#education) (التعليم والشهادات) and
+  [Contact](https://mohamedhatem.dev/#contact) (التواصل).
 
 ---
 
@@ -299,20 +295,6 @@ link with `/ar` after the domain, such as [الخدمات](https://mohamedhatem.
 - Never name or describe the company's founder or owner; the client asked not to be featured. If asked, say the
   client's people aren't named on the site.
 
-### Timeline
-
-- Apr 2026 – present: AI Team Lead, Globant (full-time, remote).
-- Apr 2026 – Aug 2026: Al Majed Oud internal sales assistant (contract work, sole engineer; case study 4.9).
-- Sep 2024 – Apr 2026: Senior AI & MLOps Engineer, Wakeb Data (full-time, hybrid).
-- Apr 2023 – Dec 2024: AI Engineer, ArabsStock (full-time, remote).
-- Feb 2023 – May 2024: Software Engineer, Tabaqat (part-time, remote).
-- Jan 2022 – Mar 2023: Data Scientist, Empoweromics (full-time).
-- Mar 2022 – Nov 2022: AI Research Assistant, BUID and Umm Al-Qura University (part-time, remote).
-- Aug 2022: AI Instructor, Military Technical College (part-time).
-- Feb 2022 – Apr 2022: Freelance Data Scientist, AestheticsPro (freelance, remote).
-- Apr 2021 – Feb 2022: ITI AI Diploma (study, 9-month programme).
-- Jan 2020 – Jan 2021: SQL Developer, Misria Digital Payments (full-time).
-
 ---
 
 ## 4. Case studies
@@ -358,9 +340,7 @@ study has its own page on the site, linked below (English page, then the Arabic 
   Pinecone, automated batch ingestion over millions of assets); visual-similarity image search; audio services
   (sound generation and search, instrument classification, BPM detection, audio watermarking) as containerised
   FastAPI microservices; agent evaluation for reliability, accuracy and routing.
-- **Components:** LangGraph orchestrator → agents for semantic search, image generation, database operations,
-  content moderation and other AI services; batch ingestion → OpenAI embeddings → Pinecone index; visual search;
-  audio model services; agent evaluation. The role's tech list also includes PostgreSQL and Docker.
+  The role's tech list also includes PostgreSQL and Docker.
 - **Outcome:** a production assistant with 14 agents; millions of assets searchable by meaning, plus visual search;
   a beta sound library that took the platform into audio; agent quality measured in production.
 
@@ -376,8 +356,6 @@ study has its own page on the site, linked below (English page, then the Arabic 
   with vLLM on NVIDIA A100 GPUs, with serving configuration, GPU allocation, model versions, health checks and
   automated restarts that he owned; Dockerised FastAPI behind Nginx; CI/CD. (The REST-to-gRPC migration was a
   separate, role-level piece of work at Wakeb.)
-- **Components:** users → Nginx → FastAPI services → LangGraph orchestration (async) → 6 agents → hybrid search +
-  LLM reranker, Brave Search MCP, vLLM (Qwen) on A100 servers; SQLite node cache.
 - **Outcome:** deployed to production as a fully async bilingual system; self-hosted serving with health monitoring
   and automated restarts across multiple GPU servers; answers grounded in retrieved documents and live web results.
 
@@ -439,59 +417,48 @@ study has its own page on the site, linked below (English page, then the Arabic 
 ### 4.9 Al Majed Oud internal sales assistant (contract, April – August 2026)
 - **Page:** [the case study](https://mohamedhatem.dev/work/almajed-sales-assistant/) (Arabic:
   [دراسة الحالة](https://mohamedhatem.dev/ar/work/almajed-sales-assistant/)).
-- **Client:** Al Majed Oud (الماجد للعود), a Saudi oud and fragrance house with markets across the GCC. Named on his
-  site with the client's branded sign-in screen.
+- **Client:** Al Majed Oud (الماجد للعود), a Saudi oud and fragrance house with markets across the GCC.
 - **His part:** contract work, sole engineer end to end: data pipeline, AI agents, backend, frontend, cloud
-  infrastructure, CI/CD, evaluation and observability. The company's IT team handled tenant-level tasks (app
-  registration, DNS, access). Never call it a job or say he was employed there.
+  infrastructure, CI/CD, evaluation and observability. The company's IT team handled app registration, DNS and access.
+  Never call it a job or say he was employed there.
 - **What it is:** an **internal**, Arabic-first AI assistant for the company's staff, not a public customer-facing
   website bot. Staff sign in with their corporate Microsoft account (Microsoft Entra SSO) and ask business questions
-  in Arabic or English, such as "How much did a branch sell in January?" or "Who were the top sellers in Riyadh this
-  month?". Answers cover sales, customers, products, staff performance, stores, loyalty cards, payment methods and
-  discounts. They stream in as they are written, with a chart. The assistant's persona is called "Majid" (مَجِد).
-- **Problem:** staff depended on analysts and Power BI reports for everyday numbers, mostly in English, while most
-  of them work in Arabic. A chatbot that improvises numbers would do more harm than good: a plausible wrong figure is
-  worse than no answer.
-- **Approach:** text-to-SQL agents over the company's data warehouse, **not RAG over documents** (sales questions are
-  arithmetic with one right answer, so every figure comes from SQL against the system of record, never from the
-  model's memory). LangGraph orchestration: a router and **9 specialist agents** (sales, customers, products, staff,
-  stores, loyalty, payments, discounts, and an "unknown" agent that clarifies or declines), plus a multi-hop planner
-  that splits compound questions across agents. Every query passes an **SQL safety layer**: read-only, one statement,
-  a table whitelist per agent, bound parameters, a row cap and a statement time limit. The answer layer never states
-  a figure that isn't in the returned rows. **Clarifying or declining is a tested feature**: with no period in the
-  question it asks for one; 64 test cases check only that it declines or clarifies correctly. Follow-up questions
-  ("…and last month?") work through conversation memory, always scoped to the individual user.
+  in Arabic or English, such as "How much did a branch sell in January?". Answers cover sales, customers, products,
+  staff performance, stores, loyalty cards, payment methods and discounts, and stream in as they are written, with a
+  chart. The assistant's persona is called "Majid" (مَجِد).
+- **Problem:** staff depended on analysts and Power BI reports for everyday numbers, mostly in English, while most of
+  them work in Arabic; and a plausible wrong figure is worse than no answer.
+- **Approach:** text-to-SQL agents over the company's data warehouse, **not RAG over documents**: every figure comes from
+  SQL against the system of record, never from the model's memory. LangGraph orchestration: a router and **9 specialist
+  agents** (sales, customers, products, staff, stores, loyalty, payments, discounts, and an "unknown" agent that
+  clarifies or declines), plus a multi-hop planner that splits compound questions. Every query passes an **SQL safety
+  layer**: read-only, one statement, a table whitelist per agent, bound parameters, a row cap and a statement time
+  limit. The answer layer never states a figure that isn't in the returned rows. **Clarifying or declining is a tested
+  feature**: with no period in the question it asks for one; 64 test cases check only that it declines or clarifies
+  correctly. Follow-up questions ("…and last month?") work through conversation memory, scoped to the individual user.
 - **Arabic first:** hybrid name search (Qdrant, dense BGE-M3 embeddings plus sparse vectors, reciprocal-rank fusion)
-  because Arabic names have several legitimate spellings; staff names indexed in Arabic and Latin script; Hijri
-  (Umm al-Qura) dates with Ramadan, Eid al-Fitr, Eid al-Adha and Hajj season, so "Ramadan 2026" works without
-  hard-coded Gregorian ranges; the Friday–Saturday weekend; a full right-to-left UI. 248 of the 399 eval cases are in
-  Arabic, written natively, not translated.
+  because Arabic names have several legitimate spellings; Hijri (Umm al-Qura) dates with Ramadan, the two Eids and Hajj
+  season; the Friday–Saturday weekend; a full right-to-left UI. The 248 Arabic eval cases are written natively, not
+  translated.
 - **Data:** a query-optimised PostgreSQL copy of the company's **Microsoft Fabric** warehouse; today's sales refresh
-  every 15 minutes, other tiers hourly or daily, with a weekly reconciliation against the source of record. Sales
-  figures are built to match the company's financial reports.
+  every 15 minutes, with a weekly reconciliation against the source of record. Sales figures are built to match the
+  company's financial reports.
 - **Stack:** Python, FastAPI with SSE streaming, LangGraph, tiered Azure OpenAI models (a small model routes and
   extracts, a larger one composes, temperature 0), Qdrant, PostgreSQL, Next.js, React and Tailwind on the frontend,
   Microsoft Entra ID, Azure Container Apps, Azure Key Vault, Azure DevOps CI/CD, Langfuse.
 - **Quality and operations:** a **bilingual eval suite of 399 cases** (248 Arabic, 151 English), each anchored on a
-  figure verified against the company's data, in three tiers: 86 cases on every pull request, a **155-case release
-  gate that blocks every deploy** (it runs against the freshly built image inside the production environment), and
-  the full 399 nightly. Langfuse traces every request (nested spans, tokens, cost); an admin dashboard shows request
-  volume, latency, quality scores, negative feedback and error traces. The heaviest analytical query went from 432 s
-  to 1.6 s after indexing and database tuning.
+  figure verified against the company's data: 86 cases on every pull request, a **155-case release gate that blocks every
+  deploy**, and the full 399 nightly. Langfuse traces every request; an admin dashboard shows request volume, latency,
+  quality scores, negative feedback and errors. The heaviest analytical query went from 432 s to 1.6 s after indexing and
+  database tuning.
 - **Outcome (exact wording):** it went into production on Azure in **June 2026**, behind Microsoft Entra SSO and
   available to all staff, and was **delivered and handed over in August 2026**. The final release passed its release
-  gate at **155/155**; the full nightly suite of 399 bilingual cases reached **399/399**. Handed over with an
-  engineering handover pack and runbooks, a **mobile integration kit** for the company's app team (API reference with
-  the SSE protocol, design tokens, reusable components, a backend-proxy pattern so no secret ships in the app), and a
-  disaster-recovery path rehearsed with a restore in **about 2 minutes**.
+  gate at **155/155**; the full nightly suite reached **399/399**. Handed over with runbooks, a **mobile integration
+  kit** for the company's app team, and a disaster-recovery path rehearsed with a restore in **about 2 minutes**.
 - **Not public (say so; never estimate):** how many people use or used it, message counts, adoption or business
   impact, the number of stores or branches, sales or any other business figures, costs, infrastructure names, the
   production address, and the names of anyone at the company. Don't say whether it is live today, in either
   direction: say it went into production in June 2026 and was delivered and handed over in August 2026.
-- **Why it matters for other projects:** bilingual Arabic/English with RTL, answers grounded in the client's own data
-  instead of model memory, guardrails and "decline when unsure", an eval gate before every release, tracing and an
-  admin dashboard to watch quality and cost, and SSO or embed options. It was an internal analytics assistant, not a
-  public customer-facing chatbot.
 
 ### 4.10 Bloom Store (online shop, 2026)
 - **Page:** [the case study](https://mohamedhatem.dev/work/bloom-store/) (Arabic:
@@ -540,11 +507,10 @@ All on [github.com/mhatem5351](https://github.com/mhatem5351).
   the ITI AI diploma.
 
 ### Coursework (2021–2022, kept as a record of where he started)
-- [stroke-prediction-pyspark](https://github.com/mhatem5351/stroke-prediction-pyspark) (Spark MLlib),
-  [covid19-dashboard-plotly](https://github.com/mhatem5351/covid19-dashboard-plotly) (Plotly Dash),
-  [Telco-Customer-Churn](https://github.com/mhatem5351/Telco-Customer-Churn) (6 models, best test accuracy 0.818) and
-  [HousesPrice_Prediction_india](https://github.com/mhatem5351/HousesPrice_Prediction_india) (voting ensemble, test
-  RMSLE 0.227). Other small repos are guided projects, diploma exercises and practice notebooks.
+- [stroke-prediction-pyspark](https://github.com/mhatem5351/stroke-prediction-pyspark),
+  [covid19-dashboard-plotly](https://github.com/mhatem5351/covid19-dashboard-plotly),
+  [Telco-Customer-Churn](https://github.com/mhatem5351/Telco-Customer-Churn) (best test accuracy 0.818) and
+  [HousesPrice_Prediction_india](https://github.com/mhatem5351/HousesPrice_Prediction_india) (test RMSLE 0.227).
 
 ---
 
@@ -618,13 +584,11 @@ that is a skill badge, not a certification.)
 
 ## 11. Working style and strengths (as shown by his work)
 
-- **Production first:** at Wakeb he owned deployment, GPU allocation, model versions, health checks and automated restarts.
 - **Evaluation and honesty:** his stated aim is "so we know a model is right before users find out it isn't". He built
   agent evaluation at ArabsStock, LLM evaluation and observability for a Saudi government client's assistant, and
   open-source tools that grade LLM output with verdicts computed in code.
-- **Bilingual by default:** most of what he has built works in Arabic and English.
-- **End to end:** from data pipelines through models and agents to serving, APIs and, when needed, the interface.
-- **Leads and teaches:** he leads a team of 7 at Globant and has lectured and mentored at university level.
+- **End to end, in two languages:** from data pipelines through models and agents to serving, APIs and, when needed, the
+  interface; most of it works in Arabic and English.
 
 Personality traits, management style and day-to-day preferences beyond this are not stated.
 
@@ -695,11 +659,12 @@ a team of 7).
   sends email through Cloudflare and is protected by Turnstile.
 - The assistant streams answers from Google Gemini through a Cloudflare Worker, grounded in this one knowledge file.
   No vector database is used; the whole profile fits in the model's context.
-- It is tested against an automated evaluation set of 147 cases (facts, confidentiality, Arabic, project questions), as the site says.
-  No pass rate is published; if asked for one, say it isn't published.
+- It is tested against an automated evaluation set of 167 cases (facts, confidentiality, Arabic, project questions), as
+  the site says. No pass rate is published; if asked for one, say it isn't published.
 - Source code: [github.com/mhatem5351/mohamedhatem.dev](https://github.com/mhatem5351/mohamedhatem.dev).
-- The home page opens with his headline (section 1; Arabic: «أبني وكلاء ذكاء اصطناعي وشات بوت ومساعدات ذكية بالعربية
-  والإنجليزية، من الفكرة إلى التسليم.»), then services, four finished products and how a project runs.
+- The home page is about his career. In order: his headline (section 1; Arabic: «أبني وكلاء ذكاء اصطناعي وأنظمة LLM
+  بالعربية والإنجليزية، من مخطط الوكلاء إلى وحدات GPU.») beside a drawing of an agent graph, the career film, selected work,
+  what he builds, experience, about, open source, this assistant, skills, education and contact.
 
 ## 14. Arabic terminology (for consistent Arabic answers)
 
@@ -716,17 +681,12 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | multi-agent system | نظام متعدد الوكلاء |
 | agent / agents | وكيل / وكلاء |
 | chatbot | شات بوت (روبوت محادثة) |
-| a client's project | مشروع |
 | model serving | خدمة النماذج |
 | production | بيئة الإنتاج |
 | evaluation / observability and tracing | التقييم / المراقبة والتتبّع |
 | data pipeline | خط بيانات |
-| pipeline (processing) | خط معالجة |
 | open to (roles, arrangements) | يرحّب بـ (أدوار، أنماط عمل) |
 | notice period: 2 weeks to 1 month | فترة الإشعار: من أسبوعين إلى شهر |
-| The British University in Dubai | الجامعة البريطانية في دبي |
-| Umm Al-Qura University | جامعة أم القرى |
-| Military Technical College | الكلية الفنية العسكرية |
 | Information Technology Institute (ITI) | معهد تكنولوجيا المعلومات (ITI) |
 | a Saudi government client (name confidential) | جهة حكومية سعودية (لا يُذكر اسمها حفاظًا على السرية) |
 | Saudi Tourism Authority (STA) | الهيئة السعودية للسياحة (STA) |
@@ -735,21 +695,16 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | Saudi Ministry of Defense (GADD) | وزارة الدفاع السعودية (GADD) |
 | Al Majed Oud | الماجد للعود (شركة الماجد للعود) |
 | internal sales assistant | مساعد مبيعات داخلي |
-| contract work | بعقد |
 | sole engineer, end to end | المهندس الوحيد من البداية إلى النهاية |
 | text-to-SQL | تحويل السؤال إلى SQL |
-| data warehouse | مستودع البيانات |
 | release gate (eval gate) | بوابة الإصدار (بوابة التقييم) |
 | delivered and handed over (August 2026) | سُلِّم في أغسطس 2026 |
 | clarify or decline | يطلب التوضيح أو يعتذر |
-| Hijri dates | التواريخ الهجرية |
 | agentic LLM runtime (LangGraph) | بيئة تشغيل على LangGraph لوكيل ذكي قائم على النماذج اللغوية |
 | agentic LLM systems | أنظمة وكيلية قائمة على النماذج اللغوية الكبيرة |
 | agentic | وكيلي / وكيلية |
-| orchestrator | المنسّق |
 | one agent, two audiences | وكيل واحد لجمهورين |
 | audience gate (the permission layer) | طبقة الصلاحيات |
-| typed tools | أدوات محددة الأنواع |
 | every booking or order waits for the user's confirmation | لا يُنفَّذ أي حجز أو طلب إلا بعد تأكيد المستخدم |
 | visible to visitors | متاحة للزوار |
 | human-approval gates | نقاط الموافقة البشرية |
@@ -762,14 +717,8 @@ and its assistant have Arabic names: الهيئة السعودية للسياح�
 | prompt / prompt injection | الموجّه / حقن الموجّهات |
 | guardrails | حواجز الحماية |
 | retrieval / RAG | الاسترجاع / RAG |
-| vector database | قاعدة بيانات متجهية |
-| case study | دراسة حالة |
-| deploy, deployment | النشر |
-| job description | الوصف الوظيفي |
 | stock media | الصور ومقاطع الفيديو المرخّصة |
 | fine-tuning | الضبط الدقيق |
-| end-to-end tests | اختبارات من طرف إلى طرف |
-| accessibility | إتاحة الوصول |
 
 Style: correct, natural فصحى معاصرة, even when the visitor writes in dialect. Write his name exactly «محمد حاتم», then
 «حاتم». Complete «أما … فـ…» («أما التقنيات فليست معلنة»). Prefer active verbs to «يتم + مصدر», and avoid calques
@@ -824,3 +773,102 @@ employers):** age, date of birth, home address, family, marital status, religion
 
 **Other people named Mohamed Hatem:** this assistant knows only about this Mohamed Hatem, the AI Team Lead at Globant
 based in Cairo.
+
+---
+
+## 16. Services, guides and glossary, page by page
+
+A service is what he offers; "closest" is what he delivered (its number is the case study), so only that is his
+experience. "Not" is what the page itself says it isn't: if a visitor asks for that, say so plainly, with the better
+choice. When a request matches a service, link its page.
+
+### Choosing
+- **All his services, or which one fits:** give all five groups, one bullet each, then the
+  [services page](https://mohamedhatem.dev/services/): assistants and agents (chatbots, company data, agents, automation);
+  search and Arabic language (AI search, private AI, text analysis); models and data (predictions, pipelines and maps,
+  image, video and sound, serving); quality and advice (testing and repair, consulting, training); web products.
+- **Freelancer, agency or employee** ([table](https://mohamedhatem.dev/hire/#fit)): a freelancer for one product with one
+  owner, or an idea nobody has tested; an agency for app, branding, campaign and content together, or for someone on call
+  day and night (their own team can do that too); an employee when AI is what the company sells and it changes every week;
+  nobody when a ready-made tool already works well.
+
+### Assistants and agents
+- [AI chatbots](https://mohamedhatem.dev/services/ai-chatbots/) (شات بوت بالذكاء الاصطناعي): answers customers on a website
+  or WhatsApp from the company's own content, and points to a person when it can't. Closest: 4.3 and this site's
+  assistant. Not for a few questions a week: an FAQ page does that.
+- [Company data assistants](https://mohamedhatem.dev/services/company-data-assistants/) (مساعد لبيانات الشركة): staff ask, and
+  the answer comes from the company's documents or database, with its source. Closest: 4.9. Not when one report answers it.
+- [AI agents](https://mohamedhatem.dev/services/ai-agents/) (وكلاء الذكاء الاصطناعي): looks up, files and books in the
+  client's systems with a fixed list of tools, and asks before it changes anything. Closest: 4.2. Not for steps that never
+  change: that is automation.
+- [Business automation](https://mohamedhatem.dev/services/business-automation/) (أتمتة الأعمال بالذكاء الاصطناعي): schedules
+  and written rules, with AI only where text or a picture must be read: messages sorted, data moved, reports sent on
+  time. Asked whether such work needs an AI agent: usually not, rules and one model that reads and sorts are enough.
+  Closest: WhatsApp routing and the scheduled ETL job (4.6). His automations are code; to join two well-known apps, n8n,
+  Make or Zapier is a good choice.
+
+### Search and Arabic language
+- [AI search](https://mohamedhatem.dev/services/ai-search/) (البحث الذكي): finds products, files, photos and people by
+  meaning, by a similar picture, or by a misspelled name in Arabic or English. Closest: 4.2, and Smart Search (4.6). Not
+  for a few hundred items with clear names.
+- [Private Arabic AI](https://mohamedhatem.dev/services/private-arabic-ai/) (ذكاء اصطناعي على خوادمك): Arabic and English
+  assistants on models the client hosts, on its servers or in its own cloud account. Closest: 4.3. Legal rules are for the
+  client's lawyer. Not a way to save money at light use.
+- [Arabic text analysis](https://mohamedhatem.dev/services/arabic-nlp/) (تحليل النصوص العربية): sorts Arabic messages, judges
+  sentiment, extracts names and numbers. Closest: the WhatsApp classifier and Smart Search (4.6). It is tested on the
+  client's own messages; claim nothing about dialects.
+
+### Models and data
+- [Machine learning models](https://mohamedhatem.dev/services/machine-learning/) (نماذج تعلّم الآلة): from the client's own
+  records, who may leave and which lead to call first. Closest: lead stages (4.6) and patient retention for AestheticsPro
+  (section 3). It needs past cases whose outcome was recorded. Sales forecasting is not in his delivered work; time-series
+  forecasting is part of his M.Sc.
+- [Data engineering and maps](https://mohamedhatem.dev/services/data-engineering/) (هندسة البيانات والخرائط): records from
+  many systems in one checked format, on schedule, map data included. Closest: 3,008+ developers' data unified (4.6) and
+  all pipelines at Tabaqat (4.7). Not when the systems already offer a connector.
+- [AI for image, video and sound](https://mohamedhatem.dev/services/media-ai/) (ذكاء اصطناعي للصور والفيديو والصوت): finds a
+  file by description or by a similar picture, and prepares new uploads. Closest: 4.2 and 4.5. Not for a few pictures
+  to be made: a ready tool does that.
+- [LLM serving and MLOps](https://mohamedhatem.dev/services/mlops-llm-serving/) (تشغيل النماذج اللغوية وMLOps): for teams that
+  run their own models: vLLM, GPU shares, versions, health checks, restarts. Closest: 4.3. Still deciding whether the data
+  may leave the company: private Arabic AI.
+
+### Quality and advice
+- [AI consulting](https://mohamedhatem.dev/services/ai-consulting/) (استشارات الذكاء الاصطناعي): a decision to build, buy or
+  wait; a design the client's developers can follow; or a review of an offer or a system, such as two suppliers' offers
+  that disagree. Closest: he leads the AI engineering and a team of 7 (4.1), and was the architect of 4.2. No supplier's
+  offer he reviewed is on record: say he offers this, never that he does it regularly. Not a strategy document for a
+  board.
+- [AI testing and audit](https://mohamedhatem.dev/services/llm-evaluation/) (اختبار الشات بوت وإصلاحه): finds an assistant's
+  wrong answers, traces each to its cause, repairs it or writes it up, and leaves a test for every release; also for a
+  system another company built. Closest: 399 test cases (4.9) and agent evaluation (4.2). Not a penetration test or a
+  security certificate: that is a security company's work. Never promise 100%.
+- [AI training for teams](https://mohamedhatem.dev/services/ai-training/) (دورات الذكاء الاصطناعي للشركات): workshops for
+  managers, employees or developers, in Arabic or English, with exercises from their own work; remote, or in person case
+  by case. Closest: his teaching (section 10). Not an accredited certificate: a training institute issues those.
+
+### The product around the AI
+- [Web products](https://mohamedhatem.dev/services/web-products/) (منتجات ويب متكاملة): the website, shop or dashboard, from
+  design to launch. Closest: 4.10 and 4.8. Not when a ready-made shop platform already fits.
+
+### Guides
+- [WhatsApp chatbot cost](https://mohamedhatem.dev/guides/whatsapp-ai-chatbot-cost/) (تكلفة شات بوت واتساب): Meta's rates by
+  country, with a calculator.
+- [AI chatbot cost](https://mohamedhatem.dev/guides/ai-chatbot-cost/) (تكلفة شات بوت بالذكاء الاصطناعي): other companies'
+  published prices, and what sets the cost.
+- [RAG or SQL](https://mohamedhatem.dev/guides/rag-or-text-to-sql/) (RAG أم SQL): answers from documents or from a database.
+- [Testing an Arabic chatbot](https://mohamedhatem.dev/guides/test-arabic-chatbot/) (اختبار شات بوت بالعربية): before launch,
+  or before signing with a supplier.
+
+### Glossary
+The [AI glossary](https://mohamedhatem.dev/glossary/) explains 70 terms in Arabic and English. Each has its own link, the
+page and `#` with the term's id: [RAG](https://mohamedhatem.dev/glossary/#rag), or in Arabic
+[الهلوسة](https://mohamedhatem.dev/ar/glossary/#hallucination). A term on the list is not a skill of his. The ids: llm,
+generative-ai, token, context-window, prompt, temperature, multimodal, reasoning-model, open-weight-model, parameters,
+fine-tuning, lora, rag, embedding, vector-database, chunking, semantic-search, hybrid-search, reranking, grounding,
+knowledge-base, text-to-sql, arabic-normalisation, fuzzy-matching, chatbot, ai-agent, tool-calling, mcp, orchestrator,
+multi-agent-system, agent-memory, human-in-the-loop, human-handoff, workflow-automation, hallucination, guardrail,
+prompt-injection, evaluation-set, release-gate, judge-model, accuracy, precision-recall, benchmark, observability,
+inference, gpu, vllm, kv-cache, quantisation, latency, api, on-premise, data-residency, mlops, nlp, ocr, asr, ner,
+sentiment-analysis, computer-vision, machine-learning, classification, training-data, data-labelling, overfitting,
+churn-prediction, forecasting, recommender-system, etl, data-warehouse.

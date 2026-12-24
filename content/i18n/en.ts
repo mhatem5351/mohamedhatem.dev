@@ -563,7 +563,7 @@ export const en = {
     lead: "My assistant answers from my case studies, CV and public code, in English or Arabic. Ask it what I could build for you, or paste a public job posting to check the fit.",
     /** Round 7 (BM-02): how it is tested, with the set's real size (content/chat/eval-set.json) and no pass rate. */
     howItWorks:
-      "How it works: one knowledge file, a Cloudflare Worker and Google Gemini. No vector database; the whole profile fits in the model's context. Tested against an automated evaluation set of 147 cases (facts, confidentiality, Arabic, project questions).",
+      "How it works: one knowledge file, a Cloudflare Worker and Google Gemini. No vector database; the whole profile fits in the model's context. Tested against an automated evaluation set of 167 cases (facts, confidentiality, Arabic, project questions).",
     open: "Start a conversation",
     howBuilt: "How it's built",
     flowLabel: "How the assistant works",
