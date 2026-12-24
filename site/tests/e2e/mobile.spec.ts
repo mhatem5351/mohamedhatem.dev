@@ -343,7 +343,7 @@ test.describe("phones: the menu and the header (NAV-01..04)", () => {
     await expect(menu).toBeFocused();
     // a link
     await tapAt(page, "[data-menu-button]");
-    await sheet.getByRole("link").nth(1).tap();
+    await sheet.getByRole("link").first().tap();
     await expect(page).toHaveURL(/\/work\/$/);
     await expect(page.locator("[data-menu-sheet]")).toBeHidden();
   });
@@ -626,7 +626,7 @@ test.describe("phones: the action dock (ERGO-01)", () => {
     for (const theme of THEMES)
       test(`${locale} ${theme}: WhatsApp and the brief one tap away for a client, the CV and WhatsApp for a recruiter`, async ({ page, isMobile }) => {
         test.skip(!isMobile, "phones");
-        const start = new RegExp(`${path}start/$`);
+        const start = new RegExp(`${path}start/\\?need=chatbot$`); // the brief already knows the service
         for (const [at, ids, hrefs] of [
           [path, ["#work", "#experience", "#skills"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
           [`${path}about/`, ["#experience", "#about"], [new RegExp(`${path}cv/$`), /^https:\/\/wa\.me\//]],
@@ -834,7 +834,7 @@ test.describe("phones: reading (READ-01, READ-03..05)", () => {
     // Every company of the "Worked at" row is in the trace before anything is opened.
     for (const id of ["globant", "wakeb", "arabsstock", "tabaqat", "empoweromics", "mdp"]) await expect(page.locator(`#role-${id}`)).toBeVisible();
     for (const [toggle, hidden] of [
-      ["#work [data-disclose-toggle]", ".more-work"],
+      ["#work [data-disclose-toggle]", "#more-work"],
       ["#experience .trace__foot [data-disclose-toggle]", "#role-buid"],
       ["#about [data-disclose-toggle]", ".about__text > p >> nth=1"],
       ["#projects [data-disclose-toggle]", ".repo--small >> nth=0"],

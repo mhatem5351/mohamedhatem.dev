@@ -85,8 +85,9 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
     }
   });
 
-  test("/ar/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
-    await page.goto("/ar/");
+  test("/ar/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page, isMobile }) => {
+    await page.goto("/ar/#skills");
+    if (isMobile) await page.locator('[aria-controls="matrix-list"]').click(); // phones fold all but the first group
     expect(await page.locator("#skills [dir=auto]").count()).toBe(0);
     expect(await page.locator("#skills bdi:not([dir])").count()).toBe(0);
     const labels = await audit(page);

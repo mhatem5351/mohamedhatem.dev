@@ -81,14 +81,14 @@
 .hero__status > a::after { content: ""; position: absolute; inset: -.5rem 0; }
 @media (max-width: 29.99rem) {
   .hero { padding-block-start: 1rem; }
-  .hero__copy, .hero__h1 { gap: 1rem; }
+  .hero__copy, .hero__h1 { gap: .875rem; }
   .hero__status { display: block; }
   .hero__title, :lang(ar) .hero__title { font-size: calc(min(2rem, 1rem + 4.5vw) * var(--script-scale-display)); max-width: none; }
   .hero__lede--long { display: none; }
   .hero__lede--short { display: block; }
   .hero__open { display: none; }
   /* The story across the full width, WhatsApp and the CV side by side under it. */
-  .hero__actions { gap: .625rem; width: 100%; }
+  .hero__actions { gap: .625rem; width: 100%; margin-block-start: 0; }
   .hero__actions > .btn { flex: 1 1 40%; padding-inline: .75rem; }
   .hero__actions > .hero__story { flex-basis: 100%; }
   /* The chip shows the role only; the name stays in the H1's text (visually hidden, not display: none). */

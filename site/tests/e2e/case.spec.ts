@@ -128,7 +128,7 @@ test.describe("home: selected work", () => {
       // The summary on a card is the case study's own; phones fold the shorter lists behind one button.
       for (const cs of profile.caseStudies.filter((c) => c.group !== "built"))
         expect(plain((await page.locator(`#work-${cs.slug} .work__summary`).textContent())!), cs.slug).toBe(plain(cs.summary[locale]));
-      await expect(page.locator("#work .more-work").first()).toBeVisible({ visible: !isMobile });
+      await expect(page.locator("#more-work")).toBeVisible({ visible: !isMobile });
     });
 });
 

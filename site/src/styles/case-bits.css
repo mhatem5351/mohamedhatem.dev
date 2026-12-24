@@ -3,9 +3,10 @@
 /* Layer order first: this file can load before global.css, and the first @layer statement decides the order. */
 @layer theme, base, components, utilities;
 @layer components {
-.org { display: flex; align-items: center; gap: .75rem; width: 100%; min-width: 0; }
+.org { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; width: 100%; min-width: 0; }
 .org__logo { flex: none; width: 2.5rem; height: 2.5rem; border-radius: .625rem; object-fit: cover; box-shadow: 0 0 0 1px var(--color-line); }
-.org__who { display: grid; min-width: 0; margin: 0; }
+/* Room for a name of about ten letters: below that (large text, 175 % zoom) the years move under it instead of cutting it. */
+.org__who { display: grid; flex: 1 1 0; min-width: min(100%, 7em); margin: 0; overflow-wrap: anywhere; }
 .org__name { font-family: var(--font-display); font-size: var(--text-base); font-weight: 600; line-height: 1.3; color: var(--color-ink); }
 :lang(ar) .org__name { font-weight: 700; }
 .org__role { font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
