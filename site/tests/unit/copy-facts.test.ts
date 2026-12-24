@@ -120,7 +120,7 @@ describe("the client pages' rules (content/scripts/check-pages.mjs)", () => {
   it("warn, and don't fail, when a cost guide's rates are more than 100 days old", () => {
     const late = problems((d) => (d.today = new Date("2027-04-10T00:00:00Z")));
     expect(late.errors).toEqual([]);
-    expect(late.warnings).toHaveLength(2);
+    expect(late.warnings).toHaveLength(guides.filter((g) => g.published && g.ratesChecked).length);
     expect(late.warnings[0]).toMatch(/rates were checked 108 days ago/);
   });
 });

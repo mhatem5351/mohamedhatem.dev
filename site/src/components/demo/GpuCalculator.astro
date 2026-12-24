@@ -1,0 +1,108 @@
+---
+/**
+ * How much GPU memory a model needs and which card holds it (lib/gpu-memory.ts). The first result is in the HTML and is
+ * the guide's own example; without JavaScript it stays, with a line that points to the table of worked examples.
+ */
+import "~/styles/page.css";
+import "~/styles/demo.css";
+import "~/styles/gpu.css";
+import { gpuWords as w } from "@content/guides/gpu-calculator.ts";
+import { CARDS, GPU_MODELS, PRECISIONS, barParts, cardsNeeded, gib, memoryNeed, requestsThatFit, weightsGib } from "~/lib/gpu-memory";
+import { format, type Locale } from "~/lib/i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const START = { model: "qwen3-32b", precision: "8", context: 8192, requests: 20 } as const;
+const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072];
+const model = GPU_MODELS.find((m) => m.id === START.model)!;
+const need = memoryNeed(model, weightsGib(model, START.precision).gib, START.context, START.requests);
+const bits = { "16": w.bits16, "8": w.bits8, "4": w.bits4 } as const;
+const parts = [
+  { key: "weights", name: w.weights[locale], value: need.weights, sum: "" },
+  { key: "cache", name: w.cache[locale], value: need.kv, sum: format(w.cacheSum[locale], { requests: String(START.requests), each: need.perRequest.toFixed(2) }) },
+  { key: "workspace", name: w.workspace[locale], value: need.workspace, sum: "" },
+];
+const custom = [
+  { id: "params", label: w.params[locale], value: "70" },
+  { id: "layers", label: w.layers[locale], value: "80" },
+  { id: "kvHeads", label: w.kvHeads[locale], value: "8" },
+  { id: "headDim", label: w.headDim[locale], value: "128" },
+];
+---
+<div class="gpu" role="group" aria-label={w.title[locale]} data-gpu-calc data-many={w.tooMany[locale]} data-estimate={w.estimate[locale]} data-limit={w.limit[locale]} data-sum={w.cacheSum[locale]} data-chat-avoid>
+  <div class="gpu__in">
+    <div class="field gpu__wide">
+      <label for="gpu-model">{w.model[locale]}</label>
+      <select class="input" id="gpu-model" data-model autocomplete="off">
+        {GPU_MODELS.map((m) => <option value={m.id} selected={m.id === START.model}>{m.name}</option>)}
+        <option value="other">{w.other[locale]}</option>
+      </select>
+    </div>
+    <fieldset class="gpu__custom gpu__wide" data-custom hidden>
+      <legend class="sr-only">{w.other[locale]}</legend>
+      {custom.map((c) => (
+        <div class="field">
+          <label for={`gpu-${c.id}`}>{c.label}</label>
+          <input class="input" id={`gpu-${c.id}`} type="text" inputmode="decimal" dir="ltr" value={c.value} maxlength="6" autocomplete="off" data-field={c.id} />
+        </div>
+      ))}
+      <p class="gpu__help">{w.customHelp[locale]}</p>
+    </fieldset>
+    <div class="field">
+      <label for="gpu-precision">{w.precision[locale]}</label>
+      <select class="input" id="gpu-precision" data-precision autocomplete="off">
+        {PRECISIONS.map((p) => <option value={p} selected={p === START.precision}>{bits[p][locale]}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="gpu-context">{w.context[locale]}</label>
+      <select class="input" id="gpu-context" data-context autocomplete="off">
+        {CONTEXTS.map((c) => <option value={String(c)} selected={c === START.context} disabled={c > model.maxContext}>{c.toLocaleString("en-US")}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="gpu-requests">{w.requests[locale]}</label>
+      <input class="input" id="gpu-requests" type="text" inputmode="numeric" dir="ltr" value={String(START.requests)} maxlength="6" autocomplete="off" data-requests />
+    </div>
+  </div>
+  <div class="gpu__out">
+    <output class="gpu__total" for="gpu-model gpu-precision gpu-context gpu-requests">
+      <span>{w.result[locale]}</span>
+      <strong dir="ltr"><b data-total>{gib(need.total)}</b> GiB</strong>
+    </output>
+    <svg class="gpu__bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {barParts(need).map((r, i) => <rect class={`is-${parts[i]!.key}`} x={r.x} y="0" width={r.width} height="10" data-bar={parts[i]!.key} />)}
+    </svg>
+    <dl class="gpu__parts">
+      {parts.map((p) => (
+        <div>
+          <dt><i class={`is-${p.key}`} aria-hidden="true" />{p.name}</dt>
+          <dd><bdi dir="ltr"><b data-part={p.key}>{gib(p.value)}</b> GiB</bdi>{p.key === "cache" && <small><bdi dir="ltr" data-working>{p.sum}</bdi></small>}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="gpu__note" data-note hidden></p>
+  </div>
+  <table class="gpu__cards">
+    <caption>{w.cards[locale]}</caption>
+    <thead><tr><th scope="col">{w.card[locale]}</th><th scope="col">{w.needed[locale]}</th><th scope="col">{w.fits[locale]}</th></tr></thead>
+    <tbody>
+      {CARDS.map((c) => {
+        const n = cardsNeeded(c, need, model.kvHeads);
+        return (
+          <tr data-card={c.id} data-one={n === 1 ? "" : undefined}>
+            <th scope="row"><bdi dir="ltr">{c.name}</bdi> <small><bdi dir="ltr">{c.sold} GB</bdi></small></th>
+            <td data-count>{n ?? w.tooMany[locale]}</td>
+            <td data-fits>{n ? requestsThatFit(c, n, need, model.kvHeads).toLocaleString("en-US") : "–"}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <noscript><p class="gpu__note">{w.noJs[locale]}</p></noscript>
+</div>
+<script>
+  import "~/scripts/gpu-calculator.ts";
+</script>

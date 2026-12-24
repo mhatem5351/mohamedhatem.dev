@@ -1,0 +1,45 @@
+/* The GPU memory calculator (components/demo/GpuCalculator.astro): what you type, what it adds up to, which card holds it. */
+.gpu { container-type: inline-size; display: grid; border: 1px solid var(--color-wire); background: var(--color-surface); }
+.gpu > * { min-width: 0; padding: 1.25rem 1rem; }
+.gpu > * + * { border-block-start: 1px solid var(--color-line); }
+.gpu__in { display: grid; gap: 1rem 1.25rem; align-content: start; }
+.gpu__custom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.gpu__custom[hidden] { display: none; }
+.gpu__help { grid-column: 1 / -1; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); overflow-wrap: anywhere; }
+.gpu__out { display: grid; gap: 1rem; align-content: start; }
+.gpu__total { display: grid; gap: .125rem; }
+.gpu__total span { font-weight: 600; font-size: var(--text-sm); }
+.gpu__total strong { justify-self: start; font: 600 var(--text-3xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.gpu__total b { font-weight: inherit; }
+.gpu__bar { display: block; width: 100%; height: .75rem; }
+[dir="rtl"] .gpu__bar { scale: -1 1; }
+.gpu .is-weights { fill: var(--color-sky-fill); background: var(--color-sky-fill); }
+.gpu .is-cache { fill: var(--color-saffron-fill); background: var(--color-saffron-fill); }
+.gpu .is-workspace { fill: var(--color-muted); background: var(--color-muted); }
+.gpu__parts { display: grid; margin: 0; }
+.gpu__parts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .125rem 1rem; padding-block: .4375rem; }
+.gpu__parts > div + div { border-block-start: 1px solid var(--color-line); }
+.gpu__parts dt { display: flex; align-items: center; gap: .625rem; color: var(--color-ink-2); }
+.gpu__parts dt i { width: .625rem; height: .625rem; flex: none; }
+.gpu__parts dd { margin: 0; display: flex; flex-direction: row-reverse; gap: .75rem; align-items: baseline; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.gpu__parts dd b { font-weight: 600; }
+.gpu__parts dd small { font-size: var(--text-sm); color: var(--color-muted); }
+.gpu__note { font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink-2); }
+.gpu__cards { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.gpu > .gpu__cards { padding: 0; }
+.gpu__cards caption { text-align: start; font-weight: 600; padding: 1rem 1rem .25rem; border-block-start: 1px solid var(--color-line); }
+.gpu__cards :is(th, td) { text-align: start; padding: .5rem 1rem; border-block-end: 1px solid var(--color-line); font-weight: 400; vertical-align: baseline; }
+.gpu__cards tbody tr:last-child > * { border-block-end: 0; }
+.gpu__cards thead th { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.35; }
+.gpu__cards tbody th { color: var(--color-ink); font-weight: 500; }
+.gpu__cards tbody th small { color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; }
+.gpu__cards td { color: var(--color-ink-2); }
+/* One card is enough: the row the reader is looking for. */
+.gpu__cards tr[data-one] > * { background: var(--color-accent-tint); color: var(--color-ink); }
+.gpu__cards tr[data-one] > [data-count] { font-weight: 600; }
+@container (min-width: 40rem) {
+  .gpu__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gpu__wide { grid-column: 1 / -1; }
+  .gpu__custom { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gpu > * { padding: 1.75rem; }
+}
