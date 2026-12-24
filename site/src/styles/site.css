@@ -100,7 +100,7 @@ bdi.ltr { direction: ltr; unicode-bidi: isolate; }
  */
 @media print {
   [data-mh-chat], .chat-fallback, .dock, .skip-link, .menu-sheet, .menu-scrim, .nav__links, .nav__actions, .mo-btn, .hg-btn,
-  .ask-bar, .suggests, [data-open-chat], .disclose__toggle, .footer__grid > :not(:first-child), .footer__link-btn, .turnstile-slot { display: none !important; }
+  .ask-bar, [data-open-chat], .disclose__toggle, .footer__grid > :not(:first-child), .footer__link-btn, .turnstile-slot { display: none !important; }
   .nav { position: static !important; translate: none !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-block-end: 1px solid var(--color-line) !important; }
   .js [data-reveal], [data-reveal] { opacity: 1 !important; translate: none !important; animation: none !important; transition: none !important; }
   .brand-logo__dark { display: none !important; }
@@ -131,14 +131,3 @@ bdi.ltr { direction: ltr; unicode-bidi: isolate; }
 :root:not([data-theme="light"]) [data-mh-chat] { --mh-bubble-paper: var(--color-surface); --mh-bubble-text: var(--color-ink); --mh-bubble-ink: var(--color-accent-fill); --mh-bubble-accent: var(--color-accent); }
 [data-mh-chat][data-dodge] { opacity: 0; visibility: hidden; transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
 @media (prefers-reduced-motion: reduce) { [data-mh-chat], [data-mh-chat][data-dodge] { transition: none; } }
-
-/* Forced colors: the trace bars are background fills, which are dropped; an outline keeps each span visible. */
-@media (forced-colors: active) {
-  /* Mono logos drawn as CSS masks: forced colours drop the background they're painted with, so paint them in the
-     system text colour (audit A11Y-04). */
-  .mask { forced-color-adjust: none; background-color: CanvasText; }
-}
-
-/* Hero meta line: availability with the work arrangements, linked to the About facts (#open-to). */
-/* The availability line reads at the lede's colour, not the meta line's muted grey (audit HM-13). */
-/* The dot sits on the first line when the line wraps (phones). */

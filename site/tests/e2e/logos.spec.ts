@@ -1,6 +1,6 @@
 /**
  * Company logos: the "Worked at" row shows each company's official logo in its real colours, the right file for the
- * page's theme (dark by default), named by its alt text; a case study opens with the company's tile beside its name
+ * page's theme (dark by default), named by its alt text; the work cards and the case studies open with the company's tile
  * (the employer's for work in a role; for contract or freelance work, the client's own: Al Majed Oud, Logic Controls).
  */
 import { expect, test, useTheme } from "./fixtures";
@@ -47,6 +47,30 @@ test("the logo row stays on one line on desktop and wraps without overflow on ph
   const tops = await row.locator(".brand-logo").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
   if (!isMobile) expect(new Set(tops).size).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("every work card names its company, with the company's logo tile before the name", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const cards = await page.locator("#work article.work").evaluateAll((els) =>
+    els.map((card) => {
+      const img = card.querySelector<HTMLImageElement>(".org img.org__logo");
+      return { id: card.id, name: card.querySelector(".org__name")?.textContent?.trim() ?? "", src: img?.getAttribute("src") ?? "", alt: img?.alt };
+    }),
+  );
+  expect(cards.map((c) => [c.id, c.name])).toEqual([
+    ["work-sta-tourism-assistants", "Globant"],
+    ["work-arabsstock-assistant", "ArabsStock"],
+    ["work-wakeb-bilingual-chatbot", "Wakeb Data"],
+    ["work-empoweromics-ml", "Empoweromics"],
+    ["work-gov-bilingual-assistant", "Wakeb Data"], // the employer, never the client
+    ["work-aip-semantic-search", "Wakeb Data"],
+    ["work-tabaqat-gis", "Tabaqat"],
+    ["work-almajed-sales-assistant", "Al Majed Oud"], // contract work: the client's own tile
+  ]);
+  for (const c of cards) {
+    expect(c.src, c.id).toMatch(CASE_TILES[c.id.replace("work-", "")]!);
+    expect(c.alt, c.id).toBe(""); // decorative: the name stands beside it
+  }
 });
 
 const CASE_TILES: Record<string, RegExp> = {

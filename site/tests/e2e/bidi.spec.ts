@@ -85,8 +85,8 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
     }
   });
 
-  test("/ar/about/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
-    await page.goto("/ar/about/");
+  test("/ar/ skills: every skill takes the page's direction, the Latin ones aligned right", async ({ page }) => {
+    await page.goto("/ar/");
     expect(await page.locator("#skills [dir=auto]").count()).toBe(0);
     expect(await page.locator("#skills bdi:not([dir])").count()).toBe(0);
     const labels = await audit(page);
@@ -100,8 +100,8 @@ test.describe("Arabic labels read in the page's direction (A-01)", () => {
 });
 
 test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
-  test("/ar/about/: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)", async ({ page }) => {
-    await page.goto("/ar/about/");
+  for (const path of ["/ar/", "/ar/about/"]) test(`${path}: every year range in the experience reads left to right (2023 – 2027, never 2027 – 2023)`, async ({ page }) => {
+    await page.goto(path);
     const pairs = await page.evaluate(() => {
       const out: { text: string; ok: boolean }[] = [];
       for (const root of document.querySelectorAll("#experience, #education")) {
@@ -132,19 +132,27 @@ test.describe("ranges and numbers in Arabic (A-02, A-04)", () => {
   });
 });
 
-test.describe("work rows on Arabic pages (U 1)", () => {
-  test("the line over each title: the name first from the right, then its years, nothing cut", async ({ page }) => {
+test.describe("whose work it was, on Arabic pages (U 1)", () => {
+  test("the line over each title: the logo and name at the right, the years at the left end, nothing cut", async ({ page }) => {
     for (const path of ["/ar/", "/ar/work/"]) {
       await page.goto(path);
-      const lines = await page.locator(".wrow__by").evaluateAll((els) =>
-        els.map((el) => {
-          const box = el.getBoundingClientRect();
-          const years = el.querySelector("bdi, [dir=ltr]")!.getBoundingClientRect();
-          return { text: el.textContent!.trim(), dir: getComputedStyle(el).direction, cut: el.scrollWidth - el.clientWidth, yearsLeft: years.left < box.right - years.width };
-        }),
+      const lines = await page.locator("main .org").evaluateAll((els) =>
+        els
+          .filter((el) => el.getClientRects().length)
+          .map((el) => {
+            const box = (sel: string) => el.querySelector(sel)!.getBoundingClientRect();
+            const line = el.getBoundingClientRect();
+            return {
+              text: el.textContent!.trim(),
+              dir: getComputedStyle(el).direction,
+              cut: el.scrollWidth - el.clientWidth,
+              logoFirst: Math.abs(box(".org__logo").right - line.right) < 2 && box(".org__who").right <= box(".org__logo").left,
+              yearsLast: box(".org__years").left < box(".org__who").right,
+            };
+          }),
       );
-      expect(lines.length).toBeGreaterThanOrEqual(4);
-      for (const l of lines) expect(l, l.text).toMatchObject({ dir: "rtl", cut: 0, yearsLeft: true });
+      expect(lines.length, path).toBeGreaterThanOrEqual(3);
+      for (const l of lines) expect(l, l.text).toMatchObject({ dir: "rtl", cut: 0, logoFirst: true, yearsLast: true });
     }
   });
 });

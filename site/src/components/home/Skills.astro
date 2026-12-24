@@ -98,7 +98,7 @@ const GROUP_COLOR: Record<string, string> = {
       <div class="matrix-list disclose" id="matrix-list" data-disclose data-matrix-list>
         {
           groups.map(({ group, rows }, i) => (
-            <div class:list={["matrix-list__group", `accent-${GROUP_ACCENT[group]}`, i > 1 && "disclose__extra"]}>
+            <div class:list={["matrix-list__group", `accent-${GROUP_ACCENT[group]}`, i > 0 && "disclose__extra"]}>
               <h4 class="matrix-list__title">{mx.groups[group]}</h4>
               <ul class="matrix-list__rows" role="list">
                 {rows.map((row) => (

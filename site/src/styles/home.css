@@ -183,7 +183,7 @@
   /* The page is long there: a little less air between its sections (and the same landing under the header). */
   main:has(> .hero) > .section { padding-block: 3rem; }
   main:has(> .hero) > section[id]:not(#top) { scroll-margin-block-start: -3rem; }
-  .assist-flow, .chat-preview-wrap { display: none; }
+  .assist-flow, .chat-preview-wrap, .repo__meta .chip:not(.chip--text) { display: none; }
 }
 @media (hover: none) { .work:active { border-color: var(--color-line-strong); background-color: color-mix(in srgb, var(--color-accent-fill) 7%, var(--color-surface)); } }
 @media print { .work { break-inside: avoid; } .story-sec, .hero__art { display: none; } }

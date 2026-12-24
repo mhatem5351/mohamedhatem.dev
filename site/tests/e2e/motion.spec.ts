@@ -25,7 +25,7 @@ async function openHood(page: Page, path: string) {
 /** Brings a chart to the middle of the viewport at once (the page scrolls smoothly otherwise). */
 const centre = (page: Page, sel: string) => page.evaluate((s) => document.querySelector(s)!.scrollIntoView({ block: "center", behavior: "instant" }), sel);
 
-/** The page that carries the agent graph. */
+/** A page that carries the agent graph on its own; on the home page the company logos drive it (hero-graph.spec.ts). */
 const GRAPH = "/services/ai-agents/";
 
 test.describe("motion", () => {
@@ -81,12 +81,43 @@ test.describe("motion", () => {
     for (const b of await page.locator("[data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("the home page has one entrance and nothing that loops", async ({ page }) => {
+  test("on the home page's first screen only the agent graph loops, with its pause button beside it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.waitForTimeout(2500);
-    const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity).length);
-    expect(loops).toBe(0);
+    const loops = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity)
+        .map((a) => (a.effect as KeyframeEffect).target)
+        .filter((t) => !t?.closest(".hero .hg"))
+        .map((t) => t?.getAttribute("class")),
+    );
+    expect(loops).toEqual([]);
+    await expect(page.locator(".hero .hg-btn")).toHaveAccessibleName("Pause animations");
+  });
+
+  test("the graph's pause button on the home page stills the work cards' drawings too", async ({ page, isMobile }) => {
+    test.skip(isMobile, "pointer/idle timing differs on mobile emulation; covered on desktop");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.locator(".hero .hg-btn").click();
+    await centre(page, "#work .work-list");
+    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
+    for (const b of await page.locator("#work [data-motion-toggle]").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the work cards' drawings move only while on screen, with transform and opacity alone", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
+    await centre(page, "#work .work-list");
+    await expect(page.locator("#work [data-motion].dg-play").first()).toBeVisible();
+    await expect.poll(async () => (await running(page)).filter((a) => /dg-cm|dg-hl/.test(a.cls)).length).toBeGreaterThan(4);
+    const props = new Set((await running(page)).filter((a) => a.chart).flatMap((a) => a.props));
+    expect([...props].filter((p) => !["opacity", "transform"].includes(p))).toEqual([]);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator("#work [data-motion].dg-play")).toHaveCount(0);
   });
 });
 
@@ -165,7 +196,7 @@ test.describe("living charts", () => {
   });
 
   test("the experience trace grows in once and pings 'now' on the current role", async ({ page, isMobile }) => {
-    await page.goto("/about/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "networkidle" });
     const trace = page.locator(".trace");
     await expect(trace).toHaveAttribute("data-armed", "");
     if (isMobile) {

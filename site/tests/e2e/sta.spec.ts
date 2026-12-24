@@ -197,14 +197,17 @@ test.describe("STA case study", () => {
 });
 
 test.describe("where it shows", () => {
-  for (const [locale, prefix, m] of [["en", "", en], ["ar", "/ar", ar]] as const)
-    test(`${prefix || "/"}: one of the four products on the home page, marked as work at Globant; linked from the Globant role on About`, async ({ page }) => {
+  for (const [locale, prefix] of [["en", ""], ["ar", "/ar"]] as const)
+    test(`${prefix || "/"}: the feature card with the Globant tile; linked from the Globant role in the trace and on the career page`, async ({ page }) => {
       await page.goto(`${prefix}/`);
-      const row = page.locator("#work .wrow", { has: page.locator(`a[href="${prefix}/work/${SLUG}/"]`) });
-      await expect(row).toHaveCount(1);
-      await expect(row.locator(".wrow__by")).toContainText(m.home.work.atGlobant);
+      const feature = page.locator(".work-list > .work").first();
+      await expect(feature).toHaveClass(/work--feature/);
+      await expect(feature.locator("a.stretched")).toHaveAttribute("href", `${prefix}/work/${SLUG}/`);
+      await expect(feature.locator(".org__logo")).toHaveAttribute("src", /globant/);
+      await expect(feature.locator(".org__name")).toHaveText("Globant");
+      await expect(page.locator(`#role-globant a[href="${prefix}/work/${SLUG}/"]`)).toHaveCount(1);
+      await expect(page.locator("#about")).toContainText(locale === "en" ? "Saudi Tourism Authority" : "الهيئة السعودية للسياحة");
       await page.goto(`${prefix}/about/`);
-      await expect(page.locator(`#experience a[href="${prefix}/work/${SLUG}/"]`)).toHaveCount(1);
-      await expect(page.locator("main")).toContainText(locale === "en" ? "Saudi Tourism Authority" : "الهيئة السعودية للسياحة");
+      await expect(page.locator(`#role-globant a[href="${prefix}/work/${SLUG}/"]`)).toHaveCount(1);
     });
 });
