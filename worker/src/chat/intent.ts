@@ -14,7 +14,7 @@ export function isJobDescription(text: string): boolean {
 }
 
 const FIT =
-  /\b(?:is|would|could)\s+(?:he|hatem|mohamed)\b[^?\n]{0,60}\b(?:fit|suitable|good match|right for|qualified)\b|\bfit for\b[^?\n]{0,40}\b(?:role|job|position)\b|\b(?:strengths|gaps)\b[^?\n]{0,40}\b(?:role|job|position)\b|\b(?:would|could|does|do|will)\s+(?:he|hatem|mohamed)\s+suit\b|\bsuit(?:s|ed)?\s+(?:an?|the|our|this|that)\b[^?\n]{0,40}\b(?:role|job|position|opening)\b|\bmatch(?:es)?\s+(?:our|the|this)\b[^?\n]{0,40}\b(?:role|job|position|opening|requirements?|team)\b|\bgood hire\b|\bright (?:person|candidate|fit)\b|يناسب|مناسب(?:ًا)? ل|هل (?:هو|حاتم) مناسب|ملاءمت|ملائم|مؤهل ل|يصلح/i;
+  /\b(?:is|would|could)\s+(?:he|hatem|mohamed)\b[^?\n]{0,60}\b(?:fit|suitable|good match|right for|qualified)\b|\bfit for\b[^?\n]{0,40}\b(?:role|job|position)\b|\b(?:strengths|gaps)\b[^?\n]{0,40}\b(?:role|job|position)\b|\b(?:would|could|does|do|will)\s+(?:he|hatem|mohamed)\s+suit\b|\bsuit(?:s|ed)?\s+(?:an?|the|our|this|that)\b[^?\n]{0,40}\b(?:role|job|position|opening)\b|\bmatch(?:es)?\s+(?:our|the|this)\b[^?\n]{0,40}\b(?:role|job|position|opening|requirements?|team)\b|\bgood hire\b|\bright (?:person|candidate|fit)\b|يناسب|مناسب(?:ًا)? ل|هل (?:هو|حاتم) مناسب|ملاءمت|ملائم|مؤهل ل|يصلح(?!\s+(?:لنا\s+|لي\s+)?(?:ال)?(?:شات|بوت|مساعد|وكيل|نظام|بحث|موقع|خطأ|أخطاء))/i;
 
 /** True when the visitor asks how well he fits a role (with or without a pasted job description). */
 export function asksAboutFit(text: string): boolean {
@@ -28,7 +28,7 @@ export function asksAboutFit(text: string): boolean {
 const CONTACT_EN =
   /\b(contact|reach|get in touch|touch base|hire|hiring|recruit\w*|e-?mail|mail him|phone|whats\s?app|call him|linkedin|github|cv|r[ée]sum[ée]|interview|job offer|an offer|(?:is|are|when is|when's)\s+(?:he|hatem|mohamed)\s+(?:\w+\s+)?available|his availability|availability for|notice period|start date|relocat\w*|move to|visa|salary|compensation|(?:his|hourly|daily|day) rates?|freelanc\w*|contract|work with (?:him|hatem)|talk to (?:him|hatem)|speak (?:to|with) (?:him|hatem)|meet (?:him|hatem)|message him|dm|book|schedule|calendly|telegram)\b/i;
 const CONTACT_AR =
-  /تواصل|أتواصل|اتواصل|التواصل|للتواصل|أكلم|اكلم|أكلّم|كلمه|رقم(?:ه| الهاتف| الواتساب| واتساب| جواله| جوال| تليفونه| موبايله)|واتس|بريد|إيميل|ايميل|توظيف|أوظف|اوظف|نوظف|مقابلة|السيرة الذاتية|سيرته|الراتب|راتب|الانتقال|ينتقل|متاح(?:ًا)? للعمل|متاح(?:ًا)? للتوظيف|هل (?:هو|حاتم) متاح|التعاقد|العمل الحر|عرض عمل|أتصل|اتصل|لينكد/;
+  /تواصل|أتواصل|اتواصل|التواصل|للتواصل|أكلم|اكلم|أكلّم|كلمه|رقم(?:ه| الهاتف| الواتساب| واتساب| جواله| جوال| تليفونه| موبايله)|واتس|بريد|إيميل|ايميل|توظيف|أوظف|اوظف|نوظف|مقابلة|السيرة الذاتية|(?<!م)سيرته|الراتب|راتب|الانتقال|ينتقل|متاح(?:ًا)? للعمل|متاح(?:ًا)? للتوظيف|هل (?:هو|حاتم) متاح|التعاقد|العمل الحر|عرض عمل|أتصل|اتصل|لينكد/;
 
 /* ------------------------------------------------------------------ project requests (buyers) */
 
@@ -84,6 +84,47 @@ const COST_AR = new RegExp(`(?:تكلفة|تكلفه|سعر|اسعار|يكلف|
 const PROJECT_AR =
   /(?:^|\s)(?:ما|ماذا|ايش|وش)\s+(?:هي\s+)?خدمات(?:ه|\s+حاتم)|خدمات(?:ه|\s+حاتم)\s*[؟?]|(?:يقدم|يقدمها|تقدم|تقدمون)[^؟?\n]{0,15}خدمات|الخدمات\s+التي\s+يقدم|(?:^|\s)و?(?:كيف\s+)?(?:نبدا|ابدا|نبدء)\s[^؟?\n]{0,20}مشروع|(?:لدي|لدينا|عندي|عندنا)\s+(?:فكرة\s+)?مشروع|مشروع(?:ا|نا|ي)?\s+(?:مع حاتم|معه|لشركت\S*|لنا)|(?:التعاقد|نتعاقد|اتعاقد)\s+مع|(?:متاح|متفرغ)[^؟?\n]{0,15}(?:لمشروع|لمشاريع|للمشاريع)|(?:يبني|يعمل|يسوي)\s+(?:لنا|لي|لشركتي|لشركتنا)/;
 
+/**
+ * The services beside building a product: testing and repair, advice, training, search, predictions, data. Either the
+ * service by name ("Does he do AI consulting?"), or something of the visitor's own with a question whether he can help
+ * ("Our chatbot gives wrong answers. Can he fix it?"). "Has he taught?" and "How does he test?" ask about his work.
+ */
+const SERVICE_EN = String.raw`(?:consult\w*|advi[cs]e|advisory|audits?|workshops?|training|courses?|penetration test\w*|pen\s?test\w*|automations?)`;
+const CAN_HE_EN = String.raw`(?:can|could|would|will|does|do)\s+(?:he|hatem|mohamed(?:\s+hatem)?|you)\b`;
+const OFFER_EN = new RegExp(
+  [
+    String.raw`\b${CAN_HE_EN}\s+(?:also\s+)?(?:do|offer|provide|give|run|sell)\b[^?\n]{0,40}\b${SERVICE_EN}\b`,
+    String.raw`\bhow much\b[^?\n]{0,40}\b(?:consult\w*|audits?|workshops?|training|courses?)\b`,
+    String.raw`\bwho\s+(?:will\s+|would\s+)?owns?\s+the\s+(?:code|accounts?|product)\b[^?\n]{0,40}\b(?:we|us|our|builds?|project|end)\b`,
+    String.raw`\bwhat\s+(?:do|will|would)\s+(?:we|i)\s+(?:get|receive)\b[^?\n]{0,40}\b(?:end|handover|project|him|hatem)\b`,
+  ].join("|"),
+  "i",
+);
+const OURS_EN = /\b(?:our|my)\s+(?!(?:role|job|position|opening|vacancy|office)\b)[\w'’-]+|\b(?:we|i)\s+(?:have|got|host|run|use|get|receive|own|keep)\b/i;
+const HELP_US_EN = new RegExp(
+  String.raw`\b${CAN_HE_EN}\s+(?:\w+\s+){0,2}?(?:help|fix|repair|review|audit|test|check|improve|train|teach|advise|sort|clean|connect|automate|tell us (?:which|what|whether|if))\b|\bis (?:that|this) something (?:he|hatem|you)\b`,
+  "i",
+);
+/** "Can he build a model that tells us who may leave?": a thing engineers name too, so it counts only with "us". */
+const FOR_US_THING_EN = new RegExp(String.raw`\b${CAN_HE_EN}\s+(?:build|make|create|develop|set up)\b[^?\n]{0,30}\b(?:models?|search|pipelines?|workflows?)\b[^?\n]{0,60}\b(?:us|our|my|we)\b`, "i");
+
+const OFFER_AR =
+  /(?:يقدم|تقدم|يقدمون|يعطي|ينفذ)\s+(?:حاتم\s+)?[^؟?\n]{0,20}(?:استشار|تدريب|دور(?:ة|ات)|ورش|تدقيق)|(?:كم|سعر|تكلفة|بكم)[^؟?\n]{0,25}(?:تدريب|الدورة|دورة|ورشة|استشار)|من\s+(?:س)?يملك\s+(?:الشيفرة|الكود|المنتج|الحسابات)|ماذا\s+(?:س)?(?:نستلم|استلم|نتسلم)|(?:يصلح|يدرب|يراجع|يختبر|يحسن)\s+(?:لنا|لي)(?:\s|$)/;
+const OURS_AR =
+  /(?:^|[\s،.؟!])(?:و|ف|ل|ب)?(?:لدينا|عندنا|لدي|عندي|تصلنا|تصلني|يصلنا|شركتنا|شركتي|موظفونا|موظفينا|بياناتنا|عملاؤنا|عملائنا|متجرنا|متجري|موقعنا|موقعي|خوادمنا|رسائلنا|مستنداتنا|فريقنا)(?=$|[\s،.؟!])/;
+const HELP_US_AR =
+  /(?:يستطيع|يقدر|يمكنه|يمكن|ممكن|بامكانه|بامكان)\s+(?:ل?حاتم\s+)?(?:ان\s+)?(?:يساعد|يصلح|يدرب|يراجع|يختبر|يحسن|اصلاح|(?:ال)?مساعد[ةت]|تدريب|مراجعة|اختبار|تحسين)|(?:لدى|عند)\s+حاتم\s+حل/;
+/** The same words from someone filling a role or asking about his own work: not a project. */
+const ABOUT_HIM = /\binterview\b|\bhis\s+\w+|\bas\s+(?:an?|our|the)\b[^?.\n]{0,30}\b(?:lead|engineer|developer|scientist|manager|architect)\b|مقابلة|خبرته|اعماله|مشاريعه/i;
+
+/** One of the services that aren't "build us a thing" (content/services.ts), asked for by a possible client. */
+function asksForService(text: string, ar: string): boolean {
+  if (OFFER_EN.test(text) || OFFER_AR.test(ar)) return true;
+  if (ABOUT_HIM.test(ar)) return false;
+  if (!PERSON_EN.test(text) && ((OURS_EN.test(text) && HELP_US_EN.test(text)) || FOR_US_THING_EN.test(text))) return true;
+  return !PERSON_AR.test(ar) && OURS_AR.test(ar) && HELP_US_AR.test(ar);
+}
+
 const plainArabic = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا");
 
 /**
@@ -100,6 +141,7 @@ export function asksAboutProject(text: string): boolean {
   }
   if (COST_EN.test(text) && THING_OR_WORK_EN.test(text)) return true;
   const ar = plainArabic(text);
+  if (asksForService(text, ar)) return true;
   if (PROJECT_AR.test(ar) || COST_AR.test(ar)) return true;
   return !PERSON_AR.test(ar) && (WANTS_AR.test(ar) || BUILD_AR.test(ar));
 }
