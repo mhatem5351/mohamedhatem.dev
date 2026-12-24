@@ -209,5 +209,8 @@ test.describe("where it shows", () => {
       await expect(page.locator("#about")).toContainText(locale === "en" ? "Saudi Tourism Authority" : "الهيئة السعودية للسياحة");
       await page.goto(`${prefix}/about/`);
       await expect(page.locator(`#role-globant a[href="${prefix}/work/${SLUG}/"]`)).toHaveCount(1);
+      // After the jobs, his client projects: the one that was handed over first.
+      const clients = await page.locator("#clients a.go-link").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+      expect(clients).toEqual(["almajed-sales-assistant", "bloom-store", "logic-controls-website"].map((slug) => `${prefix}/work/${slug}/`));
     });
 });

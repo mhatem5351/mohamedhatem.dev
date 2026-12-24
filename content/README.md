@@ -349,7 +349,7 @@ Worker's rules and date line are included (`npm run chat:eval`, worker/scripts/c
    prompt point CV requests to `/cv/`. Round 4 (2026-10-10): company logos beside every role, no "Selected
    projects" section, a shorter "Open to" (AI/ML Team Lead, Senior AI / LLM Engineer, MLOps Engineer; remote,
    relocation to the Gulf or Europe, hybrid in Cairo), a second Globant line from the STA case study (one LangGraph
-   agent behind 96 tools, 27 visible to visitors, human approval before every action, Noura accepted in the client's
+   agent with 96 tools, 27 visible to visitors, human approval before every action, Noura accepted in the client's
    UAT in September 2026), and the Wakeb Data role's client at the role level, "Saudi Ministry of Defense (GADD)"
    (`Role.client`, CV only; never attached to a bullet, and the bilingual government assistant's client stays
    unnamed).

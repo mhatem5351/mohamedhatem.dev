@@ -1,7 +1,6 @@
 ---
 /**
- * The top of /about/: who he is in the sentence every page and directory uses, his portrait, where he works, and the CV
- * first. The figures, the logos and the graph stay on the home page.
+ * The top of /about/: who he is, in his own voice, his portrait, where he works, and the CV first. The figures, the logos and the graph stay on the home page.
  */
 import { Image } from "astro:assets";
 import photo from "~/assets/photo/mh-square-480.jpg";
@@ -21,8 +20,8 @@ const b = profile.basics;
   <div class="container career-top">
     <div class="phead__copy">
       <h1 class="phead__title" id="page-title">{m.aboutPage.title}</h1>
-      <p class="lead" set:html={noBreakHtml(b.entity[locale], "nowrap")} />
-      <p class="phead__more">{m.aboutPage.globant} {m.aboutPage.team}</p>
+      <p class="lead" set:html={noBreakHtml(m.aboutPage.lead, "nowrap")} />
+      <p class="phead__more">{m.aboutPage.now}</p>
       <div class="act" data-dock-after>
         <a class="btn btn--go" href={localePath(PATHS.cv, locale)}><Icon name="file-text" />{m.cta.cv}</a>
         <a class="btn btn--line" href={whatsappHref(locale)} data-track="whatsapp" data-at="about"><Icon name="whatsapp" />{m.cta.whatsapp}</a>

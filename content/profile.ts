@@ -306,6 +306,8 @@ export interface Metric {
   readonly value: L10n;
   /** Short label under the figure. */
   readonly label: L10n;
+  /** The same in two or three words, for the small figures on a phone (the featured metrics). */
+  readonly labelShort?: L10n;
   /** One-sentence context (tooltip / expanded view). */
   readonly detail: L10n;
   /** Shown in the hero strip (the first 4 featured metrics). */
@@ -367,7 +369,7 @@ export interface Role {
 /** The parts of an agent system in the home page's graph (`site/src/components/hero-graph/`). */
 export type GraphPart = "orchestrator" | "retrieve" | "rerank" | "guard" | "evaluate" | "generate" | "tools" | "data" | "gpu";
 
-/** What a job adds to the home page's agent graph ("every job added a node"). */
+/** The parts of the home page's agent graph he worked on in a job. */
 export interface RoleGraph {
   /** The parts he worked on there, as the role's bullets and case studies state them; nothing more. */
   readonly parts: readonly GraphPart[];
@@ -875,11 +877,11 @@ const basics: Basics = {
     "7 years in data and AI. At Globant I lead a team of 7 on the Saudi Tourism Authority's AI assistants. Before that, I built a 14-agent assistant for ArabsStock and a 6-agent chatbot on self-hosted Qwen and A100 GPUs at Wakeb Data.",
     "أعمل منذ 7 سنوات في البيانات والذكاء الاصطناعي. وأقود في Globant فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت لمنصة ArabsStock مساعدًا من 14 وكيلًا، ولدى Wakeb Data روبوت محادثة من 6 وكلاء على نماذج Qwen ووحدات A100.",
   ),
-  // Two systems, not one ("14- and 6-agent" read as a single system). Three lines on an iPhone SE, so the ask bar stays
-  // inside Safari's visible area.
+  // The companies, not counts of agents: a business owner reads them first. Four lines at most on an iPhone SE, so the ask
+  // bar stays inside Safari's visible area.
   introShort: l(
-    "Leading a team of 7 on the Saudi Tourism Authority's AI assistants. Before: 14-agent and 6-agent systems.",
-    "أقود فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك بنيت نظامًا من 14 وكيلًا وآخر من 6 وكلاء.",
+    "I lead a team of 7 on the Saudi Tourism Authority's AI. Before: ArabsStock's assistant, Wakeb Data's bilingual chatbot.",
+    "أقود فريقًا من 7 أعضاء يبني مساعدَي الهيئة السعودية للسياحة. وقبل ذلك: مساعد ArabsStock وشات بوت Wakeb Data.",
   ),
   bio: [
     // Round 6 (HM-01): the Globant paragraph opens with the approved STA sentence; "multi-agent … in production" is
@@ -887,7 +889,7 @@ const basics: Basics = {
     // Round 7 (R7-19): the runtime follows "the AI engineering", not "a team of 7".
     fact(
       "I'm an AI Team Lead at Globant, based in Cairo. On the Saudi Tourism Authority (STA) project I lead a team of 7 and the AI engineering: an agentic LLM runtime (LangGraph) with retrieval, human-approval gates and evaluation, serving Noura, the public visitor assistant, and an internal staff assistant, in Arabic and English. Before Globant, I designed, shipped and ran multi-agent LLM systems in production, with retrieval, self-hosted model serving, and the evaluation and monitoring that keep them honest.",
-      "أعمل قائدًا لفريق ذكاء اصطناعي في Globant، وأقيم في القاهرة. وفي مشروع الهيئة السعودية للسياحة (STA) أقود فريقًا من 7 أعضاء وهندسة الذكاء الاصطناعي: بيئة تشغيل على LangGraph لوكيل ذكي قائم على النماذج اللغوية، تجمع الاسترجاع ونقاط الموافقة البشرية والتقييم، وتخدم «نورة»، المساعد الافتراضي للزوار، ومساعدًا داخليًا للموظفين، بالعربية والإنجليزية. وقبل Globant صمّمت أنظمة متعددة الوكلاء قائمة على النماذج اللغوية، وأطلقتها وشغّلتها في بيئة الإنتاج، بما فيها من استرجاع وخدمة لنماذج مستضافة ذاتيًا، ومن تقييم ومراقبة يضمنان صدق إجاباتها.",
+      "أعمل قائدًا لفريق ذكاء اصطناعي في Globant، وأقيم في القاهرة. وفي مشروع الهيئة السعودية للسياحة (STA) أقود فريقًا من 7 أعضاء وهندسة الذكاء الاصطناعي: بيئة تشغيل على LangGraph لوكيل ذكي قائم على النماذج اللغوية، تجمع الاسترجاع ونقاط الموافقة البشرية والتقييم، وتخدم «نورة»، المساعد الافتراضي للزوار، ومساعدًا داخليًا للموظفين، بالعربية والإنجليزية. وقبل Globant صمّمت أنظمة متعددة الوكلاء قائمة على النماذج اللغوية، وأطلقتها وشغّلتها في بيئة الإنتاج، بما فيها من استرجاع وخدمة لنماذج مستضافة ذاتيًا، ومن تقييم ومراقبة يكشفان أخطاءها.",
       "mohamed",
       "github",
       "linkedin",
@@ -1012,6 +1014,7 @@ const metrics: readonly Metric[] = [
     id: "years",
     value: same("7"),
     label: l("years in data and AI, now leading an AI team", "سنوات في البيانات والذكاء الاصطناعي، وأقود اليوم فريقًا للذكاء الاصطناعي"),
+    labelShort: l("years in data and AI", "سنوات في البيانات والذكاء الاصطناعي"),
     detail: l(
       "From SQL development in 2020 to data science, production AI platforms, and now leading an AI engineering team.",
       "من تطوير SQL عام 2020 إلى علم البيانات، ثم منصات الذكاء الاصطناعي في بيئة الإنتاج، وصولًا إلى قيادة فريق هندسة ذكاء اصطناعي.",
@@ -1031,6 +1034,8 @@ const metrics: readonly Metric[] = [
       // Round 7 (R7-28): «يستدعيها» rather than the calque «خلف».
       "أداة يستدعيها وكيل واحد للهيئة السعودية للسياحة، منها 27 للزوار",
     ),
+    // The authority is named in the sentence above the figures.
+    labelShort: l("tools, tourism assistants", "أداة لمساعدَي السياحة"),
     detail: l(
       "Noura, the visitor assistant, and a staff assistant run on one LangGraph agent; 27 of its 96 tools are visible to visitors.",
       "يقوم مساعدا الهيئة، «نورة» للزوار ومساعد الموظفين، على وكيل LangGraph واحد، و27 أداة من أدواته الـ96 متاحة للزوار.",
@@ -1043,6 +1048,7 @@ const metrics: readonly Metric[] = [
     id: "arabsstock-agents",
     value: same("14"),
     label: l("agents in ArabsStock's LangGraph assistant", "وكيلًا في مساعد ArabsStock على LangGraph"),
+    labelShort: l("agents, ArabsStock", "وكيلًا في ArabsStock"),
     detail: l(
       "The ArabsStock Assistant: semantic search, AI image generation, database operations and content moderation.",
       "مساعد ArabsStock: بحث دلالي، وتوليد للصور بالذكاء الاصطناعي، وعمليات قواعد البيانات، وإشراف على المحتوى.",
@@ -1055,6 +1061,7 @@ const metrics: readonly Metric[] = [
     id: "wakeb-agents",
     value: same("6"),
     label: l("agents in Wakeb Data's bilingual production chatbot", "وكلاء في روبوت محادثة ثنائي اللغة في بيئة الإنتاج لدى Wakeb Data"),
+    labelShort: l("agents, Wakeb Data chatbot", "وكلاء في شات بوت Wakeb Data"),
     detail: l(
       "Fully async, Arabic and English, on Qwen served with vLLM on A100 GPUs.",
       "غير متزامن بالكامل، يعمل بالعربية والإنجليزية على Qwen المُشغَّل عبر vLLM بوحدات A100.",
@@ -1067,6 +1074,7 @@ const metrics: readonly Metric[] = [
     id: "assets-indexed",
     value: l("Millions", "ملايين"),
     label: l("of ArabsStock media files made searchable", "من ملفات الوسائط في ArabsStock أصبحت قابلة للبحث الذكي"),
+    labelShort: l("of ArabsStock files made searchable", "من ملفات ArabsStock صارت قابلة للبحث"),
     detail: l(
       "Semantic search (OpenAI embeddings + Pinecone) and visual-similarity search over ArabsStock's photos, videos and vector graphics.",
       "بحث دلالي (تضمينات OpenAI مع Pinecone) وبحث بالتشابه البصري في ما تضمه ArabsStock من صور ومقاطع فيديو ورسومات متجهة.",
@@ -1144,7 +1152,7 @@ const experience: readonly Role[] = [
       // "human approval before every action", which reads as a person approving each of 96 tool calls.
       factB(
         ["team of 7", "فريق من 7 أعضاء"],
-        "Leading a team of 7. The runtime is one LangGraph agent behind 96 tools (27 visible to visitors); every booking or order waits for the user's confirmation. Noura was accepted in the client's UAT in September 2026.",
+        "Leading a team of 7. The runtime is one LangGraph agent with 96 tools (27 visible to visitors); every booking or order waits for the user's confirmation. Noura was accepted in the client's UAT in September 2026.",
         "قيادة فريق من 7 أعضاء. تقوم بيئة التشغيل على وكيل LangGraph واحد مزوّد بـ96 أداة، منها 27 متاحة للزوار، ولا يُنفَّذ أي حجز أو طلب إلا بعد تأكيد المستخدم. واجتازت «نورة» اختبار قبول المستخدم (UAT) لدى العميل في سبتمبر 2026.",
         "mohamed",
       ),
@@ -1164,8 +1172,8 @@ const experience: readonly Role[] = [
       // Round 6 (HM-08): led by the team of 7 (the CV summary bolds it, so this line keeps its own receipt).
       // Round 7 (R7-03): the precise approval rule (see the site bullet above).
       factB(
-        ["one LangGraph agent behind 96 tools", "وكيل LangGraph واحد مزوّد بـ96 أداة"],
-        "Leading a team of 7. The runtime is one LangGraph agent behind 96 tools (27 visible to visitors); every booking or order waits for the user's confirmation. Noura was accepted in the client's UAT in September 2026.",
+        ["one LangGraph agent with 96 tools", "وكيل LangGraph واحد مزوّد بـ96 أداة"],
+        "Leading a team of 7. The runtime is one LangGraph agent with 96 tools (27 visible to visitors); every booking or order waits for the user's confirmation. Noura was accepted in the client's UAT in September 2026.",
         "قيادة فريق من 7 أعضاء. تقوم بيئة التشغيل على وكيل LangGraph واحد مزوّد بـ96 أداة، منها 27 متاحة للزوار، ولا يُنفَّذ أي حجز أو طلب إلا بعد تأكيد المستخدم. واجتازت «نورة» اختبار قبول المستخدم (UAT) لدى العميل في سبتمبر 2026.",
         "mohamed",
       ),
@@ -1179,7 +1187,7 @@ const experience: readonly Role[] = [
     graph: {
       parts: ["orchestrator", "tools", "guard", "retrieve", "evaluate"],
       line: l(
-        "One agent behind 96 tools (27 for visitors) for the Saudi Tourism Authority.",
+        "One agent with 96 tools (27 for visitors) for the Saudi Tourism Authority.",
         "وكيل واحد يستدعي 96 أداة (27 منها متاحة للزوار) للهيئة السعودية للسياحة.",
       ),
       caseStudy: "sta-tourism-assistants",
@@ -1190,7 +1198,7 @@ const experience: readonly Role[] = [
     id: "wakeb",
     company: same("Wakeb Data"),
     logo: { file: "wakeb", monogram: "W" },
-    title: l("Senior AI & MLOps Engineer", "مهندس ذكاء اصطناعي وMLOps أول"),
+    title: l("Senior AI & MLOps Engineer", "مهندس أول للذكاء الاصطناعي وMLOps"),
     employmentType: "full-time",
     period: { start: "2024-09", end: "2026-04" },
     location: l("Giza, Egypt", "الجيزة، مصر"),
@@ -2464,7 +2472,7 @@ const caseStudyEntries: readonly CaseStudyEntry[] = [
     roleId: "wakeb",
     contribution: l(
       "Architecture, build and model serving (Senior AI & MLOps Engineer)",
-      "التصميم المعماري والبناء وخدمة النماذج (مهندس ذكاء اصطناعي وMLOps أول)",
+      "التصميم المعماري والبناء وخدمة النماذج (مهندس أول للذكاء الاصطناعي وMLOps)",
     ),
     period: { start: "2024-09", end: "2026-04" },
     published: "2026-10-10",

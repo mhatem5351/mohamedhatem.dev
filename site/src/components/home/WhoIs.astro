@@ -1,6 +1,6 @@
 ---
 /**
- * "Who is Mohamed Hatem?" (/about/): six short questions and answers in the third person, from the profile's facts, for
+ * "Quick facts" (/about/): six short questions and answers in the third person, from the profile's facts, for
  * people and for the search engines and assistants that answer about him. Then the parts of the career that have their own
  * section on the home page, under the ids older links and the assistant use here (#skills, #projects, #education, #open-to).
  */
@@ -16,7 +16,7 @@ const { locale } = Astro.props;
 const m = messages(locale);
 const w = m.aboutPage.who;
 const parts = [
-  { id: "skills", label: m.skills.title, text: m.skills.matrix.lead },
+  { id: "skills", label: m.skills.title, text: m.aboutPage.skillsNote },
   { id: "projects", label: m.projects.title, text: m.projects.lead },
   { id: "education", label: m.education.title, text: undefined },
 ];

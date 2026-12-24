@@ -30,6 +30,10 @@
 .jobs__tech b { font-weight: 600; color: var(--color-ink-2); }
 .jobs__cases h4 { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; color: var(--color-ink); }
 .jobs__cases ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; }
+/* The client projects go on from the roles: one band, no second gap. */
+#experience:has(+ .jobs-clients) { padding-block-end: 0; }
+.jobs-clients { border-block-start: 0; }
+.jobs__text { max-width: 46rem; color: var(--color-ink-2); text-wrap: pretty; }
 @media (min-width: 64rem) {
   .jobs__item { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
   .jobs__who { position: sticky; inset-block-start: calc(var(--nav-h) + 1.5rem); }

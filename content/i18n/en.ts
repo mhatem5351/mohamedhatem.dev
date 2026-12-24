@@ -166,7 +166,7 @@ export const en = {
     /** Caption under the live agent graph. */
     graphCaption: "The pattern behind the agent systems I build. Select a node.",
     /** The same on the home page, where the "Worked at" logos light up their part of it. */
-    graphCaptionLogos: "Every job added a node. Pick a company to see which.",
+    graphCaptionLogos: "Pick a company to see which parts I worked on there.",
     /** The logo row as a group of toggles, and the end of a company's line under the graph. */
     graphLogos: { group: "Show a company's part in the agent graph", project: "See the project", role: "See the role" },
     graph: {
@@ -189,7 +189,7 @@ export const en = {
   /** The career video, right under the hero (content/story.ts holds the film). */
   story: {
     title: "My story in one minute",
-    lead: "From SQL at a payments company to leading AI engineering at Globant. Every job added a node to the graph.",
+    lead: "From SQL at a payments company to leading AI engineering at Globant.",
   },
 
   metrics: {
@@ -203,12 +203,12 @@ export const en = {
   /** Home section 01: what I build (capability cards). */
   capabilities: {
     eyebrow: "What I build",
-    title: "Production AI: agents, retrieval, serving and evaluation.",
+    title: "AI systems, end to end: agents, retrieval, serving and evaluation.",
     lead: "I own the whole path: how agents route, what they retrieve, where the model runs, and how we know the answers are right.",
     /** Round 7 (R7-17): "agentic", with the current role's design; "multi-agent" stays with Wakeb and ArabsStock. */
     agents: {
       title: "Agentic LLM systems",
-      body: "LangGraph agents with typed tools, permissions and human-approval gates: one agent behind 96 tools for the Saudi Tourism Authority at Globant; before that, a 6-agent bilingual chatbot at Wakeb Data, routed with Command across modular subgraphs, and a 14-agent assistant at ArabsStock.",
+      body: "LangGraph agents with typed tools, permissions and human-approval gates: one agent with 96 tools for the Saudi Tourism Authority at Globant; before that, specialised agents working together at ArabsStock and at Wakeb Data, where Command routes between modular subgraphs.",
       stack: "LangGraph · MCP · OpenAI API · Qwen · async Python",
     },
     retrieval: {
@@ -785,6 +785,10 @@ export const en = {
 
   aboutPage: {
     title: "Mohamed Hatem's career",
+    /** The page itself speaks in the first person, like the rest of the site. */
+    lead: "I'm Mohamed Hatem, an AI engineer in Cairo, Egypt. I build AI agents, chatbots and RAG assistants in Arabic and English, and deliver them end to end as finished products.",
+    now: "I'm AI Team Lead at Globant. The team of 7 I lead there is Globant's; client projects are my own work.",
+    /** The same in the third person, for llms.txt, the structured data and the Markdown copy of the page. */
     globant: "He is AI Team Lead at Globant.",
     /** Once on the site: the team of 7 is Globant's, client work is his own. Third person, after `globant`. */
     team: "The team of 7 he leads there is Globant's; client projects are his own work.",
@@ -792,9 +796,17 @@ export const en = {
     roles: "Every role, by company",
     rolesLead: "What I did at each company, in full, with the projects that came out of it.",
     projects: "Projects from this job",
+    /** After the roles: work for clients of his own. Al Majed Oud was handed over, so it is told in the past. */
+    clients: {
+      title: "Client projects",
+      lead: "Work I took on myself, outside these jobs.",
+      almajed: "I was the only AI engineer on its Arabic-first sales assistant. Staff asked in Arabic or English, and 9 agents answered from the company's own data. Delivered and handed over in August 2026.",
+    },
+    /** Under the link to the skills table on the home page. */
+    skillsNote: "The full skills table shows where I used each one.",
     /** Questions people and AI assistants ask about him, answered in the third person from the profile's facts. */
     who: {
-      title: "Who is Mohamed Hatem?",
+      title: "Quick facts",
       lead: "Short answers to the questions people ask, from the facts on this site.",
       items: [
         {

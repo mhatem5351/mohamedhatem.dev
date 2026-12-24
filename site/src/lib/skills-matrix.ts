@@ -28,7 +28,7 @@ export type MatrixRowKey =
   | "etl"
   | "cloud";
 
-/** Columns in display order. "earlier" = freelance and earlier roles (Logic Controls, AestheticsPro, MDP). */
+/** Columns in display order. "earlier" = freelance and earlier roles (Al Majed Oud, Logic Controls, AestheticsPro, MDP). */
 export const MATRIX_COLUMNS: readonly MatrixColumn[] = ["globant", "wakeb", "arabsstock", "tabaqat", "empoweromics", "earlier", "oss"];
 
 /** Category colour of each group (DESIGN.md 3.2): the row dots and the group header use it. */
@@ -51,8 +51,8 @@ export const MATRIX_ROWS: readonly MatrixRow[] = [
   // Agents and LLMs
   // Globant (STA): one agentic LangGraph runtime with retrieval, human-approval gates and evaluation, on managed models,
   // so a LangGraph, RAG and evaluation dot, but neither "multi-agent" nor self-hosted serving.
-  { key: "multiAgent", group: "agents", cells: { wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant" } },
-  { key: "langgraph", group: "agents", cells: { globant: "role:globant", wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant", oss: "project:staged-llm-evaluator" } },
+  { key: "multiAgent", group: "agents", cells: { wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant", earlier: "case:almajed-sales-assistant" } },
+  { key: "langgraph", group: "agents", cells: { globant: "role:globant", wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant", earlier: "case:almajed-sales-assistant", oss: "project:staged-llm-evaluator" } },
   { key: "mcp", group: "agents", cells: { wakeb: "case:wakeb-bilingual-chatbot" } },
   { key: "openai", group: "agents", cells: { arabsstock: "role:arabsstock", oss: "project:prompt-reliability-harness" } },
   // Retrieval
@@ -63,11 +63,11 @@ export const MATRIX_ROWS: readonly MatrixRow[] = [
   // Self-hosted serving is Wakeb's (ArabsStock's role lists neither vLLM nor GPUs; round 7, HM-32).
   { key: "serving", group: "serving", cells: { wakeb: "case:wakeb-bilingual-chatbot" } },
   // FastAPI is in the STA case study's stack (round 7, R7-18).
-  { key: "fastapi", group: "serving", cells: { globant: "case:sta-tourism-assistants", wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant", oss: "project:rag-answering-service" } },
+  { key: "fastapi", group: "serving", cells: { globant: "case:sta-tourism-assistants", wakeb: "case:wakeb-bilingual-chatbot", arabsstock: "case:arabsstock-assistant", earlier: "case:almajed-sales-assistant", oss: "project:rag-answering-service" } },
   { key: "docker", group: "serving", cells: { wakeb: "role:wakeb", arabsstock: "role:arabsstock", earlier: "case:logic-controls-website" } },
   { key: "prefect", group: "serving", cells: { tabaqat: "case:tabaqat-gis" } },
   // Quality
-  { key: "evaluation", group: "quality", cells: { globant: "role:globant", wakeb: "case:gov-bilingual-assistant", arabsstock: "role:arabsstock", oss: "project:staged-llm-evaluator" } },
+  { key: "evaluation", group: "quality", cells: { globant: "role:globant", wakeb: "case:gov-bilingual-assistant", arabsstock: "role:arabsstock", earlier: "case:almajed-sales-assistant", oss: "project:staged-llm-evaluator" } },
   { key: "frontendQa", group: "quality", cells: { earlier: "case:logic-controls-website" } },
   // Data and ML
   { key: "nlp", group: "data", cells: { wakeb: "case:wakeb-bilingual-chatbot", empoweromics: "case:empoweromics-ml", oss: "project:arabic-sentiment-analysis" } },

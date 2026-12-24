@@ -66,6 +66,15 @@
   :lang(ar) .hero__title { line-height: 1.22; }
   .hero__actions > .btn { padding-inline: .875rem; }
 }
+/* From 80rem: four lines, and with a 900 px tall window the figures under the hero start on the first screen. */
+@media (min-width: 80rem) { .hero__title { font-size: calc(var(--text-display) * .92); } }
+@media (min-width: 80rem) and (min-height: 52.01rem) and (max-height: 59rem) {
+  .hero { padding-block-start: 2.25rem; }
+  .hero__copy, .hero__h1 { gap: 1.125rem; }
+  :lang(ar) .hero__title { font-size: calc(var(--text-display) * .84); }
+  :lang(ar) :is(.hero__copy, .hero__h1) { gap: .9375rem; }
+  .hero > .metrics-wrap { margin-block-start: 1.25rem; }
+}
 /* Laptops with a low window (1280 × 720): less air and a smaller headline, so the three buttons stay above the fold. */
 @media (min-width: 64rem) and (max-height: 52rem) {
   .hero { padding-block-start: 1.75rem; }
@@ -80,8 +89,8 @@
 /* A 44 px tall hit area around the 32 px pill. */
 .hero__status > a::after { content: ""; position: absolute; inset: -.5rem 0; }
 @media (max-width: 29.99rem) {
-  .hero { padding-block-start: 1rem; }
-  .hero__copy, .hero__h1 { gap: .875rem; }
+  .hero { padding-block-start: .75rem; }
+  .hero__copy, .hero__h1 { gap: .75rem; }
   .hero__status { display: block; }
   .hero__title, :lang(ar) .hero__title { font-size: calc(min(2rem, 1rem + 4.5vw) * var(--script-scale-display)); max-width: none; }
   .hero__lede--long { display: none; }
