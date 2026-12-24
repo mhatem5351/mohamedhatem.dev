@@ -71,8 +71,8 @@ export const adviceServices: readonly Service[] = [
       {
         name: l("A yardstick", "مقياس للنتيجة"),
         text: l(
-          "A first list of questions with their right answers, so that you judge the result, not the people who built it.",
-          "قائمة أولى بأسئلة وإجاباتها الصحيحة، فتحكم أنت على النتيجة، لا من بناها.",
+          "A first list of questions with their right answers. With it you can judge the result yourself.",
+          "قائمة أولى بأسئلة وإجاباتها الصحيحة، تحكم بها على النتيجة بنفسك.",
         ),
       },
       {
@@ -93,7 +93,7 @@ export const adviceServices: readonly Service[] = [
         case: "arabsstock-assistant",
         fact: fact(
           "I was the architect of the ArabsStock assistant, and built it: 14 agents for search, image generation, database work and content moderation.",
-          "كنتُ مصمم مساعد ArabsStock وبانيه: 14 وكيلًا للبحث وتوليد الصور والعمل على قواعد البيانات ومراجعة المحتوى.",
+          "صمّمتُ مساعد ArabsStock وبنيتُه: 14 وكيلًا للبحث وتوليد الصور والعمل على قواعد البيانات ومراجعة المحتوى.",
           "cv",
           "linkedin",
         ),
@@ -121,7 +121,7 @@ export const adviceServices: readonly Service[] = [
       { name: l("The kind of help", "نوع المساعدة"), text: l("One decision is short work. Following a build for months is another arrangement.", "القرار الواحد عمل قصير، ومتابعة البناء شهورًا اتفاق آخر.") },
       { name: l("How much there is to read", "حجم ما يُراجَع"), text: l("An offer of ten pages, or a running system with code, logs and three suppliers.", "عرض من عشر صفحات، أو نظام قائم له شيفرة وسجلات وثلاثة مورّدين.") },
       { name: l("How many people must agree", "عدد من يجب أن يتفقوا"), text: l("Each department with a say adds a conversation, and often a better answer.", "كل إدارة لها رأي تضيف محادثة، وكثيرًا ما تحسّن الإجابة.") },
-      { name: l("Proof before the decision", "التجربة قبل القرار"), text: l("Some questions need a small experiment on your data, not an opinion.", "بعض الأسئلة يحتاج إلى تجربة صغيرة على بياناتك، لا إلى رأي.") },
+      { name: l("Proof before the decision", "التجربة قبل القرار"), text: l("Some questions can only be settled by a small experiment on your data.", "بعض الأسئلة لا تحسمها إلا تجربة صغيرة على بياناتك.") },
     ],
     related: { services: ["llm-evaluation", "ai-training"], guides: ["rag-or-text-to-sql", "ai-chatbot-cost"] },
     body: {
@@ -132,9 +132,9 @@ export const adviceServices: readonly Service[] = [
           caption: "Start from what you have today",
           head: ["You have", "Ask for", "You leave with"],
           rows: [
-            ["An idea, or pressure to \"do something with AI\"", "A decision", "Build, buy or wait, with the reason and the first step"],
-            ["An approved project and a team", "A design", "The parts, the data path, the model, and the test each part must pass"],
-            ["An offer on the table, or a system that disappoints", "A review", "What is sound, what is missing and the questions to send back"],
+            ["An idea, or pressure to \"do something with AI\"", "Decision", "Build, buy or wait, with the reason and the first step"],
+            ["An approved project and a team", "Design", "The parts, the data path, the model, and the test each part must pass"],
+            ["An offer on the table, or a system that disappoints", "Review", "What is sound, what is missing and the questions to send back"],
           ],
         },
         { type: "p", text: "\"Wait\" is a real answer. If the data isn't ready, or a ready-made tool covers most of the need, hearing it early saves you a project. And if you already have an assistant whose answers are wrong, skip the advice and start with [an audit](/services/llm-evaluation/)." },
@@ -198,13 +198,13 @@ export const adviceServices: readonly Service[] = [
             ["عرض على الطاولة، أو نظام خيّب التوقعات", "مراجعة", "السليم والناقص، والأسئلة التي تردّ بها"],
           ],
         },
-        { type: "p", text: "و«انتظر» إجابة حقيقية. فإن لم تكن البيانات جاهزة، أو كانت أداة جاهزة تغطي معظم الحاجة، فمعرفة ذلك مبكرًا توفّر عليك مشروعًا كاملًا. وإن كان لديك مساعد يعطي إجابات خاطئة فلا تبدأ بالاستشارة، بل [بفحص إجاباته](/services/llm-evaluation/)." },
-        { type: "h2", id: "real-decisions", text: "قرارات مررتُ بها، وما الذي حسمها" },
+        { type: "p", text: "و«انتظر» إجابة حقيقية. فقد لا تكون البيانات جاهزة، أو قد تغطي أداة موجودة في السوق معظم الحاجة، ومعرفة ذلك مبكرًا توفّر عليك مشروعًا كاملًا. وإن كان لديك مساعد يعطي إجابات خاطئة فلا تبدأ بالاستشارة، بل [بفحص إجاباته](/services/llm-evaluation/)." },
+        { type: "h2", id: "real-decisions", text: "قرارات مررتُ بها، وما حسمها" },
         { type: "p", text: "يسهل الوثوق بالنصيحة حين يكون صاحبها قد عاش مع نتائجها. وهذه أربعة أمثلة:" },
         {
           type: "table",
           caption: "أربعة أسئلة تتكرر في معظم المشاريع",
-          head: ["السؤال", "الاختيار", "ما الذي حسمه"],
+          head: ["السؤال", "الاختيار", "ما حسمه"],
           rows: [
             ["نبحث في المستندات أم نسأل قاعدة البيانات؟ [الماجد للعود](/work/almajed-sales-assistant/)", "استعلامات على بيانات الشركة نفسها", "لسؤال المبيعات إجابة صحيحة واحدة، ولا يكفي نص يشبه المطلوب"],
             ["وكيل واحد أم أكثر؟ [ArabsStock](/work/arabsstock-assistant/)", "14 وكيلًا متخصصًا", "البحث وتوليد الصور والعمل على البيانات ومراجعة المحتوى أعمال مختلفة"],
@@ -226,7 +226,7 @@ export const adviceServices: readonly Service[] = [
             "**من سينفّذ؟** اطلب الأسماء، وتحدث إلى واحد منهم قبل التوقيع.",
           ],
         },
-        { type: "p", text: "وإن كان العرض لشات بوت، ففي دليل [اختبار الشات بوت بالعربية](/guides/test-arabic-chatbot/) عشرة أسئلة أخرى ترسلها إلى المطوّر، ويشرح [دليل التكلفة](/guides/ai-chatbot-cost/) لماذا يزيد سعر على سعر." },
+        { type: "p", text: "وإن كان العرض لشات بوت، ففي دليل [اختبار الشات بوت بالعربية](/guides/test-arabic-chatbot/) عشرة أسئلة أخرى ترسلها إلى المطوّر، ويشرح [دليل التكلفة](/guides/ai-chatbot-cost/) لماذا تختلف الأسعار من عرض إلى آخر." },
         { type: "h2", id: "example-decision", text: "كيف يبدو القرار في صفحة واحدة؟" },
         { type: "p", text: "هذا مثال مفترض، غرضه توضيح الشكل. تسأل شركة توزيع: «هل نبني مساعدًا ذكيًا لمندوبي المبيعات الثلاثين؟»" },
         {
@@ -236,7 +236,7 @@ export const adviceServices: readonly Service[] = [
           rows: [
             ["الإجابة", "ليس الآن. أصلحوا قائمة الأسعار أولًا، ثم ابنوا مساعدًا صغيرًا"],
             ["السبب", "يسأل المندوبون عن الأسعار والمخزون، والأسعار في أربعة ملفات يناقض بعضها بعضًا"],
-            ["ما الذي يغيّر الرأي", "قائمة أسعار واحدة لها مسؤول واحد"],
+            ["ما قد يغيّر الرأي", "قائمة أسعار واحدة لها مسؤول واحد"],
             ["الخطوة الأولى", "اجمعوا 30 سؤالًا حقيقيًا، وحددوا ما تستطيع بيانات اليوم أن تجيب عنه"],
             ["ما لا ينبغي شراؤه", "اشتراك عام في شات بوت للجميع، فهو لا يرى أسعاركم"],
             ["كيف تُقاس النتيجة", "كل سعر صحيح، وما لا يستطيع الإجابة عنه يعتذر عنه"],
@@ -244,7 +244,7 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "أما القرار الذي يحتاج إلى أربعين شريحة، فالغالب أنه لم يُتخذ بعد." },
         { type: "h2", id: "two-hats", text: "أنصح، وأبني أيضًا" },
-        { type: "p", text: "من حقك أن تعرف ذلك قبل أن تقرأ نصيحتي، فمن يبني له مصلحة في أن يوصي بالبناء. ولذلك ألتزم بأمرين: أكتب التصميم بحيث يستطيع مطوّر آخر أن يعمل عليه من دوني، وأذكر مع كل توصية ما الذي يجعلها خاطئة، فتتحقق منها بدل أن تصدّقها." },
+        { type: "p", text: "من حقك أن تعرف ذلك قبل أن تقرأ نصيحتي، فمن يبني له مصلحة في أن يوصي بالبناء. ولذلك ألتزم بأمرين: أكتب التصميم بحيث يستطيع مطوّر آخر أن يعمل عليه من دوني، وأذكر مع كل توصية ما قد يجعلها خاطئة، فتتحقق منها بدل أن تصدّقها." },
         { type: "p", text: "وإن أردت من يقود الجانب التقني بينما يبني مبرمجوك، فهذا ممكن أيضًا. أما الفريق المكوّن من 7 أعضاء فهو فريق Globant ويبقى فيها، وفي مشروعك تعمل معي أنا." },
       ],
     },
@@ -267,7 +267,7 @@ export const adviceServices: readonly Service[] = [
       },
       {
         id: "need-one",
-        q: l("Do we need a consultant, or can our own team decide?", "هل نحتاج إلى مستشار أم يكفي فريقنا؟"),
+        q: l("Do we need a consultant, or can our own team decide?", "هل نحتاج إلى مستشار أم يستطيع فريقنا أن يقرر؟"),
         a: l(
           "If somebody on your team has taken an AI system from an idea to daily use, ask them first. They know your company, and I don't. Advice from outside helps when nobody has done it before, when two departments disagree, or when every opinion you have comes from somebody who is selling. One conversation is often enough to see which case is yours.",
           "إن كان في فريقك من أوصل نظام ذكاء اصطناعي من الفكرة إلى الاستخدام اليومي، فاسأله أولًا، فهو يعرف شركتك وأنا لا أعرفها. وتفيد الاستشارة الخارجية حين لا يكون أحد قد جرّب ذلك من قبل، أو حين تختلف إدارتان، أو حين تأتي كل الآراء التي لديك ممن يبيع شيئًا. وكثيرًا ما تكفي محادثة واحدة لمعرفة حالتك.",
@@ -277,8 +277,8 @@ export const adviceServices: readonly Service[] = [
         id: "review-offer",
         q: l("Can you review an offer from another company?", "هل تراجع عرضًا قدّمته لنا شركة أخرى؟"),
         a: l(
-          "Yes. Send me the offer and one paragraph on what the system should do. Hide the prices and the company's name if they are confidential, because the review doesn't need them. You get back what is sound, what is missing and what to ask before you sign. A fair review sometimes ends with \"this is a good offer, take it\", and then you have lost very little time.",
-          "نعم. أرسل العرض ومعه فقرة واحدة عما ينبغي أن يفعله النظام. واحجب الأسعار واسم الشركة إن كانا سريين، فالمراجعة لا تحتاج إليهما. وستصلك ملاحظات بما هو سليم وما هو ناقص وما تسأل عنه قبل التوقيع. وقد تنتهي المراجعة المنصفة بعبارة «هذا عرض جيد، اقبله»، ولن تكون قد خسرت وقتًا يُذكر.",
+          "Yes. Send me the offer and one paragraph on what the system should do. Hide the prices and the company's name if they are confidential, because the review doesn't need them. You get back short notes on each part, and the questions to ask before you sign. A fair review sometimes ends with \"this is a good offer, take it\", and then you have lost very little time.",
+          "نعم. أرسل العرض ومعه فقرة واحدة عما ينبغي أن يفعله النظام. واحجب الأسعار واسم الشركة إن كانا سريين، فالمراجعة لا تحتاج إليهما. وستصلك ملاحظات قصيرة على كل جزء منه، والأسئلة التي تطرحها قبل التوقيع. وقد تنتهي المراجعة المنصفة بعبارة «هذا عرض جيد، اقبله»، ولن تكون قد خسرت وقتًا يُذكر.",
         ),
       },
       {
@@ -294,7 +294,7 @@ export const adviceServices: readonly Service[] = [
         q: l("Do you write AI strategies and roadmaps?", "هل تكتب استراتيجية أو خارطة طريق للذكاء الاصطناعي؟"),
         a: l(
           "Not the hundred-page kind. I can put your ideas in order on two or three pages: what each one needs, what it depends on, and which comes first. A first project that works teaches a company more than a five-year plan, because it shows the true state of the data and how people really use the result. The longer plan can then be written from experience.",
-          "ليس من النوع الذي يقع في مئة صفحة. أستطيع أن أرتّب أفكارك في صفحتين أو ثلاث: ما الذي تحتاجه كل فكرة، وعلامَ تعتمد، وأيها يأتي أولًا. والمشروع الأول الناجح يعلّم الشركة أكثر من خطة خمسية، لأنه يكشف الحالة الفعلية للبيانات وكيف يستخدم الناس النتيجة. وبعده تُكتب الخطة الأطول عن تجربة.",
+          "لا أكتب وثائق من مئة صفحة، لكنني أستطيع أن أرتّب أفكارك في صفحتين أو ثلاث: ما تحتاج إليه كل فكرة، وما تعتمد عليه، وأيها يأتي أولًا. والمشروع الأول الناجح يعلّم الشركة أكثر من خطة خمسية، لأنه يكشف الحالة الفعلية للبيانات وكيف يستخدم الناس النتيجة. وبعده تُكتب الخطة الأطول عن تجربة.",
         ),
       },
     ],
@@ -326,7 +326,7 @@ export const adviceServices: readonly Service[] = [
     serviceType: l("LLM evaluation and AI system audit", "تقييم النماذج اللغوية وفحص أنظمة الذكاء الاصطناعي"),
     fits: [
       l("People have stopped trusting the answers, and nobody can say how often they are wrong.", "لم يعد الناس يثقون بالإجابات، ولا أحد يعرف كم مرة تخطئ."),
-      l("Every fix breaks something that worked last week.", "كل إصلاح يُفسد شيئًا كان يعمل الأسبوع الماضي."),
+      l("Every fix breaks something that worked last week.", "كلما أُصلح شيء تعطّل آخر كان يعمل الأسبوع الماضي."),
       l("A supplier says the assistant is ready, and you want to check before you accept it.", "يقول المورّد إن المساعد جاهز، وتريد أن تتحقق قبل استلامه."),
     ],
     doesNotFit: [
@@ -384,7 +384,7 @@ export const adviceServices: readonly Service[] = [
     ],
     needFromYou: {
       discover: l("Ten answers that went wrong. Screenshots will do.", "عشر إجابات خاطئة، وتكفي صور للشاشة."),
-      design: l("Which mistakes are serious for you, and which are only untidy.", "أي الأخطاء جسيم في عملك، وأيها مجرد إزعاج."),
+      design: l("Which mistakes are serious for you, and which are only untidy.", "أي الأخطاء جسيم في عملك، وأيها يمكن احتماله."),
       build: l("The right answers, from the person who owns each subject.", "الإجابات الصحيحة، من المسؤول عن كل موضوع."),
       connect: l("A test account. To find causes, the logs and the code as well.", "حساب للاختبار. ولمعرفة الأسباب: السجلات والشيفرة أيضًا."),
       test: l("An hour with the people who receive the complaints.", "ساعة مع من تصلهم الشكاوى."),
@@ -393,7 +393,7 @@ export const adviceServices: readonly Service[] = [
     },
     costFactors: [
       { name: l("What I can see", "ما يمكنني رؤيته"), text: l("From outside I can show what is wrong. With logs and code I can also show why.", "من الخارج أستطيع أن أبيّن الخطأ، ومع السجلات والشيفرة أستطيع أن أبيّن سببه.") },
-      { name: l("Subjects and languages", "الموضوعات واللغات"), text: l("Every subject needs its own questions, and Arabic ones are written in Arabic, not translated.", "لكل موضوع أسئلته، وأسئلة العربية تُكتب بالعربية ولا تُترجم.") },
+      { name: l("Subjects and languages", "الموضوعات واللغات"), text: l("Every subject needs its own questions, and the Arabic ones are written in Arabic from the start.", "لكل موضوع أسئلته، والأسئلة العربية تُكتب بالعربية من البداية.") },
       { name: l("Who knows the right answers", "من يعرف الإجابات الصحيحة"), text: l("If nobody has written them down, agreeing on them is most of the work.", "إن لم يكتبها أحد من قبل، فالاتفاق عليها هو معظم العمل.") },
       { name: l("Report or repair", "تقرير أم إصلاح"), text: l("A list of causes is one job. Removing them is a second.", "قائمة الأسباب عمل، وإزالتها عمل آخر.") },
       { name: l("Answers or actions", "إجابات أم إجراءات"), text: l("An answer is easy to check. A booking or a refund needs a safe copy of the system.", "الإجابة يسهل فحصها، أما الحجز أو الاسترداد فيحتاج إلى نسخة آمنة من النظام.") },
@@ -430,7 +430,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "The second row matters most. If you write the right answer after reading the assistant's, you will be kinder to it than your customers are." },
-        { type: "h2", id: "misleading-scores", text: "Two scores that mislead" },
+        { type: "h2", id: "misleading-scores", text: "Scores that mislead" },
         { type: "p", text: "**A low score can hide a good assistant.** I published a small tool, [prompt-reliability-harness](/about/#projects), that asks a model one question in many forms: reworded, misspelled, with noise around it. In the saved run every answer was correct, and the consistency score was still 0.49 out of 1, mostly because the model worded the same answer differently each time. Someone looking only at that number would repair a thing that isn't broken." },
         { type: "p", text: "**A high score can hide a bad one.** Getting 154 out of 155 sounds excellent, until you read the one that failed and it is an invented refund rule. So serious subjects are counted apart from the rest, and one failure there is enough to stop a release." },
         { type: "p", text: "**And the judge can be wrong as well.** When a model marks another model's answers, it has to prove its remarks. In [staged-llm-evaluator](/about/#projects) it must quote the answer word for word. A quote that can't be found doesn't count, and ordinary code, not the model, decides between pass, review and fail." },
@@ -466,7 +466,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "يُلام النموذج أولًا، ويكون استبداله بأحدث منه أول إصلاح يجرّبه الناس. لكن النموذج الأفضل سيقرأ السعر القديم نفسه، ولن يرى الفقرة التي لم يجدها البحث، ولن يعرف القاعدة التي لم يكتبها أحد." },
-        { type: "h2", id: "audit-steps", text: "ما الذي تستلمه في كل خطوة من الفحص؟" },
+        { type: "h2", id: "audit-steps", text: "ماذا تستلم في كل خطوة من الفحص؟" },
         {
           type: "table",
           caption: "تنتهي كل خطوة بشيء تفتحه وتقرؤه",
@@ -480,24 +480,24 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "والصف الثاني أهمها. فمن يكتب الإجابة الصحيحة بعد أن يقرأ إجابة المساعد يكون أكثر تسامحًا معه من عملائه." },
-        { type: "h2", id: "misleading-scores", text: "نتيجتان تخدعانك" },
+        { type: "h2", id: "misleading-scores", text: "نتائج قد تخدعك" },
         { type: "p", text: "**نتيجة منخفضة تخفي مساعدًا جيدًا.** نشرتُ أداة صغيرة اسمها [prompt-reliability-harness](/about/#projects) تطرح على النموذج السؤال الواحد بأشكال كثيرة: بصياغة أخرى، وبأخطاء إملائية، ووسط كلام زائد. وفي التشغيل المحفوظ كانت الإجابات كلها صحيحة، ومع ذلك بلغ مقياس الثبات 0.49 من 1، وأكثر ذلك لأن النموذج صاغ الإجابة نفسها بكلمات مختلفة. ومن ينظر إلى هذا الرقم وحده سيصلح ما ليس معطلًا." },
         { type: "p", text: "**ونتيجة مرتفعة تخفي مساعدًا سيئًا.** تبدو 154 من 155 ممتازة، إلى أن تقرأ الإجابة الوحيدة الخاطئة فتجدها سياسة استرجاع اختلقها المساعد. فالموضوعات الحساسة تُحسب وحدها، ويكفي خطأ واحد فيها لإيقاف الإصدار." },
-        { type: "p", text: "**والحَكَم نفسه قد يخطئ.** حين يقيّم نموذجٌ إجابات نموذج آخر، يجب أن يثبت ما يقوله. وفي أداتي [staged-llm-evaluator](/about/#projects) عليه أن يقتبس من الإجابة حرفيًا، فإن لم يوجد الاقتباس لم تُحسب ملاحظته، ثم تقرر شيفرة عادية، لا النموذج: نجاح أو مراجعة أو رسوب." },
+        { type: "p", text: "**والحَكَم نفسه قد يخطئ.** حين يقيّم نموذجٌ إجابات نموذج آخر، يجب أن يثبت ما يقوله. وفي أداتي [staged-llm-evaluator](/about/#projects) عليه أن يقتبس من الإجابة حرفيًا، فإن لم يوجد الاقتباس لم تُحسب ملاحظته، ثم يصدر الحكم من شيفرة عادية، لا من النموذج: نجاح أو مراجعة أو رسوب." },
         { type: "h2", id: "repair-or-replace", text: "إصلاح أم تضييق للنطاق أم بداية جديدة؟" },
         {
           type: "table",
-          caption: "ما الذي تشير إليه النتائج غالبًا",
+          caption: "إلى أين تشير النتائج غالبًا",
           head: ["أظهر الفحص", "الأنسب", "لأن"],
           rows: [
-            ["المحتوى الصحيح موجود والبحث لا يجده", "الإصلاح", "النموذج والواجهة يمكن أن يبقيا"],
+            ["المحتوى الصحيح موجود والبحث لا يجده", "الإصلاح", "يمكن الإبقاء على النموذج والواجهة"],
             ["جيد في ثلاثة موضوعات وضعيف في اثنين", "تضييق النطاق", "مساعد يعتذر عن موضوعين أنفع من مساعد لا يثق به أحد"],
             ["مستنداتك تتناقض فيما بينها", "إصلاح المستندات أولًا", "أي مساعد سيكرر التناقض"],
             ["لا سجلات ولا اختبارات، ولا أحد يستطيع تعديل الشيفرة", "البدء من جديد مع الاحتفاظ بالأسئلة", "لا يمكن تحسين ما لا تراه ولا تستطيع تغييره"],
           ],
         },
         { type: "h2", id: "after-release", text: "بعد الإصدار" },
-        { type: "p", text: "يغطي الاختبار الأسئلة التي خطرت لك، ويأتي المستخدمون بغيرها. فاحتفظ بسجل لكل إجابة، واقرأ كل أسبوع ثلاث قوائم: ما علّم عليه الناس بأنه خطأ، وما اعتذر عنه المساعد، وما تأخر في الإجابة عنه. وقد بنيتُ [للماجد للعود](/work/almajed-sales-assistant/) لوحة تعرض السرعة ودرجات الجودة والإجابات التي لم تعجب المستخدمين، وخلف كل طلب فيها سجل بخطواته." },
+        { type: "p", text: "يغطي الاختبار الأسئلة التي خطرت لك، ويأتي المستخدمون بغيرها. فاحتفظ بسجل لكل إجابة، واقرأ كل أسبوع ثلاث قوائم: ما أشار الناس إلى أنه خطأ، وما اعتذر عنه المساعد، وما تأخر في الإجابة عنه. وقد بنيتُ [للماجد للعود](/work/almajed-sales-assistant/) لوحة تعرض السرعة ودرجات الجودة والإجابات التي لم تعجب المستخدمين، وخلف كل طلب فيها سجل بخطواته." },
         { type: "p", text: "وإن أردت أن تبدأ وحدك، ففي دليل [اختبار الشات بوت بالعربية](/guides/test-arabic-chatbot/) 30 سؤالًا وطريقة لتقييم الإجابات. وإن أقلقتك النتيجة فأرسلها إليّ ونبدأ منها." },
       ],
     },
@@ -507,7 +507,7 @@ export const adviceServices: readonly Service[] = [
         q: l("Can you audit an assistant that another company built?", "هل تفحص مساعدًا بنته شركة أخرى؟"),
         a: l(
           "Yes. A test account is enough to find the wrong answers, while logs or code are needed to explain them. The evidence on this page comes from systems I worked on myself. The method is the same for yours, and being new to it helps, because I will ask what its builders stopped asking. The findings go to you, and you decide whether the supplier sees them.",
-          "نعم. يكفي حساب للاختبار لاكتشاف الإجابات الخاطئة، أما تفسيرها فيحتاج إلى السجلات أو الشيفرة. والأدلة المذكورة في هذه الصفحة من أنظمة عملتُ عليها بنفسي، والطريقة نفسها تصلح لنظامك. بل إن رؤيته لأول مرة مفيدة، لأنني سأسأل عما لم يعد بُناته يسألون عنه. وتصل النتائج إليك أنت، ولك أن تقرر هل يراها المورّد.",
+          "نعم. يكفي حساب للاختبار لاكتشاف الإجابات الخاطئة، أما تفسيرها فيحتاج إلى السجلات أو الشيفرة. والأدلة المذكورة في هذه الصفحة من أنظمة عملتُ عليها بنفسي، والطريقة نفسها تصلح لنظامك. وقد يفيد أنني أراه لأول مرة، فسأسأل عما لم يعد من بنوه يسألون عنه. وتصل النتائج إليك أنت، ولك أن تقرر هل يراها المورّد.",
         ),
       },
       {
@@ -547,7 +547,7 @@ export const adviceServices: readonly Service[] = [
         q: l("It works in English and fails in Arabic. Why?", "لماذا يصيب بالإنجليزية ويخطئ بالعربية؟"),
         a: l(
           "Three reasons are worth checking first. The Arabic content may be shorter or older than the English. The search may miss a word because it is spelled another way, أحمد and احمد for example. Or the instructions were written and tried in English only. Ask the same fifty questions in both languages and read the differences: each reason leaves its own pattern.",
-          "ثلاثة أسباب تستحق الفحص أولًا: أن يكون المحتوى العربي أقصر من الإنجليزي أو أقدم منه، أو أن يفوت البحثَ لفظٌ لأنه كُتب بصورة أخرى مثل «أحمد» و«احمد»، أو أن تكون التعليمات قد كُتبت وجُرّبت بالإنجليزية وحدها. اطرح خمسين سؤالًا باللغتين واقرأ الفروق، فلكل سبب أثر يدل عليه.",
+          "ثلاثة أسباب تستحق الفحص أولًا: أن يكون المحتوى العربي أقصر من الإنجليزي أو أقدم منه، أو ألا يعثر البحث على كلمة لأنها كُتبت بصورة أخرى مثل «أحمد» و«احمد»، أو أن تكون التعليمات قد كُتبت وجُرّبت بالإنجليزية وحدها. اطرح خمسين سؤالًا باللغتين واقرأ الفروق، فلكل سبب أثر يدل عليه.",
         ),
       },
     ],
@@ -743,7 +743,7 @@ export const adviceServices: readonly Service[] = [
         {
           type: "table",
           caption: "اسم واحد في عين القارئ، وكلمتان مختلفتان عند الحاسوب",
-          head: ["كتب الباحث", "المحفوظ", "ما الذي يجمع بينهما"],
+          head: ["كتب الباحث", "المحفوظ", "ما يجمع بينهما"],
           rows: [
             ["احمد", "أحمد", "قاعدة حروف: تُقرأ أ مثل ا"],
             ["فاطمه", "فاطمة", "قاعدة حروف: تُقرأ ة مثل ه"],
@@ -872,7 +872,7 @@ export const adviceServices: readonly Service[] = [
     deliverables: [
       {
         name: l("The setup, written as code", "الإعداد مكتوبًا في ملفات"),
-        text: l("vLLM settings, containers and start order in your repository. A new server is built from files, not from memory.", "إعدادات vLLM والحاويات وترتيب التشغيل في مستودع الشيفرة لديك، فيُبنى الخادم الجديد من ملفات لا من الذاكرة."),
+        text: l("vLLM settings, containers and start order in your repository, so a new server can be built without asking anyone.", "إعدادات vLLM والحاويات وترتيب التشغيل في مستودع الشيفرة لديك، فيُبنى الخادم الجديد دون الرجوع إلى أحد."),
       },
       {
         name: l("A plan for the GPUs", "خطة لوحدات GPU"),
@@ -912,7 +912,7 @@ export const adviceServices: readonly Service[] = [
       },
     ],
     needFromYou: {
-      discover: l("What runs today, on which machines, and what broke last.", "ما الذي يعمل اليوم، وعلى أي أجهزة، وما آخر ما تعطّل."),
+      discover: l("What runs today, on which machines, and what broke last.", "ما يعمل اليوم، وعلى أي أجهزة، وآخر ما تعطّل."),
       design: l("How many people use it in the busiest hour, and how long they will wait.", "كم شخصًا يستخدمه في ساعة الذروة، وكم يقبلون الانتظار."),
       build: l("A server that may be restarted without harming anyone.", "خادم يمكن إعادة تشغيله دون أن يتضرر أحد."),
       connect: l("The network rules, and the place where you watch your other services.", "قواعد الشبكة، والمكان الذي تراقب فيه بقية خدماتك."),
@@ -921,10 +921,10 @@ export const adviceServices: readonly Service[] = [
       handover: l("Two people who do the next update themselves while I watch.", "شخصان ينفّذان التحديث التالي بنفسيهما وأنا أتابع."),
     },
     costFactors: [
-      { name: l("How many models", "عدد النماذج"), text: l("A chat model, an embedding model and a reranker are three services to keep alive, not one.", "نموذج المحادثة ونموذج التضمينات ونموذج إعادة الترتيب ثلاث خدمات تحتاج إلى متابعة، لا واحدة.") },
+      { name: l("How many models", "عدد النماذج"), text: l("A chat model, an embedding model and a reranker are three services to keep alive.", "نموذج المحادثة ونموذج التضمينات ونموذج إعادة الترتيب ثلاث خدمات، ولكل منها متابعتها.") },
       { name: l("How long it may be down", "مدة التوقف المقبولة"), text: l("A staff tool can rest for five minutes. A service for customers needs a second copy running.", "أداة الموظفين تحتمل خمس دقائق، وخدمة العملاء تحتاج إلى نسخة ثانية تعمل.") },
-      { name: l("The busiest hour", "ساعة الذروة"), text: l("Hardware is chosen for that hour, not for the average day.", "يُختار العتاد لهذه الساعة، لا لليوم العادي.") },
-      { name: l("What you already have", "ما لديك بالفعل"), text: l("Monitoring, a registry and pipelines that work are used, not replaced.", "المراقبة وسجل الحاويات وخطوط النشر التي تعمل تُستخدم ولا تُستبدل.") },
+      { name: l("The busiest hour", "ساعة الذروة"), text: l("Hardware is chosen for that hour. The average day tells you little.", "يُختار العتاد لهذه الساعة، فاليوم العادي لا يكشف الكثير.") },
+      { name: l("What you already have", "ما لديك بالفعل"), text: l("If monitoring, a registry and pipelines already work, they stay and the model joins them.", "إن كانت المراقبة وسجل الحاويات وخطوط النشر تعمل جيدًا بقيت، وانضم إليها النموذج.") },
     ],
     related: { services: ["private-arabic-ai", "llm-evaluation"], guides: ["test-arabic-chatbot"] },
     body: {
@@ -993,7 +993,7 @@ export const adviceServices: readonly Service[] = [
             ["Containers (Docker)", "The same build in testing and in production", "\"It works on my machine\" stops being an answer"],
             ["A proxy (Nginx) in front", "Lets in only the addresses you choose", "vLLM's API key doesn't protect all of them"],
             ["gRPC between services", "Smaller messages with fixed types", "Less delay when one question passes through several services"],
-            ["CI/CD", "Tests and releases the same way every time", "A release becomes a routine, not an event"],
+            ["CI/CD", "Tests and releases the same way every time", "A release becomes an ordinary task"],
             ["Three numbers on a screen", "Requests waiting, time to the first word, cache in use", "They move before anybody complains"],
           ],
         },
@@ -1011,7 +1011,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "bad-days", text: "خمسة أيام سيئة، وما ينبغي أن يكون جاهزًا لها" },
         {
           type: "table",
-          caption: "ما الذي يتعطل حين تشغّل النموذج بنفسك",
+          caption: "أعطال تحدث حين تشغّل النموذج بنفسك",
           head: ["ما يحدث", "ما يلاحظه الناس", "ما ينبغي أن يكون موجودًا"],
           rows: [
             ["تتوقف عملية النموذج في الثالثة فجرًا", "تفشل كل الأسئلة", "إعادة تشغيل آلية، ورسالة إن تكرر الفشل"],
@@ -1029,8 +1029,8 @@ export const adviceServices: readonly Service[] = [
           ordered: true,
           items: [
             "**هل العملية قائمة؟** إن لم تكن، أعاد النظام تشغيلها.",
-            "**هل يستجيب الخادم؟** في vLLM عنوان مخصص لذلك هو ⁦/health⁩.",
-            "**هل ما زالت وحدة GPU تؤدي عملها؟** يذكر التوثيق الحالي عنوانًا ثانيًا هو ⁦/health_generate⁩، يجرّب وحدة GPU حين يكون المحرك خاملًا.",
+            "**هل يستجيب الخادم؟** في vLLM عنوان مخصص لذلك اسمه health.",
+            "**هل ما زالت وحدة GPU تؤدي عملها؟** يذكر التوثيق الحالي عنوانًا ثانيًا اسمه health_generate، يجرّب وحدة GPU حين يكون المحرك خاملًا.",
             "**هل ما زالت الإجابة صحيحة؟** سؤال معروف كل بضع دقائق، إجابته معروفة. ولا يكشف فحص غيره نموذجًا يعمل بلا أعطال ويقول كلامًا لا معنى له.",
           ],
         },
@@ -1038,11 +1038,11 @@ export const adviceServices: readonly Service[] = [
         { type: "p", text: "إذا تُرك vLLM لإعداداته أخذ ما يجده خاليًا من الذاكرة. والحد الذي تضعه له يخص نسخة واحدة منه، ولا يعرف شيئًا عن جارتها على الوحدة نفسها. ولذلك تحتاج الخدمتان على وحدة واحدة إلى أنصبة مكتوبة:" },
         {
           type: "table",
-          caption: "مثال لخطة وحدة واحدة",
+          caption: "مثال لتقسيم وحدة GPU واحدة",
           head: ["الخدمة", "نصيبها من الذاكرة", "عند الازدحام"],
           rows: [
             ["نموذج المحادثة", "0.60", "طابور قصير، ثم «حاول بعد قليل»"],
-            ["تضمينات البحث", "0.20", "تنتظر المستندات الجديدة، ولا تنتظر الأسئلة"],
+            ["تضمينات البحث", "0.20", "تتأخر فهرسة المستندات الجديدة، ولا تتأخر الأسئلة"],
             ["نموذج إعادة الترتيب", "0.10", "يُتجاوز، وتبقى النتائج بترتيبها الأول"],
             ["يُترك خاليًا", "0.10", "لما لم يقسه أحد"],
           ],
@@ -1063,7 +1063,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "والخطوة الثالثة هي التي تستحق أكبر قدر من العناية، ولها [صفحة مستقلة](/services/llm-evaluation/). وقد جعلتُها آلية في [مساعد الماجد للعود](/work/almajed-sales-assistant/): يُختبر كل بناء جديد داخل بيئة الإنتاج، وما تراجع أداؤه لا يُنشر." },
-        { type: "h2", id: "around-the-model", text: "ما الذي يحيط بالنموذج؟" },
+        { type: "h2", id: "around-the-model", text: "أجزاء تحيط بالنموذج" },
         {
           type: "table",
           caption: "خمسة أجزاء لا علاقة لها بالذكاء الاصطناعي، ويتوقف عليها نجاحه",
@@ -1072,11 +1072,11 @@ export const adviceServices: readonly Service[] = [
             ["الحاويات (Docker)", "البناء نفسه في الاختبار وفي الإنتاج", "تنتهي عبارة «يعمل على جهازي»"],
             ["وسيط (Nginx) أمام النموذج", "لا يسمح إلا بالعناوين التي تختارها", "مفتاح API في vLLM لا يحمي العناوين كلها"],
             ["gRPC بين الخدمات", "رسائل أصغر بأنواع محددة", "تأخير أقل حين يمر السؤال بعدة خدمات"],
-            ["CI/CD", "اختبار ونشر بالطريقة نفسها كل مرة", "يصبح النشر عملًا معتادًا لا حدثًا"],
+            ["CI/CD", "اختبار ونشر بالطريقة نفسها كل مرة", "يصبح النشر عملًا معتادًا"],
             ["ثلاثة أرقام على شاشة", "الطلبات المنتظرة، والوقت حتى أول كلمة، ونسبة امتلاء ذاكرة المحادثات", "تتغير قبل أن يشكو أحد"],
           ],
         },
-        { type: "p", text: "وقد عملتُ بالأربعة الأولى في [Wakeb Data](/work/wakeb-bilingual-chatbot/): خدمات FastAPI في حاويات خلف Nginx، وواجهات أساسية انتقلت من REST إلى gRPC، وCI/CD بين التطوير والإنتاج. أما الأرقام الثلاثة فينشرها vLLM بنفسه على العنوان ⁦/metrics⁩." },
+        { type: "p", text: "وقد عملتُ بالأربعة الأولى في [Wakeb Data](/work/wakeb-bilingual-chatbot/): خدمات FastAPI في حاويات خلف Nginx، وواجهات أساسية انتقلت من REST إلى gRPC، وCI/CD بين التطوير والإنتاج. أما الأرقام الثلاثة فينشرها vLLM بنفسه على عنوان اسمه metrics." },
         {
           type: "sources",
           items: [
@@ -1093,7 +1093,7 @@ export const adviceServices: readonly Service[] = [
         q: l("Do we need Kubernetes to serve a model?", "هل نحتاج إلى Kubernetes لتشغيل نموذج؟"),
         a: l(
           "Not to begin with. One or two GPU servers can run well with containers, a proxy in front and something that restarts what stops. Kubernetes earns its place when there are many machines and teams, when demand rises and falls during the day, and when someone in your company already runs it. Adding it for a single model leaves you with two systems to look after.",
-          "ليس في البداية. فخادم أو خادمان بوحدات GPU يعملان جيدًا بحاويات ووسيط أمامها وأداة تعيد تشغيل ما يتوقف. ويصبح Kubernetes مفيدًا حين تكثر الأجهزة والفرق، أو يتقلب الطلب خلال اليوم، ويكون في شركتك من يديره بالفعل. أما إضافته من أجل نموذج واحد فتترك لك نظامين تتابعهما بدل نظام.",
+          "ليس في البداية. فقد يكفي خادم أو خادمان بوحدات GPU، مع حاويات ووسيط أمامها وأداة تعيد تشغيل ما يتوقف. ويصبح Kubernetes مفيدًا حين تكثر الأجهزة والفرق، أو يتقلب الطلب خلال اليوم، ويكون في شركتك من يديره بالفعل. أما إضافته من أجل نموذج واحد فتترك لك نظامين تتابعهما بدل نظام واحد.",
         ),
       },
       {
@@ -1214,7 +1214,7 @@ export const adviceServices: readonly Service[] = [
       },
     ],
     needFromYou: {
-      discover: l("What people should do differently the week after, in one sentence.", "ما الذي ينبغي أن يفعله الناس بطريقة مختلفة في الأسبوع التالي، في جملة واحدة."),
+      discover: l("What people should do differently the week after, in one sentence.", "ما ينبغي أن يفعله الناس بطريقة مختلفة في الأسبوع التالي، في جملة واحدة."),
       design: l("Who will attend, what they do and what they have tried.", "من سيحضر، وما عملهم، وماذا جرّبوا."),
       build: l("Five or ten examples from daily work, without names or figures.", "خمسة أمثلة أو عشرة من العمل اليومي، بلا أسماء ولا أرقام."),
       connect: l("The tools your company allows, and an account for each participant.", "الأدوات التي تسمح بها الشركة، وحساب لكل مشارك."),
@@ -1257,7 +1257,7 @@ export const adviceServices: readonly Service[] = [
             ["Last hours", "Decide what is missing before real users see it", "A one-page plan"],
           ],
         },
-        { type: "p", text: "It is an example, not a fixed programme. The order is deliberate: people meet the problem first and the technique second, so every step answers something they have just run into." },
+        { type: "p", text: "Your programme would be written for your group. The order here is deliberate: people meet the problem first and the technique second, so every step answers something they have just run into." },
         { type: "h2", id: "taught-before", text: "What I have taught, and to whom" },
         {
           type: "table",
@@ -1294,7 +1294,7 @@ export const adviceServices: readonly Service[] = [
           rows: [
             ["المديرون ومسؤولو المنتجات", "ما يحسنه الذكاء الاصطناعي وما لا يحسنه، وقراءة العروض، وما يحرّك التكلفة", "اختيار مشروع أول معقول، ورفض مشروع سيئ"],
             ["الموظفون الذين يستخدمون الأدوات", "كتابة طلب واضح، ومراجعة الإجابة، وما لا يجوز لصقه أبدًا", "استخدام يومي لا يعرّض البيانات أو الجودة للخطر"],
-            ["المبرمجون", "البحث في المستندات (RAG)، والوكلاء وأدواتهم، والاختبارات، وتشغيل النماذج", "بناء مساعد صغير وإثبات أنه يعمل"],
+            ["المبرمجون", "البحث في المستندات (RAG)، والوكلاء وأدواتها، والاختبارات، وتشغيل النماذج", "بناء مساعد صغير وإثبات أنه يعمل"],
             ["المحللون وفرق البيانات", "الإحصاء، وتعلّم الآلة، والتعلّم العميق، والنصوص العربية والإنجليزية", "معرفة متى يكفي نموذج بسيط"],
           ],
         },
@@ -1305,13 +1305,13 @@ export const adviceServices: readonly Service[] = [
           caption: "يوم واحد في أربعة أجزاء، يترك كل جزء منها شيئًا",
           head: ["الوقت", "ما نفعله", "ما يبقى"],
           rows: [
-            ["أول الصباح", "نطرح عشرة من أسئلة شركتك على نموذج عادي ونقيّم إجاباته", "قائمة بما لا يمكنه أن يعرفه"],
+            ["أول الصباح", "نطرح عشرة من أسئلة شركتك على نموذج عادي ونقيّم إجاباته", "قائمة بما لا يعرفه النموذج"],
             ["آخر الصباح", "نضيف بحثًا في عشرين من مستنداتها ثم نعيد الأسئلة", "الأسئلة نفسها، وقد صارت لإجاباتها مصادر"],
-            ["بعد الاستراحة", "نكتب الاختبارات، ثم يحاول كل فريق إسقاط مساعد الآخر", "مجموعة اختبار وبعض المفاجآت"],
+            ["بعد الاستراحة", "نكتب الاختبارات، ثم يحاول كل فريق إيقاع مساعد الفريق الآخر في الخطأ", "مجموعة اختبار وبعض المفاجآت"],
             ["الساعات الأخيرة", "نحدد ما ينقصه قبل أن يراه مستخدمون حقيقيون", "خطة في صفحة واحدة"],
           ],
         },
-        { type: "p", text: "هذا مثال وليس برنامجًا ثابتًا. أما الترتيب فمقصود: يواجه المشارك المشكلة أولًا ثم يتعلم التقنية، فتأتي كل خطوة جوابًا عن شيء تعثّر فيه قبل قليل." },
+        { type: "p", text: "هذا مثال، ولفريقك برنامج يُعدّ له. أما الترتيب فمقصود: يواجه المشارك المشكلة أولًا ثم يتعلم التقنية، فتأتي كل خطوة جوابًا عن شيء تعثّر فيه قبل قليل." },
         { type: "h2", id: "taught-before", text: "ماذا درّستُ من قبل، ولمن؟" },
         {
           type: "table",
@@ -1353,7 +1353,7 @@ export const adviceServices: readonly Service[] = [
         id: "certificate",
         q: l("Do participants receive a certificate?", "هل يحصل المشاركون على شهادة؟"),
         a: l(
-          "Not an accredited one. I am an engineer who teaches, not a training institute. What people take home is their own exercises, the habit of checking answers and, for developers, a small assistant that runs. If your HR department needs certificates on file, choose an accredited provider for the basics and keep this workshop for the part that concerns your own work.",
+          "Not an accredited one, since I am a working engineer who teaches. What people take home is their own exercises, the habit of checking answers and, for developers, a small assistant that runs. If your HR department needs certificates on file, choose an accredited provider for the basics and keep this workshop for the part that concerns your own work.",
           "ليست شهادة معتمدة، فأنا مهندس يدرّس ولستُ مركز تدريب. وما يخرج به المشارك هو تمارينه التي أنجزها، وعادة مراجعة الإجابات، ومساعد صغير يعمل إن كان مبرمجًا. وإن كانت إدارة الموارد البشرية لديك تشترط شهادات، فاختر جهة معتمدة للأساسيات، واجعل هذه الورشة للجزء الذي يخص عملك.",
         ),
       },
@@ -1362,7 +1362,7 @@ export const adviceServices: readonly Service[] = [
         q: l("Is the training remote or in person?", "هل التدريب عن بُعد أم حضوري؟"),
         a: l(
           "Remote is the simple way, because I work from Cairo with teams in other countries. It suits developers, who share their screens and get unstuck quickly. Managers often gain more from a room where they can argue. In person is something we discuss case by case, since it adds travel. Long days on a call tire everybody, so I would divide a remote workshop into half days.",
-          "عن بُعد هو الأبسط، لأنني أعمل من القاهرة مع فرق في بلدان أخرى. وهو يناسب المبرمجين، إذ يشاركون شاشاتهم فيُحلّ ما يعلق معهم سريعًا. أما المديرون فكثيرًا ما يستفيدون أكثر من قاعة يتناقشون فيها. والحضور نبحثه في كل حالة على حدة لأنه يضيف سفرًا. وتُرهق المكالمات الطويلة الجميع، ولذلك أفضّل تقسيم الورشة عن بُعد إلى أنصاف أيام.",
+          "عن بُعد هو الأبسط، لأنني أعمل من القاهرة مع فرق في بلدان أخرى. وهو يناسب المبرمجين، إذ يشاركون شاشاتهم فتُحلّ مشكلاتهم سريعًا. أما المديرون فكثيرًا ما يستفيدون أكثر من قاعة يتناقشون فيها. والحضور نبحثه في كل حالة على حدة لأنه يضيف سفرًا. وتُرهق المكالمات الطويلة الجميع، ولذلك أفضّل تقسيم الورشة عن بُعد إلى أنصاف أيام.",
         ),
       },
       {
@@ -1378,7 +1378,7 @@ export const adviceServices: readonly Service[] = [
         q: l("Is it training on ChatGPT or on AI in general?", "هل التدريب على ChatGPT أم على الذكاء الاصطناعي عمومًا؟"),
         a: l(
           "For employees, both. We practise on the tool your company allows, whether that is ChatGPT, Copilot, Gemini or another, because people learn from what is in front of them. The habits are the same in all of them: ask clearly, check the answer, protect the data. The tools change every few months, and a team that has the habits can change with them.",
-          "للموظفين: كلاهما. نتدرّب على الأداة التي تسمح بها شركتك، سواء كانت ChatGPT أو Copilot أو Gemini أو غيرها، لأن الناس يتعلمون مما أمامهم. لكن العادات واحدة فيها جميعًا: اسأل بوضوح، وراجع الإجابة، واحمِ البيانات. والأدوات تتغير كل بضعة أشهر، والفريق الذي اكتسب هذه العادات يستطيع أن يتغير معها.",
+          "للموظفين: كلاهما. نتدرّب على الأداة التي تسمح بها شركتك، سواء أكانت ChatGPT أم Copilot أم Gemini أم غيرها، لأن الناس يتعلمون مما أمامهم. لكن العادات واحدة فيها جميعًا: اسأل بوضوح، وراجع الإجابة، واحمِ البيانات. والأدوات تتغير كل بضعة أشهر، والفريق الذي اكتسب هذه العادات يستطيع أن يتغير معها.",
         ),
       },
       {
