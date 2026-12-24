@@ -4,6 +4,7 @@
  * label is the <dt>, the value the <dd>, shown first with CSS order). No count-up: numbers are content.
  * Each number is a quiet link to the work that proves it (audit H-33): the experience section, or the case (its card on
  * the home page, its case study elsewhere). The whole cell is the link's hit area; the label describes it.
+ * Phones: one small block, three figures over two, with the short labels, so the film below comes sooner.
  */
 import BidiText from "~/components/ui/BidiText.astro";
 import type { CaseStudySlug } from "@content/profile.ts";
@@ -35,7 +36,10 @@ const PROOF: Record<string, string> = {
       const labelId = `metric-${x.id}`;
       return (
         <div class:list={["metric", href && "metric--link"]}>
-          <dt class="metric__label" id={labelId}><BidiText text={x.label[locale]} locale={locale} /></dt>
+          <dt class="metric__label" id={labelId}>
+            <span class="metric__long"><BidiText text={x.label[locale]} locale={locale} /></span>
+            <span class="metric__short"><BidiText text={(x.labelShort ?? x.label)[locale]} locale={locale} /></span>
+          </dt>
           <dd class="metric__value" dir={locale === "ar" && latinOnly(x.value[locale]) ? "ltr" : undefined}>
             {href ? <a class="metric__a" href={href} aria-describedby={labelId}>{x.value[locale]}</a> : x.value[locale]}
           </dd>
@@ -61,11 +65,12 @@ const PROOF: Record<string, string> = {
     text-decoration-color: transparent;
     transition: text-decoration-color var(--duration-fast) var(--ease-standard);
   }
-  /* The whole cell is the hit area, and a little more at its sides (a cell starts at the strip's edge on phones). */
+  /* The whole cell is the hit area, and a little more above and at its sides (on phones the cells are low and start at
+     the strip's edge). */
   .metric__a::after {
     content: "";
     position: absolute;
-    inset: 0 -1rem;
+    inset: -0.375rem -1rem 0;
   }
   .metric__a:focus-visible {
     outline: none;

@@ -610,9 +610,9 @@ SPECS["agent-orchestration"] = {
 }
 
 // ============================================================================ Arabic variants (audit HM-41)
-// The STA figure is the one Arabic readers meet first, so its drawings are drawn in Arabic for /ar/: the same facts and
-// layout, mirrored to read right to left, with Arabic labels (product names such as LangGraph stay Latin). Node ids map
-// to { t, s, cap } (newlines as in the English spec); `tabs` maps group ids, `texts` replaces free texts in order.
+// Every drawing has an Arabic one for /ar/: the same facts and layout, mirrored to read right to left, with Arabic labels
+// (product names such as LangGraph stay Latin; the ones in SAME need no entry). Node ids map to { t, s, cap } (newlines
+// as in the English spec); `tabs` maps group ids, `texts` replaces free texts in order, `edges` maps edge labels by id.
 // Wording follows the Arabic case study («طبقة الصلاحيات», «نورة»); STA is never "multi-agent" or "live".
 const STA_AR = {
   wide: {
@@ -653,13 +653,155 @@ const STA_AR = {
   },
 };
 
-/** A spec with its labels replaced (every labelled node, tab and text must have a translation). */
+const ARABSSTOCK_ROWS_AR = {
+  r0: { t: "توليد الصور" }, r1: { t: "الإشراف على المحتوى" }, r2: { t: "البحث الدلالي" }, r3: { t: "خدمات ذكية أخرى" }, r4: { t: "عمليات قاعدة البيانات" },
+  s0: { t: "البحث بالصور" }, s1: { t: "توليد الأصوات" }, s2: { t: "تصنيف الآلات الموسيقية" }, s3: { t: "كشف سرعة الإيقاع" }, s4: { t: "العلامة المائية الصوتية" },
+  raw: { t: "فيديو وصوت خام" }, qual: { t: "تحسين الجودة" }, meta: { t: "إثراء البيانات الوصفية" },
+  plat: { t: "منصة ArabsStock", s: "صور · فيديو · رسومات متجهة · صوت" },
+  orch: { t: "المنسّق", s: "LangGraph" },
+};
+const ARABSSTOCK_TABS_AR = { media: "خطوط معالجة الوسائط", assist: "المساعد", ag: "14 وكيلًا", index: "الفهرسة", serve: "خدمة النماذج" };
+const ARABSSTOCK_AR = {
+  wide: {
+    nodes: {
+      ...ARABSSTOCK_ROWS_AR,
+      eval: { t: "تقييم الوكلاء", s: "الدقة · التوجيه" },
+      db: { t: "قاعدة بيانات المنصة" },
+      ing: { t: "إدخال على دفعات", s: "ملايين الملفات" },
+      emb: { t: "تضمينات OpenAI" },
+      pc: { t: "Pinecone", s: "فهرس متجهات" },
+    },
+    tabs: ARABSSTOCK_TABS_AR,
+  },
+  compact: {
+    nodes: {
+      ...ARABSSTOCK_ROWS_AR,
+      eval: { t: "التقييم", s: "وكلاء LLM" },
+      db: { t: "البيانات", s: "المنصة" },
+      ing: { t: "إدخال على دفعات", s: "ملايين\nالملفات" },
+      emb: { t: "تضمينات\nOpenAI" },
+      pc: { t: "Pinecone", s: "فهرس\nمتجهات" },
+    },
+    tabs: ARABSSTOCK_TABS_AR,
+  },
+  thumb: { nodes: { orch: { cap: "LangGraph" }, ev: { t: "التقييم" } }, tabs: { ag: "14 وكيلًا" } },
+};
+
+const WAKEB_AR = {
+  wide: {
+    nodes: {
+      user: { t: "المستخدم", s: "عربي · إنجليزي" },
+      nginx: { t: "Nginx", s: "خادم وسيط" },
+      api: { t: "خدمات FastAPI", s: "Docker · gRPC" },
+      orch: { t: "توجيه عبر Command", s: "دون حواف ثابتة" },
+      ag: { t: "6 وكلاء متخصصين", s: "مخططات فرعية مستقلة" },
+      qwen: { t: "نموذج Qwen", s: "vLLM · وحدات A100" },
+      hyb: { t: "استرجاع هجين", s: "متجهات + BM25 · إعادة ترتيب" },
+      brave: { t: "Brave Search", s: "عبر MCP" },
+      cache: { t: "ذاكرة مؤقتة", s: "SQLite" },
+    },
+    tabs: { lg: "LangGraph · غير متزامن بالكامل" },
+  },
+  compact: {
+    nodes: {
+      user: { t: "المستخدم", s: "عربي · إنجليزي" },
+      nginx: { t: "Nginx", s: "خادم وسيط" },
+      api: { t: "خدمات FastAPI", s: "Docker · gRPC" },
+      orch: { t: "توجيه عبر Command", s: "دون حواف ثابتة" },
+      ag: { t: "6 وكلاء\nمتخصصين", s: "مخططات فرعية مستقلة" },
+      qwen: { t: "نموذج Qwen", s: "vLLM · وحدات A100" },
+      hyb: { t: "استرجاع هجين", s: "متجهات + BM25\nإعادة ترتيب بنموذج لغوي" },
+      brave: { t: "Brave Search", s: "عبر MCP" },
+      cache: { t: "ذاكرة مؤقتة", s: "SQLite" },
+    },
+    tabs: { lg: "LangGraph · غير متزامن" },
+  },
+  thumb: {
+    nodes: { orch: { cap: "توجيه" }, ag: { t: "6 وكلاء" }, qwen: { cap: "Qwen\nvLLM" }, hyb: { cap: "بحث هجين" }, mcp: { cap: "MCP" }, cache: { cap: "ذاكرة مؤقتة" } },
+  },
+};
+
+const SERVING_NODES_AR = {
+  git: { t: "Git" },
+  ver: { t: "إصدارات النماذج", s: "Qwen" },
+  cfg: { t: "إعدادات vLLM", s: "توزيع موارد GPU" },
+  s1: { t: "خادم GPU", s: "vLLM · Qwen · A100" }, s2: { t: "خادم GPU", s: "vLLM · Qwen · A100" }, more: { t: "خوادم أخرى" },
+  hm: { t: "مراقبة الحالة" },
+  rs: { t: "إعادة تشغيل تلقائية", s: "خطوط إعادة التشغيل" },
+};
+const SERVING_AR = {
+  wide: {
+    nodes: { ...SERVING_NODES_AR, ci: { t: "CI/CD", s: "سكربتات shell" }, img: { t: "صور Docker", s: "التطوير ثم الإنتاج" }, cli: { t: "وكلاء شات بوت", s: "LangGraph" } },
+    tabs: { deliv: "التسليم · CI/CD", prod: "خوادم GPU في الإنتاج" },
+    edges: { d3: "نشر" },
+  },
+  compact: {
+    nodes: { ...SERVING_NODES_AR, ci: { t: "CI/CD" }, img: { t: "صور\nDocker" } },
+    tabs: { deliv: "التسليم · CI/CD", prod: "خوادم GPU في الإنتاج" },
+    edges: { d3: "نشر" },
+  },
+  thumb: { nodes: { img: { cap: "Docker" }, srv: { t: "خوادم GPU", s: "vLLM · A100" }, hm: { cap: "الحالة" }, rs: { cap: "إعادة تشغيل" } } },
+};
+
+const RAG_NODES_AR = {
+  q: { t: "السؤال" },
+  bm25: { t: "BM25", s: "كلمات مفتاحية" },
+  vec: { t: "متجهات كثيفة", s: "تضمينات" },
+  merge: { t: "دمج" },
+  rr: { t: "إعادة ترتيب" },
+  ctx: { t: "السياق" },
+  gen: { t: "توليد", s: "نموذج لغوي" },
+};
+const RAG_AR = {
+  wide: { nodes: RAG_NODES_AR, tabs: { par: "بالتوازي" } },
+  compact: { nodes: RAG_NODES_AR, tabs: { par: "بالتوازي" } },
+  thumb: { nodes: { q: { cap: "السؤال" }, bm: { cap: "BM25" }, vec: { cap: "متجهات" }, rr: { cap: "إعادة ترتيب" }, gen: { cap: "توليد" } } },
+};
+
+const ROUTING_AR = {
+  wide: {
+    nodes: {
+      wa: { t: "رسائل واتساب", s: "نصوص · صور" },
+      txt: { t: "مصنّف النصوص", s: "NLP" }, imc: { t: "مصنّف الصور", s: "رؤية حاسوبية" },
+      rt: { t: "توجيه", s: "حسب القسم" },
+      d0: { t: "التقنية" }, d1: { t: "الموارد البشرية" }, d2: { t: "المحاسبة" }, d3: { t: "العمليات" }, d4: { t: "التسويق" },
+      cos: { t: "Cosmos DB", s: "NoSQL" }, etlj: { t: "ETL مجدول", s: "مشغّلات Azure" }, sql: { t: "SQL Server", s: "Microsoft" },
+      dev: { t: "مطوّرون عقاريون", s: "أكثر من 3,008" }, di: { t: "دمج البيانات" }, map: { t: "خريطة", s: "لحظية" },
+    },
+    tabs: { main: "توجيه رسائل واتساب", etl: "ETL", int: "تكامل البيانات" },
+  },
+  compact: {
+    nodes: {
+      wa: { t: "رسائل واتساب", s: "نصوص · صور" },
+      txt: { t: "مصنّف النصوص", s: "NLP" }, imc: { t: "مصنّف الصور", s: "رؤية حاسوبية" },
+      rt: { t: "توجيه", s: "حسب القسم" },
+      dep: { t: "الأقسام", s: "التقنية · الموارد البشرية\nالمحاسبة · العمليات · التسويق" },
+      cos: { t: "Cosmos DB", s: "NoSQL" }, etlj: { t: "ETL مجدول", s: "مشغّلات Azure" }, sql: { t: "SQL Server", s: "Microsoft" },
+      dev: { t: "مطوّرون\nعقاريون", s: "أكثر من 3,008" }, di: { t: "دمج البيانات" }, map: { t: "خريطة", s: "لحظية" },
+    },
+    tabs: { main: "توجيه رسائل واتساب", etl: "ETL", int: "التكامل" },
+  },
+  thumb: { nodes: { wa: { cap: "واتساب" }, txt: { cap: "نصوص" }, img: { cap: "صور" }, rt: { cap: "توجيه" } }, texts: ["5 أقسام"] },
+};
+
+const ORCHESTRATION_AR = {
+  thumb: { nodes: { req: { cap: "الطلب" }, orch: { cap: "التوجيه" }, s0: { cap: "وكلاء فرعيون" }, gen: { cap: "LLM" }, ev: { cap: "التقييم" } } },
+};
+
+/** Names that stay as they are in an Arabic drawing. */
+const SAME = new Set(["Pinecone"]);
+
+/** A spec with its labels replaced (every labelled node, tab, text and edge must have a translation). */
 function localize(spec, L, where) {
   const miss = [];
   const nodes = spec.nodes.map((n) => {
     const t = L.nodes?.[n.id];
-    for (const k of ["t", "s", "cap"]) if (n[k] && !t?.[k]) miss.push(`${n.id}.${k}`);
+    for (const k of ["t", "s", "cap"]) if (n[k] && !t?.[k] && !SAME.has(n[k])) miss.push(`${n.id}.${k}`);
     return t ? { ...n, ...t } : n;
+  });
+  const edges = spec.edges?.map((e) => {
+    if (e.label && !L.edges?.[e.id]) miss.push(`edge ${e.id}`);
+    return e.label ? { ...e, label: L.edges?.[e.id] ?? e.label } : e;
   });
   const groups = spec.groups?.map((g) => {
     if (g.tab && !L.tabs?.[g.id]) miss.push(`tab ${g.id}`);
@@ -670,7 +812,7 @@ function localize(spec, L, where) {
     return { ...t, text: L.texts?.[i] ?? t.text };
   });
   if (miss.length) throw new Error(`${where}: no Arabic for ${miss.join(", ")}`);
-  return { ...spec, nodes, ...(groups && { groups }), ...(texts && { texts }) };
+  return { ...spec, nodes, ...(edges && { edges }), ...(groups && { groups }), ...(texts && { texts }) };
 }
 
 /** Right-to-left: the drawing mirrored about its vertical axis (ports swap sides, offsets along x flip). */
@@ -704,8 +846,18 @@ export function mirror(S) {
   };
 }
 
-export const SPECS_AR = {
-  "sta-tourism-assistants": Object.fromEntries(
-    Object.entries(STA_AR).map(([v, L]) => [v, mirror(localize(SPECS["sta-tourism-assistants"][v], L, `sta-tourism-assistants/${v}`))]),
-  ),
+const LABELS_AR = {
+  "sta-tourism-assistants": STA_AR,
+  "arabsstock-assistant": ARABSSTOCK_AR,
+  "wakeb-multi-agent-chatbot": WAKEB_AR,
+  "llm-serving-a100": SERVING_AR,
+  "hybrid-rag": RAG_AR,
+  "empoweromics-message-routing": ROUTING_AR,
+  "agent-orchestration": ORCHESTRATION_AR,
 };
+export const SPECS_AR = Object.fromEntries(
+  Object.entries(LABELS_AR).map(([id, variants]) => [
+    id,
+    Object.fromEntries(Object.entries(variants).map(([v, L]) => [v, mirror(localize(SPECS[id][v], L, `${id}/${v}`))])),
+  ]),
+);

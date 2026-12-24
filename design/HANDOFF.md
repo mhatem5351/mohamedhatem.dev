@@ -364,8 +364,8 @@ import compact from "../assets/diagrams/arabsstock-assistant-compact.svg?raw";
 ```
 - Each SVG is `role="img"` labelled by its own `<title>`/`<desc>` (ids prefixed per diagram and variant, so wide and
   compact can coexist; the hidden one is `display:none`).
-- Arabic pages keep the art `dir="ltr"`, swap `<title>`/`<desc>` for the AR strings from `diagrams.json` with
-  `lang="ar"`, and translate captions and callouts only.
+- Arabic pages use the `*-ar.svg` drawings (mirrored, Arabic labels from `LABELS_AR` in `specs.mjs`, measured with
+  `measure-ar.mjs`), with the AR `<title>`/`<desc>`, captions and callouts from `diagrams.json`.
 - Card thumbnails are decorative: strip `role`, `aria-*`, `<title>`, `<desc>` and ids, add `aria-hidden="true"`
   (the card title names the system). The prototypes do exactly this in `proto.js` ("inline diagram SVGs").
 - Optional motion: add class `dg-play` to animate pulses along the main path (6 s loop) and provide a pause control

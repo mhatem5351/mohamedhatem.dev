@@ -1,0 +1,58 @@
+---
+/**
+ * After the roles on /about/: the work he took on for clients of his own, so the career there is complete. Al Majed Oud
+ * first, in the past tense (handed over in August 2026; content/README.md), then the two sites with their cards' lines.
+ * Same rows as the roles (career.css).
+ */
+import type { CaseStudySlug } from "@content/profile.ts";
+import Icon from "~/components/ui/Icon.astro";
+import LogoTile from "~/components/ui/LogoTile.astro";
+import Ltr from "~/components/ui/Ltr.astro";
+import { caseLogo, eyebrowParts } from "~/lib/case";
+import { localePath, messages, type Locale } from "~/lib/i18n";
+import { noBreakHtml } from "~/lib/nobreak";
+import { PATHS, caseStudyBySlug, profile } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = messages(locale);
+const t = m.aboutPage.clients;
+const SLUGS = ["almajed-sales-assistant", "bloom-store", "logic-controls-website"] as const satisfies readonly CaseStudySlug[];
+const items = SLUGS.map((slug) => {
+  const cs = caseStudyBySlug(slug)!;
+  const { company, role, years } = eyebrowParts(cs, locale);
+  const name = company === role ? cs.shortTitle[locale].split(":")[0]! : company;
+  const contract = profile.cv.contract.find((c) => c.slug === slug);
+  return { cs, name, latin: !/[\u0600-\u06FF]/.test(name), title: contract?.title[locale] ?? role, years, logo: caseLogo(cs), text: slug === "almajed-sales-assistant" ? t.almajed : cs.summary[locale] };
+});
+---
+<section class="section section--band jobs-clients" id="clients" aria-labelledby="clients-title">
+  <div class="container">
+    <div class="head">
+      <h2 id="clients-title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <ul class="jobs" role="list">
+      {
+        items.map((it) => (
+          <li class="jobs__item">
+            <div class="jobs__who">
+              <LogoTile file={it.logo.file} monogram={it.logo.monogram} size={56} class="jobs__logo" />
+              <h3 class="jobs__name">
+                <span lang={it.latin ? "en" : undefined}>{it.name}</span>
+                <span class="jobs__title">{it.title}</span>
+              </h3>
+              <p class="jobs__when"><Ltr>{it.years}</Ltr></p>
+            </div>
+            <div class="jobs__did">
+              <p class="jobs__text" set:html={noBreakHtml(it.text, "nowrap")} />
+              <p><a class="go-link" href={localePath(PATHS.work(it.cs.slug), locale)}>{it.cs.shortTitle[locale]}<Icon name="arrow-right" size="sm" /></a></p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

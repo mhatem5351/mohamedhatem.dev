@@ -1,6 +1,6 @@
 ---
 /**
- * The career in full (/about/): who he is, every role with all its lines grouped by company, and short answers to the
+ * The career in full (/about/): who he is, every role with all its lines grouped by company, his client work, and short answers to the
  * questions people ask about him. The home page tells the same career in pictures and strongest lines; the ids older links
  * and the assistant open here still land: #experience, #skills, #projects, #education, #open-to.
  */
@@ -8,6 +8,7 @@ import Base from "~/layouts/Base.astro";
 import "~/styles/career.css";
 import AboutHero from "~/components/home/AboutHero.astro";
 import CareerRoles from "~/components/home/CareerRoles.astro";
+import ClientProjects from "~/components/home/ClientProjects.astro";
 import Contact from "~/components/home/Contact.astro";
 import WhoIs from "~/components/home/WhoIs.astro";
 import { type Locale } from "~/lib/i18n";
@@ -21,6 +22,7 @@ const { locale } = Astro.props;
 <Base locale={locale} path={PATHS.about}>
   <AboutHero locale={locale} />
   <CareerRoles locale={locale} />
+  <ClientProjects locale={locale} />
   <WhoIs locale={locale} />
   <Contact locale={locale} at="about" />
 </Base>

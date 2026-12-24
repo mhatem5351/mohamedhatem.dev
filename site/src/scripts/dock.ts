@@ -8,7 +8,7 @@
  *   - the menu, the chat or a dialog (an enlarged figure or screen) is open,
  *   - a text field has focus (the on-screen keyboard is up, and the dock would ride on it),
  *   - the chat launcher beside it steps aside: while the page scrolls down (back 1.2 s after it stops, or on a scroll
- *     up), over one of the page's own buttons, over a form (chat.ts data-aside, site.ts data-dodge). The two are one
+ *     up), over one of the page's own buttons, over a form, while the film runs (chat.ts data-aside, site.ts data-dodge). The two are one
  *     bar at the bottom of the screen, so the dock never sits there alone next to an empty corner.
  * It sits beside the chat launcher, never over it (CSS), and announces its changes with an "mh:dock" event so the
  * launcher's greeting can step aside from it (site.ts, [data-chat-hush]).
@@ -37,6 +37,8 @@ if (dock) {
     if (show === shown) return;
     shown = show;
     dock.toggleAttribute("data-away", !show);
+    // The header's WhatsApp button steps away while the dock offers the same one (components.css 21g).
+    document.documentElement.toggleAttribute("data-dock-on", show);
     document.dispatchEvent(new Event("mh:dock"));
   };
   if (!dock.hasAttribute("data-away")) dock.toggleAttribute("data-away", true);

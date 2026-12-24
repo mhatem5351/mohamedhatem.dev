@@ -43,6 +43,7 @@ describe("the career video (content/story.ts, lib/film.ts, scripts/film.ts)", ()
   it("shortens a part's name to what stands before the colon", () => {
     expect(partName("Globant, 2026 to today: 96 tools and a team of 7")).toBe("Globant, 2026 to today");
     expect(partName("MDP، 2020: البيانات")).toBe("MDP، 2020");
+    expect(partName("Tabaqat، 2023 - 2024: خطوط البيانات وراء الخرائط")).toBe("Tabaqat، 2023–2024");
     expect(partName("What should we build?")).toBe("What should we build?");
   });
 

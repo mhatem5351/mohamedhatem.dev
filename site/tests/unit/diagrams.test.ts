@@ -148,6 +148,19 @@ describe("diagrams", () => {
     expect(siteCss).toMatch(/\.dg-ar \.dg-t,\.dg-ar \.dg-tab\{font-family:"IBM Plex Sans Arabic"/);
   });
 
+  it("has an Arabic drawing of every diagram, mirrored, with Arabic labels", () => {
+    for (const d of DIAGRAMS) {
+      expect(d.ar, d.id).toBeTruthy();
+      for (const v of Object.keys(d.files) as (typeof VARIANTS)[number][]) {
+        const svg = diagramSvg(d.id, v, { locale: "ar" });
+        expect(svg, `${d.id} ${v}`).toMatch(/^<svg[^>]*class="dg dg-[a-z]+ dg-ar"/);
+        const labels = [...svg.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, "")).filter((t) => /\p{L}{2}/u.test(t));
+        const arabic = labels.filter((t) => /[\u0600-\u06FF]/.test(t)).length;
+        expect(arabic / labels.length, `${d.id} ${v}: ${labels.join(" | ")}`).toBeGreaterThanOrEqual(0.5); // the rest are tool names
+      }
+    }
+  });
+
   it("draws every case-study system wide, compact and as a thumbnail; the orchestration pattern as a thumbnail", () => {
     for (const d of DIAGRAMS) expect(Object.keys(d.files).sort(), d.id).toEqual(d.id === "agent-orchestration" ? ["thumb"] : ["compact", "thumb", "wide"]);
   });

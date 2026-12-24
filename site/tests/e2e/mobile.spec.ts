@@ -150,6 +150,8 @@ test.describe("phones: the first screen", () => {
         const logos = (await box(page, ".logos"))!;
         const art = (await box(page, ".hero__art"))!;
         expect(metrics.top).toBeLessThan(2 * h);
+        // Five small figures in one block, so the film comes soon after the logos and the graph.
+        expect(metrics.bottom - metrics.top, "the figures are one small block").toBeLessThanOrEqual(190);
         expect(logos.top).toBeGreaterThanOrEqual(metrics.bottom - 1);
         expect(art.top).toBeGreaterThanOrEqual(logos.bottom - 1);
         expect(art.top - logos.bottom).toBeLessThan(60);
@@ -203,6 +205,8 @@ test.describe("the desktop hero @desktop-only", () => {
       if (path === "/") expect(art.left).toBeGreaterThan(copy.right - 1);
       else expect(art.right).toBeLessThan(copy.left + 1);
       expect((await box(page, ".hero__actions"))!.bottom).toBeLessThanOrEqual(h);
+      // A 1440 × 900 window: the figures under the hero start on the first screen.
+      if (page.viewportSize()!.width >= 1280 && h >= 900) expect((await box(page, ".metrics"))!.top + 60, "the figures on the first screen").toBeLessThanOrEqual(h);
       await expect(page.locator(".hero__status")).toBeHidden();
       await expect(page.locator(".hero__lede--long")).toBeVisible();
       await expect(page.locator(".hero__lede--short")).toBeHidden();
@@ -634,9 +638,11 @@ test.describe("phones: the action dock (ERGO-01)", () => {
         ] as const) {
           await load(page, at, theme);
           expect(await shown(page), "not over the page's own buttons").toBe(false);
+          await expect(page.locator(".nav__wa"), "WhatsApp in the header until the dock offers it").toBeVisible();
           for (const id of ids) {
             await scrollToEl(page, id, "start");
             await expect.poll(() => shown(page), id).toBe(true);
+            await expect(page.locator(".nav__wa"), "one WhatsApp button at a time").toBeHidden();
             const links = page.locator("[data-dock] a");
             await expect(links).toHaveCount(2);
             for (const [i, href] of hrefs.entries()) await expect(links.nth(i)).toHaveAttribute("href", href);

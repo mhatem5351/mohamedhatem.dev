@@ -112,6 +112,21 @@ test("it stops out of view and goes on when it is back", async ({ page }) => {
   await expect(film(page)).toHaveAttribute("data-running", "");
 });
 
+for (const path of ["/", "/ar/", "/story/", "/ar/story/"])
+  test(`${path}: on a phone the bottom bar and the avatar are away while the film runs`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phones");
+    await page.goto(path);
+    const host = page.locator("[data-mh-chat]");
+    await film(page).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(film(page)).toHaveAttribute("data-running", "", { timeout: 15_000 });
+    await expect(host).toHaveAttribute("data-dodge", "");
+    // Longer than the 1.2 s after which a rest from scrolling brings them back.
+    await page.waitForTimeout(1600);
+    await expect(film(page)).toHaveAttribute("data-running", "");
+    await expect(host).toHaveAttribute("data-dodge", "");
+    if (await page.locator("[data-dock]").count()) await expect(page.locator("[data-dock]")).toBeHidden();
+  });
+
 test("at the end the poster is back, with WhatsApp and Watch again; each event is counted once", async ({ page, browserName }) => {
   const events: string[] = [];
   await page.route("**/api/event", async (r) => {

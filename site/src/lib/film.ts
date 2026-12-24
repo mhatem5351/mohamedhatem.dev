@@ -30,8 +30,9 @@ export const filmChapters: readonly FilmChapter[] = story.chapters.map((c, i) =>
 export const wholeSecond = (seconds: number): number => Math.ceil(seconds);
 /** "/story/?t=12": the video's page at that second (Google's "key moments" links use the same address). */
 export const filmMoment = (locale: Locale, seconds: number): string => `${localePath(PATHS.story, locale)}?t=${wholeSecond(seconds)}`;
-/** The name of a part where there is little room: "Globant, 2026 to today: 96 tools and a team of 7" → "Globant, 2026 to today". */
-export const partName = (title: string): string => title.split(/:\s/)[0]!;
+/** The name of a part where there is little room: "Globant, 2026 to today: 96 tools and a team of 7" → "Globant, 2026 to today", with
+ *  its years in the form the cards and the graph use ("2022–2023"). */
+export const partName = (title: string): string => title.split(/:\s/)[0]!.replace(/(\d{4}) - (\d{4})/, "$1–$2");
 
 /** 72 → "1:12" */
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

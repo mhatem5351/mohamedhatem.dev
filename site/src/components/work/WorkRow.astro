@@ -43,6 +43,6 @@ const shot = plain ? undefined : coverOf(cs, locale);
     <CaseOrg cs={cs} locale={locale} />
     <h3 class="wrow__title"><a class="stretched" href={localePath(PATHS.work(cs.slug), locale)} set:html={noBreakHtml(cs.shortTitle[locale], "nowrap")} /></h3>
     <p class="wrow__need" set:html={noBreakHtml(cs.needed[locale], "nowrap")} />
-    <span class="go-link" aria-hidden="true">{m.servicePage.readCase}<Icon name="arrow-right" size="sm" /></span>
+    <span class="go-link" aria-hidden="true">{cs.depth === "brief" ? m.work.readBrief : m.work.readCase}<Icon name="arrow-right" size="sm" /></span>
   </div>
 </article>

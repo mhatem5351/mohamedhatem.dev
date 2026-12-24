@@ -9,9 +9,8 @@
  * values (style="--L:…;--i:…" on the pulses, "--at:…;--k:…" on the nodes a pulse reaches) become data-vars, which
  * the motion runtime (src/scripts/motion.ts) applies through the CSSOM once the diagram is first on screen. Any
  * other style attribute is dropped.
- * Diagrams stay LTR and English on Arabic pages (technical notation); only <title>/<desc>, captions and callouts
- * are translated (HANDOFF.md 4.2). The exception is a diagram drawn in Arabic too (diagrams.json `ar`, files *-ar.svg:
- * mirrored to read right to left, Arabic labels; audit HM-41): Arabic pages get that drawing.
+ * Arabic pages get the Arabic drawing (diagrams.json `ar`, files *-ar.svg): mirrored to read right to left, Arabic
+ * labels, tool names in Latin letters. A diagram without one stays LTR and English there (HANDOFF.md 4.2).
  */
 import data from "~/assets/diagrams/diagrams.json";
 import type { CaseStudySlug, Locale } from "@content/profile.ts";

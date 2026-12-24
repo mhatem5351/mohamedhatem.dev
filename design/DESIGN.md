@@ -545,9 +545,9 @@ from one place.
 
 ### 10.1 Agent graph (`design/assets/hero-graph/`)
 The home page's hero, and the AI agents service page, where it explains what an agent does step by step.
-**Every job added a node.** Under the request loop lies what it stands on: `data` and `GPU serving`, tied to the
+Under the request loop lies what it stands on: `data` and `GPU serving`, tied to the
 orchestrator by quiet dotted roots (no pulse runs there). On the home page the "Worked at" logos are the graph's controls:
-hover, focus or tap one and the parts that job added light up while the rest dims, and the caption becomes that job's
+hover, focus or tap one and the parts he worked on there light up while the rest dims, and the caption becomes that job's
 years, what he did there and a link to its case study (or its row in the trace). Left alone, the graph walks through
 the companies in time order, one per loop, then rests; any use of it ends the walk for good. The map of companies to
 parts is `Role.graph` in `content/profile.ts`, one sourced sentence each; a part lights only when that role's own facts
@@ -580,8 +580,8 @@ teal, retrieval & data saffron, model coral, evaluation sky, guard sage, infra /
 dashed group containers with a mono tab label; orthogonal edges with 8 px rounded corners, open chevron arrowheads,
 solid = synchronous, dashed = async / batch; numbered saffron callouts that the case-study text references. Themed via
 CSS variables when inlined; standalone files carry a `prefers-color-scheme` fallback. Wide variant (~1120 px),
-compact vertical variant (≤ 360 px) for phones, 16:10 thumbnail for cards. Diagrams stay **LTR in Arabic pages**
-(technical flow notation), with Arabic captions and callout text.
+compact vertical variant (≤ 360 px) for phones, 16:10 thumbnail for cards. **Arabic pages get an Arabic drawing**
+(`*-ar.svg`): mirrored to read right to left, Arabic labels, tool names in Latin letters.
 **Living:** each diagram's `main` path (specs.mjs) is one request; the generator marks the nodes a hop reaches
 (`--at`, `--k`) and draws a landing overlay (`.dg-hl`), and the site's runtime (`site/src/scripts/motion.ts`) draws
 the comets and the async packets as transform animations, applies the landings and the ring's breath, and runs a
@@ -656,7 +656,8 @@ the graph: the logos stand right above what they light.
 
 ### 12.6 Metric strip (`.metrics`)
 `<dl>` of five facts: value (Space Grotesk 600, `2xl`, tabular, optional small unit) over a label (sm, muted, ≤ 18ch).
-Hairline top/bottom, vertical dividers; 2 columns on phones (last item spans both). Facts (from `profile.metrics`,
+Hairline top/bottom, vertical dividers; on phones one small block, three figures over two, with `Metric.labelShort`,
+so the film comes sooner. Facts (from `profile.metrics`,
 featured first): 7 years in data and AI, now leading an AI team · 14 agents in one LangGraph assistant · 6 agents in a bilingual production chatbot ·
 Millions of stock assets made searchable · A100 GPUs serving Qwen through vLLM. No count-up animation (numbers are
 content, not effects).
@@ -893,7 +894,7 @@ Without JavaScript: the questions as a checklist, then WhatsApp and email.
 | `/guides/`, `/guides/<slug>/` | `GuidesHub`, `GuidePage` | dated, sourced; a list of sections beside the text on desktops |
 | `/work/`, `/work/<slug>/` | `WorkIndexPage`, `CaseStudyPage` | 12.10, 12.11 |
 | `/start/` | `StartPage` | 12.25; `?need=` answers the first question |
-| `/about/` | `AboutPage` | the career in full: every role by company with its projects, then the questions people ask about him |
+| `/about/` | `AboutPage` | the career in full, in the first person: every role by company with its projects, his client projects, then quick facts |
 | `/cv/` | `CvPage` | printable, from content data |
 | `/privacy/`, `404` | `PrivacyPage`, `NotFoundPage` | |
 | chat (overlay, all pages) | `chat-widget/` | lazy island |
