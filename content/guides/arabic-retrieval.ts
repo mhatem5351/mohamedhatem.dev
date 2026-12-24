@@ -41,7 +41,7 @@ const modelRows = (loc: "en" | "ar"): string[][] =>
   MODELS.map((id) => {
     const s = system(id);
     const [mean, low, high] = score(id);
-    return [SYSTEM_NAMES[id][loc], f3(mean), `${f3(low)}–${f3(high)}`, found(id), hurried(id), `${(s.bytes! / 1e9).toFixed(1)} GB`, n(s.dimensions!), s.licence!.replace("-", " ")];
+    return [SYSTEM_NAMES[id][loc], f3(mean), found(id), hurried(id), `${f3(low)}–${f3(high)}`, `${(s.bytes! / 1e9).toFixed(1)} GB`, s.licence!.replace("-", " ")];
   });
 
 /** Keyword search and BGE-M3, on questions as written, typed in a hurry and with vowel marks: as it is, cleaned, unified. */
@@ -107,10 +107,10 @@ export const retrievalGuides: readonly Guide[] = [
         {
           type: "table",
           caption: "Nine open models, best first",
-          head: ["Model", "Score", "95% interval", "In first five", "In a hurry", "Size", "Numbers", "Licence"],
-          numeric: [1, 2, 3, 4, 5, 6],
+          head: ["Model", "Score", "In first five", "In a hurry", "95% interval", "Size", "Licence"],
+          numeric: [1, 2, 3, 4, 5],
           rows: modelRows("en"),
-          note: `Score is nDCG@10: 1 when every right passage is at the top, 0 when none is among the first ten. The interval shows how far it could move with another set of questions like these. In first five: the share of questions with a right passage among the first five results. In a hurry: the same share when every question is typed with no hamza, ه for ة, ى for ي and one typo. Numbers: how many the model stores for each text. Plain keyword search (BM25) scored ${best("bm25-raw")} on the same questions, with ${found("bm25-raw")} in the first five.`,
+          note: `Score is nDCG@10: 1 when every right passage is at the top, 0 when none is among the first ten. In first five: the share of questions with a right passage among the first five results. In a hurry: the same share when every question is typed with no hamza, ه for ة, ى for ي and one typo. The interval shows how far the score could move with another set of questions like these. Plain keyword search (BM25) scored ${best("bm25-raw")} on the same questions, with ${found("bm25-raw")} in the first five.`,
         },
         { type: "p", text: `The gaps at the top are small. Compared question by question, multilingual-e5-large and EmbeddingGemma 2 are ${gap("e5-large")} behind BGE-M3, and Arctic Embed ${gap("arctic-l-v2")}. That is more than chance, but your own documents could easily turn the order around. Typing matters more. When the same questions were typed in a hurry, all four lost several times that, and the order changed: EmbeddingGemma 2 lost the least and came first, with ${f3(typed("embeddinggemma-2", "phone").score)} against ${f3(typed("bge-m3", "phone").score)} for BGE-M3.` },
         { type: "p", text: `The bottom is clear. The oldest model here, MiniLM, put an answer in the first five for ${found("minilm-l12")} of the questions, worse than plain keyword search. Its makers list it among the models for comparing sentences, not among those for search. If a tutorial gave you that model, replace it before you try anything else here.` },
@@ -187,10 +187,10 @@ export const retrievalGuides: readonly Guide[] = [
         {
           type: "table",
           caption: "تسعة نماذج مفتوحة، من الأفضل إلى الأضعف",
-          head: ["النموذج", "الدرجة", "مجال الثقة 95%", "في أول خمس", "على عجل", "الحجم", "الأرقام", "الرخصة"],
-          numeric: [1, 2, 3, 4, 5, 6],
+          head: ["النموذج", "الدرجة", "في أول خمس", "على عجل", "مجال الثقة 95%", "الحجم", "الرخصة"],
+          numeric: [1, 2, 3, 4, 5],
           rows: modelRows("ar"),
-          note: `الدرجة هي nDCG@10: تساوي 1 حين تتصدر الفقرات الصحيحة النتائج، وتساوي 0 حين لا تظهر أي منها بين أول عشر. ومجال الثقة يبيّن كم قد تتحرك الدرجة مع مجموعة أخرى من أسئلة كهذه. و«في أول خمس» نسبة الأسئلة التي ظهرت لها فقرة صحيحة بين أول خمس نتائج. و«على عجل» النسبة نفسها حين تُكتب الأسئلة كلها بلا همزات، وبهاء بدل التاء المربوطة، وبألف مقصورة بدل الياء، ومع خطأ مطبعي واحد في كل منها. و«الأرقام» عدد ما يخزنه النموذج منها لكل نص. أما البحث بالكلمات وحده، وهو BM25، فدرجته ${best("bm25-raw")} على الأسئلة نفسها، ونسبته في أول خمس ${found("bm25-raw")}.`,
+          note: `الدرجة هي nDCG@10: تساوي 1 حين تتصدر الفقرات الصحيحة النتائج، وتساوي 0 حين لا تظهر أي منها بين أول عشر. و«في أول خمس» نسبة الأسئلة التي ظهرت لها فقرة صحيحة بين أول خمس نتائج. و«على عجل» النسبة نفسها حين تُكتب الأسئلة كلها بلا همزات، وبهاء بدل التاء المربوطة، وبألف مقصورة بدل الياء، ومع خطأ مطبعي واحد في كل منها. ومجال الثقة يبيّن كم قد تتحرك الدرجة مع مجموعة أخرى من أسئلة كهذه. أما البحث بالكلمات وحده، وهو BM25، فدرجته ${best("bm25-raw")} على الأسئلة نفسها، ونسبته في أول خمس ${found("bm25-raw")}.`,
         },
         { type: "p", text: `الفروق في القمة صغيرة. فعند المقارنة سؤالًا بسؤال يتأخر multilingual-e5-large وEmbeddingGemma 2 عن BGE-M3 بمقدار ${gap("e5-large")}، ويتأخر Arctic Embed بمقدار ${gap("arctic-l-v2")}. وهذا أكبر من أن يكون مصادفة، لكن مستنداتك أنت قد تقلب الترتيب. وطريقة الكتابة أهم من ذلك. فحين كُتبت الأسئلة نفسها على عجل خسرت النماذج الأربعة أضعاف هذا الفرق، وتغيّر الترتيب: كان EmbeddingGemma 2 أقلها خسارة فجاء أولًا بدرجة ${f3(typed("embeddinggemma-2", "phone").score)}، مقابل ${f3(typed("bge-m3", "phone").score)} لنموذج BGE-M3.` },
         { type: "p", text: `أما المؤخرة فواضحة. وضع MiniLM، وهو أقدم النماذج هنا، إجابة بين أول خمس نتائج في ${found("minilm-l12")} من الأسئلة، أي أقل من البحث بالكلمات وحده. ويضعه صانعوه بين نماذج مقارنة الجمل، لا بين نماذج البحث. فإن كان درس تعليمي قد أوصاك به، فاستبدله قبل أن تجرّب أي شيء آخر هنا.` },
@@ -280,8 +280,8 @@ export const retrievalGuides: readonly Guide[] = [
         id: "dimensions",
         q: l("What does the number of values per text change?", "ما أثر عدد الأرقام لكل نص؟"),
         a: l(
-          "Storage and memory. A model that gives 1,024 numbers needs about 4 KB for each passage, so a million passages take about 4 GB before any index is built. One that gives 384 needs about 1.5 GB. For a few thousand company documents the difference is too small to matter, so choose by quality first. Look at this again when you are heading for a million passages.",
-          "أثره في التخزين والذاكرة. فالنموذج الذي يعطي 1,024 رقمًا يحتاج إلى نحو 4 KB لكل فقرة، أي نحو 4 GB لمليون فقرة قبل بناء أي فهرس. والذي يعطي 384 رقمًا يحتاج إلى نحو 1.5 GB. ومع بضعة آلاف من مستندات الشركة لا يكاد الفرق يُذكر، فاختر بحسب الجودة أولًا، ثم عد إلى هذا السؤال حين تقترب من مليون فقرة.",
+          `Storage and memory. BGE-M3, multilingual-e5-large, Arctic Embed and Qwen3 give ${n(system("bge-m3").dimensions!)} numbers for each text, MiniLM ${n(system("minilm-l12").dimensions!)}, and the other four ${n(system("e5-base").dimensions!)}. With 1,024, each passage needs about 4 KB, so a million passages take about 4 GB before any index is built. With 384 it is about 1.5 GB. For a few thousand company documents the difference hardly matters, so choose by quality first.`,
+          `أثره في التخزين والذاكرة. تعطي BGE-M3 وmultilingual-e5-large وArctic Embed وQwen3 لكل نص ${n(system("bge-m3").dimensions!)} رقمًا، ويعطي MiniLM ‏${n(system("minilm-l12").dimensions!)}، وتعطي النماذج الأربعة الأخرى ${n(system("e5-base").dimensions!)}. ومع 1,024 رقمًا تحتاج كل فقرة إلى نحو 4 KB، أي نحو 4 GB لمليون فقرة قبل بناء أي فهرس. ومع 384 رقمًا نحو 1.5 GB. ومع بضعة آلاف من مستندات الشركة لا يكاد الفرق يُذكر، فاختر بحسب الجودة أولًا.`,
         ),
       },
       {
