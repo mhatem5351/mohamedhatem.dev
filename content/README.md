@@ -6,9 +6,11 @@ nothing user-facing is hard-coded elsewhere.
 ```
 content/
 ├── profile.ts              typed profile: facts + their Arabic, every fact tagged with its source
-├── services.ts             the service pages, the services hub, the home page's questions (more services in services/)
+├── services.ts             the service pages, the services hub and its questions (more services in services/)
 ├── guides.ts               the guides, their hub and Meta's WhatsApp rates (more guides in guides/)
 ├── story.ts                the career video: its files, parts and transcript
+├── glossary.ts             the glossary page and its terms (terms by subject in glossary/)
+├── hire.ts                 the /hire/ page
 ├── brief.ts                the project brief (/start/): options, what each need takes, what moves its cost
 ├── routes.ts               the one list of the site's pages (titles, descriptions, dates, share images) and the groups of
 │                           services and guides (hubs, footer)
@@ -37,6 +39,7 @@ content/
 | `profile.ts` | Astro pages, JSON-LD, OG images | `import { profile, t } from "../content/profile"`; `t(profile.basics.tagline, locale)`. Hero headline = `basics.tagline`, hero lead = `basics.intro`, About = `basics.bio`. |
 | `services.ts`, `guides.ts`, `brief.ts` | Service, guide, hub and `/start/` pages, home page, llms files | See "Client pages" below. |
 | `routes.ts` | Pages, sitemap, share images, build checks, the assistant's links | A page that isn't listed fails the build checks. A published service or guide that is in no group stops the build. |
+| `glossary.ts`, `hire.ts` | `/glossary/` and `/hire/`, their structured data and Markdown copies | A term's `id` is its address (`/glossary/#rag`): don't rename one that is live. |
 | `story.ts` | The career video, its page, its structured data and sitemap entry | `StoryVideo.astro`; the checks before a deploy refuse placeholder films. |
 | `i18n/*` | Every component, the chat widget, Worker error messages | `const m = getMessages(locale)`; `format(m.contact.success.body, { name, email })`; `pluralize(m.skills.endorsements, 17, locale)`. |
 | `chat/system-prompt.md` + `chat/knowledge.md` | Worker `POST /api/chat` | `worker/src/chat/prompt.ts` builds the system instruction as `system-prompt.md` + the Worker's security rules (with its own canary) + UI directive + `# KNOWLEDGE` + `knowledge.md`, then a per-request tail with the server date and reply language. The prompt relies on that: it refers to "the KNOWLEDGE section" and to "the server date given at the end". Keep the prefix byte-identical across requests so Gemini's implicit prefix caching can apply. Never send either file to the browser (they are public in the repo, which the prompt acknowledges). |
@@ -280,6 +283,8 @@ Worker's rules and date line are included (`npm run chat:eval`, worker/scripts/c
   brackets, and one line on what it answers. The Arabic page is the same path with `/ar`.
 - **A service:** one bullet in the matching group of section 16 (what it is, the closest delivered work, what the page
   says it isn't), and an eval case.
+- **The work under a guide or a service:** a guide shows the work of its service unless it names its own (`cases`); a service
+  whose steps aren't software stages names them (`stageNames`, e.g. a workshop has a day, not a launch).
 - **A glossary term:** its id in the list under "### Glossary", and the number of terms there.
 - **Size:** the whole file goes into every request, about 27,000 tokens with the instructions, and the free tier takes
   250,000 input tokens a minute. The compact version for Gemma is held to 33,000 characters (`COMPACT_BUDGET` in
