@@ -49,8 +49,11 @@ const IGNORED = [/status of 503/, /status of 404 \(Not Found\)/, /Failed to load
  * WebKit engine quirk: any <select> on a page whose style-src has no 'unsafe-inline' logs this, because WebKit
  * applies its own user-agent stylesheet inside the select's shadow tree and checks it against the page CSP. The
  * select still renders and works (verified on the contact form); it is not a stylesheet of ours.
+ *
+ * The test build of WebKit ships without the pictures of its own video buttons and says so for every <video controls>
+ * (the career video before its script takes over).
  */
-const WEBKIT_IGNORED = [/^Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive/];
+const WEBKIT_IGNORED = [/^Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive/, /^Button failed to load, iconName = /];
 
 export const test = base.extend<{ errors: string[] }>({
   // auto: every test gets the stubs and the collector, even when it doesn't read `errors`.

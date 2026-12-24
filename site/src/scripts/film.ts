@@ -127,6 +127,8 @@ export function startFilm(root: HTMLElement): void {
     }
     sound();
     if (at !== undefined) goTo(at);
+    // Already running (the silent start): the video says nothing new, so the state is ours to change.
+    if (!video.paused) set("playing");
     video.play().catch((e: DOMException) => {
       // A browser that allows no sound here: go on without it, the button stays.
       if (e.name === "NotAllowedError" && !video.muted) {

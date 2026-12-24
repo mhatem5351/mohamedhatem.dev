@@ -1,0 +1,29 @@
+---
+/**
+ * Links from a page's related block to the pages that stand on their own (the glossary, the hiring page, the career
+ * video at a case's part). A page that content/routes.ts does not list yet leaves no link, and an empty block nothing.
+ */
+import { pageByPath } from "@content/routes.ts";
+import { reach } from "@content/i18n/reach.ts";
+import Icon from "~/components/ui/Icon.astro";
+import { localePath, type Locale } from "~/lib/i18n";
+import { PATHS } from "~/lib/site";
+
+interface Props {
+  locale: Locale;
+  pages: readonly ("glossary" | "hire")[];
+  /** Where the career video speaks about this work. */
+  film?: string;
+}
+const { locale, pages, film } = Astro.props;
+const TEXT = { glossary: reach.alsoGlossary, hire: reach.alsoHire };
+const listed = pages.filter((p) => pageByPath(PATHS[p]));
+---
+{
+  (film || listed.length > 0) && (
+    <ul class="also" role="list">
+      {film && <li><a class="go-link" href={film}><Icon name="play" />{reach.caseFilm[locale]}</a></li>}
+      {listed.map((p) => <li><a class="go-link" href={localePath(PATHS[p], locale)}>{TEXT[p][locale]}</a></li>)}
+    </ul>
+  )
+}

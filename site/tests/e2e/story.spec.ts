@@ -92,7 +92,7 @@ test("the parts lead to their second: pressed, and as a link", async ({ page }) 
   expect(await at(page)).toBeLessThan(part.start + 4);
   await expect(film(page).locator("[aria-current]")).toHaveAttribute("data-film-part", String(part.start));
   // From the text below, the film comes back into view.
-  const inText = page.locator(`#${part.id} [data-film-part]`);
+  const inText = page.locator(`#part-${part.id} [data-film-part]`);
   await inText.click();
   await expect(page.locator("[data-film] .film__stage")).toBeInViewport({ ratio: 0.5 });
   // The address search results use for a part.

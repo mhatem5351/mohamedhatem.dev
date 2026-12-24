@@ -38,6 +38,7 @@ import { PATHS, nextCaseStudy } from "~/lib/site";
 import { caseStudyJsonLd } from "~/lib/jsonld";
 import { guidesOfCase, servicesOfCase } from "~/lib/related";
 import { filmOfCase } from "~/lib/film";
+import AlsoLinks from "~/components/page/AlsoLinks.astro";
 import { KIND_ACCENT, architectureText, companyOf, decisionOf, diagramsOf, edgesOf, nodesByKind, roleOf, sourcesText, stackGroups, stackLabel, techAccent, tocOf } from "~/lib/case";
 
 interface Props {
@@ -337,7 +338,7 @@ const ogAlt = format(m.meta.ogImageAltCase, {
           </div>
           <ServiceCells locale={locale} services={shows} layout="row" />
           {guides.length > 0 && <div class="near"><GuideList locale={locale} guides={guides} title={reach.caseGuides[locale]} row /></div>}
-          {film && <p class="near__film"><a class="go-link" href={film}><Icon name="play" />{reach.caseFilm[locale]}</a></p>}
+          <AlsoLinks locale={locale} pages={["hire"]} film={film} />
         </div>
       </section>
     )

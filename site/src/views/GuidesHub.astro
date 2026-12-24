@@ -5,6 +5,7 @@ import "~/styles/page.css";
 import { reach } from "@content/i18n/reach.ts";
 import { extra } from "@content/i18n/extra.ts";
 import { guideGroups } from "@content/routes.ts";
+import AlsoLinks from "~/components/page/AlsoLinks.astro";
 import Blocks from "~/components/page/Blocks.astro";
 import GroupNav from "~/components/page/GroupNav.astro";
 import Contact from "~/components/home/Contact.astro";
@@ -48,6 +49,7 @@ const body = guidesHubBody[locale];
           ))
         }
       </div>
+      <AlsoLinks locale={locale} pages={["glossary"]} />
     </div>
   </section>
   {body.length > 0 && <section class="section section--band"><div class="container"><Blocks locale={locale} blocks={body} split /></div></section>}

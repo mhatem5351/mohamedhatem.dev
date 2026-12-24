@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { story, type StoryChapter } from "@content/story.ts";
-import { casesNamedIn, clock, filmChapters, filmMoment, isoDuration, partName, wholeSecond } from "~/lib/film";
+import { casesOfPart, clock, filmChapters, filmMoment, isoDuration, partName, wholeSecond } from "~/lib/film";
 import { filmEntries } from "~/lib/film-sitemap";
 import { momentOf } from "~/scripts/film";
 
-const part = (text: string): StoryChapter => ({ id: "x", start: 0, title: { en: "", ar: "" }, text: { en: text, ar: "" } });
+const part = (id: string, title: string, text: string): StoryChapter => ({ id, start: 0, title: { en: title, ar: "" }, text: { en: text, ar: "" } });
 
 describe("the career video (content/story.ts, lib/film.ts, scripts/film.ts)", () => {
   it("has parts that follow each other from the first second to the last, each with its text", () => {
@@ -47,11 +47,20 @@ describe("the career video (content/story.ts, lib/film.ts, scripts/film.ts)", ()
   });
 
   it("links the case studies of the companies a part names, and no others", () => {
-    const of = (text: string) => casesNamedIn(part(text)).map((c) => c.slug);
-    expect(of("AI Engineer at ArabsStock. 14 agents, one assistant.")).toContain("arabsstock-assistant");
-    expect(of("Senior AI & MLOps Engineer at Wakeb Data.")).toEqual(of("At Wakeb."));
-    expect(of("the Saudi Tourism Authority's assistants")).toContain("sta-tourism-assistants");
-    expect(of("One agent, 96 tools.")).toEqual([]);
+    const parts = [
+      part("start", "Every job added a node", "AI Team Lead at Globant."),
+      part("a", "ArabsStock, 2023 to 2024", "14 agents, one assistant."),
+      part("w", "Two languages", "Senior AI & MLOps Engineer at Wakeb Data."),
+      part("g", "Globant, 2026 to today", "The Saudi Tourism Authority's assistants."),
+      part("end", "Put together, it answers", "One agent, 96 tools."),
+    ];
+    const of = (id: string) => casesOfPart(parts.find((p) => p.id === id)!, parts).map((c) => c.slug);
+    expect(of("a")).toContain("arabsstock-assistant");
+    expect(of("w")).toContain("wakeb-bilingual-chatbot");
+    // The part with the name in its title, not the first one that mentions it.
+    expect(of("g")).toContain("sta-tourism-assistants");
+    expect(of("start")).toEqual([]);
+    expect(of("end")).toEqual([]);
   });
 
   it("is in the sitemap on its own page only, with what Google asks for", () => {

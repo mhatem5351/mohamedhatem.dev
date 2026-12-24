@@ -24,6 +24,7 @@ import { inlineHtml, inlineText } from "~/lib/inline";
 import { format, localePath, messages, type Locale } from "~/lib/i18n";
 import { casesOfService, guidesNear, servicesOfGuide } from "~/lib/related";
 import { PATHS } from "~/lib/site";
+import AlsoLinks from "~/components/page/AlsoLinks.astro";
 
 interface Props {
   locale: Locale;
@@ -113,6 +114,7 @@ const updated = locale === "ar" ? (g.updatedAr ?? g.updated) : g.updated;
         {next.length > 0 && <GuideList locale={locale} guides={next} title={p.next} row={work.length === 0} />}
         {work.length > 0 && <CaseList locale={locale} cases={work} title={reach.guideCases[locale]} row={next.length === 0} />}
       </div>
+      <AlsoLinks locale={locale} pages={["glossary"]} />
     </div>
   </section>
 

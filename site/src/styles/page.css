@@ -154,7 +154,7 @@
 .near__col > h3 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); margin-block-end: .75rem; }
 @media (min-width: 48rem) { .near--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .near__all { margin-block-start: .5rem; }
-.near__film { margin-block-start: 1.5rem; }
+.also { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
 .nlist { list-style: none; padding: 0; display: grid; border-block-start: 1px solid var(--color-line); }
 .nlist li { position: relative; display: grid; align-content: start; gap: .25rem; padding-block: .9375rem; border-block-end: 1px solid var(--color-line); }
 .nlist h4 { font-size: var(--text-md); line-height: 1.4; }

@@ -38,18 +38,22 @@ export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:$
 /** 72 → "PT1M12S" (ISO 8601, for <time> and VideoObject). */
 export const isoDuration = (seconds: number): string => `PT${seconds >= 60 ? `${Math.floor(seconds / 60)}M` : ""}${seconds % 60 || seconds < 60 ? `${seconds % 60}S` : ""}`;
 
-/** Where the film speaks about a case study's company; the film's page when it only stands for the career as a whole. */
-export function filmOfCase(cs: CaseStudy, locale: Locale): string | undefined {
-  const part = filmChapters.find((c) => casesNamedIn(c).some((x) => x.slug === cs.slug));
-  return part ? filmMoment(locale, part.start) : cs.roleId ? localePath(PATHS.story, locale) : undefined;
+/** Whether a text names the company or client a case study is about. */
+function names(cs: CaseStudy, text: string): boolean {
+  const company = profile.experience.find((r) => r.id === cs.roleId)?.company.en;
+  const known = [cs.client?.name.en, cs.client?.abbreviation, company?.replace(/ Data$/, ""), cs.roleId ? undefined : cs.shortTitle.en.split(":")[0]];
+  return known.some((n) => !!n && new RegExp(`(^|\\W)${n.replace(/[^\w\s-]/g, "\\$&")}(\\W|$)`).test(text));
 }
 
-/** The case studies of the companies a part of the film names, in the site's order. */
-export function casesNamedIn(chapter: StoryChapter): readonly CaseStudy[] {
-  const said = `${chapter.title.en} ${chapter.text.en}`;
-  return caseStudies.filter((cs) => {
-    const company = profile.experience.find((r) => r.id === cs.roleId)?.company.en;
-    const names = [cs.client?.name.en, cs.client?.abbreviation, company?.replace(/ Data$/, ""), cs.roleId ? undefined : cs.shortTitle.en.split(":")[0]];
-    return names.some((n) => n && new RegExp(`(^|\\W)${n.replace(/[^\w\s-]/g, "\\$&")}(\\W|$)`).test(said));
-  });
+/** The part of the film that speaks about a case study's company: the one with its name in the title, or the first that says it. */
+export function partOfCase(cs: CaseStudy, parts: readonly StoryChapter[] = filmChapters): StoryChapter | undefined {
+  return parts.find((c) => names(cs, c.title.en)) ?? parts.find((c) => names(cs, c.text.en));
+}
+/** The case studies a part of the film speaks about, in the site's order; each belongs to one part. */
+export const casesOfPart = (part: StoryChapter, parts: readonly StoryChapter[] = filmChapters): readonly CaseStudy[] => caseStudies.filter((cs) => partOfCase(cs, parts)?.id === part.id);
+
+/** Where the film speaks about a case study's company; the film's page when it only stands for the career as a whole. */
+export function filmOfCase(cs: CaseStudy, locale: Locale): string | undefined {
+  const part = partOfCase(cs);
+  return part ? filmMoment(locale, part.start) : cs.roleId ? localePath(PATHS.story, locale) : undefined;
 }

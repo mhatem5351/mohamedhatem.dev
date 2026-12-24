@@ -13,7 +13,7 @@ import { story } from "@content/story.ts";
 import { STAGES, type Block, type Faq } from "@content/services.ts";
 import { companyOf, roleOf, stackLabel } from "./case";
 import { formatDay } from "./dates-text";
-import { casesNamedIn, clock, filmChapters, filmFile, filmMoment } from "./film";
+import { casesOfPart, clock, filmChapters, filmFile, filmMoment } from "./film";
 import { format, formatPeriod, localePath, messages, otherLocale, type Locale } from "./i18n";
 import { casesOfService, guidesNear, guidesOfCase, guidesOfService, servicesNear, servicesOfCase, servicesOfGuide } from "./related";
 import { PATHS, absolute, byLocale, caseStudyBySlug, contact, link } from "./site";
@@ -186,7 +186,7 @@ function film(_: SitePage, l: Locale): Part[] {
     `[${reach.filmName[l]}](${absolute(filmFile(l, "wide").src)}) (${clock(story.duration)})`,
     section(
       reach.storyText[l],
-      ...filmChapters.map((c) => join([`### [${clock(c.start)}](${absolute(filmMoment(l, c.start))}) ${c.title[l]}`, c.text[l], caseLinks(casesNamedIn(c), l)])),
+      ...filmChapters.map((c) => join([`### [${clock(c.start)}](${absolute(filmMoment(l, c.start))}) ${c.title[l]}`, c.text[l], caseLinks(casesOfPart(c), l)])),
     ),
   ];
 }

@@ -13,7 +13,7 @@ import StoryVideo from "~/components/story/StoryVideo.astro";
 import Contact from "~/components/home/Contact.astro";
 import BidiText from "~/components/ui/BidiText.astro";
 import Icon from "~/components/ui/Icon.astro";
-import { casesNamedIn, clock, filmChapters, filmMoment } from "~/lib/film";
+import { casesOfPart, clock, filmChapters, filmMoment } from "~/lib/film";
 import { localePath, messages, tr, type Locale } from "~/lib/i18n";
 import { PATHS } from "~/lib/site";
 
@@ -23,13 +23,9 @@ interface Props {
 const { locale } = Astro.props;
 const m = messages(locale);
 const t = (key: keyof typeof reach) => tr(reach[key], locale);
-/** A case is linked beside the first part that names it. */
-const linked = new Set<string>();
-const parts = filmChapters.map((c) => {
-  const cases = casesNamedIn(c).filter((cs) => !linked.has(cs.slug));
-  cases.forEach((cs) => linked.add(cs.slug));
-  return { ...c, cases };
-});
+const parts = filmChapters.map((c) => ({ ...c, cases: casesOfPart(c) }));
+/** Sentence by sentence: in Arabic, "Globant. 7 سنوات" is a name that ends a sentence and a number that opens the next. */
+const sentences = (text: string): string[] => text.split(/(?<=[.؟?!])\s+/);
 ---
 <Base locale={locale} path={PATHS.story} bodyClass="page-tight">
   <section class="phead story-top" aria-labelledby="page-title">
@@ -51,7 +47,7 @@ const parts = filmChapters.map((c) => {
       <ol class="story-text" role="list">
         {
           parts.map((c) => (
-            <li id={c.id}>
+            <li id={`part-${c.id}`}>
               <h3>
                 <a href={filmMoment(locale, c.start)} data-film-part={c.start}>
                   <span class="story-text__t" dir="ltr">{clock(c.start)}</span>
@@ -59,7 +55,7 @@ const parts = filmChapters.map((c) => {
                 </a>
               </h3>
               <div>
-                <p><BidiText text={c.text[locale]} locale={locale} /></p>
+                <p>{sentences(c.text[locale]).map((x) => <Fragment><BidiText text={x} locale={locale} />{" "}</Fragment>)}</p>
                 {c.cases.length > 0 && (
                   <ul role="list">
                     {c.cases.map((cs) => (

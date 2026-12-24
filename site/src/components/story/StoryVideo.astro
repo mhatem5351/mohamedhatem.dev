@@ -16,6 +16,7 @@ import "~/styles/film.css";
 import { getImage } from "astro:assets";
 import { story } from "@content/story.ts";
 import { reach } from "@content/i18n/reach.ts";
+import BidiText from "~/components/ui/BidiText.astro";
 import Icon from "~/components/ui/Icon.astro";
 import { clock, filmChapters, filmFile, filmMoment, filmPoster, partName } from "~/lib/film";
 import { dirOf, localePath, messages, tr, type Locale } from "~/lib/i18n";
@@ -81,7 +82,7 @@ const total = clock(story.duration);
             <li>
               <a href={filmMoment(locale, c.start)} data-film-part={c.start}>
                 <span class="film__part-t" dir="ltr">{clock(c.start)}</span>
-                <span dir={dirOf(locale)}>{partName(c.title[locale])}</span>
+                <span dir={dirOf(locale)}><BidiText text={partName(c.title[locale])} locale={locale} /></span>
               </a>
             </li>
           ))}

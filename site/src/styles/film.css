@@ -38,7 +38,7 @@
 /* ---------- with sound ---------- */
 /* On the poster, and once the film runs in the bar: nothing of ours lies over a running film. */
 .js .film[data-state="idle"] .film__sound { display: inline-flex; }
-.film__sound-bar { display: none; flex: none; padding-inline: 1.125rem; margin-inline: .25rem; border-radius: 999px; }
+.film__bar .film__sound-bar { --btn-h: 2.75rem; display: none; flex: none; padding-block: 0; padding-inline: 1.125rem; white-space: nowrap; margin-inline: .25rem; border-radius: 999px; }
 .js .film:is([data-state="preview"], [data-state="paused"][data-muted]) .film__sound-bar { display: inline-flex; }
 .film:is([data-state="preview"], [data-state="paused"][data-muted]) .film__bar :is([data-film-mute], .film__time) { display: none; }
 .film__sound { position: absolute; z-index: 2; inset-block-end: clamp(1rem, 4%, 2.25rem); inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 2rem); padding-inline: 1.5rem; border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
@@ -46,10 +46,11 @@
 
 /* ---------- at the end ---------- */
 .js .film[data-state="ended"] .film__end { display: flex; }
-.film__end { position: absolute; z-index: 2; inset: 0; flex-wrap: wrap; align-content: center; justify-content: center; gap: .75rem; padding: 1.25rem; background: color-mix(in srgb, var(--color-on-gold) 74%, transparent); }
+/* The poster stays as bright as it was; what to do next stands where "Play with sound" stood. */
+.film__end { position: absolute; z-index: 2; inset: 0; flex-wrap: wrap; align-content: end; justify-content: center; gap: .75rem; padding: 1.25rem 1.25rem clamp(1rem, 4%, 2.25rem); background: linear-gradient(to top, var(--color-on-gold), transparent 45%); }
 .film__end .btn--line { color: var(--color-on-lapis); border-color: var(--color-on-lapis-2); background: color-mix(in srgb, var(--color-lapis) 70%, transparent); }
 @media (hover: hover) { .film__end .btn--line:hover { border-color: var(--color-on-lapis); background: var(--color-lapis); } }
-@media (max-width: 39.99rem) { .film__end { flex-direction: column; flex-wrap: nowrap; justify-content: center; } .film__end .btn { width: 100%; max-width: 20rem; } }
+@media (max-width: 39.99rem) { .film__end { gap: .5rem; padding-inline: .75rem; } .film__end .btn { flex: 1 1 auto; --btn-h: 2.75rem; padding-inline: .875rem; white-space: nowrap; } }
 
 /* ---------- it didn't load ---------- */
 .film__failed { position: absolute; z-index: 2; inset-block-end: 0; inset-inline: 0; }
@@ -90,7 +91,7 @@
 
 /* ---------- the parts ---------- */
 .film__cap { display: grid; gap: .75rem 2rem; min-width: 0; }
-.film__parts { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; }
+.film__parts { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); min-width: 0; }
 .film__parts > li { position: relative; }
 .film__parts a { display: grid; align-content: start; gap: .125rem; height: 100%; min-height: 2.75rem; padding: 1.125rem .75rem .375rem 0; color: var(--color-ink-2); line-height: 1.35; font-size: var(--text-sm); }
 [dir="rtl"] .film__parts a { padding: 1.125rem 0 .375rem .75rem; }
@@ -100,7 +101,7 @@
 .film__parts > li:has([aria-current])::after { background: var(--color-gold); border-color: var(--color-gold); }
 .film__parts [aria-current] { color: var(--color-ink); font-weight: 600; }
 @media (hover: hover) { .film__parts a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: .2em; } }
-@media (max-width: 63.99rem) {
+@media (max-width: 74.99rem) {
   .film__parts { grid-auto-columns: minmax(8.5rem, auto); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(var(--film-pad) * -1); padding-inline: var(--film-pad); padding-block: .25rem; }
   .film__parts::-webkit-scrollbar { display: none; }
   .film__parts a { max-width: 11rem; }
@@ -108,14 +109,15 @@
 
 /* On its own page, wide screens: the parts stand beside the film, so all of it fits the first screen. */
 @media (min-width: 75rem) {
-  .film--story { grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: center; }
+  .film--story { grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 2rem; }
   .film--story:not(:has(.film__parts)) { grid-template-columns: minmax(0, 1fr); }
-  .film--story .film__parts { grid-auto-flow: row; }
-  .film--story .film__parts a { padding: .5rem 0 .875rem; padding-inline-start: 1.75rem; font-size: var(--text-base); }
+  /* One line a part, spread over the film's height. */
+  .film--story .film__parts { grid-auto-flow: row; height: 100%; }
+  .film--story .film__parts a { grid-template-columns: 2.5rem minmax(0, 1fr); align-items: center; align-content: center; gap: .625rem; min-height: 2.75rem; padding: 0; padding-inline-start: 1.75rem; }
   .film--story .film__parts > li::before { inset-block: 0; inset-inline: .25rem auto; width: 1px; height: auto; }
-  .film--story .film__parts > li:first-child::before { inset-block-start: .875rem; }
-  .film--story .film__parts > li:last-child::before { inset-block-end: calc(100% - .875rem); }
-  .film--story .film__parts > li::after { inset-block-start: .875rem; }
+  .film--story .film__parts > li:first-child::before { inset-block-start: 50%; }
+  .film--story .film__parts > li:last-child::before { inset-block-end: 50%; }
+  .film--story .film__parts > li::after { inset-block-start: calc(50% - .28125rem); }
 }
 
 /* ---------- full screen ---------- */
