@@ -78,7 +78,7 @@ export const chatbotRfpChecklist: Guide = {
       },
       { type: "p", text: "Compare the cost over 24 months, not the price of building. Say one offer is 100 to build and 10 a month, and another is 60 and 14 a month. The second looks 40% cheaper. After two years the first has cost 340 and the second 396. The monthly part also grows with use, which is why the template asks for the table twice. [What sits inside those monthly costs](/guides/ai-chatbot-cost/) has a page of its own." },
       { type: "h2", id: "government-form", text: "When you have to use a government form" },
-      { type: "p", text: "Public bodies in Saudi Arabia often start from a fixed booklet of terms and specifications. I read the one King Saud University publishes for services, approved by its board in 1445 AH. It has eleven sections, and nothing in it is about AI. This is where the template goes:" },
+      { type: "p", text: "Public bodies in Saudi Arabia often start from a fixed booklet of terms and specifications. King Saud University publishes one for services, approved by its board in 1445 AH. It has eleven sections, and nothing in it is about AI. This is where the template goes:" },
       {
         type: "table",
         caption: "From this template to that form",
@@ -159,7 +159,7 @@ export const chatbotRfpChecklist: Guide = {
       },
       { type: "p", text: "قارن التكلفة خلال 24 شهرًا، لا سعر البناء وحده. لنفترض عرضًا بناؤه 100 وتشغيله 10 شهريًا، وآخر بناؤه 60 وتشغيله 14. يبدو الثاني أرخص بنسبة 40%. لكن بعد سنتين يكون الأول قد كلّف 340 والثاني 396. والجزء الشهري يزيد مع الاستخدام، ولهذا يطلب النموذج الجدول مرتين. أما [مكونات التكلفة الشهرية](/guides/ai-chatbot-cost/) فلها صفحة مستقلة." },
       { type: "h2", id: "government-form", text: "إن كنت ملزمًا بنموذج حكومي" },
-      { type: "p", text: "كثيرًا ما تبدأ الجهات الحكومية في السعودية من كراسة شروط ومواصفات ثابتة. قرأتُ النموذج الذي تنشره جامعة الملك سعود للخدمات، وقد اعتمده مجلس إدارتها عام 1445هـ. فيه أحد عشر قسمًا، وليس فيه شيء عن الذكاء الاصطناعي. وهذه مواضع بنود النموذج أعلاه فيه:" },
+      { type: "p", text: "كثيرًا ما تبدأ الجهات الحكومية في السعودية من كراسة شروط ومواصفات ثابتة. ومنها الكراسة التي تنشرها جامعة الملك سعود للخدمات، وقد اعتمدها مجلس إدارتها عام 1445هـ. فيها أحد عشر قسمًا، وليس فيها شيء عن الذكاء الاصطناعي. وهذه مواضع بنود النموذج أعلاه فيه:" },
       {
         type: "table",
         caption: "من هذا النموذج إلى تلك الكراسة",

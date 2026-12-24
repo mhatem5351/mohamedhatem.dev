@@ -211,8 +211,8 @@ export const glossary = {
   sources: {
     title: l("How the Arabic names were chosen", "كيف اختيرت التسميات العربية؟"),
     text: l(
-      "The first Arabic name of each term is my choice: the one an Arabic reader is most likely to know. I compared it with the pages below, which often disagree with each other, and listed the other names after it. Where no name has settled yet, the entry says so.",
-      "التسمية العربية الأولى لكل مصطلح من اختياري، وهي الأقرب إلى ما يعرفه القارئ العربي. وقد قارنتها بالصفحات أدناه، وهي كثيرًا ما تختلف فيما بينها، وذكرت بعدها التسميات الأخرى. وحيث لم تستقر تسمية بعد، قلت ذلك في المصطلح نفسه.",
+      "The first Arabic name of each term is the one an Arabic reader is most likely to know. It was compared with the pages below, which often disagree with each other, and the other names follow it. Where no name has settled yet, the entry says so.",
+      "التسمية العربية الأولى لكل مصطلح هي الأقرب إلى ما يعرفه القارئ العربي. وقد قورنت بالصفحات أدناه، وهي كثيرًا ما تختلف فيما بينها، وتليها التسميات الأخرى. وحيث لم تستقر تسمية بعد، يُذكر ذلك في المصطلح نفسه.",
     ),
     checked: l("read on {date}", "قُرئت في {date}"),
   },

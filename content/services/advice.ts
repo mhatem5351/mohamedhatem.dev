@@ -152,6 +152,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "Compare the second and third rows: the same question, two opposite answers. Be a little suspicious of advice that opens with the name of a product." },
+        { type: "p", text: "One question comes up in almost every project, so it has a guide of its own: [one agent or many?](/guides/multi-agent-design/)" },
         { type: "h2", id: "read-an-offer", text: "How I read an AI offer" },
         {
           type: "list",
@@ -166,6 +167,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "For a chatbot, the guide on [testing one in Arabic](/guides/test-arabic-chatbot/) adds ten questions to send to the developer, and the [cost guide](/guides/ai-chatbot-cost/) shows what usually makes one price higher than another." },
+        { type: "p", text: "Asking for offers yourself? [This template](/guides/chatbot-rfp-checklist/) makes the answers easy to compare." },
         { type: "h2", id: "example-decision", text: "What a one-page decision looks like" },
         { type: "p", text: "This one is invented, to show the form. A distributor asks: \"Should we build an AI assistant for our 30 sales representatives?\"" },
         {
@@ -213,6 +215,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "قارن الصفين الثاني والثالث: السؤال واحد والإجابتان متعاكستان. ولهذا تستحق النصيحة التي تبدأ باسم منتج شيئًا من الحذر." },
+        { type: "p", text: "وسؤال واحد يتكرر في معظم المشاريع، ولذلك له دليل مستقل: [وكيل واحد أم عدة وكلاء؟](/guides/multi-agent-design/)" },
         { type: "h2", id: "read-an-offer", text: "كيف أقرأ عرضًا لمشروع ذكاء اصطناعي؟" },
         {
           type: "list",
@@ -227,6 +230,7 @@ export const adviceServices: readonly Service[] = [
           ],
         },
         { type: "p", text: "وإن كان العرض لشات بوت، ففي دليل [اختبار الشات بوت بالعربية](/guides/test-arabic-chatbot/) عشرة أسئلة أخرى ترسلها إلى المطوّر، ويشرح [دليل التكلفة](/guides/ai-chatbot-cost/) لماذا تختلف الأسعار من عرض إلى آخر." },
+        { type: "p", text: "وإن كنت أنت من يطلب العروض، فاستخدم [هذا النموذج الجاهز](/guides/chatbot-rfp-checklist/) لتسهل المقارنة بينها." },
         { type: "h2", id: "example-decision", text: "كيف يبدو القرار في صفحة واحدة؟" },
         { type: "p", text: "هذا مثال مفترض، غرضه توضيح الشكل. تسأل شركة توزيع: «هل نبني مساعدًا ذكيًا لمندوبي المبيعات الثلاثين؟»" },
         {
@@ -449,6 +453,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "after-release", text: "After the release" },
         { type: "p", text: "Your test covers the questions you thought of, and users bring the others. So keep a record of every answer and read three lists each week: what people marked as wrong, what the assistant declined, and what took longest. For [Al Majed Oud](/work/almajed-sales-assistant/) I built a dashboard with speed, quality scores and disliked answers, and a trace behind each request." },
         { type: "p", text: "Would you rather begin alone? The guide on [testing an Arabic chatbot](/guides/test-arabic-chatbot/) has 30 questions and a way to score them. If the result worries you, send it to me and we start from there." },
+        { type: "p", text: "To set this up with your own team, follow [tests before every release](/guides/llm-release-tests/)." },
       ],
       ar: [
         { type: "h2", id: "symptoms", text: "لماذا يخطئ في الإجابة؟" },
@@ -499,6 +504,7 @@ export const adviceServices: readonly Service[] = [
         { type: "h2", id: "after-release", text: "بعد الإصدار" },
         { type: "p", text: "يغطي الاختبار الأسئلة التي خطرت لك، ويأتي المستخدمون بغيرها. فاحتفظ بسجل لكل إجابة، واقرأ كل أسبوع ثلاث قوائم: ما أشار الناس إلى أنه خطأ، وما اعتذر عنه المساعد، وما تأخر في الإجابة عنه. وقد بنيتُ [للماجد للعود](/work/almajed-sales-assistant/) لوحة تعرض السرعة ودرجات الجودة والإجابات التي لم تعجب المستخدمين، وخلف كل طلب فيها سجل بخطواته." },
         { type: "p", text: "وإن أردت أن تبدأ وحدك، ففي دليل [اختبار الشات بوت بالعربية](/guides/test-arabic-chatbot/) 30 سؤالًا وطريقة لتقييم الإجابات. وإن أقلقتك النتيجة فأرسلها إليّ ونبدأ منها." },
+        { type: "p", text: "وإن أردت أن يُعدّه فريقك بنفسه، فهذا دليل [الاختبار قبل كل إصدار](/guides/llm-release-tests/)." },
       ],
     },
     faqs: [
@@ -687,6 +693,7 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "The first three are part of the standard Arabic rules in Lucene, the library inside Elasticsearch. The other three take extra work, and they are the ones people complain about." },
         { type: "p", text: "Tolerance has a price, though. عمر and عمرو are two different names, one letter apart, and Elasticsearch's automatic setting allows one wrong letter in a word of three. So a near match belongs below the exact one, with enough detail beside it for a person to choose. For [Al Majed Oud](/work/almajed-sales-assistant/) I built a hybrid search over names for this reason: one Arabic name can be spelled in many ways, and a sales figure for the wrong person is worse than none." },
+        { type: "p", text: "Names are one part of [Arabic text analysis](/services/arabic-nlp/)." },
         { type: "h2", id: "both-together", text: "Letters and meaning together" },
         { type: "p", text: "Two searches run at the same moment. One counts shared words (its usual formula is called BM25). The other compares meanings with embeddings, which are lists of numbers that lie close together when two texts say similar things. The results are merged into a short list, and a language model can then read that list and put the best first." },
         { type: "p", text: "I built this chain at [Wakeb Data](/work/wakeb-bilingual-chatbot/) to feed a chatbot, and it serves a search box just as well. The last step adds time and cost to every search, so it stays only if the measurement shows a gain." },
@@ -755,6 +762,7 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "الحالات الثلاث الأولى تعالجها قواعد العربية القياسية في Lucene، وهي المكتبة التي يقوم عليها Elasticsearch. أما الثلاث الأخرى فتحتاج إلى عمل إضافي، وهي التي يشكو منها الناس." },
         { type: "p", text: "وللتسامح ثمن: «عمر» و«عمرو» اسمان مختلفان بينهما حرف واحد، والإعداد التلقائي في Elasticsearch يسمح بحرف خاطئ في كلمة من ثلاثة أحرف. فالنتيجة القريبة مكانها تحت النتيجة المطابقة، ومعها تفاصيل تكفي ليختار الإنسان. ولهذا بنيتُ في [مساعد الماجد للعود](/work/almajed-sales-assistant/) بحثًا هجينًا في الأسماء: فالاسم العربي الواحد يُكتب بأشكال كثيرة، ورقم مبيعات للشخص الخطأ أسوأ من لا شيء." },
+        { type: "p", text: "والأسماء جزء من [تحليل النصوص العربية](/services/arabic-nlp/)." },
         { type: "h2", id: "both-together", text: "الحروف والمعنى معًا" },
         { type: "p", text: "يعمل بحثان في اللحظة نفسها. الأول يحسب الكلمات المشتركة، ومعادلته المعتادة اسمها BM25. والثاني يقارن المعاني بالتضمينات، وهي قوائم أرقام تتقارب كلما تقارب معنى النصين. ثم تُدمج النتائج في قائمة قصيرة، ويمكن أن يقرأها نموذج لغوي ويضع الأفضل في أولها." },
         { type: "p", text: "وقد بنيتُ هذه السلسلة في [Wakeb Data](/work/wakeb-bilingual-chatbot/) ليعتمد عليها شات بوت، وهي تصلح لخانة البحث أيضًا. لكن الخطوة الأخيرة تضيف وقتًا وتكلفة إلى كل عملية بحث، فلا تبقى إلا إذا أثبت القياس فائدتها." },
@@ -971,6 +979,7 @@ export const adviceServices: readonly Service[] = [
           note: "Invented figures, to show the form. Yours come from a test with your model in your busiest hour.",
         },
         { type: "p", text: "The third column is the useful one. Decide while things are calm what gives way first, or the GPU will decide it for you." },
+        { type: "p", text: "For the first number, use [the GPU memory calculator](/guides/llm-gpu-calculator/)." },
         { type: "h2", id: "new-version", text: "How a new model version goes in" },
         {
           type: "list",
@@ -1050,6 +1059,7 @@ export const adviceServices: readonly Service[] = [
           note: "أرقام افتراضية لتوضيح الشكل. أما أرقامك فتأتي من اختبار نموذجك في ساعة الذروة لديك.",
         },
         { type: "p", text: "والعمود الثالث أنفعها. قرّر في وقت الهدوء ما الذي يتنازل أولًا، وإلا قررت وحدة GPU ذلك نيابة عنك." },
+        { type: "p", text: "وللرقم الأول استخدم [حاسبة ذاكرة GPU](/guides/llm-gpu-calculator/)." },
         { type: "h2", id: "new-version", text: "كيف يدخل إصدار جديد من النموذج؟" },
         {
           type: "list",
@@ -1271,6 +1281,7 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "Since then the subject has moved to language models and agents, and so has my work: [14 agents at ArabsStock](/work/arabsstock-assistant/), [a chatbot on models we hosted](/work/wakeb-bilingual-chatbot/), and the AI engineering I lead at Globant." },
         { type: "p", text: "What this table shows is university and engineering teaching, not a list of corporate courses. If that matters to you, begin with one short workshop and judge from it." },
+        { type: "p", text: "The dates and the places are on [my career page](/about/)." },
         { type: "h2", id: "safe-use", text: "Four habits every employee needs" },
         {
           type: "list",
@@ -1325,6 +1336,7 @@ export const adviceServices: readonly Service[] = [
         },
         { type: "p", text: "ومنذ ذلك الحين انتقل المجال إلى النماذج اللغوية والوكلاء، وانتقل عملي معه: [14 وكيلًا في ArabsStock](/work/arabsstock-assistant/)، و[شات بوت على نماذج استضفناها بأنفسنا](/work/wakeb-bilingual-chatbot/)، وهندسة الذكاء الاصطناعي التي أقودها في Globant." },
         { type: "p", text: "وما يعرضه هذا الجدول تدريس جامعي وهندسي، لا قائمة دورات قدّمتها لشركات. فإن كان ذلك يهمك فابدأ بورشة قصيرة واحدة، واحكم منها." },
+        { type: "p", text: "والتواريخ والأماكن في [صفحة مسيرتي المهنية](/about/)." },
         { type: "h2", id: "safe-use", text: "أربع عادات يحتاج إليها كل موظف" },
         {
           type: "list",

@@ -759,6 +759,7 @@ const arabicNlp: Service = {
       { type: "p", text: "Good systems mix them: a rule takes the order number, a model picks the department. All three can run inside your network; the third needs an open model and a GPU, as described under [private Arabic AI](/services/private-arabic-ai/)." },
       { type: "h2", id: "labels", text: "Who decides which label is right?" },
       { type: "p", text: "Your people do, and they will disagree. Suppose two colleagues label the same 200 messages and agree on 170 of them. That is 85%, and no software can honestly claim more until the other 30 have been discussed and the categories rewritten. That conversation is often the cheapest improvement in the project. It also tells you which two categories should become one." },
+      { type: "p", text: "An assistant needs the same agreed answers before it can be tested: [how to build that set](/guides/llm-release-tests/)." },
       {
         type: "sources",
         items: [
@@ -826,6 +827,7 @@ const arabicNlp: Service = {
       { type: "p", text: "والأنظمة الجيدة تمزج بينها: قاعدة تلتقط رقم الطلب، ونموذج يختار القسم. ويمكن أن تعمل الثلاثة داخل شبكتك، على أن الثالث يحتاج إلى نموذج مفتوح ووحدة GPU، كما تشرح صفحة [الذكاء الاصطناعي على خوادمك](/services/private-arabic-ai/)." },
       { type: "h2", id: "labels", text: "من الذي يقرر أي التصنيفات صحيح؟" },
       { type: "p", text: "موظفوك، وسيختلفون. لنفترض أن زميلين صنّفا الرسائل المئتين نفسها واتفقا على 170 منها. هذه 85%، ولا يصح أن يدّعي أي برنامج نسبة أعلى قبل مناقشة الثلاثين الباقية وإعادة صياغة التصنيفات. وهذا النقاش في الغالب أرخص تحسين في المشروع كله، ومنه تعرف أيضًا أي تصنيفين ينبغي دمجهما في واحد." },
+      { type: "p", text: "ويحتاج المساعد إلى إجابات متفق عليها كذلك قبل أن يُختبر: [كيف تُبنى هذه المجموعة](/guides/llm-release-tests/)." },
       {
         type: "sources",
         items: [
@@ -999,6 +1001,7 @@ const mediaAi: Service = {
         ],
       },
       { type: "p", text: "That is why ordinary filters stay beside the two newer kinds. In the [ArabsStock work](/work/arabsstock-assistant/) both of them ran over the platform's own library, kept up to date by an automated batch job." },
+      { type: "p", text: "If finding things is the whole job, start with [AI search](/services/ai-search/)." },
       { type: "h2", id: "arabic-tags", text: "Why do many tagging tools answer in English?" },
       { type: "p", text: "Because many were built that way. Google says of its Vision API that \"labels are returned in English only\". Adobe says the same of its Smart Tags: \"generated in English only\". The usual fix is to translate the tags afterwards, and a single word out of context translates badly:" },
       {
@@ -1070,6 +1073,7 @@ const mediaAi: Service = {
         ],
       },
       { type: "p", text: "لهذا تبقى عوامل التصفية المعتادة بجوار النوعين الأحدث. وقد عمل النوعان معًا في [مشروع ArabsStock](/work/arabsstock-assistant/) على مكتبة المنصة نفسها، وكان الفهرس يُحدَّث آليًا على دفعات." },
+      { type: "p", text: "وإن كان العثور على الملفات هو كل ما تريد، فابدأ من [صفحة البحث الذكي](/services/ai-search/)." },
       { type: "h2", id: "arabic-tags", text: "لماذا تعمل أدوات وسم كثيرة بالإنجليزية فقط؟" },
       { type: "p", text: "لأن كثيرًا منها بُني كذلك. تذكر Google أن خدمة Vision لا تُرجع الوسوم إلا بالإنجليزية، وتقول Adobe الأمر نفسه عن وسومها الذكية. والحل الشائع ترجمة الوسوم بعد ذلك، لكن ترجمة كلمة مفردة بلا سياق كثيرًا ما تخطئ:" },
       {
@@ -1145,8 +1149,8 @@ const mediaAi: Service = {
       id: "originals",
       q: l("Are our original files changed or sent away?", "هل تتغير ملفاتنا الأصلية أو تُرسل إلى جهة أخرى؟"),
       a: l(
-        "The originals are read and never changed. Descriptions and the search index are kept apart from them, and an improved version of a video is saved as a new file. Whether a copy travels depends on the models we choose. A hosted model receives the image or a smaller version of it; with a model on your own machines, nothing leaves. You make that choice before the first file is processed.",
-        "تُقرأ الملفات الأصلية ولا تُعدَّل. أما الأوصاف وفهرس البحث فتُحفظ منفصلة عنها، والنسخة المحسّنة من الفيديو تُحفظ ملفًا جديدًا. وخروج نسخة منها يتوقف على النماذج المختارة: النموذج المستضاف يستقبل الصورة أو نسخة مصغّرة منها، ومع نموذج يعمل على أجهزتك لا يغادر شيء شبكتك. وهذا قرار تتخذه أنت قبل معالجة أول ملف.",
+        "The originals are read and never changed. Descriptions and the search index are kept apart, and an improved video is saved as a new file. Whether a copy travels depends on the models we choose. A hosted model receives the image or a smaller version of it; with a model on your own machines, nothing leaves. You decide before the first file is processed. If people appear in the files, read [what the law asks](/guides/ai-data-law-saudi-egypt/).",
+        "تُقرأ الملفات الأصلية ولا تُعدَّل. أما الأوصاف وفهرس البحث فتُحفظ منفصلة عنها، والنسخة المحسّنة من الفيديو تُحفظ ملفًا جديدًا. وخروج نسخة منها يتوقف على النماذج المختارة: النموذج المستضاف يستقبل الصورة أو نسخة مصغّرة منها، ومع نموذج يعمل على أجهزتك لا يغادر شيء شبكتك. وهذا قرار تتخذه أنت قبل معالجة أول ملف، وإن ظهر أشخاص في الملفات فاقرأ [ما يشترطه القانون](/guides/ai-data-law-saudi-egypt/).",
       ),
     },
     {
@@ -1267,6 +1271,7 @@ const businessAutomation: Service = {
         ],
       },
       { type: "p", text: "Even companies that sell the models say so. Anthropic recommends \"finding the simplest solution possible\" and adds: \"This might mean not building agentic systems at all.\" If you do need the last column, the page on [AI agents](/services/ai-agents/) explains how to keep one under control." },
+      { type: "p", text: "Thinking of several agents working together? Read [one agent or many](/guides/multi-agent-design/) first." },
       { type: "h2", id: "one-message", text: "One message, from arrival to the right team" },
       { type: "p", text: "An invented case: a customer sends a photo of an invoice and writes \"I was charged twice\"." },
       {
@@ -1296,6 +1301,7 @@ const businessAutomation: Service = {
         numeric: [2],
       },
       { type: "p", text: "Everyone complains about the report, because it hurts for a whole afternoon. The sorting costs almost nine times as much, one minute at a time. Then subtract the exceptions: if one message in ten still needs a person, the 44 hours become about four and a half, not zero." },
+      { type: "p", text: "If the list is long, choosing from it is a job for [AI consulting](/services/ai-consulting/)." },
       { type: "h2", id: "reports", text: "Reports that arrive before the meeting" },
       { type: "p", text: "Plenty of weekly work has no text to read at all. A scheduled job collects the numbers, a query adds them up, and the table is in your inbox on Sunday morning. AI may write the two sentences above the table. It should never work out the numbers." },
       { type: "p", text: "Two neighbours of this page go further. If the numbers sit in many systems that disagree, start with [data engineering](/services/data-engineering/). If the list should be ordered by who is likely to buy or leave, that is a [machine learning model](/services/machine-learning/)." },
@@ -1318,6 +1324,7 @@ const businessAutomation: Service = {
         ],
       },
       { type: "p", text: "حتى الشركات التي تبيع النماذج تقول ذلك. توصي Anthropic بالبحث عن أبسط حل ممكن، وتضيف أن هذا قد يعني ألا تبني وكيلًا من الأساس. فإن كنت تحتاج فعلًا إلى العمود الأخير، فصفحة [وكلاء الذكاء الاصطناعي](/services/ai-agents/) تشرح كيف يبقى الوكيل تحت السيطرة." },
+      { type: "p", text: "وإن كنت تفكر في عدة وكلاء يعملون معًا، فاقرأ أولًا [وكيل واحد أم عدة وكلاء](/guides/multi-agent-design/)." },
       { type: "h2", id: "one-message", text: "رحلة رسالة واحدة إلى القسم المختص" },
       { type: "p", text: "حالة متخيَّلة: يرسل عميل صورة فاتورة ويكتب «خُصم المبلغ مني مرتين»." },
       {
@@ -1347,6 +1354,7 @@ const businessAutomation: Service = {
         numeric: [2],
       },
       { type: "p", text: "يشكو الجميع من التقرير لأنه يلتهم نصف يوم دفعة واحدة، أما الفرز فيكلّف نحو تسعة أضعافه، دقيقةً بعد دقيقة. ثم اطرح الاستثناءات: إن بقيت رسالة من كل عشر تحتاج إلى موظف، صارت الساعات الأربع والأربعون نحو أربع ساعات ونصف، لا صفرًا." },
+      { type: "p", text: "وإن طالت القائمة، فالاختيار منها من عمل [استشارات الذكاء الاصطناعي](/services/ai-consulting/)." },
       { type: "h2", id: "reports", text: "تقرير يصل قبل الاجتماع" },
       { type: "p", text: "كثير من عمل الأسبوع لا نص فيه يُقرأ أصلًا. تجمع مهمة مجدولة الأرقام، ويحسب استعلام مجموعها، ويصل الجدول إلى بريدك صباح الأحد. وقد يكتب الذكاء الاصطناعي الجملتين اللتين فوق الجدول، لكن لا يصح أبدًا أن يتولى هو حساب الأرقام." },
       { type: "p", text: "وهناك صفحتان تكملان هذه. فإن كانت الأرقام موزعة على أنظمة لا تتفق، فابدأ [بهندسة البيانات](/services/data-engineering/). وإن أردت قائمة مرتبة بحسب من يُرجَّح أن يشتري أو يغادر، فذلك عمل [نموذج تعلّم آلة](/services/machine-learning/)." },

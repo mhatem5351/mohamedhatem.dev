@@ -49,7 +49,7 @@ export const aiDataLaw: Guide = {
       {
         type: "callout",
         title: "Read this first",
-        text: "I'm an engineer. I read the laws, regulations and official guides linked below on 24 December 2026, to see what they change in a design. Your lawyer decides what they mean for you. Banks, health, telecoms and government often have rules of their own, which this page doesn't cover.",
+        text: "This is an engineer's page, not a lawyer's. It follows the laws, regulations and official guides linked below as they stood on 24 December 2026, and asks what they change in a design. Your lawyer decides what they mean for you. Banks, health, telecoms and government often have rules of their own, which this page doesn't cover.",
       },
       { type: "h2", id: "side-by-side", text: "The two laws side by side" },
       {
@@ -76,7 +76,7 @@ export const aiDataLaw: Guide = {
           "**Egypt, training.** Whoever processes personal data to train AI must follow recognised principles, so that no harm comes to the person (Regulations 4). The article is about training. It doesn't mention asking a model a question.",
         ],
       },
-      { type: "p", text: "SDAIA has also published guidelines on generative AI. I couldn't open the official copy, so I say nothing about what is in it. Ask your lawyer to check them, above all if you work with a public body." },
+      { type: "p", text: "SDAIA has also published guidelines on generative AI. The official copy didn't open while this page was being written, so nothing here describes it. Ask your lawyer to check them, above all if you work with a public body." },
       { type: "h2", id: "is-it-a-transfer", text: "Does calling an AI service count as sending data abroad?" },
       { type: "p", text: "If the server is in another country, I would design as if the answer is yes. In Egypt the law's definition covers sending, storing, processing and making data available across the border, and the Centre's licensing guide names cloud servers outside Egypt. The Saudi law defines a transfer as moving data from one place to another for processing, and the official contract clauses include giving someone access from outside." },
       { type: "p", text: "So \"our data is stored in Riyadh\" is half an answer. Ask the provider three things: where the text is **processed**, where logs are kept, and from which country its support staff can read them." },
@@ -141,7 +141,7 @@ export const aiDataLaw: Guide = {
       {
         type: "callout",
         title: "قبل أن تقرأ",
-        text: "أنا مهندس. قرأتُ الأنظمة واللوائح والأدلة الرسمية المذكورة أدناه في 24 ديسمبر 2026 لأعرف ما الذي تغيّره في التصميم، أما معناها في حالتك فيحدده محاميك. وللبنوك والصحة والاتصالات والجهات الحكومية قواعد خاصة في كثير من الأحيان، ولا تغطيها هذه الصفحة.",
+        text: "هذه صفحة مهندس لا محامٍ. تستند إلى الأنظمة واللوائح والأدلة الرسمية المذكورة أدناه كما كانت في 24 ديسمبر 2026، وتسأل عما تغيّره في التصميم. أما معناها في حالتك فيحدده محاميك. وللبنوك والصحة والاتصالات والجهات الحكومية قواعد خاصة في كثير من الأحيان، ولا تغطيها هذه الصفحة.",
       },
       { type: "h2", id: "side-by-side", text: "القانونان جنبًا إلى جنب" },
       {
@@ -168,7 +168,7 @@ export const aiDataLaw: Guide = {
           "**مصر، التدريب.** من يعالج بيانات شخصية لتدريب الذكاء الاصطناعي يلتزم بالمبادئ المتعارف عليها بما لا يضر صاحبها (اللائحة 4). والمادة عن التدريب، ولا تذكر توجيه سؤال إلى نموذج.",
         ],
       },
-      { type: "p", text: "ولدى سدايا كذلك مبادئ توجيهية للذكاء الاصطناعي التوليدي، لكنني لم أتمكن من فتح نسختها الرسمية، فلا أقول شيئًا عن مضمونها. اطلب من محاميك مراجعتها، وخصوصًا إن كنت تعمل مع جهة حكومية." },
+      { type: "p", text: "ولدى سدايا كذلك مبادئ توجيهية للذكاء الاصطناعي التوليدي، لكن نسختها الرسمية تعذّر فتحها وقت كتابة هذه الصفحة، فلا شيء هنا عن مضمونها. اطلب من محاميك مراجعتها، وخصوصًا إن كنت تعمل مع جهة حكومية." },
       { type: "h2", id: "is-it-a-transfer", text: "هل يُعدّ استدعاء خدمة ذكاء اصطناعي نقلًا إلى الخارج؟" },
       { type: "p", text: "إن كان الخادم في دولة أخرى فسأصمم على أساس أن الجواب نعم. ففي مصر يشمل تعريف القانون إرسال البيانات وتخزينها ومعالجتها وإتاحتها عبر الحدود، ويذكر دليل التراخيص الصادر عن المركز الخوادم السحابية خارج مصر بالاسم. ويعرّف النظام السعودي النقل بأنه نقل البيانات من مكان إلى آخر لمعالجتها، وتشمل البنود القياسية الرسمية منح حق الوصول إليها من الخارج." },
       { type: "p", text: "ولذلك فعبارة «بياناتنا مخزنة في الرياض» نصف إجابة. اسأل المزوّد عن ثلاثة أمور: أين **يُعالَج** النص، وأين تُحفظ السجلات، ومن أي دولة يستطيع موظفو الدعم لديه قراءتها." },
@@ -243,8 +243,8 @@ export const aiDataLaw: Guide = {
       id: "anonymous-data",
       q: l("If we remove the names, does the law stop applying?", "إذا حذفنا الأسماء، فهل يبقى القانون منطبقًا؟"),
       a: l(
-        "Only if nobody can work out who it was. The Saudi regulation says anonymised data is no longer personal data, and sets a hard test: finding the person again must be impossible. I found no such article in Egypt, where the definition covers anyone who can be identified by linking data. \"The customer from Aswan who ordered on the third\" has no name in it, and may still point to one person.",
-        "لا يسقط إلا إذا تعذّر على أي أحد معرفة صاحبها. فاللائحة السعودية تنص على أن البيانات التي أُخفيت هويتها لا تُعدّ شخصية، وتضع شرطًا صعبًا: أن تستحيل معرفة الشخص من جديد. ولم أجد مادة مماثلة في مصر، ويشمل التعريف فيها كل من يمكن تحديده بربط البيانات. فعبارة «عميل أسوان الذي طلب يوم الثالث» بلا اسم، وقد تدل على شخص واحد.",
+        "Only if nobody can work out who it was. The Saudi regulation says anonymised data is no longer personal data, and sets a hard test: finding the person again must be impossible. The Egyptian texts linked below have no such article, and their definition covers anyone who can be identified by linking data. \"The customer from Aswan who ordered on the third\" has no name in it, and may still point to one person.",
+        "لا يسقط إلا إذا تعذّر على أي أحد معرفة صاحبها. فاللائحة السعودية تنص على أن البيانات التي أُخفيت هويتها لا تُعدّ شخصية، وتضع شرطًا صعبًا: أن تستحيل معرفة الشخص من جديد. وليس في النصوص المصرية المذكورة أدناه مادة مماثلة، ويشمل التعريف فيها كل من يمكن تحديده بربط البيانات. فعبارة «عميل أسوان الذي طلب يوم الثالث» بلا اسم، وقد تدل على شخص واحد.",
       ),
     },
     {
