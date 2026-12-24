@@ -138,7 +138,7 @@ test.describe("Ask my AI", () => {
     }
   });
 
-  test("on phones the bubble waits until the hero's ask bar has scrolled past, and a button of the page still opens the chat", async ({ page, isMobile }) => {
+  test("on phones the bubble waits until the hero's ask bar and buttons have scrolled past, and a button of the page still opens the chat", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phones only");
     await page.goto("/", { waitUntil: "networkidle" });
     const host = page.locator("[data-mh-chat]");
@@ -147,8 +147,8 @@ test.describe("Ask my AI", () => {
     await expect(host).toHaveAttribute("data-dodge", "");
     await expect.poll(() => bubbleVisibility(page)).toBe("hidden");
     await expect(page.getByRole("button", { name: /AI assistant/ }).filter({ has: page.locator("svg.g") })).toHaveCount(0);
-    // Past the ask bar: back.
-    await page.locator("[data-hero-ask]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
+    // Past the hero's buttons: back, together with the dock.
+    await page.locator("[data-dock-after]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
     await expect(host).not.toHaveAttribute("data-dodge", "");
     await expect.poll(() => bubbleVisibility(page)).toBe("visible");
     // Back to the top, a button there still opens the chat, focused inside the sheet (on the conversation, so

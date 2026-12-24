@@ -60,7 +60,7 @@ async function openFromHeader(page: Page) {
 }
 /** On phones the launcher waits until the hero's ask bar has scrolled past, and steps aside while the page scrolls. */
 async function pastHero(page: Page) {
-  await page.locator("[data-hero-ask]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
+  await page.locator("[data-dock-after]").evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom + 40));
   await expect(host(page)).not.toHaveAttribute("data-dodge", "");
   await expect(host(page)).not.toHaveAttribute("data-aside", "", { timeout: 4000 });
 }
@@ -497,6 +497,7 @@ test.describe("the chat sheet on phones", () => {
     await expect(host(page)).not.toHaveAttribute("data-aside", "");
 
     // A focused field (the keyboard is up): aside, wherever it is.
+    await page.locator("#contact [data-disclose-toggle]").tap(); // the home page folds the form on phones
     await page.locator("#cf-name").focus();
     await expect(host(page)).toHaveAttribute("data-aside", "");
     await expect.poll(() => host(page).evaluate((h) => getComputedStyle(h).visibility)).toBe("hidden"); // after its fade
