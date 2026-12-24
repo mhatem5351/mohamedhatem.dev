@@ -3,6 +3,7 @@
  * description, Open Graph type, article dates and JSON-LD. layouts/Base.astro uses it for every page of the list.
  */
 import { pageByPath, publishedGuides, publishedServices, type SitePage } from "@content/routes.ts";
+import { reach } from "@content/i18n/reach.ts";
 import { companyOf, roleOf } from "./case";
 import { format, formatYears, messages, tr, type Locale } from "./i18n";
 import { pageJsonLd } from "./jsonld";
@@ -18,7 +19,10 @@ export interface PageMeta {
   jsonLd: readonly object[];
 }
 
-const OG_TYPE: Partial<Record<SitePage["kind"], PageMeta["ogType"]>> = { home: "profile", cv: "profile", about: "profile", case: "article", guide: "article" };
+const OG_TYPE: Partial<Record<SitePage["kind"], PageMeta["ogType"]>> = { home: "profile", cv: "profile", about: "profile", hire: "profile", case: "article", guide: "article" };
+
+/** A page's title without the " · Mohamed Hatem" at its end. */
+export const ownTitle = (page: SitePage, locale: Locale): string => page.title[locale].replace(/\s+·\s+[^·]+$/, "");
 
 /** The sharing card's two lines for a page that isn't the home page, the CV, privacy or a case study. */
 export function cardText(page: SitePage, locale: Locale): { label: string; title: string } {
@@ -38,6 +42,13 @@ export function cardText(page: SitePage, locale: Locale): { label: string; title
       return { label: m.nav.services, title: publishedServices.find((x) => x.slug === page.slug)!.h1[locale] };
     case "guide":
       return { label: m.nav.guides, title: publishedGuides.find((x) => x.slug === page.slug)!.h1[locale] };
+    // The page's own title says what it is; the site's name after the dot is already on the card.
+    case "story":
+      return { label: reach.nameStory[locale], title: ownTitle(page, locale) };
+    case "glossary":
+      return { label: reach.nameGlossary[locale], title: ownTitle(page, locale) };
+    case "hire":
+      return { label: reach.nameHire[locale], title: ownTitle(page, locale) };
     default:
       return { label: m.meta.siteName, title: page.title[locale] };
   }

@@ -8,7 +8,9 @@
  *   guide:                 Article
  *   case study:            Article (genre "case study", about the system: its producer, the employer or freelance client,
  *                          and its sponsor, the client where it approved being named)
- *   start, privacy:        WebPage
+ *   start, privacy, story: WebPage
+ *   glossary:              WebPage
+ *   hire:                  WebPage about the Person
  * and, except the home page, a BreadcrumbList. `pageJsonLd(page, locale)` is the entry point (layouts/Base.astro).
  *
  * Left out on purpose: price, rating, review, address of a business, areaServed, FAQPage and ProfessionalService. The site
@@ -31,6 +33,7 @@
  */
 import type { CaseStudy, Certification, Client, Locale, Period } from "@content/profile.ts";
 import { datedByRole } from "./case";
+import { reach } from "@content/i18n/reach.ts";
 import { format, localePath, messages, parseIso } from "./i18n";
 import { PATHS, absolute, caseStudies, caseStudyBySlug, contact, byLocale, link, ogImage, profile } from "./site";
 import { versioned } from "./og-version";
@@ -278,6 +281,12 @@ export function pageJsonLd(page: SitePage, locale: Locale): object[] {
       return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.footer.privacy, path: page.path })];
     case "start":
       return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: m.nav.start, path: page.path })];
+    case "story":
+      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: reach.nameStory[locale], path: page.path })];
+    case "glossary":
+      return [...shared, webPage("WebPage", page, locale), crumbsTo(locale, { name: reach.nameGlossary[locale], path: page.path })];
+    case "hire":
+      return [...shared, webPage("WebPage", page, locale, { about: { "@id": PERSON_ID } }), crumbsTo(locale, { name: reach.nameHire[locale], path: page.path })];
     case "services":
     case "guides":
     case "work":

@@ -131,7 +131,7 @@ describe("JSON-LD", () => {
   });
 
   it("gives each kind of page its own type, with its own URL, name and dates", () => {
-    const TYPES = { home: "ProfilePage", cv: "ProfilePage", about: "AboutPage", services: "CollectionPage", guides: "CollectionPage", work: "CollectionPage", service: "WebPage", guide: "Article", case: "Article", start: "WebPage", privacy: "WebPage" };
+    const TYPES = { home: "ProfilePage", cv: "ProfilePage", about: "AboutPage", services: "CollectionPage", guides: "CollectionPage", work: "CollectionPage", service: "WebPage", guide: "Article", case: "Article", start: "WebPage", privacy: "WebPage", story: "WebPage", glossary: "WebPage", hire: "WebPage" };
     for (const { page, l, url, nodes } of pages) {
       const own = ofType(nodes, TYPES[page.kind])!;
       expect(own, url).toBeDefined();
