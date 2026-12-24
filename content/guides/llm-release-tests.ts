@@ -86,7 +86,7 @@ export const llmReleaseTests: Guide = {
           "**Check the judge.** Mark 30 answers yourself, compare, and rewrite the instructions until you agree on nearly all of them. Repeat when you change the judge model.",
         ],
       },
-      { type: "p", text: "The second and third rules are built into [staged-llm-evaluator](/about/#projects), which is open source. In it, quality and safety are separate stages, a serious safety finding fails the answer whatever its score, and the step that writes advice for a second try never sees the scores. It makes 3 calls for each answer, plus 1 for the run, so 40 answers are 121 calls." },
+      { type: "p", text: "The second and third rules are built into [staged-llm-evaluator](/#projects), which is open source. In it, quality and safety are separate stages, a serious safety finding fails the answer whatever its score, and the step that writes advice for a second try never sees the scores. It makes 3 calls for each answer, plus 1 for the run, so 40 answers are 121 calls." },
       { type: "h2", id: "tiers", text: "Three sets for three moments" },
       { type: "p", text: "A test nobody waits for is a test nobody runs. For [Al Majed Oud's assistant](/work/almajed-sales-assistant/) I split 399 cases by how long a person will wait:" },
       {
@@ -117,7 +117,7 @@ export const llmReleaseTests: Guide = {
         note: "1 − 0.05^(1/n). It assumes the cases resemble what users really ask, which is the harder half.",
       },
       { type: "p", text: "The opposite trap is a gate that fails for no reason. Suppose each of 155 cases passes 99 times in 100. All of them pass together only 21% of the time, so four releases in five would stop, and within a week the team would learn to press the button again. Run a new case ten times before you let it block anything. If it wavers, fix the prompt or the check, or leave it in the nightly set." },
-      { type: "p", text: "Wavering is often in the wording, not the facts. In [prompt-reliability-harness](/about/#projects) I asked gpt-4o-mini the same things in different words. Every answer was correct, yet consistency averaged 0.49, mostly because the same answer came back phrased another way. Compare the facts inside an answer and leave its sentences alone." },
+      { type: "p", text: "Wavering is often in the wording, not the facts. In [prompt-reliability-harness](/#projects) I asked gpt-4o-mini the same things in different words. Every answer was correct, yet consistency averaged 0.49, mostly because the same answer came back phrased another way. Compare the facts inside an answer and leave its sentences alone." },
       { type: "h2", id: "two-languages", text: "Arabic and English are two test sets" },
       { type: "p", text: "Of those 399 cases, 248 are in Arabic and 151 in English, and the Arabic ones were written in Arabic. A translated question is too clean. It has every hamza in place and no English word in the middle." },
       {
@@ -205,7 +205,7 @@ export const llmReleaseTests: Guide = {
           "**اختبر المقيّم نفسه.** قيّم 30 إجابة بيدك وقارن، وعدّل تعليماته حتى تتفقا في معظمها. وكرّر ذلك كلما غيّرت نموذج التقييم.",
         ],
       },
-      { type: "p", text: "القاعدتان الثانية والثالثة مبنيتان في [staged-llm-evaluator](/about/#projects)، وهو مشروع مفتوح المصدر. وفيه الجودة والسلامة مرحلتان منفصلتان، وأي ملاحظة سلامة خطيرة تُسقط الإجابة مهما كانت درجتها، والخطوة التي تكتب نصائح للمحاولة الثانية لا ترى الدرجات. ويحتاج إلى 3 استدعاءات لكل إجابة واستدعاء واحد للتشغيل كله، أي 121 استدعاءً لأربعين إجابة." },
+      { type: "p", text: "القاعدتان الثانية والثالثة مبنيتان في [staged-llm-evaluator](/#projects)، وهو مشروع مفتوح المصدر. وفيه الجودة والسلامة مرحلتان منفصلتان، وأي ملاحظة سلامة خطيرة تُسقط الإجابة مهما كانت درجتها، والخطوة التي تكتب نصائح للمحاولة الثانية لا ترى الدرجات. ويحتاج إلى 3 استدعاءات لكل إجابة واستدعاء واحد للتشغيل كله، أي 121 استدعاءً لأربعين إجابة." },
       { type: "h2", id: "tiers", text: "ثلاث مجموعات لثلاث لحظات" },
       { type: "p", text: "الاختبار الذي لا ينتظره أحد لا يشغّله أحد. ولذلك قسّمتُ حالات [مساعد الماجد للعود](/work/almajed-sales-assistant/)، وعددها 399، بحسب المدة التي يقبل المرء انتظارها:" },
       {
@@ -236,7 +236,7 @@ export const llmReleaseTests: Guide = {
         note: "تُحسب بالمعادلة ‎1 − 0.05^(1/n)، بافتراض أن الحالات تشبه ما يسأله المستخدمون فعلًا، وهذا هو النصف الأصعب.",
       },
       { type: "p", text: "وفي المقابل هناك بوابة تفشل بلا سبب. لنفترض أن كل حالة من 155 تنجح 99 مرة من كل 100. احتمال أن تنجح كلها معًا 21% فقط، فيتوقف أربعة إصدارات من كل خمسة، ويتعلم الفريق خلال أسبوع أن يعيد الضغط على الزر. لذا شغّل الحالة الجديدة عشر مرات قبل أن تسمح لها بإيقاف أي شيء. فإن تذبذبت فأصلح التعليمات أو الشرط، أو اتركها في المجموعة الليلية." },
-      { type: "p", text: "وكثيرًا ما يكون التذبذب في الصياغة لا في المعلومة. ففي [prompt-reliability-harness](/about/#projects) سألتُ gpt-4o-mini الأسئلة نفسها بكلمات مختلفة. كانت كل الإجابات صحيحة، ومع ذلك بلغ متوسط الثبات 0.49، لأن الإجابة نفسها عادت في الغالب بصياغة أخرى. فقارن المعلومات داخل الإجابة، ودع جملها وشأنها." },
+      { type: "p", text: "وكثيرًا ما يكون التذبذب في الصياغة لا في المعلومة. ففي [prompt-reliability-harness](/#projects) سألتُ gpt-4o-mini الأسئلة نفسها بكلمات مختلفة. كانت كل الإجابات صحيحة، ومع ذلك بلغ متوسط الثبات 0.49، لأن الإجابة نفسها عادت في الغالب بصياغة أخرى. فقارن المعلومات داخل الإجابة، ودع جملها وشأنها." },
       { type: "h2", id: "two-languages", text: "العربية والإنجليزية مجموعتا اختبار" },
       { type: "p", text: "من تلك الحالات الـ399 كُتبت 248 بالعربية و151 بالإنجليزية، ولم تكن العربية منها ترجمة. فالسؤال المترجم أنظف من الواقع: همزاته كلها في مكانها، ولا تتخلله كلمة إنجليزية." },
       {
