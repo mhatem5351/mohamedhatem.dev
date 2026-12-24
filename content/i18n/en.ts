@@ -346,6 +346,8 @@ export const en = {
     eyebrow: "Career",
     title: "Experience",
     lead: "7 years, from SQL at a payments company to leading AI engineering at Globant.",
+    /** The link under the trace, to /about/. */
+    inFull: "My career in full",
     present: "Present",
     dateRange: "{start} – {end}",
     employmentType: {

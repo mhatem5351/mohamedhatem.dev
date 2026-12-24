@@ -268,10 +268,14 @@ function view(row: TraceRow): View {
         </span>
       </div>
     </div>
+    <p class="trace__all"><a class="go-link" href={localePath(PATHS.about, locale)}>{m.experience.inFull}<Icon name="arrow-right" size="sm" /></a></p>
   </div>
 </section>
 
 <style>
+  .trace__all {
+    margin-block-start: 1rem;
+  }
   .trace__legend i.ft {
     background: var(--color-teal-fill);
   }

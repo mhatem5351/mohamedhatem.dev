@@ -315,6 +315,7 @@ export const ar: Messages = {
     eyebrow: "المسيرة المهنية",
     title: "الخبرات",
     lead: "7 سنوات، من كتابة SQL في شركة مدفوعات إلى قيادة هندسة الذكاء الاصطناعي في Globant.",
+    inFull: "مسيرتي بالتفصيل",
     present: "حتى الآن",
     dateRange: "{start} – {end}",
     employmentType: {
